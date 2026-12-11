@@ -46,6 +46,7 @@
       "icons/icon.png"
     ],
     "macOS": {
+      "minimumSystemVersion": "13.0",
       "files": {
         "Resources/Assets.car": "resources/Assets.car"
       }
