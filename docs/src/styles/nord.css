@@ -1,0 +1,29 @@
+/* Nord Theme overrides for Starlight */
+:root {
+  --sl-color-accent-low: #273747;
+  --sl-color-accent: #88c0d0;
+  --sl-color-accent-high: #bce0eb;
+  --sl-color-white: #eceff4;
+  --sl-color-gray-1: #e5e9f0;
+  --sl-color-gray-2: #d8dee9;
+  --sl-color-gray-3: #9aa7bd;
+  --sl-color-gray-4: #4c566a;
+  --sl-color-gray-5: #3b4252;
+  --sl-color-gray-6: #2e3440;
+  --sl-color-black: #272c36;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dce6f2;
+  --sl-color-accent: #5e81ac;
+  --sl-color-accent-high: #354c6b;
+  --sl-color-white: #2e3440;
+  --sl-color-gray-1: #3b4252;
+  --sl-color-gray-2: #4c566a;
+  --sl-color-gray-3: #6c7890;
+  --sl-color-gray-4: #9aa7bd;
+  --sl-color-gray-5: #d8dee9;
+  --sl-color-gray-6: #e5e9f0;
+  --sl-color-gray-7: #eceff4;
+  --sl-color-black: #f5f7fa;
+}

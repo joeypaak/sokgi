@@ -1,0 +1,116 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.92157,0.90588,0.89412,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.14510,0.18431,0.23922,1.00000"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "1_DraftingGrid",
+      "layers": [
+        {
+          "name": "grid-light",
+          "image-name": "grid-light.svg",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "grid-dark",
+          "image-name": "grid-dark.svg",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "dark",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2_SokgiMark",
+      "layers": [
+        {
+          "name": "arch",
+          "image-name": "arch.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.56078,0.23137,0.18039,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.76863,0.35686,0.28627,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "pillar",
+          "image-name": "pillar.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.78824,0.54118,0.25882,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.86667,0.62745,0.34902,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "arc",
+          "image-name": "arc.svg",
+          "glass": true,
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.35686,0.29412,0.36863,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:0.58431,0.51373,0.60000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

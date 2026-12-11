@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIconName</key>
+  <string>AppIcon</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Sokgi uses your microphone to transcribe speech locally on your Mac. Audio never leaves your device.</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>Sokgi uses Screen Recording permission solely to capture system audio for local live transcription.</string>
+</dict>
+</plist>

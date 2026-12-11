@@ -1,0 +1,9 @@
+node_modules/
+dist/
+docs/node_modules/
+docs/dist/
+docs/.astro/
+src-tauri/target/
+.DS_Store
+.agents
+skills-lock.json

@@ -1,0 +1,127 @@
+mod asr;
+mod audio;
+mod commands;
+mod db;
+mod error;
+mod models;
+mod recorder;
+mod tray;
+
+use std::sync::{Arc, Mutex};
+
+use tauri::{Emitter, Manager, WindowEvent};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+
+use crate::asr::TranscribeCppEngine;
+use crate::commands::AppState;
+use crate::db::Database;
+use crate::models::ModelManager;
+use crate::recorder::RecordingManager;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .setup(|app| {
+            let data_dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&data_dir)?;
+
+            let db_path = data_dir.join("sokgi.db");
+            let models_dir = data_dir.join("models");
+            let audio_dir = data_dir.join("audio");
+            let cache_dir = data_dir.join("cache");
+            std::fs::create_dir_all(&audio_dir)?;
+            std::fs::create_dir_all(&cache_dir)?;
+
+            let database = Database::open(&db_path)?;
+            let initial_settings = database.get_settings()?;
+
+            if let Some(ref shortcut) = initial_settings.global_shortcut {
+                let trimmed = shortcut.trim();
+                if !trimmed.is_empty() {
+                    let _ = app
+                        .global_shortcut()
+                        .on_shortcut(trimmed, |app_handle, _shortcut, event| {
+                            if event.state == ShortcutState::Pressed {
+                                let _ = app_handle.emit("tray-toggle-recording", ());
+                            }
+                        });
+                }
+            }
+
+            let state = AppState {
+                db: Arc::new(Mutex::new(database)),
+                models: Arc::new(ModelManager::new(models_dir)?),
+                asr: Arc::new(TranscribeCppEngine::new()),
+                recorder: Arc::new(RecordingManager::new()),
+                upload_cancel: Arc::new(Mutex::new(None)),
+                data_dir,
+                audio_dir,
+                cache_dir,
+            };
+
+            app.manage(state);
+            tray::setup_tray(app)?;
+
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            #[cfg(target_os = "macos")]
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::list_sessions,
+            commands::get_session,
+            commands::create_session,
+            commands::rename_session,
+            commands::toggle_pin_session,
+            commands::delete_session,
+            commands::update_session_meta,
+            commands::update_session_notes,
+            commands::update_segment,
+            commands::delete_segment,
+            commands::search_sessions,
+            commands::get_settings,
+            commands::update_settings,
+            commands::open_data_folder,
+            commands::set_global_shortcut,
+            commands::list_models,
+            commands::download_model,
+            commands::cancel_model_download,
+            commands::delete_model,
+            commands::import_local_model,
+            commands::get_recording_status,
+            commands::start_recording,
+            commands::stop_recording,
+            commands::delete_session_audio,
+            commands::get_playable_audio_path,
+            commands::retranscribe_session,
+            commands::transcribe_audio_file,
+            commands::cancel_upload_transcription,
+        ])
+        .build(tauri::generate_context!())
+        .expect("error while building Sokgi")
+        .run(|app_handle, event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen {
+                has_visible_windows,
+                ..
+            } = event
+            {
+                if !has_visible_windows {
+                    if let Some(window) = app_handle.get_webview_window("main") {
+                        let _ = window.show();
+                        let _ = window.unminimize();
+                        let _ = window.set_focus();
+                    }
+                }
+            }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app_handle, event);
+        });
+}

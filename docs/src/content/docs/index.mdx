@@ -1,0 +1,42 @@
+---
+title: Sokgi
+description: Local-first live transcription for macOS powered by transcribe.cpp, ggml, and Metal.
+template: splash
+hero:
+  title: Sokgi
+  tagline: Local-first live transcription for macOS. Record microphone and system audio, transcribe local files, and keep every word on your device.
+  image:
+    light: ../../assets/sokgi-symbol-mono-dark.svg
+    dark: ../../assets/sokgi-symbol-mono-light.svg
+    alt: Sokgi logo
+  actions:
+    - text: Start your first live session
+      link: /tutorials/first-live-session/
+      icon: right-arrow
+      variant: primary
+    - text: Keyboard shortcuts
+      link: /reference/keyboard-shortcuts/
+      icon: open-book
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <Card title="Tutorials" icon="rocket">
+    New to Sokgi? Follow a step-by-step lesson to download a local model, record your first live session, edit a segment, and export a transcript.
+    [Start the tutorial →](/tutorials/first-live-session/)
+  </Card>
+  <Card title="How-to Guides" icon="list-format">
+    Practical recipes for specific tasks: capturing macOS system audio, transcribing local audio files, managing GGUF models, and choosing recording formats.
+    [Capture macOS system audio →](/guides/system-audio-macos/)
+  </Card>
+  <Card title="Reference" icon="open-book">
+    Accurate technical specs for keyboard shortcuts, Tauri IPC commands, model catalogs, and configuration options.
+    [View keyboard shortcuts →](/reference/keyboard-shortcuts/)
+  </Card>
+  <Card title="Explanation" icon="information">
+    Understand Sokgi's local-first architecture, pause-aware VAD segmentation, and why Sokgi runs Metal-accelerated GGUF models natively on macOS.
+    [Explore the architecture →](/explanation/architecture/)
+  </Card>
+</CardGrid>
