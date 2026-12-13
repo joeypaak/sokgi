@@ -3,11 +3,11 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-ICON_BUNDLE="$ROOT_DIR/src-tauri/icons/AppIcon.icon"
-OUT_DIR="$ROOT_DIR/src-tauri/resources"
+ICON_BUNDLE="$ROOT_DIR/apps/desktop/src-tauri/icons/AppIcon.icon"
+OUT_DIR="$ROOT_DIR/apps/desktop/src-tauri/resources"
 ASSETS_CAR="$OUT_DIR/Assets.car"
-TAURI_CONF="$ROOT_DIR/src-tauri/tauri.conf.json"
-INFO_PLIST="$ROOT_DIR/src-tauri/Info.plist"
+TAURI_CONF="$ROOT_DIR/apps/desktop/src-tauri/tauri.conf.json"
+INFO_PLIST="$ROOT_DIR/apps/desktop/src-tauri/Info.plist"
 
 if ! xcrun --find actool >/dev/null 2>&1; then
   cat >&2 <<'EOF'
@@ -43,13 +43,13 @@ echo "Compiled Liquid Glass icon catalog: $ASSETS_CAR"
 
 if ! grep -q "Resources/Assets.car" "$TAURI_CONF"; then
   echo ""
-  echo "Next step — add to src-tauri/tauri.conf.json under \"bundle\":"
+  echo "Next step — add to apps/desktop/src-tauri/tauri.conf.json under \"bundle\":"
   echo '  "macOS": { "files": { "Resources/Assets.car": "resources/Assets.car" } }'
 fi
 
 if ! grep -q "CFBundleIconName" "$INFO_PLIST"; then
   echo ""
-  echo "Next step — add to src-tauri/Info.plist inside <dict>:"
+  echo "Next step — add to apps/desktop/src-tauri/Info.plist inside <dict>:"
   echo "  <key>CFBundleIconName</key>"
   echo "  <string>AppIcon</string>"
 fi

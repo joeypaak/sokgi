@@ -1,0 +1,11 @@
+{
+  "name": "@sokgi/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./audio": "./src/audio.ts",
+    "./session": "./src/session.ts",
+    "./transcript": "./src/transcript.ts"
+  }
+}

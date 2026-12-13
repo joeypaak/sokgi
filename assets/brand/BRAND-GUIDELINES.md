@@ -32,5 +32,5 @@ The Sokgi mark pairs a modular open arch (`⊓`) with a rising concentric acoust
 - `web-icons/` — `favicon.ico` (16/32/48 px), `apple-touch-icon.png` (180 px), `icon-512.png`
 
 ## App & Docs Integration
-- Tauri app icons updated in `src-tauri/icons/` (`icon.icns`, `icon.ico`, `icon.png`, `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, and `tray.png` at 44×44).
-- Docs favicon placed at `docs/public/favicon.svg` (monochrome adaptive SVG using `prefers-color-scheme`), with the monochrome Starlight navbar logo and homepage hero symbol at `docs/src/assets/sokgi-symbol-mono-dark.svg` (light theme) and `docs/src/assets/sokgi-symbol-mono-light.svg` (dark theme).
+- Tauri app icons updated in `apps/desktop/src-tauri/icons/` (`icon.icns`, `icon.ico`, `icon.png`, `32x32.png`, `64x64.png`, `128x128.png`, `128x128@2x.png`, and `tray.png` at 44×44).
+- The documentation site uses the monochrome symbols in `docs/src/public/` for light and dark navigation themes. The adaptive `favicon.svg` follows the browser’s color scheme.

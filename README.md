@@ -23,3 +23,58 @@ xattr -dr com.apple.quarantine "/Applications/Sokgi.app"
 This removes the download quarantine flag only from Sokgi and its contents. Open **Sokgi** again from **Applications**.
 
 If the alert persists, delete that copy and download a fresh disk image from the release page. The command can’t repair a corrupted download.
+
+## Project structure
+
+| Path | Responsibility |
+| --- | --- |
+| `crates/sokgi-core` | Model management, audio decoding, speech detection, and transcription |
+| `crates/sokgi-uniffi` | Swift and Kotlin bindings for the shared Rust core |
+| `apps/desktop/src-tauri` | Desktop commands, recording, storage, and OS integration |
+| `packages/shared` | Shared TypeScript types and utilities |
+| `apps/desktop/src` | React desktop UI |
+| `apps/mobile` | Expo UI and native bridge modules |
+
+Run commands from the repository root. Install both apps with `npm ci`, then
+use `npm run tauri dev` for desktop development or `npm run mobile` for Expo.
+`npm run typecheck` checks both apps. The documentation site has its own npm
+project in `docs/`.
+
+Run `cargo test --locked -p sokgi-core -p sokgi-uniffi` for the shared engine and
+bindings, or `cargo test --locked -p sokgi --lib` for desktop integration.
+
+## Release a desktop update
+
+Installed copies of Sokgi check `latest.json` on the newest GitHub release and
+only install updates signed with the project's updater key. This key is separate
+from Apple code signing.
+
+One-time setup:
+
+1. Run `npm run tauri signer generate -- -w ~/.tauri/sokgi.key`. Back up the
+   private key; if you lose it, existing installs cannot receive updates.
+2. Paste the printed public key into `plugins.updater.pubkey` in
+   `apps/desktop/src-tauri/tauri.conf.json`.
+3. Add the repository secrets `TAURI_SIGNING_PRIVATE_KEY` (the contents of
+   `~/.tauri/sokgi.key`) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+
+For each release, raise `version` in `tauri.conf.json`, then push a `v*` tag.
+The workflow creates a draft release. Users are offered the update only after
+you publish it.
+
+## Build the mobile app
+
+Install Rust via rustup and CMake. For iOS, use an Apple silicon Mac with Xcode
+and CocoaPods. For Android, install NDK 27.1.12297006 under `ANDROID_HOME` or
+set `ANDROID_NDK_HOME` to the NDK directory.
+
+```sh
+npm ci
+npm run ios       # device or Apple silicon simulator
+npm run android   # arm64-v8a or x86_64
+```
+
+Use these npm scripts after Rust changes: the prebuild hooks compile the native
+libraries and generate bindings before Expo runs. Expo Go cannot load this module.
+The first transcription downloads about 529 MB for Cohere Transcribe 2 Nano and
+Silero; subsequent transcriptions work offline.

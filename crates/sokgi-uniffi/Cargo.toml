@@ -1,0 +1,23 @@
+[package]
+name = "sokgi-uniffi"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sokgi_mobile"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+sokgi-core = { path = "../sokgi-core" }
+uniffi = "=0.31.0"
+serde_json = "1"
+thiserror = "2"
+url = "2"
+
+[features]
+cli = ["uniffi/cli"]
+
+[[bin]]
+name = "bindgen"
+path = "src/bindgen.rs"
+required-features = ["cli"]

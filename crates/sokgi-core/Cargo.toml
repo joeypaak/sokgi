@@ -1,0 +1,16 @@
+[package]
+name = "sokgi-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+tokio = { version = "1", features = ["rt", "time", "macros", "fs", "io-util"] }
+sha2 = "0.10"
+serde = { version = "1", features = ["derive"] }
+symphonia = { version = "0.5", features = ["all"] }
+thiserror = "2"
+transcribe-cpp = { version = "=0.6.0", default-features = false }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+transcribe-cpp = { version = "=0.6.0", features = ["metal"] }

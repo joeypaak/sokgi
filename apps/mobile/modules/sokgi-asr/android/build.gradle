@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.sokgi.asr'
+version = '1.0.0'
+
+android {
+  namespace 'com.sokgi.asr'
+  sourceSets.main.java.srcDir 'generated/kotlin'
+  sourceSets.main.jniLibs.srcDir 'generated/jniLibs'
+  // React Native already packages the shared NDK C++ runtime.
+  packagingOptions.jniLibs.excludes += ['**/libc++_shared.so']
+  defaultConfig {
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+}
+
+dependencies {
+  implementation 'net.java.dev.jna:jna:5.17.0@aar'
+}

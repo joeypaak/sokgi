@@ -1,0 +1,1 @@
+-keep class uniffi.sokgi_mobile.** { *; }

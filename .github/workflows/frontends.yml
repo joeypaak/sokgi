@@ -15,19 +15,14 @@ jobs:
 
   mobile:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend/mobile
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: frontend/mobile/package-lock.json
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run bundle
+      - run: npm run check:mobile
 
   android-smoke:
     runs-on: ubuntu-latest
@@ -38,21 +33,28 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: frontend/mobile/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci --include=dev
+      - name: Build native transcription module
+        run: |
+          sdkmanager "ndk;27.1.12297006"
+          npm run preandroid -w @sokgi/mobile
+          cargo test --locked -p sokgi-core -p sokgi-uniffi
       - name: Build standalone emulator APK
-        working-directory: frontend/mobile
+        working-directory: apps/mobile
         env:
           NODE_ENV: production
         run: |
-          npm ci --include=dev
           npx expo prebuild --platform android --no-install
           cd android
           ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --max-workers=2
+          unzip -l app/build/outputs/apk/release/app-release.apk | grep 'lib/x86_64/libsokgi_mobile.so'
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -64,7 +66,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: python3 frontend/mobile/platforms/android/smoke.py
+          script: python3 apps/mobile/tests/android_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["SokgiAsrModule"] },
+  "android": { "modules": ["com.sokgi.asr.SokgiAsrModule"] }
+}
