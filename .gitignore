@@ -8,3 +8,6 @@ src-tauri/target/
 .DS_Store
 .agents
 skills-lock.json
+frontend/mobile/.expo/
+frontend/mobile/ios/
+frontend/mobile/android/

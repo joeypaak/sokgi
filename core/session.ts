@@ -1,0 +1,157 @@
+export type AppMode = 'live' | 'upload';
+
+export type SessionKind = 'live' | 'upload';
+
+export type AudioSource = 'mic' | 'system' | 'both';
+
+export type TranscriptMode = 'clean' | 'verbatim';
+
+export type AudioFormat = 'mp3' | 'ogg' | 'flac' | 'wav';
+
+export type LocalModel =
+  | 'cohere-transcribe-2-nano'
+  | 'cohere-transcribe-2'
+  | 'whisper-large-v3-turbo'
+  | (string & {});
+
+export type FontSize = 'compact' | 'default' | 'large';
+
+export type ThemePreference = 'system' | 'dark' | 'light';
+
+export interface TranscriptSegment {
+  id: string;
+  timestampSec: number;
+  endSec?: number | null;
+  speaker?: string | null;
+  text: string;
+}
+
+export interface Session {
+  id: string;
+  kind: SessionKind;
+  title: string;
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+  durationSec: number;
+  language: string;
+  model: LocalModel;
+  transcriptMode: TranscriptMode;
+  audioSource: AudioSource;
+  audioPath: string | null;
+  audioFormat: AudioFormat | null;
+  notes: string;
+  segments: TranscriptSegment[];
+}
+
+export interface AppSettings {
+  theme: ThemePreference;
+  showTimestamps: boolean;
+  autoScroll: boolean;
+  fontSize: FontSize;
+  defaultModel: LocalModel;
+  defaultLanguage: string;
+  defaultTranscriptMode: TranscriptMode;
+  audioFormat: AudioFormat;
+  globalShortcut: string | null;
+}
+
+export interface ModelInfo {
+  id: string;
+  name: string;
+  description: string;
+  filename: string;
+  downloadUrl: string;
+  approxSizeMb: number;
+  installed: boolean;
+  installedSizeBytes: number | null;
+  localPath: string | null;
+  supportsCleanMode: boolean;
+  isVad: boolean;
+  isCustom: boolean;
+  recommended: boolean;
+}
+
+export interface DownloadProgress {
+  modelId: string;
+  downloadedBytes: number;
+  totalBytes: number | null;
+  percent: number;
+  status: string;
+}
+
+export interface RecordingStatus {
+  isRecording: boolean;
+  sessionId: string | null;
+  elapsedSec: number;
+}
+
+export interface SearchHit {
+  sessionId: string;
+  title: string;
+  snippet: string;
+}
+
+export const MODEL_LABELS: Record<string, string> = {
+  'cohere-transcribe-2-nano': 'Cohere Transcribe 2 Nano',
+  'cohere-transcribe-2': 'Cohere Transcribe 2',
+  'whisper-large-v3-turbo': 'Whisper Large v3 Turbo',
+};
+
+export const AUDIO_SOURCE_LABELS: Record<AudioSource, string> = {
+  mic: 'Microphone',
+  system: 'System Audio',
+  both: 'Mic + System Audio',
+};
+
+export const AUDIO_FORMAT_LABELS: Record<AudioFormat, string> = {
+  mp3: 'MP3 (Default)',
+  ogg: 'OGG (Best size-to-quality)',
+  flac: 'FLAC (Lossless)',
+  wav: 'WAV (Uncompressed)',
+};
+
+export const LANGUAGE_OPTIONS = [
+  'Auto-detect',
+  'Korean',
+  'English',
+  'Japanese',
+] as const;
+
+export function getModelLabel(modelId: string, models?: ModelInfo[]): string {
+  const fromCatalog = models?.find((m) => m.id === modelId);
+  if (fromCatalog) return fromCatalog.name;
+  return MODEL_LABELS[modelId] ?? modelId.replace(/^custom:/, '');
+}
+
+export function supportsCleanMode(modelId: string, models?: ModelInfo[]): boolean {
+  const fromCatalog = models?.find((m) => m.id === modelId);
+  if (fromCatalog) return fromCatalog.supportsCleanMode;
+  return modelId.toLowerCase().includes('cohere');
+}
+
+export function formatTimestamp(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function formatSrtTimestamp(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},000`;
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024 * 1024) {
+    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+  return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
+}
+
+export function sessionSearchText(session: Pick<Session, 'title' | 'notes' | 'segments'>): string {
+  return [session.title, session.notes, ...session.segments.map(segment => segment.text)].join(' ');
+}

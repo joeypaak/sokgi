@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri",
-    "icon:liquid-glass": "bash scripts/build-liquid-glass-icon.sh"
+    "icon:liquid-glass": "bash scripts/build-liquid-glass-icon.sh",
+    "mobile": "npm --prefix frontend/mobile start",
+    "check:mobile": "npm --prefix frontend/mobile run typecheck && npm --prefix frontend/mobile run bundle"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
