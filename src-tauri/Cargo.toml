@@ -1,6 +1,6 @@
 [package]
 name = "sokgi"
-version = "0.1.0"
+version = "1.0.0"
 description = "Local-first live transcription app"
 authors = ["Sokgi"]
 edition = "2021"
