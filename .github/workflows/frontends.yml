@@ -43,7 +43,10 @@ jobs:
       - run: npm ci --include=dev
       - name: Build native transcription module
         run: |
-          sdkmanager "ndk;27.1.12297006"
+          # sdkmanager is not on PATH on hosted runners, and the preinstalled
+          # NDK differs from the version React Native pins.
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.1.12297006" >/dev/null
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
           npm run preandroid -w @sokgi/mobile
           cargo test --locked -p sokgi-core -p sokgi-uniffi
       - name: Build standalone emulator APK
