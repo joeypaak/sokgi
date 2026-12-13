@@ -41,6 +41,7 @@ import {
 
 interface TopBarProps {
   sidebarOpen: boolean;
+  sidebarToggleDisabled?: boolean;
   onToggleSidebar: () => void;
   onSidebarToggleMouseEnter?: () => void;
   onSidebarToggleMouseLeave?: () => void;
@@ -83,6 +84,7 @@ interface TopBarProps {
 
 export function TopBar({
   sidebarOpen,
+  sidebarToggleDisabled = false,
   onToggleSidebar,
   onSidebarToggleMouseEnter,
   onSidebarToggleMouseLeave,
@@ -205,6 +207,7 @@ export function TopBar({
             onClick={onToggleSidebar}
             onMouseEnter={onSidebarToggleMouseEnter}
             onMouseLeave={onSidebarToggleMouseLeave}
+            disabled={sidebarToggleDisabled}
             aria-label="Toggle sidebar"
           >
             <PanelLeft size={16} strokeWidth={1.65} />

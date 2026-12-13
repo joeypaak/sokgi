@@ -34,6 +34,7 @@ const PLAYBACK_RATES = [1, 1.5, 2] as const;
 const SIDEBAR_MIN_WIDTH = 264;
 const SIDEBAR_MAX_WIDTH = 440;
 const SIDEBAR_WIDTH_KEY = 'sokgi:sidebar-width';
+const COMPACT_SIDEBAR_BREAKPOINT = 820;
 
 function loadSavedSidebarWidth(): number {
   try {
@@ -69,11 +70,19 @@ export function App() {
   });
 
   const [mode, setMode] = useState<AppMode>('live');
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
+  const [isCompactWindow, setIsCompactWindow] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.innerWidth <= COMPACT_SIDEBAR_BREAKPOINT,
+  );
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(
+    () => typeof window === 'undefined' || window.innerWidth > COMPACT_SIDEBAR_BREAKPOINT,
+  );
   const [sidebarPeek, setSidebarPeek] = useState<boolean>(false);
   const [sidebarWidth, setSidebarWidth] = useState<number>(loadSavedSidebarWidth);
   const [isResizingSidebar, setIsResizingSidebar] = useState<boolean>(false);
   const peekTimerRef = useRef<number | null>(null);
+  const sidebarAutoCollapsedRef = useRef<boolean>(false);
+  const sidebarOpenRef = useRef<boolean>(sidebarOpen);
+  sidebarOpenRef.current = sidebarOpen;
   const [rightSidebarOpen, setRightSidebarOpen] = useState<boolean>(false);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [models, setModels] = useState<ModelInfo[]>(native ? [] : MOCK_MODELS);
@@ -213,6 +222,26 @@ export function App() {
     );
   }, [sidebarWidth]);
 
+  // Auto-collapse sidebar below compact breakpoint and restore if it was auto-collapsed
+  useEffect(() => {
+    const mql = window.matchMedia(`(max-width: ${COMPACT_SIDEBAR_BREAKPOINT}px)`);
+    const handleChange = (e: MediaQueryListEvent) => {
+      setIsCompactWindow(e.matches);
+      if (e.matches) {
+        if (sidebarOpenRef.current) {
+          sidebarAutoCollapsedRef.current = true;
+          setSidebarOpen(false);
+          setSidebarPeek(false);
+        }
+      } else if (sidebarAutoCollapsedRef.current) {
+        sidebarAutoCollapsedRef.current = false;
+        setSidebarOpen(true);
+      }
+    };
+    mql.addEventListener('change', handleChange);
+    return () => mql.removeEventListener('change', handleChange);
+  }, []);
+
   const clearPeekTimer = useCallback(() => {
     if (peekTimerRef.current !== null) {
       window.clearTimeout(peekTimerRef.current);
@@ -221,17 +250,19 @@ export function App() {
   }, []);
 
   const handleToggleSidebar = useCallback(() => {
+    if (isCompactWindow) return;
     clearPeekTimer();
     setSidebarPeek(false);
+    sidebarAutoCollapsedRef.current = false;
     setSidebarOpen((v) => !v);
-  }, [clearPeekTimer]);
+  }, [clearPeekTimer, isCompactWindow]);
 
   const handlePeekEnter = useCallback(() => {
     clearPeekTimer();
-    if (!sidebarOpen) {
+    if (!sidebarOpen && !isCompactWindow) {
       setSidebarPeek(true);
     }
-  }, [clearPeekTimer, sidebarOpen]);
+  }, [clearPeekTimer, sidebarOpen, isCompactWindow]);
 
   const handlePeekLeave = useCallback(() => {
     clearPeekTimer();
@@ -1174,6 +1205,7 @@ export function App() {
     <div className="app-shell">
       <TopBar
         sidebarOpen={sidebarOpen}
+        sidebarToggleDisabled={isCompactWindow}
         onToggleSidebar={handleToggleSidebar}
         onSidebarToggleMouseEnter={handlePeekEnter}
         onSidebarToggleMouseLeave={handlePeekLeave}

@@ -83,7 +83,7 @@ export function BottomDock({
                 <span className="wave-bar" />
                 <span className="wave-bar" />
               </span>
-              <span className="dock-status">
+              <span className="dock-status dock-status--text">
                 Recording in <strong>{recordingSessionTitle}</strong>
               </span>
               <span className="dock-timer">
@@ -93,7 +93,7 @@ export function BottomDock({
             <div className="dock-right">
               <button
                 type="button"
-                className="dock-pill-btn"
+                className="dock-pill-btn dock-action-btn"
                 onClick={onJumpToRecordingSession}
               >
                 <span>Open</span>
@@ -182,7 +182,7 @@ export function BottomDock({
           <>
             <div className="dock-left">
               <Menu.Root>
-                <Menu.Trigger className="dock-pill-btn">
+                <Menu.Trigger className="dock-pill-btn dock-source-btn">
                   <Mic size={14} strokeWidth={1.7} />
                   <span>{AUDIO_SOURCE_LABELS[audioSource]}</span>
                   <ChevronDown size={13} strokeWidth={1.7} />
@@ -207,10 +207,16 @@ export function BottomDock({
                 </Menu.Portal>
               </Menu.Root>
 
-              <span className="dock-divider" aria-hidden="true" />
+              <span
+                className={clsx(
+                  'dock-divider',
+                  !isRecordingThisSession && hasInstalledModel && 'dock-ready-divider',
+                )}
+                aria-hidden="true"
+              />
 
               {isRecordingThisSession ? (
-                <div className="dock-status">
+                <div className="dock-status dock-status--recording">
                   <span
                     className="wave-bars"
                     aria-hidden="true"
@@ -229,11 +235,11 @@ export function BottomDock({
                   </span>
                 </div>
               ) : hasInstalledModel ? (
-                <span className="dock-status">On-device ready</span>
+                <span className="dock-status dock-status--ready">On-device ready</span>
               ) : (
                 <button
                   type="button"
-                  className="dock-pill-btn"
+                  className="dock-pill-btn dock-action-btn"
                   style={{ color: 'var(--accent-frost)' }}
                   onClick={onOpenModelsSettings}
                 >
@@ -245,7 +251,7 @@ export function BottomDock({
             <div className="dock-right">
               <button
                 type="button"
-                className="dock-pill-btn"
+                className="dock-pill-btn dock-model-btn"
                 onClick={onOpenSessionSettings}
                 title="Change local model"
               >

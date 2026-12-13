@@ -255,6 +255,7 @@ textarea:focus-visible {
 
 /* Left Sidebar */
 .sidebar {
+  position: relative;
   width: var(--sidebar-width);
   flex-shrink: 0;
   display: flex;
@@ -630,6 +631,7 @@ textarea:focus-visible {
   pointer-events: none;
   display: flex;
   justify-content: center;
+  container-type: inline-size;
 }
 
 .dock {
@@ -646,12 +648,14 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  overflow: hidden;
 }
 
 .dock-left {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -659,7 +663,8 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .dock-select-wrap {
@@ -677,7 +682,28 @@ textarea:focus-visible {
   border-radius: var(--radius-sm);
   font-size: 12.5px;
   color: var(--text-secondary);
+  white-space: nowrap;
+  min-width: 0;
   transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dock-pill-btn > svg {
+  flex-shrink: 0;
+}
+
+.dock-pill-btn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-action-btn {
+  flex-shrink: 0;
+}
+
+.dock-source-btn,
+.dock-model-btn {
+  flex-shrink: 1;
 }
 
 .dock-pill-btn:hover {
@@ -688,6 +714,7 @@ textarea:focus-visible {
 .dock-divider {
   width: 1px;
   height: 16px;
+  flex-shrink: 0;
   background-color: var(--border-subtle);
 }
 
@@ -697,6 +724,26 @@ textarea:focus-visible {
   gap: 8px;
   font-size: 12.5px;
   color: var(--text-secondary);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.dock-status--recording {
+  flex-shrink: 0;
+}
+
+.dock-status--ready,
+.dock-status--text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container (max-width: 620px) {
+  .dock-ready-divider,
+  .dock-status--ready {
+    display: none;
+  }
 }
 
 .dock-timer {
@@ -704,6 +751,7 @@ textarea:focus-visible {
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
+  flex-shrink: 0;
 }
 
 .wave-bars {
@@ -746,6 +794,8 @@ textarea:focus-visible {
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   background-color: var(--bg-active);
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
@@ -1219,12 +1269,6 @@ textarea:focus-visible {
     z-index: 30;
     box-shadow: var(--shadow-popover);
   }
-  .topbar-left,
-  .topbar-left.sidebar-open {
-    width: auto;
-    background-color: transparent;
-    border-right: none;
-  }
 }
 
 /* Native macOS Overlay Traffic Light Spacer */
@@ -1654,10 +1698,6 @@ textarea:focus-visible {
 }
 
 /* Resizable & Floating Hover-Peek Sidebar */
-.sidebar {
-  position: relative;
-}
-
 .sidebar-resizer {
   position: absolute;
   top: 0;
