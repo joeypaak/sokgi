@@ -259,10 +259,10 @@ export function App() {
 
   const handlePeekEnter = useCallback(() => {
     clearPeekTimer();
-    if (!sidebarOpen && !isCompactWindow) {
+    if (!sidebarOpen) {
       setSidebarPeek(true);
     }
-  }, [clearPeekTimer, sidebarOpen, isCompactWindow]);
+  }, [clearPeekTimer, sidebarOpen]);
 
   const handlePeekLeave = useCallback(() => {
     clearPeekTimer();
@@ -1216,7 +1216,6 @@ export function App() {
         onGoBack={handleGoBack}
         onGoForward={handleGoForward}
         mode={mode}
-        onChangeMode={setMode}
         session={activeSession}
         uploadOptions={{
           model: uploadModel,
@@ -1245,6 +1244,7 @@ export function App() {
         {(sidebarOpen || sidebarPeek) && (
           <Sidebar
             mode={mode}
+            onChangeMode={setMode}
             sessions={visibleSessions}
             activeSessionId={activeSession?.id ?? null}
             recordingSessionId={recordingSessionId}

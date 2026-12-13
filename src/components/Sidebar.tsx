@@ -2,7 +2,9 @@ import { Collapsible } from '@base-ui/react/collapsible';
 import { Menu } from '@base-ui/react/menu';
 import clsx from 'clsx';
 import {
+  AudioLines,
   ChevronDown,
+  FileAudio,
   MoreHorizontal,
   Pin,
   PinOff,
@@ -17,6 +19,7 @@ import { Tooltip } from './ui/Tooltip';
 
 interface SidebarProps {
   mode: AppMode;
+  onChangeMode: (mode: AppMode) => void;
   sessions: Session[];
   activeSessionId: string | null;
   recordingSessionId: string | null;
@@ -37,6 +40,7 @@ interface SidebarProps {
 
 export function Sidebar({
   mode,
+  onChangeMode,
   sessions,
   activeSessionId,
   recordingSessionId,
@@ -134,6 +138,31 @@ export function Sidebar({
       onMouseLeave={isFloating ? onMouseLeave : undefined}
     >
       <div className="sidebar-top">
+        <div className="mode-toggle" role="tablist" aria-label="Transcription mode">
+          <Tooltip label="Live transcribe (⌘1)">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'live'}
+              className={clsx('mode-toggle-btn', mode === 'live' && 'is-active')}
+              onClick={() => onChangeMode('live')}
+            >
+              <AudioLines size={14} strokeWidth={1.75} />
+            </button>
+          </Tooltip>
+          <Tooltip label="Upload audio files (⌘2)">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'upload'}
+              className={clsx('mode-toggle-btn', mode === 'upload' && 'is-active')}
+              onClick={() => onChangeMode('upload')}
+            >
+              <FileAudio size={14} strokeWidth={1.75} />
+            </button>
+          </Tooltip>
+        </div>
+
         {mode === 'upload' ? (
           <button
             type="button"

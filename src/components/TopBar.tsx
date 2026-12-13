@@ -4,14 +4,12 @@ import { Popover } from '@base-ui/react/popover';
 import { Select } from '@base-ui/react/select';
 import clsx from 'clsx';
 import {
-  AudioLines,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
   Download,
-  FileAudio,
   PanelLeft,
   PanelRight,
   Pin,
@@ -52,7 +50,6 @@ interface TopBarProps {
   onGoBack: () => void;
   onGoForward: () => void;
   mode: AppMode;
-  onChangeMode: (mode: AppMode) => void;
   session: Session | null;
   uploadOptions: {
     model: LocalModel;
@@ -95,7 +92,6 @@ export function TopBar({
   onGoBack,
   onGoForward,
   mode,
-  onChangeMode,
   session,
   uploadOptions,
   onUpdateUploadOptions,
@@ -200,19 +196,23 @@ export function TopBar({
           </div>
         )}
 
-        <Tooltip label="Toggle sidebar (⌘B)">
-          <button
-            type="button"
-            className={clsx('icon-btn', sidebarOpen && 'is-active')}
-            onClick={onToggleSidebar}
-            onMouseEnter={onSidebarToggleMouseEnter}
-            onMouseLeave={onSidebarToggleMouseLeave}
-            disabled={sidebarToggleDisabled}
-            aria-label="Toggle sidebar"
-          >
-            <PanelLeft size={16} strokeWidth={1.65} />
-          </button>
-        </Tooltip>
+        <span
+          className="sidebar-toggle"
+          onMouseEnter={onSidebarToggleMouseEnter}
+          onMouseLeave={onSidebarToggleMouseLeave}
+        >
+          <Tooltip label="Toggle sidebar (⌘B)">
+            <button
+              type="button"
+              className={clsx('icon-btn', sidebarOpen && 'is-active')}
+              onClick={onToggleSidebar}
+              disabled={sidebarToggleDisabled}
+              aria-label="Toggle sidebar"
+            >
+              <PanelLeft size={16} strokeWidth={1.65} />
+            </button>
+          </Tooltip>
+        </span>
 
         <div className="topbar-nav-group">
           <Tooltip label="Back (⌘[)">
@@ -238,39 +238,12 @@ export function TopBar({
             </button>
           </Tooltip>
         </div>
-
-        <div className="mode-toggle" role="tablist" aria-label="Transcription mode">
-          <Tooltip label="Live transcribe (⌘1)">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'live'}
-              className={clsx('mode-toggle-btn', mode === 'live' && 'is-active')}
-              onClick={() => onChangeMode('live')}
-            >
-              <AudioLines size={14} strokeWidth={1.75} />
-            </button>
-          </Tooltip>
-          <Tooltip label="Upload audio files (⌘2)">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'upload'}
-              className={clsx('mode-toggle-btn', mode === 'upload' && 'is-active')}
-              onClick={() => onChangeMode('upload')}
-            >
-              <FileAudio size={14} strokeWidth={1.75} />
-            </button>
-          </Tooltip>
-        </div>
       </div>
 
       <div className="topbar-main" data-tauri-drag-region="">
         <div className="topbar-title-wrap">
           {mode === 'upload' && !session ? (
-            <span className="topbar-title-btn" style={{ cursor: 'default' }}>
-              Upload audio files
-            </span>
+            <span className="topbar-title-text">Upload audio files</span>
           ) : session ? (
             <Popover.Root
               open={openPopover === 'title'}
