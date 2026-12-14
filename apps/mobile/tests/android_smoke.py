@@ -85,16 +85,20 @@ try:
     find("Stop and save")
     screen("recording")
     tap("Stop and save")
-    find("Audio recording")
-    adb("shell", "am", "force-stop", package)
-    adb("shell", "am", "start", "-W", "-n", package + "/.MainActivity")
-    tap("Audio recording")
+    title_node = find("Session title")
+    session_title = title_node.get("text", "").strip()
+    assert session_title, "Saved recording has an empty title"
     find("Notes")
     screen("saved-session")
+    adb("shell", "am", "force-stop", package)
+    adb("shell", "am", "start", "-W", "-n", package + "/.MainActivity")
+    tap(session_title)
+    find("Notes")
+    screen("saved-session-reopened")
     width, height = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size").decode())[-1])
     y = str(height // 2)
     adb("shell", "input", "swipe", "4", y, str(width // 2), y, "320")
-    row = find("Audio recording")
+    row = find(session_title)
     left, top, right, bottom = map(int, re.findall(r"\d+", row.attrib["bounds"]))
     y = str((top + bottom) // 2)
 
@@ -114,7 +118,7 @@ try:
 
     reveal_delete()
     dialog_button(2)  # Cancel
-    find("Audio recording")
+    find(session_title)
     reveal_delete()
     dialog_button(1)  # Delete
     find("Record or import audio")
