@@ -17,24 +17,58 @@ def screen(name):
     (screens / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
 
 
+def dump_ui():
+    adb("shell", "uiautomator", "dump", "/sdcard/sokgi.xml")
+    return ET.fromstring(adb("exec-out", "cat", "/sdcard/sokgi.xml"))
+
+
+def bounds(node):
+    left, top, right, bottom = map(int, re.findall(r"\d+", node.attrib["bounds"]))
+    return left, top, right, bottom
+
+
+def tap_node(node):
+    left, top, right, bottom = bounds(node)
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
+def dismiss_launcher_anr(tree):
+    """Keep a flaky headless launcher from hiding the app under a system ANR."""
+    nodes = list(tree.iter("node"))
+    text = " ".join(node.get("text", "") + " " + node.get("content-desc", "") for node in nodes)
+    if "responding" not in text:
+        return False
+    for node in nodes:
+        if node.get("text", "").strip().lower() == "wait":
+            tap_node(node)
+            time.sleep(2)
+            return True
+    return False
+
+
 def find(label):
-    deadline = time.monotonic() + 40
+    deadline = time.monotonic() + 60
+    last_tree = None
     while time.monotonic() < deadline:
         try:
-            adb("shell", "uiautomator", "dump", "/sdcard/sokgi.xml")
-            tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/sokgi.xml"))
+            tree = dump_ui()
+            last_tree = tree
         except (ET.ParseError, subprocess.CalledProcessError):
+            time.sleep(0.5)
+            continue
+        if dismiss_launcher_anr(tree):
             continue
         for node in tree.iter("node"):
             if label in (node.get("text", "") + node.get("content-desc", "")):
                 return node
+        time.sleep(0.5)
+    if last_tree is not None:
+        (screens / "last-ui.xml").write_bytes(ET.tostring(last_tree))
     raise AssertionError(f"Missing UI element: {label}")
 
 
 def tap(label):
-    node = find(label)
-    left, top, right, bottom = map(int, re.findall(r"\d+", node.attrib["bounds"]))
-    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+    tap_node(find(label))
 
 
 apk = Path(__file__).resolve().parents[1] / "android/app/build/outputs/apk/release/app-release.apk"
@@ -42,6 +76,8 @@ package = "com.sokgi.app"
 adb("install", "-g", apk)
 try:
     adb("shell", "am", "start", "-W", "-n", package + "/.MainActivity")
+    # The first launch can race the emulator launcher on a cold CI boot.
+    time.sleep(2)
     find("Record session")
     find("Import audio")
     screen("library")
@@ -84,5 +120,15 @@ try:
     find("Record or import audio")
 except Exception:
     screen("failure")
-    (screens / "logcat.txt").write_bytes(adb("logcat", "-d", "-t", "500"))
+    # Keep enough logcat to include the app launch, not just the UI polling.
+    (screens / "logcat.txt").write_bytes(adb("logcat", "-d", "-t", "5000"))
+    for name, command in {
+        "ui.xml": ("shell", "cat", "/sdcard/sokgi.xml"),
+        "activity.txt": ("shell", "dumpsys", "activity", "activities"),
+        "window.txt": ("shell", "dumpsys", "window"),
+    }.items():
+        try:
+            (screens / name).write_bytes(adb(*command))
+        except subprocess.CalledProcessError:
+            pass
     raise
