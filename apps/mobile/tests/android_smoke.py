@@ -18,7 +18,9 @@ def screen(name):
 
 
 def dump_ui():
-    adb("shell", "uiautomator", "dump", "/sdcard/sokgi.xml")
+    # uiautomator exits 0 even when it fails, so never leave a stale tree behind.
+    adb("shell", "rm", "-f", "/sdcard/sokgi.xml")
+    adb("shell", "uiautomator", "dump", "--compressed", "/sdcard/sokgi.xml")
     return ET.fromstring(adb("exec-out", "cat", "/sdcard/sokgi.xml"))
 
 
@@ -46,19 +48,21 @@ def dismiss_launcher_anr(tree):
     return False
 
 
-def find(label):
+def find(label, *, clickable=False):
     deadline = time.monotonic() + 60
     last_tree = None
     while time.monotonic() < deadline:
         try:
             tree = dump_ui()
             last_tree = tree
-        except (ET.ParseError, subprocess.CalledProcessError):
+        except (ET.ParseError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             time.sleep(0.5)
             continue
         if dismiss_launcher_anr(tree):
             continue
         for node in tree.iter("node"):
+            if clickable and node.get("clickable") != "true":
+                continue
             if label in (node.get("text", "") + node.get("content-desc", "")):
                 return node
         time.sleep(0.5)
@@ -81,25 +85,34 @@ try:
     find("Record session")
     find("Import audio")
     screen("library")
-    tap("Record session")
-    find("Stop and save")
+
+    record_button = find("Record session")
+    tap_node(record_button)
+    # The recording timer and waveform keep the accessibility tree busy, so
+    # uiautomator cannot dump this screen. The button stays in the same place.
+    time.sleep(3)
     screen("recording")
-    tap("Stop and save")
+    tap_node(record_button)
+
     title_node = find("Session title")
     session_title = title_node.get("text", "").strip()
     assert session_title, "Saved recording has an empty title"
     find("Notes")
     screen("saved-session")
+
+    # Verify that the recording and its generated title survive a relaunch.
     adb("shell", "am", "force-stop", package)
     adb("shell", "am", "start", "-W", "-n", package + "/.MainActivity")
-    tap(session_title)
+    find("Record session")
+    tap("Sessions")
+    tap_node(find(session_title, clickable=True))
     find("Notes")
     screen("saved-session-reopened")
-    width, height = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size").decode())[-1])
-    y = str(height // 2)
-    adb("shell", "input", "swipe", "4", y, str(width // 2), y, "320")
-    row = find(session_title)
-    left, top, right, bottom = map(int, re.findall(r"\d+", row.attrib["bounds"]))
+
+    # Reopen the drawer and exercise swipe-to-delete, including cancellation.
+    tap("Sessions")
+    row = find(session_title, clickable=True)
+    left, top, right, bottom = bounds(row)
     y = str((top + bottom) // 2)
 
     def reveal_delete():
@@ -109,19 +122,21 @@ try:
         tap("Delete")
         find("Delete session?")
 
-    def dialog_button(number):
-        tree = ET.fromstring(adb("exec-out", "cat", "/sdcard/sokgi.xml"))
-        button = tree.find(f".//node[@resource-id='android:id/button{number}']")
-        assert button is not None
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", button.attrib["bounds"]))
-        adb("shell", "input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+    def dialog_button(label):
+        tree = dump_ui()
+        for node in tree.iter("node"):
+            if node.get("text", "").strip().casefold() == label.casefold():
+                tap_node(node)
+                return
+        raise AssertionError(f"Missing dialog button: {label}")
 
     reveal_delete()
-    dialog_button(2)  # Cancel
-    find(session_title)
+    dialog_button("Cancel")
+    find(session_title, clickable=True)
     reveal_delete()
-    dialog_button(1)  # Delete
-    find("Record or import audio")
+    dialog_button("Delete")
+    find("No sessions yet")
+    screen("deleted")
 except Exception:
     screen("failure")
     # Keep enough logcat to include the app launch, not just the UI polling.
