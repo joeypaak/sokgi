@@ -37,6 +37,27 @@ $PY -- python -I scripts/bench/run.py                             # hours
 $PY --with 'jiwer>=3.0' --with 'whisper-normalizer>=0.0.10' -- python -I scripts/bench/score.py
 ```
 
+## Run on a rented Mac
+
+The reference run uses a Scaleway Mac mini M1 (8 GB), the slowest Apple
+silicon Sokgi supports, so speed results are a worst case. On a fresh machine:
+
+```sh
+# on your Mac, from the repository root
+git archive --format=tar.gz -o /tmp/sokgi.tar.gz qwen3-asr
+scp /tmp/sokgi.tar.gz USER@HOST:
+ssh USER@HOST 'mkdir sokgi && tar -xzf sokgi.tar.gz -C sokgi'
+ssh -t USER@HOST sokgi/scripts/bench/remote.sh   # asks for the password once
+ssh USER@HOST sokgi/scripts/bench/status.sh      # any time later
+scp USER@HOST:sokgi-bench-results.tar.gz .        # when status says COMPLETE
+```
+
+`remote.sh` installs the Command Line Tools, Rust, uv and CMake if missing,
+builds the benchmark, runs a 3-clip smoke test, and starts the full run
+detached from SSH. Re-running it resumes an interrupted run.
+
+## Options
+
 `run.py --limit 10 --live-runs 5` is a quick smoke test in a separate results
 tree; `--only MODEL_ID[:QUANT]` restricts the run. Finished runs are skipped, so
 an interrupted run can be restarted. `score.py` writes `report.md` and
