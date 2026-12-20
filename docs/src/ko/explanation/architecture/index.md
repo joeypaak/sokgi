@@ -23,14 +23,19 @@ Silero VAD v6.2 (모델이 없으면 RMS 사용)
 
 ## 음성 인식 엔진
 
-Rust 바인딩을 통해 앱 프로세스 안에서 `ggml` 기반의 `transcribe.cpp`를 실행합니다. Apple Silicon Mac에서는 `transcribe_cpp::init_backends_default()`가 Metal 백엔드를 초기화합니다. Cohere Transcribe 2 Nano, Cohere Transcribe 2, Whisper Large v3 Turbo 같은 [양자화 GGUF 모델](/ko/guides/models-and-gguf/)은 GPU에서 실행됩니다.
+Rust 바인딩을 통해 앱 프로세스 안에서 `ggml` 기반의 `transcribe.cpp`를 실행합니다. Apple Silicon Mac에서는 `transcribe_cpp::init_backends_default()`가 Metal 백엔드를 초기화합니다. Cohere Transcribe 2, Qwen3-ASR, Whisper Large v3 Turbo 같은 [양자화 GGUF 모델](/ko/guides/models-and-gguf/)은 GPU에서 실행됩니다.
+
+모델별로 받을 수 있는 버전은 `crates/sokgi-core/src/catalog.rs`에 정의되어 있습니다. 기본은 Standard 파일(`Q8_0`)이고 대부분의 모델에는 더 작은 Compact 파일도 있습니다. 모든 다운로드 주소는 Hugging Face의 특정 커밋에 고정되어 있으며 받은 파일은 크기와 SHA-256으로 확인합니다. 디스크에는 모델마다 한 버전만 남깁니다. 버전을 바꾸면 새 파일을 받아 확인한 뒤에 기존 파일을 지우므로 모델 ID와 그 모델을 쓰는 세션은 그대로 유지됩니다.
 
 녹음을 시작할 때 지연을 줄이기 위해 다음 두 가지 방법으로 모델을 관리합니다.
 
 - `RecordingManager::start`는 오디오 스트림을 열기 전에 `asr.ensure_loaded(...)`를 호출해 사용할 모델을 미리 메모리에 올립니다.
 - `TranscribeCppEngine`은 `LoadedModel` 하나를 캐시하고 `Mutex`로 접근을 제어합니다. 요청한 `model_id`나 경로가 달라질 때만 모델을 다시 읽습니다. 사용자가 해당 모델을 삭제하면 즉시 메모리에서 내립니다.
 
-세션의 `transcript_mode`는 실시간 녹음과 파일 처리 모두에서 `RunOptions.transcript_style`로 전달됩니다. Cohere 모델에서는 `clean`이 `TranscriptStyle::Clean`에, `verbatim`이 `TranscriptStyle::Verbatim`에 해당합니다.
+모델을 불러올 때 `transcribe.cpp`에서 모델이 지원하는 기능을 확인하고 지원하는 옵션만 요청합니다.
+
+- **타임스탬프**: 모델이 구간별 시간을 제공할 때만 요청합니다. Qwen3-ASR은 시간을 제공하지 않으므로 처리한 구간 전체가 하나의 세그먼트가 됩니다.
+- **받아쓰기 방식**: 이를 지원하는 Cohere 모델에서는 세션의 `transcript_mode`에 따라 `clean`은 `TranscriptStyle::Clean`으로, `verbatim`은 `TranscriptStyle::Verbatim`으로 전달합니다. 다른 모델은 기본 방식으로 실행합니다.
 
 ## 실시간 미리보기와 확정
 

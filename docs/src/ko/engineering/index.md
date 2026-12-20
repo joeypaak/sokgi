@@ -44,6 +44,10 @@ cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 
 첫 명령은 데스크톱 프런트엔드의 타입을 검사하고 빌드합니다. 두 번째 명령은 네이티브 앱과 Rust 의존성을 검사합니다. 오디오 관련 코드를 수정했다면 위의 녹음 테스트도 반복하세요.
 
+## 모델 성능 측정하기
+
+모델과 버전별로 정확도(한국어 CER, 영어 WER), 속도, 메모리, 실시간 미리보기 지연 시간을 비교하려면 `scripts/bench/`의 벤치마크를 사용하세요. 공개 테스트 데이터를 Sokgi의 실제 받아쓰기 과정으로 처리합니다. 전체 측정에는 여러 시간이 걸리므로 팬이 없는 노트북보다는 팬이 있는 Mac이나 임대한 Mac mini에서 실행하세요. 준비 방법은 `scripts/bench/README.md`에 있습니다.
+
 ## 구현 살펴보기
 
 - [음성 인식 처리 과정](/ko/explanation/architecture/): 녹음, 말소리 감지, 추론과 인코딩

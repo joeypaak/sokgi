@@ -25,13 +25,18 @@ Mic / System Audio (16 kHz mono f32 PCM)
 
 ## Inference engine: `transcribe.cpp` (`ggml` + Apple Metal)
 
-Speech recognition runs in-process through Rust bindings to `transcribe.cpp`, backed by `ggml`. On Apple Silicon Macs, `transcribe_cpp::init_backends_default()` initializes the Metal backend so quantized GGUF models (such as `cohere-transcribe-2.0-nano-Q8_0.gguf`, `cohere-transcribe-2.0-Q8_0.gguf`, and `whisper-large-v3-turbo-Q8_0.gguf`) execute on the GPU.
+Speech recognition runs in-process through Rust bindings to `transcribe.cpp`, backed by `ggml`. On Apple Silicon Macs, `transcribe_cpp::init_backends_default()` initializes the Metal backend so quantized GGUF models (such as `cohere-transcribe-2.0-nano-Q8_0.gguf`, `Qwen3-ASR-1.7B-Q4_K_M.gguf`, and `whisper-large-v3-turbo-Q8_0.gguf`) execute on the GPU.
+
+Each catalog model lists its quants in `crates/sokgi-core/src/catalog.rs`: a Standard file (`Q8_0`) and, for most models, a smaller Compact file. Every download URL is pinned to a Hugging Face commit and checked against its size and SHA-256. Only one quant per model is kept on disk; switching downloads and verifies the new file before deleting the old one, so the model ID and any session that uses it stay the same.
 
 To avoid cold-start delays during live recording:
 - `RecordingManager::start` calls `asr.ensure_loaded(...)` before opening audio capture streams, pre-warming the active model in memory.
 - `TranscribeCppEngine` caches a single `LoadedModel` behind a `Mutex`, reloading only when the requested `model_id` or path changes, and unloading immediately if the user deletes that model.
 
-For both live and file transcription, the engine maps the session’s `transcript_mode` to `RunOptions.transcript_style`. Cohere models use `TranscriptStyle::Clean` for `clean` and `TranscriptStyle::Verbatim` for `verbatim`.
+When a model loads, the engine reads its capabilities from `transcribe.cpp` and requests only what the model supports:
+
+- **Timestamps**: segment timestamps if the model produces them. Qwen3-ASR produces none, so each transcribed window becomes one segment spanning the window.
+- **Transcript style**: for models that support it (the Cohere models), the session’s `transcript_mode` maps `clean` to `TranscriptStyle::Clean` and `verbatim` to `TranscriptStyle::Verbatim`. Other models run with their default style.
 
 ## Live transcription: Silero VAD v6.2 rolling draft-then-commit
 

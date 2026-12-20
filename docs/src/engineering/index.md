@@ -44,6 +44,10 @@ cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 
 The first command type-checks and builds the desktop frontend. The second checks the native app and its Rust dependencies. For audio changes, repeat the recording test above.
 
+## Benchmark models
+
+To compare models and quants on accuracy (Korean CER, English WER), speed, memory, and live-draft latency, use the benchmark in `scripts/bench/`. It runs public test sets through Sokgi's own transcription path. Because a full run takes many hours, run it on a Mac with a fan or a rented Mac mini rather than a fanless laptop. See `scripts/bench/README.md` for setup.
+
 ## Follow the implementation
 
 - [Transcription pipeline](/explanation/architecture/): audio capture, speech detection, inference, and encoding.

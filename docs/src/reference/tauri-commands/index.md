@@ -42,10 +42,10 @@ Sokgi's frontend communicates with the Rust backend over Tauri v2 IPC (`invoke` 
 
 | Command | Parameters | Returns | Description |
 | --- | --- | --- | --- |
-| `list_models` | — | `ModelInfo[]` | Lists the curated model catalog (ASR models + Silero VAD v6.2) and any imported custom `.gguf` models with install status. |
-| `download_model` | `modelId: string` | `ModelInfo` | Streams a `.gguf` model from Hugging Face into `models/`, emitting `model-download-progress` events. |
+| `list_models` | — | `ModelInfo[]` | Lists the curated model catalog (ASR models + Silero VAD v6.2) and any imported custom `.gguf` models with install status. Each catalog entry includes its `quants` and the `installedQuant`, if any. |
+| `download_model` | `modelId: string`, `quant?: string` | `ModelInfo` | Streams one quant of a model (Standard when `quant` is omitted, or e.g. `"Q4_K_M"`) from Hugging Face into `models/`, emitting `model-download-progress` events. After the file is verified, other quants of the same model are deleted. |
 | `cancel_model_download` | `modelId: string` | `void` | Signals an in-flight model download to cancel and clean up its partial file. |
-| `delete_model` | `modelId: string` | `void` | Unloads the model from memory if currently loaded and deletes its `.gguf` file from disk. |
+| `delete_model` | `modelId: string` | `void` | Unloads the model from memory if currently loaded and deletes its `.gguf` files from disk. |
 | `import_local_model` | `path: string` | `ModelInfo` | Copies a user-selected local `.gguf` file into `models/` and registers it as a custom model. |
 
 ### Settings & System

@@ -42,8 +42,8 @@ description: Sokgi의 Tauri v2 IPC 명령, 매개변수, 반환값과 실시간 
 
 | 명령 | 매개변수 | 반환값 | 설명 |
 | --- | --- | --- | --- |
-| `list_models` | — | `ModelInfo[]` | 추천 음성 인식 모델, Silero VAD v6.2, 직접 불러온 `.gguf` 모델과 각각의 설치 상태를 반환합니다. |
-| `download_model` | `modelId: string` | `ModelInfo` | Hugging Face에서 `.gguf`를 `models/`로 내려받으며 `model-download-progress`를 보냅니다. |
+| `list_models` | — | `ModelInfo[]` | 추천 음성 인식 모델, Silero VAD v6.2, 직접 불러온 `.gguf` 모델과 각각의 설치 상태를 반환합니다. 추천 모델에는 받을 수 있는 버전(`quants`)과 설치된 버전(`installedQuant`)이 포함됩니다. |
+| `download_model` | `modelId: string`, `quant?: string` | `ModelInfo` | 모델의 한 버전을 Hugging Face에서 `models/`로 내려받으며 `model-download-progress`를 보냅니다. `quant`를 생략하면 Standard를, `"Q4_K_M"`처럼 지정하면 해당 버전을 받습니다. 파일 확인이 끝나면 같은 모델의 다른 버전 파일을 삭제합니다. |
 | `cancel_model_download` | `modelId: string` | `void` | 진행 중인 다운로드를 취소하고 불완전한 파일을 삭제합니다. |
 | `delete_model` | `modelId: string` | `void` | 사용 중인 모델이라면 메모리에서 내린 뒤 `.gguf` 파일을 삭제합니다. |
 | `import_local_model` | `path: string` | `ModelInfo` | 선택한 `.gguf` 파일을 `models/`에 복사하고 사용자 모델로 등록합니다. |
