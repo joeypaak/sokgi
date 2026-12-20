@@ -61,8 +61,8 @@ export const backend = {
     invoke<void>('set_global_shortcut', { shortcut }),
 
   listModels: () => invoke<ModelInfo[]>('list_models'),
-  downloadModel: (modelId: string) =>
-    invoke<ModelInfo>('download_model', { modelId }),
+  downloadModel: (modelId: string, quant?: string) =>
+    invoke<ModelInfo>('download_model', { modelId, quant: quant ?? null }),
   cancelModelDownload: (modelId: string) =>
     invoke<void>('cancel_model_download', { modelId }),
   deleteModel: (modelId: string) => invoke<void>('delete_model', { modelId }),

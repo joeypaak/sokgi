@@ -977,13 +977,14 @@ export function App() {
     });
   };
 
-  const handleDownloadModel = async (modelId: string) => {
+  const handleDownloadModel = async (modelId: string, quant?: string) => {
     if (!native) return;
+    const switching = models.some((m) => m.id === modelId && m.installed);
     try {
-      await backend.downloadModel(modelId);
+      await backend.downloadModel(modelId, quant);
       const updated = await backend.listModels();
       setModels(updated);
-      toast.success('Model downloaded');
+      toast.success(switching ? 'Model quality switched' : 'Model downloaded');
     } catch (err) {
       showError(err);
     }
@@ -1462,7 +1463,7 @@ export function App() {
         onOpenDataFolder={() => {
           if (native) void backend.openDataFolder().catch(showError);
         }}
-        onDownloadModel={(id) => void handleDownloadModel(id)}
+        onDownloadModel={(id, quant) => void handleDownloadModel(id, quant)}
         onCancelDownload={(id) => {
           if (native) void backend.cancelModelDownload(id);
         }}

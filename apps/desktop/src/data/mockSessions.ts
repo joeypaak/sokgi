@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 export const MOCK_MODELS: ModelInfo[] = [
   {
     id: 'cohere-transcribe-2-nano',
-    name: 'Cohere Transcribe 2 Nano (Q8_0)',
+    name: 'Cohere Transcribe 2 Nano',
     description:
       'Fast 450M model with Korean & English support, word timestamps, and Clean/Verbatim mode.',
     filename: 'cohere-transcribe-2.0-nano-Q8_0.gguf',
@@ -29,10 +29,15 @@ export const MOCK_MODELS: ModelInfo[] = [
     isVad: false,
     isCustom: false,
     recommended: true,
+    quants: [
+      { quant: 'Q8_0', tier: 'standard', filename: 'cohere-transcribe-2.0-nano-Q8_0.gguf', downloadUrl: '', sizeBytes: 527797280, sha256: '', installed: true },
+      { quant: 'Q4_K_M', tier: 'compact', filename: 'cohere-transcribe-2.0-nano-Q4_K_M.gguf', downloadUrl: '', sizeBytes: 334728224, sha256: '', installed: false },
+    ],
+    installedQuant: 'Q8_0',
   },
   {
     id: 'cohere-transcribe-2',
-    name: 'Cohere Transcribe 2 (Q8_0)',
+    name: 'Cohere Transcribe 2',
     description:
       'High-accuracy 2B model for Korean, English, and 14 languages with Clean/Verbatim mode.',
     filename: 'cohere-transcribe-2.0-Q8_0.gguf',
@@ -45,10 +50,15 @@ export const MOCK_MODELS: ModelInfo[] = [
     isVad: false,
     isCustom: false,
     recommended: false,
+    quants: [
+      { quant: 'Q8_0', tier: 'standard', filename: 'cohere-transcribe-2.0-Q8_0.gguf', downloadUrl: '', sizeBytes: 2352361856, sha256: '', installed: false },
+      { quant: 'Q4_K_M', tier: 'compact', filename: 'cohere-transcribe-2.0-Q4_K_M.gguf', downloadUrl: '', sizeBytes: 1404711296, sha256: '', installed: false },
+    ],
+    installedQuant: null,
   },
   {
     id: 'whisper-large-v3-turbo',
-    name: 'Whisper Large v3 Turbo (Q8_0)',
+    name: 'Whisper Large v3 Turbo',
     description: 'Multilingual 99-language Whisper model with fast Metal inference.',
     filename: 'whisper-large-v3-turbo-Q8_0.gguf',
     downloadUrl: '',
@@ -60,10 +70,14 @@ export const MOCK_MODELS: ModelInfo[] = [
     isVad: false,
     isCustom: false,
     recommended: false,
+    quants: [
+      { quant: 'Q8_0', tier: 'standard', filename: 'whisper-large-v3-turbo-Q8_0.gguf', downloadUrl: '', sizeBytes: 886381728, sha256: '', installed: false },
+    ],
+    installedQuant: null,
   },
   {
     id: 'silero-vad-v6.2',
-    name: 'Silero VAD v6.2 (F32)',
+    name: 'Silero VAD v6.2',
     description: 'Lightweight voice activity detector for pause-aware live transcription.',
     filename: 'silero-vad-v6.2-F32.gguf',
     downloadUrl: '',
@@ -75,6 +89,10 @@ export const MOCK_MODELS: ModelInfo[] = [
     isVad: true,
     isCustom: false,
     recommended: false,
+    quants: [
+      { quant: 'F32', tier: 'standard', filename: 'silero-vad-v6.2-F32.gguf', downloadUrl: '', sizeBytes: 1241056, sha256: '', installed: true },
+    ],
+    installedQuant: 'F32',
   },
 ];
 

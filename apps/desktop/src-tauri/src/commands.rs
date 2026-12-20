@@ -269,10 +269,11 @@ pub async fn download_model(
     app: AppHandle,
     state: State<'_, AppState>,
     model_id: String,
+    quant: Option<String>,
 ) -> AppResult<ModelInfo> {
     let models = Arc::clone(&state.models);
     models
-        .download_model(&model_id, |event| {
+        .download_model(&model_id, quant.as_deref(), |event| {
             let _ = app.emit("model-download-progress", event);
         })
         .await

@@ -59,6 +59,23 @@ export interface AppSettings {
   autoCheckUpdates: boolean;
 }
 
+/** One downloadable precision level of a model (see GLOSSARY.md: Quant). */
+export interface QuantInfo {
+  /** GGUF quantization type, e.g. "Q8_0". */
+  quant: string;
+  tier: 'standard' | 'compact';
+  filename: string;
+  downloadUrl: string;
+  sizeBytes: number;
+  sha256: string;
+  installed: boolean;
+}
+
+export const QUANT_TIER_LABELS: Record<QuantInfo['tier'], string> = {
+  standard: 'Standard',
+  compact: 'Compact',
+};
+
 export interface ModelInfo {
   id: string;
   name: string;
@@ -73,6 +90,9 @@ export interface ModelInfo {
   isVad: boolean;
   isCustom: boolean;
   recommended: boolean;
+  /** Downloadable Quants, Standard first. Empty for imported models. */
+  quants: QuantInfo[];
+  installedQuant: string | null;
 }
 
 export interface DownloadProgress {

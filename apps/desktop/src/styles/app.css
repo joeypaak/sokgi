@@ -1407,6 +1407,15 @@ textarea:focus-visible {
   align-items: center;
 }
 
+.model-quant-picker {
+  margin-top: 6px;
+}
+
+.model-quant-picker .segmented-option:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .model-badge {
   margin-left: 8px;
   padding: 1px 6px;

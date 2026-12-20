@@ -39,14 +39,33 @@ impl ModelManager {
         let mut known_files = std::collections::HashSet::new();
 
         for item in &mut catalog {
-            known_files.insert(item.filename.clone());
-            let path = self.models_dir.join(&item.filename);
-            if let Ok(meta) = std::fs::metadata(&path) {
-                if meta.is_file() && item.valid_size(meta.len()) {
-                    item.installed = true;
-                    item.installed_size_bytes = Some(meta.len());
-                    item.local_path = Some(path.to_string_lossy().into_owned());
+            // One Quant per Model is expected; if a switch was interrupted
+            // after the new file landed, the newest file wins.
+            let mut newest: Option<(std::time::SystemTime, usize, u64)> = None;
+            for (index, quant) in item.quants.iter_mut().enumerate() {
+                known_files.insert(quant.filename.clone());
+                let Ok(meta) = std::fs::metadata(self.models_dir.join(&quant.filename)) else {
+                    continue;
+                };
+                if !meta.is_file() || meta.len() != quant.size_bytes {
+                    continue;
                 }
+                quant.installed = true;
+                let modified = meta.modified().unwrap_or(std::time::UNIX_EPOCH);
+                if newest.is_none_or(|(time, _, _)| modified > time) {
+                    newest = Some((modified, index, meta.len()));
+                }
+            }
+            if let Some((_, index, size)) = newest {
+                let quant = item.quants[index].quant.clone();
+                if let Some(chosen) = item.with_quant(Some(&quant)) {
+                    *item = chosen;
+                }
+                let path = self.models_dir.join(&item.filename);
+                item.installed = true;
+                item.installed_quant = Some(quant);
+                item.installed_size_bytes = Some(size);
+                item.local_path = Some(path.to_string_lossy().into_owned());
             }
         }
 
@@ -81,6 +100,8 @@ impl ModelManager {
                     is_vad: false,
                     is_custom: true,
                     recommended: false,
+                    quants: Vec::new(),
+                    installed_quant: None,
                 });
             }
         }
@@ -122,9 +143,13 @@ impl ModelManager {
             .into_iter()
             .find(|m| m.id == model_id)
             .ok_or_else(|| Error::NotFound(format!("Model {model_id}")))?;
-        let path = self.models_dir.join(&found.filename);
-        if path.exists() {
-            std::fs::remove_file(path)?;
+        let mut files = vec![found.filename.clone()];
+        files.extend(found.quants.iter().map(|q| q.filename.clone()));
+        for file in files {
+            let path = self.models_dir.join(file);
+            if path.exists() {
+                std::fs::remove_file(path)?;
+            }
         }
         Ok(())
     }
@@ -149,17 +174,23 @@ impl ModelManager {
             .ok_or_else(|| Error::Model("Imported model could not be indexed".to_string()))
     }
 
+    /// Download one Quant of a Model (Standard when `quant` is `None`).
+    /// Once it is verified, any other Quant of that Model is deleted, so a
+    /// failed or cancelled switch leaves the previous Quant in place.
     pub async fn download_model(
         &self,
         model_id: &str,
+        quant: Option<&str>,
         mut report: impl FnMut(DownloadProgressEvent),
     ) -> CoreResult<ModelInfo> {
         let catalog = curated_catalog();
-        let spec = catalog
+        let model = catalog
             .iter()
             .find(|m| m.id == model_id)
-            .cloned()
             .ok_or_else(|| Error::NotFound(format!("Model {model_id}")))?;
+        let spec = model.with_quant(quant).ok_or_else(|| {
+            Error::NotFound(format!("Quant {} of {model_id}", quant.unwrap_or("?")))
+        })?;
 
         // Automatically ensure Silero VAD is downloaded when downloading any ASR model
         if !spec.is_vad && self.vad_model_path().is_none() {
@@ -169,6 +200,12 @@ impl ModelManager {
         }
 
         self.download_single(&spec, &mut report).await?;
+        for other in spec.quants.iter().filter(|q| q.filename != spec.filename) {
+            let path = self.models_dir.join(&other.filename);
+            if path.exists() {
+                std::fs::remove_file(path)?;
+            }
+        }
         let models = self.list_models()?;
         models
             .into_iter()
@@ -244,4 +281,55 @@ pub(crate) fn ensure_defaults(
             }))?;
     }
     Ok((nano, dir.join(silero.filename)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog::NANO_ID;
+
+    fn fake_install(dir: &Path, model: &ModelInfo, quant: &str) {
+        let q = model.quants.iter().find(|q| q.quant == quant).unwrap();
+        let file = std::fs::File::create(dir.join(&q.filename)).unwrap();
+        file.set_len(q.size_bytes).unwrap();
+    }
+
+    fn temp_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("sokgi-models-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn lists_the_installed_quant() {
+        let dir = temp_dir("list");
+        let manager = ModelManager::new(dir.clone()).unwrap();
+        let nano = curated_catalog().into_iter().find(|m| m.id == NANO_ID).unwrap();
+        fake_install(&dir, &nano, "Q4_K_M");
+
+        let listed = manager.list_models().unwrap();
+        let nano = listed.iter().find(|m| m.id == NANO_ID).unwrap();
+        assert!(nano.installed);
+        assert_eq!(nano.installed_quant.as_deref(), Some("Q4_K_M"));
+        assert_eq!(nano.filename, "cohere-transcribe-2.0-nano-Q4_K_M.gguf");
+        assert!(listed.iter().all(|m| !m.is_custom), "a Quant file must not look imported");
+        assert!(manager.resolve_model_path(NANO_ID).unwrap().ends_with(&nano.filename));
+
+        manager.delete_model(NANO_ID).unwrap();
+        assert!(!manager.list_models().unwrap().iter().any(|m| m.id == NANO_ID && m.installed));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn standard_files_from_earlier_versions_still_count_as_installed() {
+        let dir = temp_dir("legacy");
+        let nano = curated_catalog().into_iter().find(|m| m.id == NANO_ID).unwrap();
+        fake_install(&dir, &nano, "Q8_0");
+        assert!(nano.installed_in(&dir), "mobile defaults check");
+        let listed = ModelManager::new(dir.clone()).unwrap().list_models().unwrap();
+        let nano = listed.iter().find(|m| m.id == NANO_ID).unwrap();
+        assert_eq!(nano.installed_quant.as_deref(), Some("Q8_0"));
+        let _ = std::fs::remove_dir_all(dir);
+    }
 }
