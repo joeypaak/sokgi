@@ -12,6 +12,8 @@ export type LocalModel =
   | 'cohere-transcribe-2-nano'
   | 'cohere-transcribe-2'
   | 'whisper-large-v3-turbo'
+  | 'qwen3-asr-0.6b'
+  | 'qwen3-asr-1.7b'
   | (string & {});
 
 export type FontSize = 'compact' | 'default' | 'large';
@@ -97,6 +99,8 @@ export const MODEL_LABELS: Record<string, string> = {
   'cohere-transcribe-2-nano': 'Cohere Transcribe 2 Nano',
   'cohere-transcribe-2': 'Cohere Transcribe 2',
   'whisper-large-v3-turbo': 'Whisper Large v3 Turbo',
+  'qwen3-asr-0.6b': 'Qwen3-ASR 0.6B',
+  'qwen3-asr-1.7b': 'Qwen3-ASR 1.7B',
 };
 
 export const AUDIO_SOURCE_LABELS: Record<AudioSource, string> = {

@@ -1,0 +1,114 @@
+{
+  "vad": {
+    "file": "silero-vad-v6.2-F32.gguf",
+    "url": "https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/a9b2d61c20ae4ddf3644edb34969e8185a485448/silero-vad-v6.2-F32.gguf",
+    "size": 1241056,
+    "sha256": "0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6"
+  },
+  "models": [
+    {
+      "model_id": "cohere-transcribe-2-nano",
+      "quant": "Q8_0",
+      "file": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+      "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q8_0.gguf",
+      "size": 527797280,
+      "sha256": "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89"
+    },
+    {
+      "model_id": "cohere-transcribe-2-nano",
+      "quant": "Q6_K",
+      "file": "cohere-transcribe-2.0-nano-Q6_K.gguf",
+      "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q6_K.gguf",
+      "size": 420820000,
+      "sha256": "367ab6e7dabc0e9c439281fa65565fc47a81080bb8c7cbaafd754d6e8fd2ffaf"
+    },
+    {
+      "model_id": "cohere-transcribe-2-nano",
+      "quant": "Q4_K_M",
+      "file": "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+      "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q4_K_M.gguf",
+      "size": 334728224,
+      "sha256": "96685bb54510d43e6cd7c729d02931a232466721cc4de3cec5d5d4f3438bcf81"
+    },
+    {
+      "model_id": "cohere-transcribe-2",
+      "quant": "Q8_0",
+      "file": "cohere-transcribe-2.0-Q8_0.gguf",
+      "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/cohere-transcribe-2.0-Q8_0.gguf",
+      "size": 2352361856,
+      "sha256": "5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca"
+    },
+    {
+      "model_id": "cohere-transcribe-2",
+      "quant": "Q6_K",
+      "file": "cohere-transcribe-2.0-Q6_K.gguf",
+      "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/cohere-transcribe-2.0-Q6_K.gguf",
+      "size": 1838045568,
+      "sha256": "917dce43b6fa76512bb33d1beb80b67e626e578b0fb7791639bf3de2ffb08f09"
+    },
+    {
+      "model_id": "cohere-transcribe-2",
+      "quant": "Q4_K_M",
+      "file": "cohere-transcribe-2.0-Q4_K_M.gguf",
+      "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/cohere-transcribe-2.0-Q4_K_M.gguf",
+      "size": 1404711296,
+      "sha256": "27ce7f9d9a69bf00353e8d69a17a4a79f070fad993a3e836ab76514589da8890"
+    },
+    {
+      "model_id": "qwen3-asr-0.6b",
+      "quant": "Q8_0",
+      "file": "Qwen3-ASR-0.6B-Q8_0.gguf",
+      "url": "https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf/resolve/7e7c69a577fa2725dfedbe34b5e999336e30a19b/Qwen3-ASR-0.6B-Q8_0.gguf",
+      "size": 850423456,
+      "sha256": "f081b2d5e23bd669d92cc331d722a8a0681943b8e6f34b48996fd5c319b5acd8"
+    },
+    {
+      "model_id": "qwen3-asr-0.6b",
+      "quant": "Q6_K",
+      "file": "Qwen3-ASR-0.6B-Q6_K.gguf",
+      "url": "https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf/resolve/7e7c69a577fa2725dfedbe34b5e999336e30a19b/Qwen3-ASR-0.6B-Q6_K.gguf",
+      "size": 690417824,
+      "sha256": "3b051f108f03c0c91bbe1a3b2c1ee15e3ed51e4caec2a48751b01f2a21441cc3"
+    },
+    {
+      "model_id": "qwen3-asr-0.6b",
+      "quant": "Q4_K_M",
+      "file": "Qwen3-ASR-0.6B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf/resolve/7e7c69a577fa2725dfedbe34b5e999336e30a19b/Qwen3-ASR-0.6B-Q4_K_M.gguf",
+      "size": 589560480,
+      "sha256": "5b58f32a58ffa2c8783e0b0963485623e286e6272d953dfc9e28bc3447dee0c0"
+    },
+    {
+      "model_id": "qwen3-asr-1.7b",
+      "quant": "Q8_0",
+      "file": "Qwen3-ASR-1.7B-Q8_0.gguf",
+      "url": "https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf/resolve/0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f/Qwen3-ASR-1.7B-Q8_0.gguf",
+      "size": 2185030624,
+      "sha256": "9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7"
+    },
+    {
+      "model_id": "qwen3-asr-1.7b",
+      "quant": "Q6_K",
+      "file": "Qwen3-ASR-1.7B-Q6_K.gguf",
+      "url": "https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf/resolve/0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f/Qwen3-ASR-1.7B-Q6_K.gguf",
+      "size": 1692554208,
+      "sha256": "c75a961b7134a6c952d89797865cb0d0376876185aee04ef6d12c31c2952e4e1"
+    },
+    {
+      "model_id": "qwen3-asr-1.7b",
+      "quant": "Q4_K_M",
+      "file": "Qwen3-ASR-1.7B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf/resolve/0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f/Qwen3-ASR-1.7B-Q4_K_M.gguf",
+      "size": 1319830496,
+      "sha256": "b7afe3674f653fa84f712ed2440353c6e7cf7f93697fef76b05a26538b24844e"
+    },
+    {
+      "model_id": "whisper-large-v3-turbo",
+      "quant": "Q8_0",
+      "file": "whisper-large-v3-turbo-Q8_0.gguf",
+      "url": "https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf/resolve/18ada752005f5fddef499256f9a458d0b37a203a/whisper-large-v3-turbo-Q8_0.gguf",
+      "size": 886381728,
+      "sha256": "257aa7ec9121c22c167d5e2c49e3e76b4ba0e6e27ebc13074eba0a80f8190220"
+    }
+  ]
+}

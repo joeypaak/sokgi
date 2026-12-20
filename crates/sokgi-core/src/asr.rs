@@ -3,7 +3,7 @@ use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
-use transcribe_cpp::{Model, RunOptions, TimestampKind, TranscriptStyle};
+use transcribe_cpp::{Feature, Model, RunOptions, TimestampKind, TranscriptStyle};
 
 #[derive(Debug, Clone)]
 pub struct TranscribedChunk {
@@ -45,6 +45,19 @@ struct LoadedModel {
     id: String,
     path: PathBuf,
     model: Model,
+    timestamps: TimestampKind,
+    supports_style: bool,
+}
+
+/// Ask for segment times only from models that produce them; requesting
+/// more than a model advertises fails the run.
+fn timestamps_for(max: TimestampKind) -> TimestampKind {
+    match max {
+        TimestampKind::Segment | TimestampKind::Word | TimestampKind::Token => {
+            TimestampKind::Segment
+        }
+        TimestampKind::None | TimestampKind::Auto => TimestampKind::None,
+    }
 }
 
 pub struct TranscribeCppEngine {
@@ -104,10 +117,18 @@ impl AsrEngine for TranscribeCppEngine {
         let model = Model::load(model_path)
             .map_err(|e| Error::Asr(format!("Failed to load model {model_id}: {e}")))?;
 
+        let timestamps = model
+            .capabilities()
+            .map(|caps| timestamps_for(caps.max_timestamp_kind))
+            .map_err(|e| Error::Asr(format!("Failed to read capabilities of {model_id}: {e}")))?;
+        let supports_style = model.supports(Feature::TranscriptStyle);
+
         *guard = Some(LoadedModel {
             id: model_id.to_string(),
             path: model_path.to_path_buf(),
             model,
+            timestamps,
+            supports_style,
         });
         Ok(())
     }
@@ -141,14 +162,14 @@ impl AsrEngine for TranscribeCppEngine {
             return Err(Error::Cancelled);
         }
 
-        let model = {
+        let (model, timestamps, supports_style) = {
             let guard = self
                 .loaded
                 .lock()
                 .map_err(|_| Error::Asr("ASR engine lock poisoned".to_string()))?;
             guard
                 .as_ref()
-                .map(|loaded| loaded.model.clone())
+                .map(|loaded| (loaded.model.clone(), loaded.timestamps, loaded.supports_style))
                 .ok_or_else(|| Error::Asr("Model not loaded".to_string()))?
         };
 
@@ -162,8 +183,10 @@ impl AsrEngine for TranscribeCppEngine {
 
         let options = RunOptions {
             language: Self::map_language(req.language.as_deref()),
-            timestamps: TimestampKind::Segment,
-            transcript_style: if req.clean_mode {
+            timestamps,
+            transcript_style: if !supports_style {
+                TranscriptStyle::Default
+            } else if req.clean_mode {
                 TranscriptStyle::Clean
             } else {
                 TranscriptStyle::Verbatim
@@ -210,5 +233,17 @@ impl AsrEngine for TranscribeCppEngine {
                 text: trimmed,
             }])
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn requests_segments_only_when_supported() {
+        assert_eq!(timestamps_for(TimestampKind::None), TimestampKind::None);
+        assert_eq!(timestamps_for(TimestampKind::Segment), TimestampKind::Segment);
+        assert_eq!(timestamps_for(TimestampKind::Word), TimestampKind::Segment);
     }
 }
