@@ -76,6 +76,20 @@ export const QUANT_TIER_LABELS: Record<QuantInfo['tier'], string> = {
   compact: 'Compact',
 };
 
+/** Where a catalog model's weights come from. */
+export interface ModelSource {
+  /** Original release, e.g. "Qwen/Qwen3-ASR-1.7B". */
+  originalModel: string;
+  originalUrl: string;
+  /** GGUF conversion Sokgi downloads, e.g. "handy-computer/Qwen3-ASR-1.7B-gguf". */
+  ggufRepo: string;
+  ggufUrl: string;
+  /** Commit of the GGUF repository every download is pinned to. */
+  revision: string;
+  /** SPDX license identifier. */
+  license: string;
+}
+
 export interface ModelInfo {
   id: string;
   name: string;
@@ -93,6 +107,8 @@ export interface ModelInfo {
   /** Downloadable Quants, Standard first. Empty for imported models. */
   quants: QuantInfo[];
   installedQuant: string | null;
+  /** Null for imported models. */
+  source: ModelSource | null;
 }
 
 export interface DownloadProgress {

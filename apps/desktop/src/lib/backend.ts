@@ -66,6 +66,8 @@ export const backend = {
   cancelModelDownload: (modelId: string) =>
     invoke<void>('cancel_model_download', { modelId }),
   deleteModel: (modelId: string) => invoke<void>('delete_model', { modelId }),
+  openModelPage: (modelId: string, page: 'original' | 'gguf') =>
+    invoke<void>('open_model_page', { modelId, page }),
   importLocalModel: (path: string) =>
     invoke<ModelInfo>('import_local_model', { path }),
 

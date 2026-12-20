@@ -89,6 +89,7 @@ pub fn run() {
             commands::get_settings,
             commands::update_settings,
             commands::open_data_folder,
+            commands::open_model_page,
             commands::set_global_shortcut,
             commands::list_models,
             commands::download_model,

@@ -39,6 +39,21 @@ Only one quality of each model is installed at a time.
 3. To change the quality of an installed model, choose the other option and click **Switch to Compact** (or **Switch to Standard**). Sokgi removes the old file only after the new one has downloaded and been verified, so a cancelled switch keeps your current model working. Your sessions and default model are unaffected.
 4. To reclaim disk space, click **Delete** next to an installed model.
 
+## Where the models come from
+
+Each model was released by its original developer. Sokgi downloads a GGUF conversion of it made by [handy-computer](https://huggingface.co/handy-computer), the developers of `transcribe.cpp`, the engine Sokgi uses to run models. Every download is pinned to the commit shown, so the file can't change after release, and Sokgi checks each file's size and SHA-256 before using it.
+
+| Model | Original model | GGUF files (pinned commit) | Standard | Compact | License |
+| --- | --- | --- | --- | --- | --- |
+| Cohere Transcribe 2 Nano | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | [handy-computer/cohere-transcribe-2.0-nano-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf) (`e964315`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
+| Cohere Transcribe 2 | [CohereLabs/cohere-transcribe-2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | [handy-computer/cohere-transcribe-2.0-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf) (`c5ee570`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
+| Qwen3-ASR 0.6B | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [handy-computer/Qwen3-ASR-0.6B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf) (`7e7c69a`) | `Q8_0` | `Q6_K` | Apache-2.0 |
+| Qwen3-ASR 1.7B | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | [handy-computer/Qwen3-ASR-1.7B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) (`0e0a596`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
+| Whisper Large v3 Turbo | [openai/whisper-large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) | [handy-computer/whisper-large-v3-turbo-gguf](https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf) (`18ada75`) | `Q8_0` | — | MIT |
+| Silero VAD v6.2 | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | [handy-computer/silero-vad-v6.2-gguf](https://huggingface.co/handy-computer/silero-vad-v6.2-gguf) (`a9b2d61`) | `F32` | — | MIT |
+
+Files are named after the GGUF repository and quant, for example `Qwen3-ASR-1.7B-Q4_K_M.gguf`. `Q8_0` keeps about 8 bits per weight, while `Q6_K` and `Q4_K_M` keep about 6 and 4. In **Settings** → **Models**, **Model card** opens the original model's page and **GGUF files** opens the repository Sokgi downloads from.
+
 ## Import a custom local `.gguf` file
 
 If you have a compatible `.gguf` model on disk:

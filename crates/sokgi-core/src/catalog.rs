@@ -36,6 +36,42 @@ pub struct ModelInfo {
     pub quants: Vec<QuantInfo>,
     /// The `quant` of the installed Quant, if any.
     pub installed_quant: Option<String>,
+    /// Where the weights come from; `None` for imported models.
+    pub source: Option<ModelSource>,
+}
+
+/// Provenance of a catalog model: the original release and the GGUF
+/// conversion Sokgi downloads.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModelSource {
+    /// Original model, e.g. "Qwen/Qwen3-ASR-1.7B".
+    pub original_model: String,
+    pub original_url: String,
+    /// GGUF conversion repository, e.g. "handy-computer/Qwen3-ASR-1.7B-gguf".
+    pub gguf_repo: String,
+    pub gguf_url: String,
+    /// Commit of `gguf_repo` every download is pinned to.
+    pub revision: String,
+    /// SPDX license identifier, e.g. "Apache-2.0".
+    pub license: String,
+}
+
+/// Which page `ModelSource` should open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SourcePage {
+    Original,
+    Gguf,
+}
+
+impl ModelSource {
+    pub fn url(&self, page: SourcePage) -> &str {
+        match page {
+            SourcePage::Original => &self.original_url,
+            SourcePage::Gguf => &self.gguf_url,
+        }
+    }
 }
 
 pub const NANO_ID: &str = "cohere-transcribe-2-nano";
@@ -55,6 +91,9 @@ struct Spec {
     /// Hugging Face repository under handy-computer, and the pinned commit.
     repo: &'static str,
     commit: &'static str,
+    /// Original release: (name, URL), and its SPDX license.
+    original: (&'static str, &'static str),
+    license: &'static str,
     /// Filename stem; the file is `{stem}-{quant}.gguf`.
     stem: &'static str,
     supports_clean_mode: bool,
@@ -71,6 +110,8 @@ const SPECS: &[Spec] = &[
         name: "Cohere Transcribe 2 Nano",
         description: "Fast 450M model with Korean & English support, word timestamps, and Clean/Verbatim mode.",
         repo: "cohere-transcribe-2.0-nano-gguf",
+        original: ("CohereLabs/cohere-transcribe-2.0-nano", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"),
+        license: "Apache-2.0",
         commit: "e964315c3683c5c767418452ccce0819f455ac11",
         stem: "cohere-transcribe-2.0-nano",
         supports_clean_mode: true,
@@ -86,6 +127,8 @@ const SPECS: &[Spec] = &[
         name: "Cohere Transcribe 2",
         description: "High-accuracy 2B model for Korean, English, and 14 languages with Clean/Verbatim mode.",
         repo: "cohere-transcribe-2.0-gguf",
+        original: ("CohereLabs/cohere-transcribe-2.0", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0"),
+        license: "Apache-2.0",
         commit: "c5ee570b152bafdede71a08da15a10526d889209",
         stem: "cohere-transcribe-2.0",
         supports_clean_mode: true,
@@ -101,6 +144,8 @@ const SPECS: &[Spec] = &[
         name: "Qwen3-ASR 0.6B",
         description: "Compact multilingual model for 30 languages including Korean and English. Timestamps per passage, no Clean mode.",
         repo: "Qwen3-ASR-0.6B-gguf",
+        original: ("Qwen/Qwen3-ASR-0.6B", "https://huggingface.co/Qwen/Qwen3-ASR-0.6B"),
+        license: "Apache-2.0",
         commit: "7e7c69a577fa2725dfedbe34b5e999336e30a19b",
         stem: "Qwen3-ASR-0.6B",
         supports_clean_mode: false,
@@ -116,6 +161,8 @@ const SPECS: &[Spec] = &[
         name: "Qwen3-ASR 1.7B",
         description: "Accurate multilingual model for 30 languages including Korean and English. Timestamps per passage, no Clean mode.",
         repo: "Qwen3-ASR-1.7B-gguf",
+        original: ("Qwen/Qwen3-ASR-1.7B", "https://huggingface.co/Qwen/Qwen3-ASR-1.7B"),
+        license: "Apache-2.0",
         commit: "0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f",
         stem: "Qwen3-ASR-1.7B",
         supports_clean_mode: false,
@@ -131,6 +178,8 @@ const SPECS: &[Spec] = &[
         name: "Whisper Large v3 Turbo",
         description: "Multilingual 99-language Whisper model with fast Metal inference.",
         repo: "whisper-large-v3-turbo-gguf",
+        original: ("openai/whisper-large-v3-turbo", "https://huggingface.co/openai/whisper-large-v3-turbo"),
+        license: "MIT",
         commit: "18ada752005f5fddef499256f9a458d0b37a203a",
         stem: "whisper-large-v3-turbo",
         supports_clean_mode: false,
@@ -145,6 +194,8 @@ const SPECS: &[Spec] = &[
         name: "Silero VAD v6.2",
         description: "Lightweight voice activity detector for pause-aware live transcription.",
         repo: "silero-vad-v6.2-gguf",
+        original: ("snakers4/silero-vad", "https://github.com/snakers4/silero-vad"),
+        license: "MIT",
         commit: "a9b2d61c20ae4ddf3644edb34969e8185a485448",
         stem: "silero-vad-v6.2",
         supports_clean_mode: false,
@@ -196,6 +247,14 @@ pub fn curated_catalog() -> Vec<ModelInfo> {
                 recommended: spec.recommended,
                 quants,
                 installed_quant: None,
+                source: Some(ModelSource {
+                    original_model: spec.original.0.to_string(),
+                    original_url: spec.original.1.to_string(),
+                    gguf_repo: format!("handy-computer/{}", spec.repo),
+                    gguf_url: format!("https://huggingface.co/handy-computer/{}", spec.repo),
+                    revision: spec.commit.to_string(),
+                    license: spec.license.to_string(),
+                }),
             }
         })
         .collect()
@@ -242,10 +301,29 @@ mod tests {
             assert_eq!(model.quants[0].tier, STANDARD, "{}", model.id);
             assert_eq!(model.filename, model.quants[0].filename);
             for q in &model.quants {
-                assert!(!q.download_url.contains("/resolve/main/"), "{}", q.download_url);
+                assert!(
+                    !q.download_url.contains("/resolve/main/"),
+                    "{}",
+                    q.download_url
+                );
                 assert!(q.download_url.ends_with(&q.filename));
                 assert_eq!(q.sha256.len(), 64);
             }
+        }
+    }
+
+    #[test]
+    fn every_catalog_model_names_its_source() {
+        for model in curated_catalog() {
+            let source = model.source.expect("catalog models have a source");
+            assert!(source.original_url.starts_with("https://"));
+            assert!(source
+                .gguf_url
+                .starts_with("https://huggingface.co/handy-computer/"));
+            assert!(model
+                .quants
+                .iter()
+                .all(|q| q.download_url.contains(&source.revision)));
         }
     }
 
@@ -265,7 +343,10 @@ mod tests {
 
     #[test]
     fn with_quant_switches_file_and_checksum() {
-        let nano = curated_catalog().into_iter().find(|m| m.id == NANO_ID).unwrap();
+        let nano = curated_catalog()
+            .into_iter()
+            .find(|m| m.id == NANO_ID)
+            .unwrap();
         let compact = nano.with_quant(Some("Q4_K_M")).unwrap();
         assert_eq!(compact.filename, "cohere-transcribe-2.0-nano-Q4_K_M.gguf");
         assert_eq!(compact.checksum().unwrap().0, 334728224);

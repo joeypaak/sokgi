@@ -169,7 +169,13 @@ impl AsrEngine for TranscribeCppEngine {
                 .map_err(|_| Error::Asr("ASR engine lock poisoned".to_string()))?;
             guard
                 .as_ref()
-                .map(|loaded| (loaded.model.clone(), loaded.timestamps, loaded.supports_style))
+                .map(|loaded| {
+                    (
+                        loaded.model.clone(),
+                        loaded.timestamps,
+                        loaded.supports_style,
+                    )
+                })
                 .ok_or_else(|| Error::Asr("Model not loaded".to_string()))?
         };
 
@@ -243,7 +249,10 @@ mod tests {
     #[test]
     fn requests_segments_only_when_supported() {
         assert_eq!(timestamps_for(TimestampKind::None), TimestampKind::None);
-        assert_eq!(timestamps_for(TimestampKind::Segment), TimestampKind::Segment);
+        assert_eq!(
+            timestamps_for(TimestampKind::Segment),
+            TimestampKind::Segment
+        );
         assert_eq!(timestamps_for(TimestampKind::Word), TimestampKind::Segment);
     }
 }

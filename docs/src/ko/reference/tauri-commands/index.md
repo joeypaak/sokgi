@@ -46,6 +46,7 @@ description: Sokgi의 Tauri v2 IPC 명령, 매개변수, 반환값과 실시간 
 | `download_model` | `modelId: string`, `quant?: string` | `ModelInfo` | 모델의 한 버전을 Hugging Face에서 `models/`로 내려받으며 `model-download-progress`를 보냅니다. `quant`를 생략하면 Standard를, `"Q4_K_M"`처럼 지정하면 해당 버전을 받습니다. 파일 확인이 끝나면 같은 모델의 다른 버전 파일을 삭제합니다. |
 | `cancel_model_download` | `modelId: string` | `void` | 진행 중인 다운로드를 취소하고 불완전한 파일을 삭제합니다. |
 | `delete_model` | `modelId: string` | `void` | 사용 중인 모델이라면 메모리에서 내린 뒤 `.gguf` 파일을 삭제합니다. |
+| `open_model_page` | `modelId: string`, `page: "original" \| "gguf"` | `void` | 추천 모델의 원본 모델 페이지나 GGUF 저장소를 기본 브라우저로 엽니다. 카탈로그에 있는 주소만 열 수 있습니다. |
 | `import_local_model` | `path: string` | `ModelInfo` | 선택한 `.gguf` 파일을 `models/`에 복사하고 사용자 모델로 등록합니다. |
 
 ### 설정과 시스템

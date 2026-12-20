@@ -3,8 +3,10 @@ use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
 use sokgi_core::{
-    catalog::ModelInfo, models::ModelManager, transcription::FileTranscriber, AsrEngine,
-    CancelToken, TranscribeRequest, TranscribedChunk,
+    catalog::{ModelInfo, SourcePage},
+    models::ModelManager,
+    transcription::FileTranscriber,
+    AsrEngine, CancelToken, TranscribeRequest, TranscribedChunk,
 };
 use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
@@ -224,6 +226,28 @@ pub fn open_data_folder(app: AppHandle, state: State<'_, AppState>) -> AppResult
     let path_str = state.data_dir.to_string_lossy().into_owned();
     app.opener()
         .open_path(path_str, None::<&str>)
+        .map_err(|e| AppError::Io(std::io::Error::other(e.to_string())))
+}
+
+/// Open a catalog model's original or GGUF page. Only catalog URLs can be
+/// opened, never one supplied by the webview.
+#[tauri::command]
+pub fn open_model_page(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    model_id: String,
+    page: SourcePage,
+) -> AppResult<()> {
+    let url = state
+        .models
+        .list_models()?
+        .into_iter()
+        .find(|m| m.id == model_id)
+        .and_then(|m| m.source)
+        .map(|source| source.url(page).to_string())
+        .ok_or_else(|| sokgi_core::Error::NotFound(format!("No page for model {model_id}")))?;
+    app.opener()
+        .open_url(url, None::<&str>)
         .map_err(|e| AppError::Io(std::io::Error::other(e.to_string())))
 }
 

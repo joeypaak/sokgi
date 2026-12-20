@@ -46,6 +46,7 @@ Sokgi's frontend communicates with the Rust backend over Tauri v2 IPC (`invoke` 
 | `download_model` | `modelId: string`, `quant?: string` | `ModelInfo` | Streams one quant of a model (Standard when `quant` is omitted, or e.g. `"Q4_K_M"`) from Hugging Face into `models/`, emitting `model-download-progress` events. After the file is verified, other quants of the same model are deleted. |
 | `cancel_model_download` | `modelId: string` | `void` | Signals an in-flight model download to cancel and clean up its partial file. |
 | `delete_model` | `modelId: string` | `void` | Unloads the model from memory if currently loaded and deletes its `.gguf` files from disk. |
+| `open_model_page` | `modelId: string`, `page: "original" \| "gguf"` | `void` | Opens a catalog model's original model page or its GGUF repository in the default browser. Only URLs from the catalog can be opened. |
 | `import_local_model` | `path: string` | `ModelInfo` | Copies a user-selected local `.gguf` file into `models/` and registers it as a custom model. |
 
 ### Settings & System

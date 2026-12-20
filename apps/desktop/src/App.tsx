@@ -1468,6 +1468,14 @@ export function App() {
           if (native) void backend.cancelModelDownload(id);
         }}
         onDeleteModel={(id) => void handleDeleteModel(id)}
+        onOpenModelPage={(id, page) => {
+          if (native) void backend.openModelPage(id, page).catch(showError);
+          else {
+            const source = models.find((m) => m.id === id)?.source;
+            const url = page === 'original' ? source?.originalUrl : source?.ggufUrl;
+            if (url) window.open(url, '_blank', 'noopener');
+          }
+        }}
         onImportLocalModel={() => void handleImportLocalModel()}
         appVersion={updater.version}
         updateStatus={updater.status}

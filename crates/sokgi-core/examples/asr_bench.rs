@@ -9,8 +9,7 @@
 
 use serde::{Deserialize, Serialize};
 use sokgi_core::{
-    transcription::FileTranscriber, AsrEngine, CancelToken, TranscribeCppEngine,
-    TranscribeRequest,
+    transcription::FileTranscriber, AsrEngine, CancelToken, TranscribeCppEngine, TranscribeRequest,
 };
 use std::{
     fs::File,
@@ -121,14 +120,19 @@ fn parse_args() -> Args {
         clean: true,
     };
     while let Some(flag) = it.next() {
-        let mut value = || it.next().unwrap_or_else(|| usage(&format!("{flag} needs a value")));
+        let mut value = || {
+            it.next()
+                .unwrap_or_else(|| usage(&format!("{flag} needs a value")))
+        };
         match flag.as_str() {
             "--model-id" => args.model_id = value(),
             "--model" => args.model = value().into(),
             "--vad" => args.vad = Some(value().into()),
             "--manifest" => args.manifests.push(value().into()),
             "--out" => args.out = value().into(),
-            "--seconds" => args.seconds = value().parse().unwrap_or_else(|_| usage("bad --seconds")),
+            "--seconds" => {
+                args.seconds = value().parse().unwrap_or_else(|_| usage("bad --seconds"))
+            }
             "--runs" => args.runs = value().parse().unwrap_or_else(|_| usage("bad --runs")),
             "--language" => args.language = value(),
             "--verbatim" => args.clean = false,
@@ -179,7 +183,11 @@ fn main() {
     let load_sec = started.elapsed().as_secs_f64();
     let gpu_loaded = gpu_allocated().saturating_sub(gpu_before);
 
-    let clips: Vec<Clip> = args.manifests.iter().flat_map(|m| read_manifest(m)).collect();
+    let clips: Vec<Clip> = args
+        .manifests
+        .iter()
+        .flat_map(|m| read_manifest(m))
+        .collect();
     let mut out = BufWriter::new(File::create(&args.out).expect("create --out"));
 
     let mut summary = match args.mode.as_str() {
@@ -224,7 +232,11 @@ fn run_files(
         let compute_sec = started.elapsed().as_secs_f64();
         let (hyp, audio_sec, error) = match result {
             Ok(t) => (
-                t.chunks.iter().map(|c| c.text.as_str()).collect::<Vec<_>>().join(" "),
+                t.chunks
+                    .iter()
+                    .map(|c| c.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" "),
                 t.duration_sec,
                 None,
             ),

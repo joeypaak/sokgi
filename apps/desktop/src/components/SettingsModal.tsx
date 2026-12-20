@@ -9,6 +9,7 @@ import {
   Check,
   ChevronDown,
   Download,
+  ExternalLink,
   FolderOpen,
   Trash2,
   Import,
@@ -59,6 +60,7 @@ interface SettingsModalProps {
   onDownloadModel: (modelId: string, quant?: string) => void;
   onCancelDownload: (modelId: string) => void;
   onDeleteModel: (modelId: string) => void;
+  onOpenModelPage: (modelId: string, page: 'original' | 'gguf') => void;
   onImportLocalModel: () => void;
   appVersion: string | null;
   updateStatus: UpdateStatus;
@@ -78,6 +80,7 @@ export function SettingsModal({
   onDownloadModel,
   onCancelDownload,
   onDeleteModel,
+  onOpenModelPage,
   onImportLocalModel,
   appVersion,
   updateStatus,
@@ -438,6 +441,31 @@ export function SettingsModal({
                             )}
                           </div>
                           <div className="setting-hint">{m.description}</div>
+                          {m.source && (
+                            <div className="setting-hint model-source">
+                              <span>
+                                Based on {m.source.originalModel} · {m.source.license}
+                              </span>
+                              <button
+                                type="button"
+                                className="model-source-link"
+                                title={m.source.originalUrl}
+                                onClick={() => onOpenModelPage(m.id, 'original')}
+                              >
+                                Model card
+                                <ExternalLink size={11} strokeWidth={1.8} />
+                              </button>
+                              <button
+                                type="button"
+                                className="model-source-link"
+                                title={m.source.ggufUrl}
+                                onClick={() => onOpenModelPage(m.id, 'gguf')}
+                              >
+                                GGUF files
+                                <ExternalLink size={11} strokeWidth={1.8} />
+                              </button>
+                            </div>
+                          )}
                           {m.quants.length > 1 && (
                             <div
                               className="segmented-control model-quant-picker"
@@ -471,9 +499,9 @@ export function SettingsModal({
                                   installedInfo && m.quants.length > 1
                                     ? ` · ${QUANT_TIER_LABELS[installedInfo.tier]}`
                                     : ''
-                                } (${formatBytes(m.installedSizeBytes)})`
+                                } (${installedInfo ? `${installedInfo.quant}, ` : ''}${formatBytes(m.installedSizeBytes)})`
                               : pickedInfo
-                                ? formatBytes(pickedInfo.sizeBytes)
+                                ? `${pickedInfo.quant} · ${formatBytes(pickedInfo.sizeBytes)}`
                                 : `~${m.approxSizeMb} MB`}
                           </div>
                           {isDownloading && (

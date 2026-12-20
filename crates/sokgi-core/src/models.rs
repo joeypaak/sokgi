@@ -102,6 +102,7 @@ impl ModelManager {
                     recommended: false,
                     quants: Vec::new(),
                     installed_quant: None,
+                    source: None,
                 });
             }
         }
@@ -305,7 +306,10 @@ mod tests {
     fn lists_the_installed_quant() {
         let dir = temp_dir("list");
         let manager = ModelManager::new(dir.clone()).unwrap();
-        let nano = curated_catalog().into_iter().find(|m| m.id == NANO_ID).unwrap();
+        let nano = curated_catalog()
+            .into_iter()
+            .find(|m| m.id == NANO_ID)
+            .unwrap();
         fake_install(&dir, &nano, "Q4_K_M");
 
         let listed = manager.list_models().unwrap();
@@ -313,21 +317,37 @@ mod tests {
         assert!(nano.installed);
         assert_eq!(nano.installed_quant.as_deref(), Some("Q4_K_M"));
         assert_eq!(nano.filename, "cohere-transcribe-2.0-nano-Q4_K_M.gguf");
-        assert!(listed.iter().all(|m| !m.is_custom), "a Quant file must not look imported");
-        assert!(manager.resolve_model_path(NANO_ID).unwrap().ends_with(&nano.filename));
+        assert!(
+            listed.iter().all(|m| !m.is_custom),
+            "a Quant file must not look imported"
+        );
+        assert!(manager
+            .resolve_model_path(NANO_ID)
+            .unwrap()
+            .ends_with(&nano.filename));
 
         manager.delete_model(NANO_ID).unwrap();
-        assert!(!manager.list_models().unwrap().iter().any(|m| m.id == NANO_ID && m.installed));
+        assert!(!manager
+            .list_models()
+            .unwrap()
+            .iter()
+            .any(|m| m.id == NANO_ID && m.installed));
         let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
     fn standard_files_from_earlier_versions_still_count_as_installed() {
         let dir = temp_dir("legacy");
-        let nano = curated_catalog().into_iter().find(|m| m.id == NANO_ID).unwrap();
+        let nano = curated_catalog()
+            .into_iter()
+            .find(|m| m.id == NANO_ID)
+            .unwrap();
         fake_install(&dir, &nano, "Q8_0");
         assert!(nano.installed_in(&dir), "mobile defaults check");
-        let listed = ModelManager::new(dir.clone()).unwrap().list_models().unwrap();
+        let listed = ModelManager::new(dir.clone())
+            .unwrap()
+            .list_models()
+            .unwrap();
         let nano = listed.iter().find(|m| m.id == NANO_ID).unwrap();
         assert_eq!(nano.installed_quant.as_deref(), Some("Q8_0"));
         let _ = std::fs::remove_dir_all(dir);
