@@ -2,6 +2,36 @@
 
 Sokgi turns speech from the microphone, system audio, or audio files into text on the user's own device.
 
+## Apps
+
+**Desktop app**:
+The windowed Sokgi app for macOS, Linux and Windows.
+
+**Terminal app**:
+The `sokgi` command, covering both its full-screen interface and its subcommands.
+_Avoid_: TUI, CLI (in user-facing text)
+
+**Mobile app**:
+The Sokgi app for iOS and Android.
+
+## Sessions
+
+**Session**:
+One transcript, together with its saved audio and notes.
+_Avoid_: Recording, transcript, document
+
+**Segment**:
+One timestamped line of a **Session**'s transcript.
+_Avoid_: Line, chunk, utterance
+
+**Audio source**:
+Where live audio comes from: Microphone, System audio, or Both.
+_Avoid_: Input, device
+
+**Import**:
+Transcribing an existing audio file into a new **Session**.
+_Avoid_: Upload
+
 ## Models
 
 **Model**:
