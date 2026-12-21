@@ -1,5 +1,7 @@
 # Terminal app talks to the Rust core through a sidecar process
 
+_Not built yet: the Terminal app is deferred. The shared crate it needs, `sokgi-session`, exists._
+
 The terminal app's UI is TypeScript (OpenTUI with Solid, running on Bun), but transcription, recording, model management and the session store are Rust. The UI launches a separate Rust binary as a child process and exchanges JSON lines with it over stdin/stdout: commands go in; drafts, levels, progress and results come back. We chose this so that heavy or crashing native inference (ggml, Metal) can never block or kill the render loop, cancellation is just a message, and the Rust side can be tested and versioned on its own.
 
 ## Considered Options
