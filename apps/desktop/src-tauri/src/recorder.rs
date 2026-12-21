@@ -6,7 +6,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Runtime};
 use uuid::Uuid;
 
 use crate::audio::codec::{decode_audio_to_pcm16k, encode_pcm16k};
@@ -117,9 +117,9 @@ impl RecordingManager {
         }
     }
 
-    pub fn start(
+    pub fn start<R: Runtime>(
         &self,
-        app: AppHandle,
+        app: AppHandle<R>,
         db: Arc<Mutex<Database>>,
         asr: Arc<dyn AsrEngine>,
         params: StartRecordingParams,
@@ -237,8 +237,8 @@ fn mix_streams(a: &[f32], b: &[f32]) -> Vec<f32> {
     mixed
 }
 
-fn run_recording_worker(
-    app: AppHandle,
+fn run_recording_worker<R: Runtime>(
+    app: AppHandle<R>,
     db: Arc<Mutex<Database>>,
     asr: Arc<dyn AsrEngine>,
     params: StartRecordingParams,
@@ -429,4 +429,265 @@ fn run_recording_worker(
             duration_sec: final_duration,
         },
     );
+}
+
+#[cfg(test)]
+mod tests {
+    //! Characterization tests: they pin down the event sequence the desktop UI
+    //! relies on, using a stub ASR engine and the RMS fallback of the VAD.
+    use super::*;
+    use crate::db::Session;
+    use serde_json::Value;
+    use sokgi_core::{CancelToken, CoreResult, TranscribedChunk};
+    use std::path::Path;
+    use std::sync::mpsc::Sender;
+    use tauri::Listener;
+
+    const EVENTS: [&str; 4] = [
+        "transcript-draft",
+        "transcript-committed",
+        "recording-level",
+        "recording-stopped",
+    ];
+
+    struct StubAsr;
+
+    impl AsrEngine for StubAsr {
+        fn ensure_loaded(&self, _: &str, _: &Path) -> CoreResult<()> {
+            Ok(())
+        }
+        fn unload_if_matches(&self, _: &str) {}
+        fn transcribe_pcm_cancellable(
+            &self,
+            _: &str,
+            _: &Path,
+            pcm: &[f32],
+            _: &TranscribeRequest,
+            _: Option<&CancelToken>,
+        ) -> CoreResult<Vec<TranscribedChunk>> {
+            let secs = pcm.len() as f64 / 16_000.0;
+            Ok(vec![TranscribedChunk {
+                start_sec: 0.0,
+                end_sec: secs,
+                text: format!("heard {} samples", pcm.len()),
+            }])
+        }
+    }
+
+    /// 100 ms of 16 kHz audio: a 440 Hz tone counts as speech, zeros as silence.
+    fn chunk(speech: bool, ms: usize) -> Vec<f32> {
+        let n = 16 * ms;
+        (0..n)
+            .map(|i| {
+                if speech {
+                    0.2 * (i as f32 * 440.0 * std::f32::consts::TAU / 16_000.0).sin()
+                } else {
+                    0.0
+                }
+            })
+            .collect()
+    }
+
+    /// Feed audio in real time, 100 ms per step.
+    fn feed(tx: &Sender<Vec<f32>>, speech: bool, ms: usize) {
+        for _ in 0..ms / 100 {
+            tx.send(chunk(speech, 100)).unwrap();
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+
+    struct Run {
+        events: Arc<Mutex<Vec<(String, Value)>>>,
+        db: Arc<Mutex<Database>>,
+        session_id: String,
+        mic: Sender<Vec<f32>>,
+        stop: Arc<AtomicBool>,
+        worker: JoinHandle<()>,
+        _app: tauri::App<tauri::test::MockRuntime>,
+    }
+
+    impl Run {
+        fn start() -> Self {
+            let app = tauri::test::mock_app();
+            let events: Arc<Mutex<Vec<(String, Value)>>> = Arc::default();
+            for name in EVENTS {
+                let log = Arc::clone(&events);
+                app.listen_any(name, move |e| {
+                    let payload = serde_json::from_str(e.payload()).unwrap();
+                    log.lock().unwrap().push((name.to_string(), payload));
+                });
+            }
+            let db = Database::open_in_memory().unwrap();
+            let session = db
+                .create_session("Test", "live", "English", "stub", "clean", "mic")
+                .unwrap();
+            let db = Arc::new(Mutex::new(db));
+            let audio_dir = std::env::temp_dir().join(format!("sokgi-test-{}", Uuid::new_v4()));
+            std::fs::create_dir_all(&audio_dir).unwrap();
+            let params = StartRecordingParams {
+                session_id: session.id.clone(),
+                source: AudioSource::Mic,
+                model_id: "stub".into(),
+                model_path: PathBuf::from("stub.gguf"),
+                vad_model_path: None,
+                language: "English".into(),
+                clean_mode: true,
+                audio_format: AudioFormat::Wav,
+                existing_audio_path: None,
+                initial_duration_sec: 0.0,
+                audio_dir,
+            };
+            let (mic, mic_rx) = mpsc::channel();
+            let (_sys, sys_rx) = mpsc::channel();
+            let stop = Arc::new(AtomicBool::new(false));
+            let worker = {
+                let (handle, db, stop) = (app.handle().clone(), Arc::clone(&db), Arc::clone(&stop));
+                std::thread::spawn(move || {
+                    run_recording_worker(
+                        handle,
+                        db,
+                        Arc::new(StubAsr),
+                        params,
+                        mic_rx,
+                        sys_rx,
+                        stop,
+                    )
+                })
+            };
+            Self {
+                events,
+                db,
+                session_id: session.id,
+                mic,
+                stop,
+                worker,
+                _app: app,
+            }
+        }
+
+        fn names(&self) -> Vec<String> {
+            let events = self.events.lock().unwrap();
+            events
+                .iter()
+                .filter(|(n, _)| n != "recording-level")
+                .map(|(n, p)| {
+                    if n == "transcript-draft" && p["text"] == "" {
+                        "draft-cleared".to_string()
+                    } else {
+                        n.clone()
+                    }
+                })
+                .collect()
+        }
+
+        fn stop(self) -> (Vec<(String, Value)>, Session) {
+            self.stop.store(true, Ordering::SeqCst);
+            self.worker.join().unwrap();
+            let events = self.events.lock().unwrap().clone();
+            let session = self
+                .db
+                .lock()
+                .unwrap()
+                .get_session(&self.session_id)
+                .unwrap();
+            (events, session)
+        }
+    }
+
+    fn only<'a>(events: &'a [(String, Value)], name: &str) -> Vec<&'a Value> {
+        events
+            .iter()
+            .filter(|(n, _)| n == name)
+            .map(|(_, p)| p)
+            .collect()
+    }
+
+    #[test]
+    fn pause_commits_the_utterance_and_clears_the_draft() {
+        let run = Run::start();
+        feed(&run.mic, true, 1_500);
+        feed(&run.mic, false, 1_200);
+        let (events, session) = run.stop();
+
+        let names: Vec<_> = events
+            .iter()
+            .map(|(n, p)| match (n.as_str(), p["text"].as_str()) {
+                ("transcript-draft", Some("")) => "draft-cleared",
+                (n, _) => n,
+            })
+            .filter(|n| *n != "recording-level")
+            .collect();
+        // Live drafts while speaking, one commit after the pause, then the
+        // draft is cleared, and stopping always comes last.
+        let commit = names
+            .iter()
+            .position(|n| *n == "transcript-committed")
+            .unwrap();
+        assert!(names[..commit].iter().all(|n| *n == "transcript-draft"));
+        assert!(
+            commit >= 1,
+            "expected a live draft before the commit: {names:?}"
+        );
+        assert_eq!(
+            &names[commit..],
+            ["transcript-committed", "draft-cleared", "recording-stopped"]
+        );
+
+        let committed = only(&events, "transcript-committed");
+        let segments = committed[0]["segments"].as_array().unwrap();
+        assert_eq!(segments.len(), 1);
+        assert!(segments[0]["timestampSec"].as_f64().unwrap() < 0.2);
+        assert!(segments[0]["text"].as_str().unwrap().starts_with("heard "));
+
+        let stopped = only(&events, "recording-stopped")[0];
+        assert_eq!(stopped["audioFormat"], "wav");
+        let duration = stopped["durationSec"].as_f64().unwrap();
+        assert!((2.4..=3.0).contains(&duration), "duration {duration}");
+        assert!(Path::new(stopped["audioPath"].as_str().unwrap()).exists());
+
+        let level_before_stop = events
+            .iter()
+            .take_while(|(n, _)| n != "recording-stopped")
+            .any(|(n, _)| n == "recording-level");
+        assert!(level_before_stop);
+        assert!(only(&events, "recording-level")
+            .iter()
+            .all(|p| (0.0..=1.0).contains(&p["level"].as_f64().unwrap())));
+
+        assert_eq!(session.segments.len(), 1);
+        assert_eq!(session.audio_format.as_deref(), Some("wav"));
+        assert!((session.duration_sec - duration).abs() < 1e-6);
+    }
+
+    #[test]
+    fn stopping_mid_speech_commits_before_reporting_stopped() {
+        let run = Run::start();
+        feed(&run.mic, true, 1_200);
+        let (events, session) = run.stop();
+
+        let names: Vec<_> = events
+            .iter()
+            .map(|(n, _)| n.as_str())
+            .filter(|n| *n != "recording-level")
+            .collect();
+        let tail: Vec<_> = names.iter().rev().take(2).rev().copied().collect();
+        // No "draft cleared" event on stop: the UI clears it on recording-stopped.
+        assert_eq!(tail, ["transcript-committed", "recording-stopped"]);
+        assert_eq!(session.segments.len(), 1);
+    }
+
+    #[test]
+    fn long_speech_is_committed_at_the_18_second_cap() {
+        let run = Run::start();
+        // 19 s arrive at once, as after a stalled worker loop.
+        run.mic.send(chunk(true, 19_000)).unwrap();
+        std::thread::sleep(Duration::from_millis(500));
+        assert!(
+            run.names().contains(&"transcript-committed".to_string()),
+            "commit should happen without a pause or stop"
+        );
+        let (events, session) = run.stop();
+        assert_eq!(only(&events, "transcript-committed").len(), 1);
+        assert_eq!(session.segments.len(), 1);
+    }
 }
