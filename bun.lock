@@ -7,7 +7,7 @@
     },
     "apps/desktop": {
       "name": "@sokgi/desktop",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@sokgi/shared": "1.0.0",
