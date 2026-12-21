@@ -5,3 +5,5 @@ The Terminal app needs Bun to run, test and compile (`bun build --compile`, the 
 ## Considered Options
 
 - **Keep npm workspaces and use Bun only inside the Terminal app**: less churn for the Mobile app, but two package managers and two lockfiles to keep consistent.
+
+**Update (1.2):** The Mobile app was removed, so nothing in the repository needs a flat `node_modules` any more. The hoisted linker stays for now to avoid reshuffling installs; switching to the isolated linker is a separate change.

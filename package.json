@@ -13,10 +13,6 @@
     "preview": "bun run --cwd apps/desktop preview",
     "tauri": "bun run --cwd apps/desktop tauri",
     "icon:liquid-glass": "bash scripts/build-liquid-glass-icon.sh",
-    "mobile": "bun run --cwd apps/mobile start",
-    "ios": "bun run --cwd apps/mobile ios",
-    "android": "bun run --cwd apps/mobile android",
-    "typecheck": "bun run --filter '*' typecheck",
-    "check:mobile": "bun run --cwd apps/mobile typecheck && bun run --cwd apps/mobile bundle"
+    "typecheck": "bun run --filter '*' typecheck"
   }
 }

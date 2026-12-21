@@ -25,24 +25,22 @@ Builds are not signed yet.
 | Path | Responsibility |
 | --- | --- |
 | `crates/sokgi-core` | Model management, audio decoding, speech detection, and transcription |
-| `crates/sokgi-uniffi` | Swift and Kotlin bindings for the shared Rust core |
 | `crates/sokgi-session` | Sessions database, live recording, audio capture, and Import, with no Tauri dependency |
 | `apps/desktop/src-tauri` | Tauri commands, tray, global shortcut, and updater |
 | `packages/shared` | Shared TypeScript types and utilities |
 | `apps/desktop/src` | React desktop UI |
-| `apps/mobile` | Expo UI and native bridge modules |
 
 Run commands from the repository root. Install [Bun](https://bun.sh) 1.4 or later,
 stable Rust, and CMake, plus the platform tools: Xcode Command Line Tools on macOS;
 the WebKitGTK, Vulkan, and audio development packages on Linux; or Visual Studio
 Build Tools, WebView2, and the LunarG Vulkan SDK on Windows. The
 [source guide](https://sokgi.paak.sh/engineering/) lists the exact packages.
-Install both apps with `bun install`, then use `bun run tauri dev` for desktop
-development or `bun run mobile` for Expo. `bun run typecheck` checks both apps. The
+Install dependencies with `bun install`, then use `bun run tauri dev` for
+development. `bun run typecheck` checks the TypeScript. The
 documentation site has its own Bun project in `docs/`.
 
-Run `cargo test --locked -p sokgi-core -p sokgi-session -p sokgi-uniffi` for the
-shared engine, sessions, and bindings, or `cargo test --locked -p sokgi --lib` for
+Run `cargo test --locked -p sokgi-core -p sokgi-session` for the
+shared engine and sessions, or `cargo test --locked -p sokgi --lib` for
 desktop integration.
 
 ## Release a desktop update
@@ -71,19 +69,3 @@ For each release:
 3. Publish the draft. Installed apps see the update only after this step. If the
    `HOMEBREW_TAP_TOKEN` secret (a token with `contents: write` on
    `joeypaak/homebrew-tap`) is set, publishing also updates the `sokgi` cask.
-## Build the mobile app
-
-Install Rust via rustup and CMake. For iOS, use an Apple silicon Mac with Xcode
-and CocoaPods. For Android, install NDK 27.1.12297006 under `ANDROID_HOME` or
-set `ANDROID_NDK_HOME` to the NDK directory.
-
-```sh
-bun install
-bun run ios       # device or Apple silicon simulator
-bun run android   # arm64-v8a or x86_64
-```
-
-Use these scripts after Rust changes: the prebuild hooks compile the native
-libraries and generate bindings before Expo runs. Expo Go cannot load this module.
-The first transcription downloads about 529 MB for Cohere Transcribe 2 Nano and
-Silero; subsequent transcriptions work offline.

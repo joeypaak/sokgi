@@ -343,7 +343,7 @@ mod tests {
             .find(|m| m.id == NANO_ID)
             .unwrap();
         fake_install(&dir, &nano, "Q8_0");
-        assert!(nano.installed_in(&dir), "mobile defaults check");
+        assert!(nano.installed_in(&dir), "legacy Standard file counts as installed");
         let listed = ModelManager::new(dir.clone())
             .unwrap()
             .list_models()

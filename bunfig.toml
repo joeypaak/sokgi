@@ -1,3 +1,3 @@
-# Metro and React Native tooling expect a flat node_modules (see docs/adr/0004-bun-workspaces.md).
+# Hoisted (flat) node_modules, originally for the removed Mobile app; see docs/adr/0004-bun-workspaces.md.
 [install]
 linker = "hoisted"

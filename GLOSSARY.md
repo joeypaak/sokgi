@@ -12,7 +12,7 @@ The `sokgi` command, covering both its full-screen interface and its subcommands
 _Avoid_: TUI, CLI (in user-facing text)
 
 **Mobile app**:
-The Sokgi app for iOS and Android.
+A Sokgi app for iOS and Android. Dropped in 1.2 and removed from the repository; the last version is in git history before the cross-platform merge.
 
 ## Sessions
 
