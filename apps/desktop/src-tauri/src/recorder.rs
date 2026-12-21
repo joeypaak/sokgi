@@ -6,7 +6,6 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Runtime};
 use uuid::Uuid;
 
 use crate::audio::codec::{decode_audio_to_pcm16k, encode_pcm16k};
@@ -56,6 +55,22 @@ pub struct RecordingStoppedEvent {
     pub audio_format: Option<String>,
     pub duration_sec: f64,
 }
+
+/// Everything the recorder reports while a recording runs, in order.
+#[derive(Debug, Clone)]
+pub enum RecorderEvent {
+    /// The Live draft changed; empty text clears it.
+    Draft(TranscriptDraftEvent),
+    /// New Segments were saved.
+    Committed(TranscriptCommittedEvent),
+    /// Input level, roughly every 85 ms.
+    Level(RecordingLevelEvent),
+    /// The recording ended and its audio was saved. Always the last event.
+    Stopped(RecordingStoppedEvent),
+}
+
+/// Receives recorder events on the recorder's worker thread.
+pub type RecorderEvents = Box<dyn Fn(RecorderEvent) + Send>;
 
 pub struct StartRecordingParams {
     pub session_id: String,
@@ -117,9 +132,9 @@ impl RecordingManager {
         }
     }
 
-    pub fn start<R: Runtime>(
+    pub fn start(
         &self,
-        app: AppHandle<R>,
+        events: RecorderEvents,
         db: Arc<Mutex<Database>>,
         asr: Arc<dyn AsrEngine>,
         params: StartRecordingParams,
@@ -161,7 +176,7 @@ impl RecordingManager {
         let initial_duration_sec = params.initial_duration_sec;
 
         let worker = std::thread::spawn(move || {
-            run_recording_worker(app, db, asr, params, mic_rx, sys_rx, worker_stop);
+            run_recording_worker(events, db, asr, params, mic_rx, sys_rx, worker_stop);
         });
 
         let started_at = Instant::now();
@@ -237,8 +252,8 @@ fn mix_streams(a: &[f32], b: &[f32]) -> Vec<f32> {
     mixed
 }
 
-fn run_recording_worker<R: Runtime>(
-    app: AppHandle<R>,
+fn run_recording_worker(
+    events: RecorderEvents,
     db: Arc<Mutex<Database>>,
     asr: Arc<dyn AsrEngine>,
     params: StartRecordingParams,
@@ -287,14 +302,11 @@ fn run_recording_worker<R: Runtime>(
                 if let Ok(db_guard) = db.lock() {
                     let _ = db_guard.append_segments(&params.session_id, &new_segments, total_sec);
                 }
-                let _ = app.emit(
-                    "transcript-committed",
-                    TranscriptCommittedEvent {
-                        session_id: params.session_id.clone(),
-                        segments: new_segments,
-                        duration_sec: total_sec,
-                    },
-                );
+                events(RecorderEvent::Committed(TranscriptCommittedEvent {
+                    session_id: params.session_id.clone(),
+                    segments: new_segments,
+                    duration_sec: total_sec,
+                }));
             }
         }
         buf.clear();
@@ -315,14 +327,11 @@ fn run_recording_worker<R: Runtime>(
 
             if last_level_at.elapsed() >= Duration::from_millis(85) {
                 last_level_at = Instant::now();
-                let _ = app.emit(
-                    "recording-level",
-                    RecordingLevelEvent {
-                        session_id: params.session_id.clone(),
-                        level: (chunk_rms * 6.5).clamp(0.0, 1.0),
-                        elapsed_sec,
-                    },
-                );
+                events(RecorderEvent::Level(RecordingLevelEvent {
+                    session_id: params.session_id.clone(),
+                    level: (chunk_rms * 6.5).clamp(0.0, 1.0),
+                    elapsed_sec,
+                }));
             }
 
             if speech_now {
@@ -340,14 +349,11 @@ fn run_recording_worker<R: Runtime>(
                     commit_utterance(&mut utterance_buf, utterance_start_sec, elapsed_sec);
                     in_speech = false;
                     silence_since = None;
-                    let _ = app.emit(
-                        "transcript-draft",
-                        TranscriptDraftEvent {
-                            session_id: params.session_id.clone(),
-                            timestamp_sec: elapsed_sec,
-                            text: String::new(),
-                        },
-                    );
+                    events(RecorderEvent::Draft(TranscriptDraftEvent {
+                        session_id: params.session_id.clone(),
+                        timestamp_sec: elapsed_sec,
+                        text: String::new(),
+                    }));
                 }
             }
 
@@ -370,14 +376,11 @@ fn run_recording_worker<R: Runtime>(
                             .collect::<Vec<_>>()
                             .join(" ");
                         if !draft_text.is_empty() {
-                            let _ = app.emit(
-                                "transcript-draft",
-                                TranscriptDraftEvent {
-                                    session_id: params.session_id.clone(),
-                                    timestamp_sec: utterance_start_sec,
-                                    text: draft_text,
-                                },
-                            );
+                            events(RecorderEvent::Draft(TranscriptDraftEvent {
+                                session_id: params.session_id.clone(),
+                                timestamp_sec: utterance_start_sec,
+                                text: draft_text,
+                            }));
                         }
                     }
                 }
@@ -420,15 +423,12 @@ fn run_recording_worker<R: Runtime>(
         }
     }
 
-    let _ = app.emit(
-        "recording-stopped",
-        RecordingStoppedEvent {
-            session_id: params.session_id,
-            audio_path: saved_audio_path,
-            audio_format: saved_audio_format,
-            duration_sec: final_duration,
-        },
-    );
+    events(RecorderEvent::Stopped(RecordingStoppedEvent {
+        session_id: params.session_id,
+        audio_path: saved_audio_path,
+        audio_format: saved_audio_format,
+        duration_sec: final_duration,
+    }));
 }
 
 #[cfg(test)]
@@ -441,14 +441,6 @@ mod tests {
     use sokgi_core::{CancelToken, CoreResult, TranscribedChunk};
     use std::path::Path;
     use std::sync::mpsc::Sender;
-    use tauri::Listener;
-
-    const EVENTS: [&str; 4] = [
-        "transcript-draft",
-        "transcript-committed",
-        "recording-level",
-        "recording-stopped",
-    ];
 
     struct StubAsr;
 
@@ -503,20 +495,26 @@ mod tests {
         mic: Sender<Vec<f32>>,
         stop: Arc<AtomicBool>,
         worker: JoinHandle<()>,
-        _app: tauri::App<tauri::test::MockRuntime>,
     }
 
     impl Run {
         fn start() -> Self {
-            let app = tauri::test::mock_app();
+            // Record events under the names the desktop UI listens for.
             let events: Arc<Mutex<Vec<(String, Value)>>> = Arc::default();
-            for name in EVENTS {
-                let log = Arc::clone(&events);
-                app.listen_any(name, move |e| {
-                    let payload = serde_json::from_str(e.payload()).unwrap();
-                    log.lock().unwrap().push((name.to_string(), payload));
-                });
-            }
+            let log = Arc::clone(&events);
+            let sink: RecorderEvents = Box::new(move |event| {
+                let (name, payload) = match event {
+                    RecorderEvent::Draft(e) => ("transcript-draft", serde_json::to_value(e)),
+                    RecorderEvent::Committed(e) => {
+                        ("transcript-committed", serde_json::to_value(e))
+                    }
+                    RecorderEvent::Level(e) => ("recording-level", serde_json::to_value(e)),
+                    RecorderEvent::Stopped(e) => ("recording-stopped", serde_json::to_value(e)),
+                };
+                log.lock()
+                    .unwrap()
+                    .push((name.to_string(), payload.unwrap()));
+            });
             let db = Database::open_in_memory().unwrap();
             let session = db
                 .create_session("Test", "live", "English", "stub", "clean", "mic")
@@ -541,17 +539,9 @@ mod tests {
             let (_sys, sys_rx) = mpsc::channel();
             let stop = Arc::new(AtomicBool::new(false));
             let worker = {
-                let (handle, db, stop) = (app.handle().clone(), Arc::clone(&db), Arc::clone(&stop));
+                let (db, stop) = (Arc::clone(&db), Arc::clone(&stop));
                 std::thread::spawn(move || {
-                    run_recording_worker(
-                        handle,
-                        db,
-                        Arc::new(StubAsr),
-                        params,
-                        mic_rx,
-                        sys_rx,
-                        stop,
-                    )
+                    run_recording_worker(sink, db, Arc::new(StubAsr), params, mic_rx, sys_rx, stop)
                 })
             };
             Self {
@@ -561,7 +551,6 @@ mod tests {
                 mic,
                 stop,
                 worker,
-                _app: app,
             }
         }
 

@@ -17,7 +17,9 @@ use crate::audio::codec::{encode_pcm16k, ensure_playable_audio};
 use crate::audio::{AudioFormat, AudioSource};
 use crate::db::{AppSettings, Database, SearchHit, Session, TranscriptSegment};
 use crate::error::{AppError, AppResult};
-use crate::recorder::{RecordingManager, RecordingStatus, StartRecordingParams};
+use crate::recorder::{
+    RecorderEvent, RecorderEvents, RecordingManager, RecordingStatus, StartRecordingParams,
+};
 
 fn session_segments(chunks: Vec<TranscribedChunk>) -> Vec<TranscriptSegment> {
     chunks
@@ -359,9 +361,24 @@ pub fn start_recording(
         audio_dir: state.audio_dir.clone(),
     };
 
-    state
-        .recorder
-        .start(app, Arc::clone(&state.db), Arc::clone(&state.asr), params)
+    state.recorder.start(
+        recorder_events(app),
+        Arc::clone(&state.db),
+        Arc::clone(&state.asr),
+        params,
+    )
+}
+
+/// Forward recorder events to the webview under their established event names.
+fn recorder_events(app: AppHandle) -> RecorderEvents {
+    Box::new(move |event| {
+        let _ = match event {
+            RecorderEvent::Draft(e) => app.emit("transcript-draft", e),
+            RecorderEvent::Committed(e) => app.emit("transcript-committed", e),
+            RecorderEvent::Level(e) => app.emit("recording-level", e),
+            RecorderEvent::Stopped(e) => app.emit("recording-stopped", e),
+        };
+    })
 }
 
 #[tauri::command]
