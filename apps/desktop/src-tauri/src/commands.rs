@@ -14,11 +14,12 @@ use tauri_plugin_opener::OpenerExt;
 
 use crate::audio::codec::ensure_playable_audio;
 use crate::audio::{AudioFormat, AudioSource};
-use crate::db::{AppSettings, Database, SearchHit, Session};
+use crate::db::{Database, SearchHit, Session};
 use crate::error::{AppError, AppResult};
 use crate::recorder::{
     RecorderEvent, RecorderEvents, RecordingManager, RecordingStatus, StartRecordingParams,
 };
+use crate::settings::{self, AppSettings};
 
 pub struct AppState {
     pub db: Arc<Mutex<Database>>,
@@ -71,7 +72,7 @@ pub fn create_session(
         .db
         .lock()
         .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-    let settings = db.get_settings()?;
+    let settings = db.get_shared_settings()?;
     db.create_session(
         &title,
         kind.as_deref().unwrap_or("live"),
@@ -197,7 +198,7 @@ pub fn get_settings(state: State<'_, AppState>) -> AppResult<AppSettings> {
         .db
         .lock()
         .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-    db.get_settings()
+    settings::load(&db)
 }
 
 #[tauri::command]
@@ -206,7 +207,7 @@ pub fn update_settings(state: State<'_, AppState>, settings: AppSettings) -> App
         .db
         .lock()
         .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-    db.save_settings(&settings)
+    settings::save(&db, &settings)
 }
 
 #[tauri::command]
@@ -266,9 +267,9 @@ pub fn set_global_shortcut(
         .db
         .lock()
         .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-    let mut settings = db.get_settings()?;
-    settings.global_shortcut = shortcut.filter(|s| !s.trim().is_empty());
-    db.save_settings(&settings)
+    let mut desktop = settings::load_desktop(&db)?;
+    desktop.global_shortcut = shortcut.filter(|s| !s.trim().is_empty());
+    settings::save_desktop(&db, &desktop)
 }
 
 #[tauri::command]
@@ -327,7 +328,7 @@ pub fn start_recording(
             .db
             .lock()
             .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-        (db.get_session(&session_id)?, db.get_settings()?)
+        (db.get_session(&session_id)?, db.get_shared_settings()?)
     };
 
     let model_path = state.models.resolve_model_path(&session.model)?;
@@ -449,7 +450,7 @@ pub async fn transcribe_audio_file(
             .db
             .lock()
             .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-        db.get_settings()?
+        db.get_shared_settings()?
     };
 
     let pick = |value: Option<String>, default: &str| {

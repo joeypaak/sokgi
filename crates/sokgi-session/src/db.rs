@@ -2,7 +2,7 @@ use std::path::Path;
 
 use chrono::Utc;
 use rusqlite::{params, Connection, OptionalExtension};
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::error::{AppError, AppResult};
@@ -37,37 +37,31 @@ pub struct Session {
     pub segments: Vec<TranscriptSegment>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// Settings every app shares: how new Sessions are transcribed and saved.
+/// Each app keeps its own presentation settings under its own key.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
-pub struct AppSettings {
-    pub theme: String,
-    pub show_timestamps: bool,
-    pub auto_scroll: bool,
-    pub font_size: String,
+pub struct SharedSettings {
     pub default_model: String,
     pub default_language: String,
     pub default_transcript_mode: String,
     pub audio_format: String,
-    pub global_shortcut: Option<String>,
     pub auto_check_updates: bool,
 }
 
-impl Default for AppSettings {
+impl Default for SharedSettings {
     fn default() -> Self {
         Self {
-            theme: "dark".to_string(),
-            show_timestamps: true,
-            auto_scroll: true,
-            font_size: "default".to_string(),
             default_model: "cohere-transcribe-2-nano".to_string(),
             default_language: "Auto-detect".to_string(),
             default_transcript_mode: "clean".to_string(),
             audio_format: "mp3".to_string(),
-            global_shortcut: None,
             auto_check_updates: true,
         }
     }
 }
+
+const SHARED_SETTINGS_KEY: &str = "shared_settings";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -167,6 +161,15 @@ impl Database {
                 [],
             )?;
         }
+        // Before 1.2, all settings lived in one 'app_settings' blob. Copy it to
+        // the shared and desktop keys; each side ignores the other's fields.
+        // The old row stays so an older desktop app still finds its settings.
+        self.conn.execute_batch(
+            "INSERT OR IGNORE INTO settings (key, value)
+                 SELECT 'shared_settings', value FROM settings WHERE key = 'app_settings';
+             INSERT OR IGNORE INTO settings (key, value)
+                 SELECT 'desktop_settings', value FROM settings WHERE key = 'app_settings';",
+        )?;
         // Imported files were stored with kind 'upload' before 1.2.
         self.conn.execute(
             "UPDATE sessions SET kind = 'import' WHERE kind = 'upload'",
@@ -176,31 +179,39 @@ impl Database {
         Ok(())
     }
 
-    pub fn get_settings(&self) -> AppResult<AppSettings> {
+    /// Read the JSON settings stored under `key`. Missing or unreadable
+    /// settings fall back to defaults rather than failing.
+    pub fn get_setting<T: DeserializeOwned + Default>(&self, key: &str) -> AppResult<T> {
         let raw: Option<String> = self
             .conn
             .query_row(
-                "SELECT value FROM settings WHERE key = 'app_settings'",
-                [],
+                "SELECT value FROM settings WHERE key = ?1",
+                params![key],
                 |row| row.get(0),
             )
             .optional()?;
-
-        match raw {
-            Some(json) => Ok(serde_json::from_str(&json).unwrap_or_default()),
-            None => Ok(AppSettings::default()),
-        }
+        Ok(raw
+            .and_then(|json| serde_json::from_str(&json).ok())
+            .unwrap_or_default())
     }
 
-    pub fn save_settings(&self, settings: &AppSettings) -> AppResult<()> {
+    pub fn save_setting<T: Serialize>(&self, key: &str, value: &T) -> AppResult<()> {
         let json =
-            serde_json::to_string(settings).map_err(|e| AppError::InvalidInput(e.to_string()))?;
+            serde_json::to_string(value).map_err(|e| AppError::InvalidInput(e.to_string()))?;
         self.conn.execute(
-            "INSERT INTO settings (key, value) VALUES ('app_settings', ?1)
+            "INSERT INTO settings (key, value) VALUES (?1, ?2)
              ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-            params![json],
+            params![key, json],
         )?;
         Ok(())
+    }
+
+    pub fn get_shared_settings(&self) -> AppResult<SharedSettings> {
+        self.get_setting(SHARED_SETTINGS_KEY)
+    }
+
+    pub fn save_shared_settings(&self, settings: &SharedSettings) -> AppResult<()> {
+        self.save_setting(SHARED_SETTINGS_KEY, settings)
     }
 
     pub fn list_sessions(&self) -> AppResult<Vec<Session>> {
@@ -689,17 +700,81 @@ mod tests {
         assert_eq!(loaded.kind, "import");
     }
 
+    const SETTINGS_1_1: &str = r#"{"theme":"light","showTimestamps":false,"autoScroll":true,"fontSize":"large","defaultModel":"whisper-large-v3-turbo","defaultLanguage":"Korean","defaultTranscriptMode":"verbatim","audioFormat":"flac","globalShortcut":null}"#;
+
     #[test]
     fn settings_saved_before_auto_updates_keep_their_values() {
-        let saved = r#"{"theme":"light","showTimestamps":false,"autoScroll":true,"fontSize":"large","defaultModel":"whisper-large-v3-turbo","defaultLanguage":"Korean","defaultTranscriptMode":"verbatim","audioFormat":"flac","globalShortcut":null}"#;
-        let settings: AppSettings = serde_json::from_str(saved).unwrap();
+        let settings: SharedSettings = serde_json::from_str(SETTINGS_1_1).unwrap();
         assert_eq!(
             (
-                settings.theme.as_str(),
                 settings.default_language.as_str(),
                 settings.auto_check_updates
             ),
-            ("light", "Korean", true)
+            ("Korean", true)
         );
+    }
+
+    #[test]
+    fn settings_from_1_1_are_split_into_shared_and_desktop_keys() {
+        let db = Database::open_in_memory().unwrap();
+        db.conn
+            .execute(
+                "INSERT INTO settings (key, value) VALUES ('app_settings', ?1)",
+                params![SETTINGS_1_1],
+            )
+            .unwrap();
+        db.init_schema().unwrap();
+
+        assert_eq!(
+            db.get_shared_settings().unwrap(),
+            SharedSettings {
+                default_model: "whisper-large-v3-turbo".into(),
+                default_language: "Korean".into(),
+                default_transcript_mode: "verbatim".into(),
+                audio_format: "flac".into(),
+                auto_check_updates: true,
+            }
+        );
+        let desktop: serde_json::Value = db.get_setting("desktop_settings").unwrap();
+        assert_eq!(desktop["theme"], "light");
+        assert_eq!(desktop["fontSize"], "large");
+        let legacy: serde_json::Value = db.get_setting("app_settings").unwrap();
+        assert_eq!(legacy["theme"], "light", "1.1 settings stay for downgrades");
+    }
+
+    #[test]
+    fn migration_does_not_overwrite_newer_settings() {
+        let db = Database::open_in_memory().unwrap();
+        db.conn
+            .execute(
+                "INSERT INTO settings (key, value) VALUES ('app_settings', ?1)",
+                params![SETTINGS_1_1],
+            )
+            .unwrap();
+        db.init_schema().unwrap();
+        let changed = SharedSettings {
+            default_language: "English".into(),
+            ..db.get_shared_settings().unwrap()
+        };
+        db.save_shared_settings(&changed).unwrap();
+
+        db.init_schema().unwrap();
+        assert_eq!(
+            db.get_shared_settings().unwrap().default_language,
+            "English"
+        );
+    }
+
+    #[test]
+    fn missing_or_corrupt_settings_fall_back_to_defaults() {
+        let db = Database::open_in_memory().unwrap();
+        assert_eq!(db.get_shared_settings().unwrap(), SharedSettings::default());
+        db.conn
+            .execute(
+                "INSERT INTO settings (key, value) VALUES ('shared_settings', 'not json')",
+                [],
+            )
+            .unwrap();
+        assert_eq!(db.get_shared_settings().unwrap(), SharedSettings::default());
     }
 }

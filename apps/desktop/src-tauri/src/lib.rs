@@ -1,4 +1,5 @@
 mod commands;
+mod settings;
 mod tray;
 
 use sokgi_session::{audio, db, error, recorder};
@@ -33,7 +34,7 @@ pub fn run() {
             std::fs::create_dir_all(&cache_dir)?;
 
             let database = Database::open(&db_path)?;
-            let initial_settings = database.get_settings()?;
+            let initial_settings = settings::load_desktop(&database)?;
 
             if let Some(ref shortcut) = initial_settings.global_shortcut {
                 let trimmed = shortcut.trim();
