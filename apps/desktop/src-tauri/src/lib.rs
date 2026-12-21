@@ -14,6 +14,7 @@ use crate::commands::AppState;
 use crate::db::Database;
 use crate::recorder::RecordingManager;
 use sokgi_core::{models::ModelManager, TranscribeCppEngine};
+use sokgi_session::paths::DataDirs;
 use sokgi_session::watch::watch_external_changes;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -25,17 +26,13 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
-            let data_dir = app.path().app_data_dir()?;
-            std::fs::create_dir_all(&data_dir)?;
+            // Shared with the Terminal app (docs/adr/0002-shared-data-store.md).
+            let dirs = DataDirs::for_current_user().ok_or("No data folder for this user")?;
+            dirs.create_all()?;
+            let (data_dir, models_dir) = (dirs.data.clone(), dirs.models.clone());
+            let (audio_dir, cache_dir) = (dirs.audio(), dirs.cache());
 
-            let db_path = data_dir.join("sokgi.db");
-            let models_dir = data_dir.join("models");
-            let audio_dir = data_dir.join("audio");
-            let cache_dir = data_dir.join("cache");
-            std::fs::create_dir_all(&audio_dir)?;
-            std::fs::create_dir_all(&cache_dir)?;
-
-            let database = Database::open(&db_path)?;
+            let database = Database::open(&dirs.database())?;
             let initial_settings = settings::load_desktop(&database)?;
 
             if let Some(ref shortcut) = initial_settings.global_shortcut {
