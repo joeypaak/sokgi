@@ -9,16 +9,16 @@ To try the released app, follow [Your first recording](/tutorials/first-live-ses
 
 ## Start the desktop app
 
-On an Apple silicon Mac, install Xcode Command Line Tools, Node.js with npm (CI uses Node 24), stable Rust, and CMake. See the [Tauri macOS prerequisites](https://v2.tauri.app/start/prerequisites/#macos) for toolchain setup.
+On an Apple silicon Mac, install Xcode Command Line Tools, [Bun](https://bun.sh) 1.4 or later, stable Rust, and CMake. See the [Tauri macOS prerequisites](https://v2.tauri.app/start/prerequisites/#macos) for toolchain setup.
 
 ```bash
 git clone https://github.com/joeypaak/sokgi.git
 cd sokgi
-npm ci
-npm run tauri dev
+bun install
+bun run tauri dev
 ```
 
-The Tauri CLI starts Vite and compiles the Rust app. Running `npm run dev` alone opens the frontend without the native backend.
+The Tauri CLI starts Vite and compiles the Rust app. Running `bun run dev` alone opens the frontend without the native backend.
 
 ## Trace a recording
 
@@ -38,7 +38,7 @@ If drafts appear but the text disappears after reopening, check the commit and d
 Run the checks relevant to the code you changed from the repository root:
 
 ```bash
-npm run build
+bun run build
 cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 ```
 

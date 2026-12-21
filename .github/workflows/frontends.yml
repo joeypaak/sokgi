@@ -16,33 +16,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run build
 
   mobile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run check:mobile
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run check:mobile
 
   android-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-          cache: npm
+          bun-version-file: package.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -50,21 +47,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: npm ci --include=dev
+      - run: bun install --frozen-lockfile
       - name: Build native transcription module
         run: |
           # sdkmanager is not on PATH on hosted runners, and the preinstalled
           # NDK differs from the version React Native pins.
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.1.12297006" >/dev/null
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
-          npm run preandroid -w @sokgi/mobile
+          bun run --cwd apps/mobile preandroid
           cargo test --locked -p sokgi-core -p sokgi-uniffi
       - name: Build standalone emulator APK
         working-directory: apps/mobile
         env:
           NODE_ENV: production
         run: |
-          npx expo prebuild --platform android --no-install
+          bunx expo prebuild --platform android --no-install
           cd android
           ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --max-workers=2
           unzip -l app/build/outputs/apk/release/app-release.apk | grep 'lib/x86_64/libsokgi_mobile.so'

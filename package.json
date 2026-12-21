@@ -2,20 +2,21 @@
   "name": "sokgi",
   "private": true,
   "version": "1.1.0",
+  "packageManager": "bun@1.4.5",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @sokgi/desktop --",
-    "build": "npm run build -w @sokgi/desktop --",
-    "preview": "npm run preview -w @sokgi/desktop --",
-    "tauri": "npm run tauri -w @sokgi/desktop --",
+    "dev": "bun run --cwd apps/desktop dev",
+    "build": "bun run --cwd apps/desktop build",
+    "preview": "bun run --cwd apps/desktop preview",
+    "tauri": "bun run --cwd apps/desktop tauri",
     "icon:liquid-glass": "bash scripts/build-liquid-glass-icon.sh",
-    "mobile": "npm start -w @sokgi/mobile --",
-    "ios": "npm run ios -w @sokgi/mobile --",
-    "android": "npm run android -w @sokgi/mobile --",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "check:mobile": "npm run typecheck -w @sokgi/mobile && npm run bundle -w @sokgi/mobile"
+    "mobile": "bun run --cwd apps/mobile start",
+    "ios": "bun run --cwd apps/mobile ios",
+    "android": "bun run --cwd apps/mobile android",
+    "typecheck": "bun run --filter '*' typecheck",
+    "check:mobile": "bun run --cwd apps/mobile typecheck && bun run --cwd apps/mobile bundle"
   }
 }

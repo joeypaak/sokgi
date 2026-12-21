@@ -35,10 +35,10 @@ If the alert persists, delete that copy and download a fresh disk image from the
 | `apps/desktop/src` | React desktop UI |
 | `apps/mobile` | Expo UI and native bridge modules |
 
-Run commands from the repository root. Install both apps with `npm ci`, then
-use `npm run tauri dev` for desktop development or `npm run mobile` for Expo.
-`npm run typecheck` checks both apps. The documentation site has its own npm
-project in `docs/`.
+Run commands from the repository root. Install [Bun](https://bun.sh) 1.4 or later, install both apps with
+`bun install`, then use `bun run tauri dev` for desktop development or
+`bun run mobile` for Expo. `bun run typecheck` checks both apps. The
+documentation site has its own Bun project in `docs/`.
 
 Run `cargo test --locked -p sokgi-core -p sokgi-uniffi` for the shared engine and
 bindings, or `cargo test --locked -p sokgi --lib` for desktop integration.
@@ -51,7 +51,7 @@ from Apple code signing.
 
 One-time setup:
 
-1. Run `npm run tauri signer generate -- -w ~/.tauri/sokgi.key`. Back up the
+1. Run `bun run tauri signer generate -w ~/.tauri/sokgi.key`. Back up the
    private key; if you lose it, existing installs cannot receive updates.
 2. Paste the printed public key into `plugins.updater.pubkey` in
    `apps/desktop/src-tauri/tauri.conf.json`.
@@ -69,12 +69,12 @@ and CocoaPods. For Android, install NDK 27.1.12297006 under `ANDROID_HOME` or
 set `ANDROID_NDK_HOME` to the NDK directory.
 
 ```sh
-npm ci
-npm run ios       # device or Apple silicon simulator
-npm run android   # arm64-v8a or x86_64
+bun install
+bun run ios       # device or Apple silicon simulator
+bun run android   # arm64-v8a or x86_64
 ```
 
-Use these npm scripts after Rust changes: the prebuild hooks compile the native
+Use these scripts after Rust changes: the prebuild hooks compile the native
 libraries and generate bindings before Expo runs. Expo Go cannot load this module.
 The first transcription downloads about 529 MB for Cohere Transcribe 2 Nano and
 Silero; subsequent transcriptions work offline.

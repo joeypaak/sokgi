@@ -18,7 +18,7 @@ To compile macOS Liquid Glass icons (AppIcon.icon -> Assets.car):
   2. Point xcode-select at Xcode:
        sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
   3. Re-run:
-       npm run icon:liquid-glass
+       bun run icon:liquid-glass
 EOF
   exit 1
 fi

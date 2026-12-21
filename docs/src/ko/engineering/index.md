@@ -9,16 +9,16 @@ description: macOS 데스크톱 개발 환경을 준비하고 React, Tauri, Rust
 
 ## 데스크톱 앱 실행하기
 
-Apple Silicon Mac에 Xcode 명령어 라인 도구, npm이 포함된 Node.js(CI에서는 24 사용), Rust 안정 버전, CMake를 설치하세요. 자세한 준비 과정은 [Tauri의 macOS 개발 환경 안내](https://v2.tauri.app/start/prerequisites/#macos)를 참고하세요.
+Apple Silicon Mac에 Xcode 명령어 라인 도구, [Bun](https://bun.sh) 1.4 이상, Rust 안정 버전, CMake를 설치하세요. 자세한 준비 과정은 [Tauri의 macOS 개발 환경 안내](https://v2.tauri.app/start/prerequisites/#macos)를 참고하세요.
 
 ```bash
 git clone https://github.com/joeypaak/sokgi.git
 cd sokgi
-npm ci
-npm run tauri dev
+bun install
+bun run tauri dev
 ```
 
-저장소 최상위 폴더에서 `npm run tauri dev`를 실행하면 Tauri CLI가 Vite를 시작하고 Rust 앱을 컴파일합니다. `npm run dev`만 실행하면 네이티브 백엔드 없이 프런트엔드만 열립니다.
+저장소 최상위 폴더에서 `bun run tauri dev`를 실행하면 Tauri CLI가 Vite를 시작하고 Rust 앱을 컴파일합니다. `bun run dev`만 실행하면 네이티브 백엔드 없이 프런트엔드만 열립니다.
 
 ## 녹음 처리 과정 확인하기
 
@@ -38,7 +38,7 @@ npm run tauri dev
 저장소 최상위 폴더에서 수정한 부분에 맞는 명령을 실행하세요.
 
 ```bash
-npm run build
+bun run build
 cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 ```
 
