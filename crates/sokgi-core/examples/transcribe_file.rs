@@ -2,6 +2,7 @@
 //! check a build (and its backend modules) on a new machine.
 //!
 //!     cargo run -p sokgi-core --example transcribe_file -- model.gguf audio.mp3 [vad.gguf]
+//!     cargo run -p sokgi-core --example transcribe_file -- --devices
 
 use std::path::PathBuf;
 
@@ -10,6 +11,16 @@ use sokgi_core::{
 };
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--devices") {
+        let _engine = TranscribeCppEngine::new();
+        let devices = transcribe_cpp::devices();
+        for device in &devices {
+            println!("device: {} ({:?}) {}", device.name, device.kind, device.description);
+        }
+        // No device means no backend module loaded: a broken package.
+        std::process::exit(if devices.is_empty() { 1 } else { 0 });
+    }
+
     let mut args = std::env::args().skip(1).map(PathBuf::from);
     let (Some(model), Some(audio)) = (args.next(), args.next()) else {
         eprintln!("usage: transcribe_file <model.gguf> <audio> [vad.gguf]");

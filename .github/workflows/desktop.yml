@@ -1,0 +1,84 @@
+name: Desktop
+on:
+  # Branch filters also stop release tags from re-running the same commit.
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch or PR replaces the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, os: macos-15, bundles: app }
+          - { name: macOS x64, os: macos-15-intel, bundles: app }
+          - { name: Linux x64, os: ubuntu-24.04, bundles: deb }
+          - { name: Linux arm64, os: ubuntu-24.04-arm, bundles: deb }
+          - { name: Windows x64, os: windows-2025, bundles: nsis }
+          - { name: Windows arm64, os: windows-11-arm, bundles: nsis }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.os }}
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev libasound2-dev \
+            libvulkan-dev glslc spirv-headers
+
+      - name: Install Vulkan SDK
+        if: runner.os == 'Windows'
+        uses: jakoch/install-vulkan-sdk-action@v1
+        with:
+          cache: true
+          stripdown: true
+
+      - run: bun install --frozen-lockfile
+
+      - name: Rust tests
+        run: cargo test --locked -p sokgi-core -p sokgi-session -p sokgi
+
+      - name: Build the app
+        run: bun run tauri build --debug --bundles ${{ matrix.bundles }}
+
+      # The packaged layout must load at least one compute backend.
+      - name: Backend modules load
+        if: runner.os != 'macOS'
+        shell: bash
+        run: |
+          cargo build --locked -p sokgi-core --example transcribe_file
+          libs=apps/desktop/src-tauri/transcribe-libs
+          ls -l "$libs"
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp target/debug/examples/transcribe_file.exe "$libs/"
+            "$libs/transcribe_file.exe" --devices
+          else
+            LD_LIBRARY_PATH="$libs" target/debug/examples/transcribe_file --devices
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sokgi-${{ matrix.os }}
+          path: |
+            target/debug/bundle/deb/*.deb
+            target/debug/bundle/nsis/*.exe
+            target/debug/bundle/macos/*.app
+          retention-days: 7
