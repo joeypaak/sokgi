@@ -9,18 +9,23 @@ Sokgi stores all user data locally on disk. No transcripts, audio files, or sett
 
 ## Directory layout
 
-On macOS, Sokgi uses Tauri's `app_data_dir()` at:
+Sokgi keeps its data in one folder per user, named after the app identifier `com.sokgi.app`:
+
+| OS | Data folder | Models |
+| --- | --- | --- |
+| macOS | `~/Library/Application Support/com.sokgi.app/` | `models/` in the data folder |
+| Linux | `~/.local/share/com.sokgi.app/` (or `$XDG_DATA_HOME/com.sokgi.app/`) | `models/` in the data folder |
+| Windows | `%APPDATA%\com.sokgi.app\` | `%LOCALAPPDATA%\com.sokgi.app\models\`, kept out of the roaming profile |
 
 ```text
-~/Library/Application Support/com.sokgi.app/
+com.sokgi.app/
 ├── sokgi.db        # SQLite database (WAL mode, foreign keys enabled)
 ├── audio/          # Encoded session recordings (<session_id>.<mp3|ogg|flac|wav>)
-├── models/         # Downloaded and imported GGUF weights (ASR + Silero VAD v6.2)
+├── models/         # Downloaded and imported GGUF weights (ASR + Silero VAD v6.2); on Windows, under %LOCALAPPDATA%
 └── cache/          # Temporary playback WAV conversions for WebView compatibility
 ```
 
-You can open this folder directly from **Settings** (`⌘` `,`) → **General** → **Open in Finder**.
-
+You can open the data folder directly from **Settings** (`⌘` `,` or `Ctrl` `,`) → **General** → **Local data folder**.
 ## SQLite schema
 
 `sokgi.db` initializes with `PRAGMA journal_mode = WAL;` and `PRAGMA foreign_keys = ON;`.
@@ -32,7 +37,7 @@ Stores one row per transcription session.
 | Column | Type | Constraints / Default | Description |
 | --- | --- | --- | --- |
 | `id` | `TEXT` | `PRIMARY KEY` | UUID v4 session identifier. |
-| `kind` | `TEXT` | `NOT NULL DEFAULT 'live'` | Live recording (`live`) or imported file (`upload`). |
+| `kind` | `TEXT` | `NOT NULL DEFAULT 'live'` | Live recording (`live`) or Import (`import`). Rows saved as `upload` before 1.2 are migrated to `import`. |
 | `title` | `TEXT` | `NOT NULL` | Display title of the session. |
 | `pinned` | `INTEGER` | `NOT NULL DEFAULT 0` | `1` if pinned to the top of the sidebar, `0` otherwise. |
 | `created_at` | `TEXT` | `NOT NULL` | RFC 3339 UTC timestamp. |
@@ -82,9 +87,16 @@ CREATE VIRTUAL TABLE IF NOT EXISTS segments_fts USING fts5(
 
 ### `settings`
 
-Key-value table storing application configuration.
+Key-value table storing application configuration. Each value is a JSON object.
 
 | Column | Type | Constraints | Description |
 | --- | --- | --- | --- |
-| `key` | `TEXT` | `PRIMARY KEY` | Setting key. Application settings are stored under `'app_settings'`. |
-| `value` | `TEXT` | `NOT NULL` | JSON-serialized `AppSettings` object (`theme`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `audioFormat`, `globalShortcut`). |
+| `key` | `TEXT` | `PRIMARY KEY` | Setting key. |
+| `value` | `TEXT` | `NOT NULL` | JSON-serialized settings object. |
+
+| Key | Fields |
+| --- | --- |
+| `shared_settings` | `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `audioFormat`, `autoCheckUpdates` |
+| `desktop_settings` | `theme`, `showTimestamps`, `autoScroll`, `fontSize`, `globalShortcut` |
+
+Before 1.2, all settings lived in one `app_settings` row. On first launch, Sokgi copies it into both keys and leaves the old row in place.

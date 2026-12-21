@@ -1,0 +1,42 @@
+{
+  "fleurs-ko": {
+    "language": "ko",
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/d5f215a493cfee7cb1c6cf53fca907904cd02f61/ko_kr/test/0000.parquet",
+    "size": 291159866,
+    "sha256": "1a8319fc61c7996e8c15acde633786de97054e28ae1e463eb13901716176a7ec",
+    "reference_column": "raw_transcription",
+    "id_column": "id"
+  },
+  "zeroth-ko": {
+    "language": "ko",
+    "url": "https://huggingface.co/datasets/Bingsu/zeroth-korean/resolve/bd173fe2c8ed0dccd47acb4eda77542593651622/data/test-00000-of-00001-a41b955a631e582e.parquet",
+    "size": 59817445,
+    "sha256": "10c10f7f36d85c27c89b5fe2b7b560a04f5c1fd453f8005e95a397be86b4d97e",
+    "reference_column": "text",
+    "id_column": null
+  },
+  "fleurs-en": {
+    "language": "en",
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/d5f215a493cfee7cb1c6cf53fca907904cd02f61/en_us/test/0000.parquet",
+    "size": 401722686,
+    "sha256": "6428a4d04d3aac29e16b45e039bb1470a8bd7aa334cf92f7984c9c520d1f234d",
+    "reference_column": "raw_transcription",
+    "id_column": "id"
+  },
+  "librispeech-clean": {
+    "language": "en",
+    "url": "https://huggingface.co/datasets/openslr/librispeech_asr/resolve/71cacbfb7e2354c4226d01e70d77d5fca3d04ba1/all/test.clean/0000.parquet",
+    "size": 350452636,
+    "sha256": "7113aa4c3cf963fb54697145719a7725f984c8836d1c494a554cbb9f1a017df0",
+    "reference_column": "text",
+    "id_column": "id"
+  },
+  "librispeech-other": {
+    "language": "en",
+    "url": "https://huggingface.co/datasets/openslr/librispeech_asr/resolve/71cacbfb7e2354c4226d01e70d77d5fca3d04ba1/all/test.other/0000.parquet",
+    "size": 332873172,
+    "sha256": "38e0c86a8104585c577badd707ca4331e20fa2c645f46180af0b7bcdecff9249",
+    "reference_column": "text",
+    "id_column": "id"
+  }
+}

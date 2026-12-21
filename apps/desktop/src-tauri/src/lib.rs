@@ -1,19 +1,23 @@
-mod audio;
 mod commands;
-mod db;
-mod error;
-mod recorder;
+mod settings;
 mod tray;
 
-use std::sync::{Arc, Mutex};
+use sokgi_session::{audio, db, error, recorder};
 
-use tauri::{Emitter, Manager, WindowEvent};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+#[cfg(target_os = "macos")]
+use tauri::WindowEvent;
+use tauri::{Emitter, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 use crate::commands::AppState;
 use crate::db::Database;
 use crate::recorder::RecordingManager;
 use sokgi_core::{models::ModelManager, TranscribeCppEngine};
+use sokgi_session::paths::DataDirs;
+use sokgi_session::watch::watch_external_changes;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -24,18 +28,14 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
-            let data_dir = app.path().app_data_dir()?;
-            std::fs::create_dir_all(&data_dir)?;
+            // Shared with the Terminal app (docs/adr/0002-shared-data-store.md).
+            let dirs = DataDirs::for_current_user().ok_or("No data folder for this user")?;
+            dirs.create_all()?;
+            let (data_dir, models_dir) = (dirs.data.clone(), dirs.models.clone());
+            let (audio_dir, cache_dir) = (dirs.audio(), dirs.cache());
 
-            let db_path = data_dir.join("sokgi.db");
-            let models_dir = data_dir.join("models");
-            let audio_dir = data_dir.join("audio");
-            let cache_dir = data_dir.join("cache");
-            std::fs::create_dir_all(&audio_dir)?;
-            std::fs::create_dir_all(&cache_dir)?;
-
-            let database = Database::open(&db_path)?;
-            let initial_settings = database.get_settings()?;
+            let database = Database::open(&dirs.database())?;
+            let initial_settings = settings::load_desktop(&database)?;
 
             if let Some(ref shortcut) = initial_settings.global_shortcut {
                 let trimmed = shortcut.trim();
@@ -56,11 +56,19 @@ pub fn run() {
                 models: Arc::new(ModelManager::new(models_dir)?),
                 asr: Arc::new(TranscribeCppEngine::new()),
                 recorder: Arc::new(RecordingManager::new()),
-                upload_cancel: Arc::new(Mutex::new(None)),
+                import_cancel: Arc::new(Mutex::new(None)),
                 data_dir,
                 audio_dir,
                 cache_dir,
             };
+
+            // Refresh the UI when the Terminal app writes to the shared store.
+            let handle = app.handle().clone();
+            let watcher =
+                watch_external_changes(Arc::clone(&state.db), Duration::from_secs(1), move || {
+                    let _ = handle.emit("data-changed", ());
+                });
+            app.manage(watcher);
 
             app.manage(state);
             tray::setup_tray(app)?;
@@ -73,6 +81,8 @@ pub fn run() {
                 api.prevent_close();
                 let _ = window.hide();
             }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (window, event);
         })
         .invoke_handler(tauri::generate_handler![
             commands::list_sessions,
@@ -89,6 +99,7 @@ pub fn run() {
             commands::get_settings,
             commands::update_settings,
             commands::open_data_folder,
+            commands::open_model_page,
             commands::set_global_shortcut,
             commands::list_models,
             commands::download_model,
@@ -102,7 +113,7 @@ pub fn run() {
             commands::get_playable_audio_path,
             commands::retranscribe_session,
             commands::transcribe_audio_file,
-            commands::cancel_upload_transcription,
+            commands::cancel_import_transcription,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Sokgi")

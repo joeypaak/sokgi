@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
 export const MOCK_MODELS: ModelInfo[] = [
   {
     id: 'cohere-transcribe-2-nano',
-    name: 'Cohere Transcribe 2 Nano (Q8_0)',
+    name: 'Cohere Transcribe 2 Nano',
     description:
       'Fast 450M model with Korean & English support, word timestamps, and Clean/Verbatim mode.',
     filename: 'cohere-transcribe-2.0-nano-Q8_0.gguf',
@@ -29,10 +29,23 @@ export const MOCK_MODELS: ModelInfo[] = [
     isVad: false,
     isCustom: false,
     recommended: true,
+    quants: [
+      { quant: 'Q8_0', tier: 'standard', filename: 'cohere-transcribe-2.0-nano-Q8_0.gguf', downloadUrl: '', sizeBytes: 527797280, sha256: '', installed: true },
+      { quant: 'Q4_K_M', tier: 'compact', filename: 'cohere-transcribe-2.0-nano-Q4_K_M.gguf', downloadUrl: '', sizeBytes: 334728224, sha256: '', installed: false },
+    ],
+    installedQuant: 'Q8_0',
+    source: {
+      originalModel: 'CohereLabs/cohere-transcribe-2.0-nano',
+      originalUrl: 'https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano',
+      ggufRepo: 'handy-computer/cohere-transcribe-2.0-nano-gguf',
+      ggufUrl: 'https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf',
+      revision: 'e964315c3683c5c767418452ccce0819f455ac11',
+      license: 'Apache-2.0',
+    },
   },
   {
     id: 'cohere-transcribe-2',
-    name: 'Cohere Transcribe 2 (Q8_0)',
+    name: 'Cohere Transcribe 2',
     description:
       'High-accuracy 2B model for Korean, English, and 14 languages with Clean/Verbatim mode.',
     filename: 'cohere-transcribe-2.0-Q8_0.gguf',
@@ -45,10 +58,23 @@ export const MOCK_MODELS: ModelInfo[] = [
     isVad: false,
     isCustom: false,
     recommended: false,
+    quants: [
+      { quant: 'Q8_0', tier: 'standard', filename: 'cohere-transcribe-2.0-Q8_0.gguf', downloadUrl: '', sizeBytes: 2352361856, sha256: '', installed: false },
+      { quant: 'Q4_K_M', tier: 'compact', filename: 'cohere-transcribe-2.0-Q4_K_M.gguf', downloadUrl: '', sizeBytes: 1404711296, sha256: '', installed: false },
+    ],
+    installedQuant: null,
+    source: {
+      originalModel: 'CohereLabs/cohere-transcribe-2.0',
+      originalUrl: 'https://huggingface.co/CohereLabs/cohere-transcribe-2.0',
+      ggufRepo: 'handy-computer/cohere-transcribe-2.0-gguf',
+      ggufUrl: 'https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf',
+      revision: 'c5ee570b152bafdede71a08da15a10526d889209',
+      license: 'Apache-2.0',
+    },
   },
   {
     id: 'whisper-large-v3-turbo',
-    name: 'Whisper Large v3 Turbo (Q8_0)',
+    name: 'Whisper Large v3 Turbo',
     description: 'Multilingual 99-language Whisper model with fast Metal inference.',
     filename: 'whisper-large-v3-turbo-Q8_0.gguf',
     downloadUrl: '',
@@ -60,10 +86,22 @@ export const MOCK_MODELS: ModelInfo[] = [
     isVad: false,
     isCustom: false,
     recommended: false,
+    quants: [
+      { quant: 'Q8_0', tier: 'standard', filename: 'whisper-large-v3-turbo-Q8_0.gguf', downloadUrl: '', sizeBytes: 886381728, sha256: '', installed: false },
+    ],
+    installedQuant: null,
+    source: {
+      originalModel: 'openai/whisper-large-v3-turbo',
+      originalUrl: 'https://huggingface.co/openai/whisper-large-v3-turbo',
+      ggufRepo: 'handy-computer/whisper-large-v3-turbo-gguf',
+      ggufUrl: 'https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf',
+      revision: '18ada752005f5fddef499256f9a458d0b37a203a',
+      license: 'MIT',
+    },
   },
   {
     id: 'silero-vad-v6.2',
-    name: 'Silero VAD v6.2 (F32)',
+    name: 'Silero VAD v6.2',
     description: 'Lightweight voice activity detector for pause-aware live transcription.',
     filename: 'silero-vad-v6.2-F32.gguf',
     downloadUrl: '',
@@ -75,6 +113,18 @@ export const MOCK_MODELS: ModelInfo[] = [
     isVad: true,
     isCustom: false,
     recommended: false,
+    quants: [
+      { quant: 'F32', tier: 'standard', filename: 'silero-vad-v6.2-F32.gguf', downloadUrl: '', sizeBytes: 1241056, sha256: '', installed: true },
+    ],
+    installedQuant: 'F32',
+    source: {
+      originalModel: 'snakers4/silero-vad',
+      originalUrl: 'https://github.com/snakers4/silero-vad',
+      ggufRepo: 'handy-computer/silero-vad-v6.2-gguf',
+      ggufUrl: 'https://huggingface.co/handy-computer/silero-vad-v6.2-gguf',
+      revision: 'a9b2d61c20ae4ddf3644edb34969e8185a485448',
+      license: 'MIT',
+    },
   },
 ];
 

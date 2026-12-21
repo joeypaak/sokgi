@@ -1,0 +1,44 @@
+name: Publish
+
+# Runs when a draft release is published: point the Homebrew cask at it.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v1.2.0"
+        required: true
+
+jobs:
+  homebrew:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: Update the cask in joeypaak/homebrew-tap
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::warning::Add a HOMEBREW_TAP_TOKEN secret (contents: write on joeypaak/homebrew-tap) to update the cask."
+            exit 0
+          fi
+          version="${TAG#v}"
+          gh release download "$TAG" --pattern "Sokgi_${version}_aarch64.dmg" --pattern "Sokgi_${version}_x64.dmg"
+          arm=$(sha256sum "Sokgi_${version}_aarch64.dmg" | cut -d' ' -f1)
+          intel=$(sha256sum "Sokgi_${version}_x64.dmg" | cut -d' ' -f1)
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/joeypaak/homebrew-tap.git" tap
+          mkdir -p tap/Casks
+          bun scripts/release/homebrew-cask.ts "$version" "$arm" "$intel" > tap/Casks/sokgi.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/sokgi.rb
+          git diff --cached --quiet && { echo "Cask already up to date"; exit 0; }
+          git commit -m "sokgi $version"
+          git push

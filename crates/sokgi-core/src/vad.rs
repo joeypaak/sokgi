@@ -11,6 +11,7 @@ pub struct VadProcessor {
 impl VadProcessor {
     pub fn load(vad_model_path: Option<&Path>) -> Self {
         let session = vad_model_path.and_then(|path| {
+            crate::backends::ensure_loaded();
             let model = Model::load(path).ok()?;
             model.vad_session().ok()
         });

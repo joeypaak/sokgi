@@ -5,7 +5,7 @@ description: Transcribe a WAV, MP3, M4A, FLAC, or OGG file and try a different m
 
 # Transcribe Local Audio Files
 
-Sokgi transcribes files on your Mac without uploading them.
+Sokgi transcribes files on your computer without sending them anywhere. Shortcuts below are shown for macOS; on Windows and Linux, press `Ctrl` instead of `⌘`.
 
 ## Transcribe a local audio file
 

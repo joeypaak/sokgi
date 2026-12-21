@@ -11,7 +11,7 @@ import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { TranscriptView } from './components/TranscriptView';
-import { UploadAudioView } from './components/UploadAudioView';
+import { ImportAudioView } from './components/ImportAudioView';
 import {
   DEFAULT_SETTINGS,
   GENERAL_DEMO_LINES,
@@ -61,7 +61,7 @@ export function App() {
   const [activeLiveSessionId, setActiveLiveSessionId] = useState<string>(
     native ? '' : 'harry-potter',
   );
-  const [activeUploadSessionId, setActiveUploadSessionId] = useState<string | null>(
+  const [activeImportSessionId, setActiveImportSessionId] = useState<string | null>(
     null,
   );
   const [navHistory, setNavHistory] = useState<{
@@ -91,30 +91,30 @@ export function App() {
   const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
   const [models, setModels] = useState<ModelInfo[]>(native ? [] : MOCK_MODELS);
   const [downloads, setDownloads] = useState<Record<string, DownloadProgress>>({});
-  const [uploadProgress, setUploadProgress] = useState<{
+  const [importProgress, setImportProgress] = useState<{
     filename: string;
     percent: number;
     stage: string;
   } | null>(null);
-  const [isDraggingUpload, setIsDraggingUpload] = useState<boolean>(false);
-  const [isUploading, setIsUploading] = useState<boolean>(false);
-  const [isStoppingUpload, setIsStoppingUpload] = useState<boolean>(false);
-  const [uploadModelOverride, setUploadModelOverride] = useState<LocalModel | null>(
+  const [isDraggingImport, setIsDraggingImport] = useState<boolean>(false);
+  const [isImporting, setIsImporting] = useState<boolean>(false);
+  const [isStoppingImport, setIsStoppingImport] = useState<boolean>(false);
+  const [importModelOverride, setImportModelOverride] = useState<LocalModel | null>(
     null,
   );
-  const [uploadLanguageOverride, setUploadLanguageOverride] = useState<string | null>(
+  const [importLanguageOverride, setImportLanguageOverride] = useState<string | null>(
     null,
   );
-  const [uploadTranscriptModeOverride, setUploadTranscriptModeOverride] =
+  const [importTranscriptModeOverride, setImportTranscriptModeOverride] =
     useState<TranscriptMode | null>(null);
-  const uploadingRef = useRef<boolean>(false);
-  const uploadCancelledRef = useRef<boolean>(false);
+  const importingRef = useRef<boolean>(false);
+  const importCancelledRef = useRef<boolean>(false);
   const [isRetranscribing, setIsRetranscribing] = useState<boolean>(false);
 
-  const uploadModel = uploadModelOverride ?? settings.defaultModel;
-  const uploadLanguage = uploadLanguageOverride ?? settings.defaultLanguage;
-  const uploadTranscriptMode =
-    uploadTranscriptModeOverride ?? settings.defaultTranscriptMode;
+  const importModel = importModelOverride ?? settings.defaultModel;
+  const importLanguage = importLanguageOverride ?? settings.defaultLanguage;
+  const importTranscriptMode =
+    importTranscriptModeOverride ?? settings.defaultTranscriptMode;
 
   const showError = useCallback((err: unknown) => {
     toast.error(String(err));
@@ -152,16 +152,16 @@ export function App() {
   const liveTimestampRef = useRef(0);
 
   const liveSessions = useMemo(
-    () => sessions.filter((s) => s.kind !== 'upload'),
+    () => sessions.filter((s) => s.kind !== 'import'),
     [sessions],
   );
 
-  const uploadSessions = useMemo(
-    () => sessions.filter((s) => s.kind === 'upload'),
+  const importSessions = useMemo(
+    () => sessions.filter((s) => s.kind === 'import'),
     [sessions],
   );
 
-  const visibleSessions = mode === 'upload' ? uploadSessions : liveSessions;
+  const visibleSessions = mode === 'import' ? importSessions : liveSessions;
 
   const activeLiveSession = useMemo(
     () =>
@@ -171,15 +171,15 @@ export function App() {
     [liveSessions, activeLiveSessionId],
   );
 
-  const activeUploadSession = useMemo(
+  const activeImportSession = useMemo(
     () =>
-      activeUploadSessionId
-        ? uploadSessions.find((s) => s.id === activeUploadSessionId) ?? null
+      activeImportSessionId
+        ? importSessions.find((s) => s.id === activeImportSessionId) ?? null
         : null,
-    [uploadSessions, activeUploadSessionId],
+    [importSessions, activeImportSessionId],
   );
 
-  const activeSession = mode === 'upload' ? activeUploadSession : activeLiveSession;
+  const activeSession = mode === 'import' ? activeImportSession : activeLiveSession;
 
   const recordingSession = useMemo(
     () =>
@@ -333,7 +333,7 @@ export function App() {
         setSettings(loadedSettings);
         setSettingsLoaded(true);
         setModels(loadedModels);
-        const firstLive = loadedSessions.find((s) => s.kind !== 'upload');
+        const firstLive = loadedSessions.find((s) => s.kind !== 'import');
         if (firstLive) {
           setActiveLiveSessionId(firstLive.id);
           setNavHistory({
@@ -385,10 +385,10 @@ export function App() {
     (id: string, targetMode?: AppMode) => {
       const sessionKind: AppMode =
         targetMode ??
-        (sessions.find((s) => s.id === id)?.kind === 'upload' ? 'upload' : 'live');
+        (sessions.find((s) => s.id === id)?.kind === 'import' ? 'import' : 'live');
       setMode(sessionKind);
-      if (sessionKind === 'upload') {
-        setActiveUploadSessionId(id);
+      if (sessionKind === 'import') {
+        setActiveImportSessionId(id);
       } else {
         setActiveLiveSessionId(id);
       }
@@ -404,30 +404,30 @@ export function App() {
     [sessions],
   );
 
-  const handleOpenNewUpload = useCallback(() => {
-    setMode('upload');
-    setActiveUploadSessionId(null);
+  const handleOpenNewImport = useCallback(() => {
+    setMode('import');
+    setActiveImportSessionId(null);
     setOpenPopover(null);
     setNavHistory((prev) => {
       const next = prev.entries.slice(0, prev.index + 1);
       const last = next[next.length - 1];
-      if (last && last.mode === 'upload' && last.sessionId === null) return prev;
-      next.push({ mode: 'upload', sessionId: null });
+      if (last && last.mode === 'import' && last.sessionId === null) return prev;
+      next.push({ mode: 'import', sessionId: null });
       return { entries: next, index: next.length - 1 };
     });
   }, []);
 
-  const handleCancelUpload = useCallback(() => {
-    uploadCancelledRef.current = true;
-    setIsStoppingUpload(true);
+  const handleCancelImport = useCallback(() => {
+    importCancelledRef.current = true;
+    setIsStoppingImport(true);
     if (native) {
-      void backend.cancelUploadTranscription().catch(() => {});
+      void backend.cancelImportTranscription().catch(() => {});
     }
   }, [native]);
 
   const transcribeNativePaths = useCallback(
     async (paths: string[]) => {
-      if (uploadingRef.current || paths.length === 0) return;
+      if (importingRef.current || paths.length === 0) return;
 
       const validPaths = paths.filter(isSupportedAudioPath);
       const skippedCount = paths.length - validPaths.length;
@@ -445,53 +445,53 @@ export function App() {
         );
       }
 
-      uploadingRef.current = true;
-      uploadCancelledRef.current = false;
-      setIsUploading(true);
-      setIsStoppingUpload(false);
-      setMode('upload');
-      setActiveUploadSessionId(null);
+      importingRef.current = true;
+      importCancelledRef.current = false;
+      setIsImporting(true);
+      setIsStoppingImport(false);
+      setMode('import');
+      setActiveImportSessionId(null);
 
       let lastCreated: Session | null = null;
       try {
         for (const filePath of validPaths) {
-          if (uploadCancelledRef.current) break;
+          if (importCancelledRef.current) break;
           try {
             const created = await backend.transcribeAudioFile(filePath, {
-              model: uploadModel,
-              language: uploadLanguage,
-              transcriptMode: uploadTranscriptMode,
+              model: importModel,
+              language: importLanguage,
+              transcriptMode: importTranscriptMode,
             });
             setSessions((prev) => [created, ...prev]);
             lastCreated = created;
           } catch (err) {
-            if (uploadCancelledRef.current || String(err).includes('Cancelled')) {
-              uploadCancelledRef.current = true;
+            if (importCancelledRef.current || String(err).includes('Cancelled')) {
+              importCancelledRef.current = true;
               break;
             }
             showError(err);
           }
         }
-        if (uploadCancelledRef.current) {
+        if (importCancelledRef.current) {
           toast('Import stopped');
         }
         if (lastCreated) {
-          selectSession(lastCreated.id, 'upload');
+          selectSession(lastCreated.id, 'import');
         }
       } finally {
-        uploadingRef.current = false;
-        uploadCancelledRef.current = false;
-        setIsUploading(false);
-        setIsStoppingUpload(false);
-        setUploadProgress(null);
+        importingRef.current = false;
+        importCancelledRef.current = false;
+        setIsImporting(false);
+        setIsStoppingImport(false);
+        setImportProgress(null);
       }
     },
     [
       selectSession,
       showError,
-      uploadLanguage,
-      uploadModel,
-      uploadTranscriptMode,
+      importLanguage,
+      importModel,
+      importTranscriptMode,
     ],
   );
 
@@ -513,8 +513,8 @@ export function App() {
 
   // Native Tauri v2 drag-and-drop listener when in Import mode
   useEffect(() => {
-    if (!native || mode !== 'upload') {
-      setIsDraggingUpload(false);
+    if (!native || mode !== 'import') {
+      setIsDraggingImport(false);
       return;
     }
 
@@ -525,11 +525,11 @@ export function App() {
       .onDragDrop((ev) => {
         if (disposed) return;
         if (ev.type === 'enter' || ev.type === 'over') {
-          setIsDraggingUpload(true);
+          setIsDraggingImport(true);
         } else if (ev.type === 'leave') {
-          setIsDraggingUpload(false);
+          setIsDraggingImport(false);
         } else if (ev.type === 'drop') {
-          setIsDraggingUpload(false);
+          setIsDraggingImport(false);
           void transcribeNativePathsRef.current(ev.paths);
         }
       })
@@ -544,7 +544,7 @@ export function App() {
 
     return () => {
       disposed = true;
-      setIsDraggingUpload(false);
+      setIsDraggingImport(false);
       unlistenFn?.();
     };
   }, [native, mode]);
@@ -682,7 +682,7 @@ export function App() {
     native,
     // Wait for saved settings so an opted-out user never triggers a check.
     enabled: settingsLoaded && settings.autoCheckUpdates,
-    busy: Boolean(recordingSessionId) || isUploading || isRetranscribing,
+    busy: Boolean(recordingSessionId) || isImporting || isRetranscribing,
   });
   const checkForUpdatesRef = useRef(updater.checkForUpdates);
   checkForUpdatesRef.current = updater.checkForUpdates;
@@ -772,8 +772,24 @@ export function App() {
         }),
       );
       await register(
-        backend.onUploadProgress((ev) => {
-          setUploadProgress(ev.percent >= 100 ? null : ev);
+        backend.onImportProgress((ev) => {
+          setImportProgress(ev.percent >= 100 ? null : ev);
+        }),
+      );
+      await register(
+        backend.onDataChanged(() => {
+          // The Terminal app wrote to the shared store; reload what it can change.
+          Promise.all([
+            backend.listSessions(),
+            backend.getSettings(),
+            backend.listModels(),
+          ])
+            .then(([loadedSessions, loadedSettings, loadedModels]) => {
+              setSessions(loadedSessions);
+              setSettings(loadedSettings);
+              setModels(loadedModels);
+            })
+            .catch(() => {});
         }),
       );
       await register(
@@ -858,8 +874,8 @@ export function App() {
       const nextIdx = prev.index - 1;
       const entry = prev.entries[nextIdx];
       setMode(entry.mode);
-      if (entry.mode === 'upload') {
-        setActiveUploadSessionId(entry.sessionId);
+      if (entry.mode === 'import') {
+        setActiveImportSessionId(entry.sessionId);
       } else if (entry.sessionId) {
         setActiveLiveSessionId(entry.sessionId);
       }
@@ -873,8 +889,8 @@ export function App() {
       const nextIdx = prev.index + 1;
       const entry = prev.entries[nextIdx];
       setMode(entry.mode);
-      if (entry.mode === 'upload') {
-        setActiveUploadSessionId(entry.sessionId);
+      if (entry.mode === 'import') {
+        setActiveImportSessionId(entry.sessionId);
       } else if (entry.sessionId) {
         setActiveLiveSessionId(entry.sessionId);
       }
@@ -898,12 +914,12 @@ export function App() {
     setSessions((prev) => {
       const remaining = prev.filter((s) => s.id !== id);
       if (activeLiveSessionId === id) {
-        const nextLive = remaining.find((s) => s.kind !== 'upload');
+        const nextLive = remaining.find((s) => s.kind !== 'import');
         setActiveLiveSessionId(nextLive?.id ?? '');
       }
-      if (activeUploadSessionId === id) {
-        const nextUpload = remaining.find((s) => s.kind === 'upload');
-        setActiveUploadSessionId(nextUpload?.id ?? null);
+      if (activeImportSessionId === id) {
+        const nextImport = remaining.find((s) => s.kind === 'import');
+        setActiveImportSessionId(nextImport?.id ?? null);
       }
       return remaining;
     });
@@ -977,13 +993,14 @@ export function App() {
     });
   };
 
-  const handleDownloadModel = async (modelId: string) => {
+  const handleDownloadModel = async (modelId: string, quant?: string) => {
     if (!native) return;
+    const switching = models.some((m) => m.id === modelId && m.installed);
     try {
-      await backend.downloadModel(modelId);
+      await backend.downloadModel(modelId, quant);
       const updated = await backend.listModels();
       setModels(updated);
-      toast.success('Model downloaded');
+      toast.success(switching ? 'Model quality switched' : 'Model downloaded');
     } catch (err) {
       showError(err);
     }
@@ -1094,8 +1111,8 @@ export function App() {
       }
       if (mod && key === 'n') {
         e.preventDefault();
-        if (mode === 'upload') {
-          handleOpenNewUpload();
+        if (mode === 'import') {
+          handleOpenNewImport();
         } else {
           void handleCreateSession();
         }
@@ -1128,7 +1145,7 @@ export function App() {
       }
       if (mod && e.key === '2') {
         e.preventDefault();
-        setMode('upload');
+        setMode('import');
         return;
       }
       if (mod && e.shiftKey && key === 'r') {
@@ -1191,7 +1208,7 @@ export function App() {
     handleCreateSession,
     handleGoBack,
     handleGoForward,
-    handleOpenNewUpload,
+    handleOpenNewImport,
     handleSeekAudio,
     handleTogglePlay,
     handleToggleSidebar,
@@ -1236,16 +1253,16 @@ export function App() {
         onGoForward={handleGoForward}
         mode={mode}
         session={activeSession}
-        uploadOptions={{
-          model: uploadModel,
-          language: uploadLanguage,
-          transcriptMode: uploadTranscriptMode,
+        importOptions={{
+          model: importModel,
+          language: importLanguage,
+          transcriptMode: importTranscriptMode,
         }}
-        onUpdateUploadOptions={(patch) => {
-          if (patch.model !== undefined) setUploadModelOverride(patch.model);
-          if (patch.language !== undefined) setUploadLanguageOverride(patch.language);
+        onUpdateImportOptions={(patch) => {
+          if (patch.model !== undefined) setImportModelOverride(patch.model);
+          if (patch.language !== undefined) setImportLanguageOverride(patch.language);
           if (patch.transcriptMode !== undefined) {
-            setUploadTranscriptModeOverride(patch.transcriptMode);
+            setImportTranscriptModeOverride(patch.transcriptMode);
           }
         }}
         models={models}
@@ -1275,7 +1292,7 @@ export function App() {
             onResetWidth={handleResetSidebarWidth}
             onSelectSession={(id) => selectSession(id, mode)}
             onCreateSession={() => void handleCreateSession()}
-            onNewUpload={handleOpenNewUpload}
+            onNewImport={handleOpenNewImport}
             onOpenSearch={() => setSearchOpen(true)}
             onOpenSettings={() => {
               setSettingsTab('general');
@@ -1287,36 +1304,36 @@ export function App() {
         )}
 
         <main className="main-workspace">
-          {mode === 'upload' && activeUploadSession && isDraggingUpload && (
-            <div className="upload-drop-overlay" aria-hidden="true">
-              <div className="upload-drop-overlay-box">
+          {mode === 'import' && activeImportSession && isDraggingImport && (
+            <div className="import-drop-overlay" aria-hidden="true">
+              <div className="import-drop-overlay-box">
                 <FileAudio size={24} strokeWidth={1.6} />
                 <span>Drop audio files to transcribe</span>
               </div>
             </div>
           )}
 
-          {mode === 'upload' && !activeUploadSession ? (
-            <UploadAudioView
-              uploadProgress={uploadProgress}
-              isDraggingNative={isDraggingUpload}
-              busy={isUploading}
-              stopping={isStoppingUpload}
+          {mode === 'import' && !activeImportSession ? (
+            <ImportAudioView
+              importProgress={importProgress}
+              isDraggingNative={isDraggingImport}
+              busy={isImporting}
+              stopping={isStoppingImport}
               onPickNativeFiles={() => void handlePickNativeAudioFiles()}
-              onCancelUpload={handleCancelUpload}
+              onCancelImport={handleCancelImport}
               onMockImportComplete={(title, segments: TranscriptSegment[]) => {
                 const newId = `import-${Date.now()}`;
                 const created: Session = {
                   id: newId,
-                  kind: 'upload',
+                  kind: 'import',
                   title,
                   pinned: false,
                   createdAt: 'Just now',
                   updatedAt: 'Just now',
                   durationSec: 10,
-                  language: uploadLanguage,
-                  model: uploadModel,
-                  transcriptMode: uploadTranscriptMode,
+                  language: importLanguage,
+                  model: importModel,
+                  transcriptMode: importTranscriptMode,
                   audioSource: 'mic',
                   audioPath: null,
                   audioFormat: null,
@@ -1324,7 +1341,7 @@ export function App() {
                   segments,
                 };
                 setSessions((prev) => [created, ...prev]);
-                selectSession(newId, 'upload');
+                selectSession(newId, 'import');
               }}
             />
           ) : activeSession ? (
@@ -1365,11 +1382,11 @@ export function App() {
                 onDeleteSegment={handleDeleteSegment}
               />
 
-              {(activeSession.kind !== 'upload' ||
+              {(activeSession.kind !== 'import' ||
                 Boolean(audioUrl) ||
                 Boolean(recordingSessionId)) && (
                 <BottomDock
-                  isUploadSession={activeSession.kind === 'upload'}
+                  isImportSession={activeSession.kind === 'import'}
                   isRecordingThisSession={isRecordingActiveSession}
                   recordingSessionTitle={recordingSession?.title ?? null}
                   recordingElapsedSec={recordingElapsedSec}
@@ -1462,11 +1479,19 @@ export function App() {
         onOpenDataFolder={() => {
           if (native) void backend.openDataFolder().catch(showError);
         }}
-        onDownloadModel={(id) => void handleDownloadModel(id)}
+        onDownloadModel={(id, quant) => void handleDownloadModel(id, quant)}
         onCancelDownload={(id) => {
           if (native) void backend.cancelModelDownload(id);
         }}
         onDeleteModel={(id) => void handleDeleteModel(id)}
+        onOpenModelPage={(id, page) => {
+          if (native) void backend.openModelPage(id, page).catch(showError);
+          else {
+            const source = models.find((m) => m.id === id)?.source;
+            const url = page === 'original' ? source?.originalUrl : source?.ggufUrl;
+            if (url) window.open(url, '_blank', 'noopener');
+          }
+        }}
         onImportLocalModel={() => void handleImportLocalModel()}
         appVersion={updater.version}
         updateStatus={updater.status}

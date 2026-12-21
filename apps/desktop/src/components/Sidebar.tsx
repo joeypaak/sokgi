@@ -32,7 +32,7 @@ interface SidebarProps {
   onResetWidth?: () => void;
   onSelectSession: (id: string) => void;
   onCreateSession: () => void;
-  onNewUpload: () => void;
+  onNewImport: () => void;
   onOpenSearch: () => void;
   onOpenSettings: () => void;
   onTogglePinSession: (id: string) => void;
@@ -53,7 +53,7 @@ export function Sidebar({
   onResetWidth,
   onSelectSession,
   onCreateSession,
-  onNewUpload,
+  onNewImport,
   onOpenSearch,
   onOpenSettings,
   onTogglePinSession,
@@ -134,7 +134,7 @@ export function Sidebar({
   return (
     <aside
       className={clsx('sidebar', isFloating && 'is-floating')}
-      aria-label={mode === 'upload' ? 'Imported audio sessions' : 'Live sessions'}
+      aria-label={mode === 'import' ? 'Imported audio sessions' : 'Live sessions'}
       onMouseEnter={isFloating ? onMouseEnter : undefined}
       onMouseLeave={isFloating ? onMouseLeave : undefined}
     >
@@ -155,20 +155,20 @@ export function Sidebar({
             <button
               type="button"
               role="tab"
-              aria-selected={mode === 'upload'}
-              className={clsx('mode-toggle-btn', mode === 'upload' && 'is-active')}
-              onClick={() => onChangeMode('upload')}
+              aria-selected={mode === 'import'}
+              className={clsx('mode-toggle-btn', mode === 'import' && 'is-active')}
+              onClick={() => onChangeMode('import')}
             >
               <FileAudio size={14} strokeWidth={1.75} />
             </button>
           </Tooltip>
         </div>
 
-        {mode === 'upload' ? (
+        {mode === 'import' ? (
           <button
             type="button"
             className="sidebar-action-btn"
-            onClick={onNewUpload}
+            onClick={onNewImport}
           >
             <Import size={15} strokeWidth={1.75} className="sidebar-action-icon" />
             <span>Import Audio</span>
@@ -210,7 +210,7 @@ export function Sidebar({
               pinnedSessions.map(renderSessionRow)
             ) : (
               <div className="sidebar-empty-hint">
-                {mode === 'upload' ? 'No pinned imports' : 'No pinned sessions'}
+                {mode === 'import' ? 'No pinned imports' : 'No pinned sessions'}
               </div>
             )}
           </Collapsible.Panel>
@@ -228,7 +228,7 @@ export function Sidebar({
               recentSessions.map(renderSessionRow)
             ) : (
               <div className="sidebar-empty-hint">
-                {mode === 'upload' ? 'No imported files yet' : 'No recent sessions'}
+                {mode === 'import' ? 'No imported files yet' : 'No recent sessions'}
               </div>
             )}
           </Collapsible.Panel>

@@ -9,6 +9,7 @@ import {
   Check,
   ChevronDown,
   Download,
+  ExternalLink,
   FolderOpen,
   Trash2,
   Import,
@@ -19,6 +20,7 @@ import {
   AUDIO_FORMAT_LABELS,
   formatBytes,
   getModelLabel,
+  QUANT_TIER_LABELS,
   type AppSettings,
   type AudioFormat,
   type DownloadProgress,
@@ -55,9 +57,10 @@ interface SettingsModalProps {
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onSetGlobalShortcut: (shortcut: string | null) => void;
   onOpenDataFolder: () => void;
-  onDownloadModel: (modelId: string) => void;
+  onDownloadModel: (modelId: string, quant?: string) => void;
   onCancelDownload: (modelId: string) => void;
   onDeleteModel: (modelId: string) => void;
+  onOpenModelPage: (modelId: string, page: 'original' | 'gguf') => void;
   onImportLocalModel: () => void;
   appVersion: string | null;
   updateStatus: UpdateStatus;
@@ -77,6 +80,7 @@ export function SettingsModal({
   onDownloadModel,
   onCancelDownload,
   onDeleteModel,
+  onOpenModelPage,
   onImportLocalModel,
   appVersion,
   updateStatus,
@@ -94,6 +98,9 @@ export function SettingsModal({
   useEffect(() => {
     setShortcutDraft(settings.globalShortcut ?? '');
   }, [settings.globalShortcut]);
+
+  // Quant picked in a model row; falls back to the installed one, then Standard.
+  const [pickedQuant, setPickedQuant] = useState<Record<string, string>>({});
 
   const asrModels = models.filter((m) => !m.isVad);
   const vadModel = models.find((m) => m.isVad);
@@ -308,7 +315,7 @@ export function SettingsModal({
                     onClick={onOpenDataFolder}
                   >
                     <FolderOpen size={14} strokeWidth={1.7} />
-                    <span>Open in Finder</span>
+                    <span>Open in {platform.fileManager}</span>
                   </button>
                 </div>
               </Tabs.Panel>
@@ -362,7 +369,7 @@ export function SettingsModal({
                 <p className="setting-note">
                   Tip: <strong>OGG</strong> has the best size-to-quality ratio for
                   voice recordings. <strong>MP3</strong> is the default so files
-                  also open natively in Finder Quick Look and QuickTime.
+                  open in any audio player.
                 </p>
               </Tabs.Panel>
 
@@ -416,6 +423,14 @@ export function SettingsModal({
                   {asrModels.map((m) => {
                     const dl = downloads[m.id];
                     const isDownloading = dl?.status === 'downloading';
+                    const picked =
+                      pickedQuant[m.id] ?? m.installedQuant ?? m.quants[0]?.quant;
+                    const pickedInfo = m.quants.find((q) => q.quant === picked);
+                    const installedInfo = m.quants.find(
+                      (q) => q.quant === m.installedQuant,
+                    );
+                    const switching =
+                      m.installed && !!m.installedQuant && picked !== m.installedQuant;
                     return (
                       <div className="model-row" key={m.id}>
                         <div className="model-row-main">
@@ -426,15 +441,73 @@ export function SettingsModal({
                             )}
                           </div>
                           <div className="setting-hint">{m.description}</div>
+                          {m.source && (
+                            <div className="setting-hint model-source">
+                              <span>
+                                Based on {m.source.originalModel} · {m.source.license}
+                              </span>
+                              <button
+                                type="button"
+                                className="model-source-link"
+                                title={m.source.originalUrl}
+                                onClick={() => onOpenModelPage(m.id, 'original')}
+                              >
+                                Model card
+                                <ExternalLink size={11} strokeWidth={1.8} />
+                              </button>
+                              <button
+                                type="button"
+                                className="model-source-link"
+                                title={m.source.ggufUrl}
+                                onClick={() => onOpenModelPage(m.id, 'gguf')}
+                              >
+                                GGUF files
+                                <ExternalLink size={11} strokeWidth={1.8} />
+                              </button>
+                            </div>
+                          )}
+                          {m.quants.length > 1 && (
+                            <div
+                              className="segmented-control model-quant-picker"
+                              role="radiogroup"
+                              aria-label={`${m.name} quality`}
+                            >
+                              {m.quants.map((q) => (
+                                <button
+                                  key={q.quant}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={picked === q.quant}
+                                  disabled={isDownloading}
+                                  title={`${q.quant} · ${formatBytes(q.sizeBytes)}`}
+                                  className={clsx(
+                                    'segmented-option',
+                                    picked === q.quant && 'is-active',
+                                  )}
+                                  onClick={() =>
+                                    setPickedQuant((prev) => ({ ...prev, [m.id]: q.quant }))
+                                  }
+                                >
+                                  {QUANT_TIER_LABELS[q.tier]} · {formatBytes(q.sizeBytes)}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                           <div className="setting-hint">
                             {m.installed && m.installedSizeBytes
-                              ? `Installed (${formatBytes(m.installedSizeBytes)})`
-                              : `~${m.approxSizeMb} MB`}
+                              ? `Installed${
+                                  installedInfo && m.quants.length > 1
+                                    ? ` · ${QUANT_TIER_LABELS[installedInfo.tier]}`
+                                    : ''
+                                } (${installedInfo ? `${installedInfo.quant}, ` : ''}${formatBytes(m.installedSizeBytes)})`
+                              : pickedInfo
+                                ? `${pickedInfo.quant} · ${formatBytes(pickedInfo.sizeBytes)}`
+                                : `~${m.approxSizeMb} MB`}
                           </div>
                           {isDownloading && (
-                            <div className="upload-progress-bar" style={{ marginTop: 6 }}>
+                            <div className="import-progress-bar" style={{ marginTop: 6 }}>
                               <div
-                                className="upload-progress-fill"
+                                className="import-progress-fill"
                                 style={{ width: `${Math.round(dl.percent)}%` }}
                               />
                             </div>
@@ -450,6 +523,17 @@ export function SettingsModal({
                             >
                               Cancel ({Math.round(dl.percent)}%)
                             </button>
+                          ) : switching && pickedInfo ? (
+                            <button
+                              type="button"
+                              className="primary-btn"
+                              style={{ height: 30, fontSize: 12.5 }}
+                              title={`Download ${QUANT_TIER_LABELS[pickedInfo.tier]}, then remove the installed file`}
+                              onClick={() => onDownloadModel(m.id, pickedInfo.quant)}
+                            >
+                              <Download size={13} strokeWidth={1.7} />
+                              <span>Switch to {QUANT_TIER_LABELS[pickedInfo.tier]}</span>
+                            </button>
                           ) : m.installed ? (
                             <button
                               type="button"
@@ -464,7 +548,7 @@ export function SettingsModal({
                               type="button"
                               className="primary-btn"
                               style={{ height: 30, fontSize: 12.5 }}
-                              onClick={() => onDownloadModel(m.id)}
+                              onClick={() => onDownloadModel(m.id, picked)}
                             >
                               <Download size={13} strokeWidth={1.7} />
                               <span>Download</span>

@@ -22,7 +22,7 @@ import {
 } from '@sokgi/shared/session';
 
 interface BottomDockProps {
-  isUploadSession?: boolean;
+  isImportSession?: boolean;
   isRecordingThisSession: boolean;
   recordingSessionTitle: string | null;
   recordingElapsedSec: number;
@@ -47,7 +47,7 @@ interface BottomDockProps {
 }
 
 export function BottomDock({
-  isUploadSession = false,
+  isImportSession = false,
   isRecordingThisSession,
   recordingSessionTitle,
   recordingElapsedSec,
@@ -164,7 +164,7 @@ export function BottomDock({
               </button>
             </div>
 
-            {!isUploadSession && (
+            {!isImportSession && (
               <div className="dock-right">
                 <Tooltip label="Continue recording (⌘⇧R)" side="top">
                   <button

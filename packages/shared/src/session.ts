@@ -1,6 +1,6 @@
-export type AppMode = 'live' | 'upload';
+export type AppMode = 'live' | 'import';
 
-export type SessionKind = 'live' | 'upload';
+export type SessionKind = 'live' | 'import';
 
 export type AudioSource = 'mic' | 'system' | 'both';
 
@@ -12,6 +12,8 @@ export type LocalModel =
   | 'cohere-transcribe-2-nano'
   | 'cohere-transcribe-2'
   | 'whisper-large-v3-turbo'
+  | 'qwen3-asr-0.6b'
+  | 'qwen3-asr-1.7b'
   | (string & {});
 
 export type FontSize = 'compact' | 'default' | 'large';
@@ -57,6 +59,37 @@ export interface AppSettings {
   autoCheckUpdates: boolean;
 }
 
+/** One downloadable precision level of a model (see GLOSSARY.md: Quant). */
+export interface QuantInfo {
+  /** GGUF quantization type, e.g. "Q8_0". */
+  quant: string;
+  tier: 'standard' | 'compact';
+  filename: string;
+  downloadUrl: string;
+  sizeBytes: number;
+  sha256: string;
+  installed: boolean;
+}
+
+export const QUANT_TIER_LABELS: Record<QuantInfo['tier'], string> = {
+  standard: 'Standard',
+  compact: 'Compact',
+};
+
+/** Where a catalog model's weights come from. */
+export interface ModelSource {
+  /** Original release, e.g. "Qwen/Qwen3-ASR-1.7B". */
+  originalModel: string;
+  originalUrl: string;
+  /** GGUF conversion Sokgi downloads, e.g. "handy-computer/Qwen3-ASR-1.7B-gguf". */
+  ggufRepo: string;
+  ggufUrl: string;
+  /** Commit of the GGUF repository every download is pinned to. */
+  revision: string;
+  /** SPDX license identifier. */
+  license: string;
+}
+
 export interface ModelInfo {
   id: string;
   name: string;
@@ -71,6 +104,11 @@ export interface ModelInfo {
   isVad: boolean;
   isCustom: boolean;
   recommended: boolean;
+  /** Downloadable Quants, Standard first. Empty for imported models. */
+  quants: QuantInfo[];
+  installedQuant: string | null;
+  /** Null for imported models. */
+  source: ModelSource | null;
 }
 
 export interface DownloadProgress {
@@ -97,6 +135,8 @@ export const MODEL_LABELS: Record<string, string> = {
   'cohere-transcribe-2-nano': 'Cohere Transcribe 2 Nano',
   'cohere-transcribe-2': 'Cohere Transcribe 2',
   'whisper-large-v3-turbo': 'Whisper Large v3 Turbo',
+  'qwen3-asr-0.6b': 'Qwen3-ASR 0.6B',
+  'qwen3-asr-1.7b': 'Qwen3-ASR 1.7B',
 };
 
 export const AUDIO_SOURCE_LABELS: Record<AudioSource, string> = {

@@ -7,7 +7,7 @@ description: 세션 이동, 녹음, 재생, 패널 조작에 쓰는 단축키와
 
 ## 앱 단축키
 
-Sokgi 창이 활성화되어 있을 때 사용할 수 있습니다. macOS에서는 `⌘`를, Windows와 Linux에서는 `Ctrl`을 사용합니다.
+Sokgi 창이 활성화되어 있을 때 사용할 수 있습니다. Windows와 Linux에서는 `⌘` 대신 `Ctrl`을, `⇧` 대신 `Shift`를 누르세요.
 
 | 동작 | macOS | Windows / Linux |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Sokgi 창이 활성화되어 있을 때 사용할 수 있습니다. macOS에서�
 
 통화 창을 열어 둔 채 녹음을 시작하거나 중지하려면 전역 단축키를 설정하세요. 기본값은 꺼짐입니다.
 
-1. **Settings**(`⌘,`) → **General** → **Global recording shortcut**을 엽니다.
+1. **Settings**(`⌘,` 또는 `Ctrl+,`) → **General** → **Global recording shortcut**을 엽니다.
 2. 다른 앱과 겹치지 않는 조합을 `Alt+Shift+Space` 같은 형식으로 입력하고 입력란 밖을 클릭합니다.
 3. 다른 앱으로 전환해 단축키를 누른 뒤 Sokgi에서 녹음이 시작됐는지 확인하세요. 같은 단축키를 다시 누르면 녹음이 끝납니다.
 

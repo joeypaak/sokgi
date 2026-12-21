@@ -61,11 +61,13 @@ export const backend = {
     invoke<void>('set_global_shortcut', { shortcut }),
 
   listModels: () => invoke<ModelInfo[]>('list_models'),
-  downloadModel: (modelId: string) =>
-    invoke<ModelInfo>('download_model', { modelId }),
+  downloadModel: (modelId: string, quant?: string) =>
+    invoke<ModelInfo>('download_model', { modelId, quant: quant ?? null }),
   cancelModelDownload: (modelId: string) =>
     invoke<void>('cancel_model_download', { modelId }),
   deleteModel: (modelId: string) => invoke<void>('delete_model', { modelId }),
+  openModelPage: (modelId: string, page: 'original' | 'gguf') =>
+    invoke<void>('open_model_page', { modelId, page }),
   importLocalModel: (path: string) =>
     invoke<ModelInfo>('import_local_model', { path }),
 
@@ -91,7 +93,7 @@ export const backend = {
       transcriptMode?: string;
     },
   ) => invoke<Session>('transcribe_audio_file', { filePath, ...options }),
-  cancelUploadTranscription: () => invoke<void>('cancel_upload_transcription'),
+  cancelImportTranscription: () => invoke<void>('cancel_import_transcription'),
 
   pickAudioFiles: async (): Promise<string[]> => {
     const selected = await open({
@@ -148,10 +150,14 @@ export const backend = {
   ): Promise<UnlistenFn> =>
     listen('model-download-progress', (e) => cb(e.payload as never)),
 
-  onUploadProgress: (
+  onImportProgress: (
     cb: (payload: { filename: string; percent: number; stage: string }) => void,
   ): Promise<UnlistenFn> =>
-    listen('upload-progress', (e) => cb(e.payload as never)),
+    listen('import-progress', (e) => cb(e.payload as never)),
+
+  /** The other Sokgi app changed sessions or settings in the shared store. */
+  onDataChanged: (cb: () => void): Promise<UnlistenFn> =>
+    listen('data-changed', () => cb()),
 
   onTrayToggleRecording: (cb: () => void): Promise<UnlistenFn> =>
     listen('tray-toggle-recording', () => cb()),

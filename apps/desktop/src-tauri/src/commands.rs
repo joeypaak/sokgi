@@ -3,39 +3,30 @@ use std::sync::{Arc, Mutex};
 
 use serde::Serialize;
 use sokgi_core::{
-    catalog::ModelInfo, models::ModelManager, transcription::FileTranscriber, AsrEngine,
-    CancelToken, TranscribeRequest, TranscribedChunk,
+    catalog::{ModelInfo, SourcePage},
+    models::ModelManager,
+    AsrEngine, CancelToken,
 };
+use sokgi_session::transcribe::{self, ImportOptions, ImportStage};
 use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 use tauri_plugin_opener::OpenerExt;
-use uuid::Uuid;
 
-use crate::audio::codec::{encode_pcm16k, ensure_playable_audio};
+use crate::audio::codec::ensure_playable_audio;
 use crate::audio::{AudioFormat, AudioSource};
-use crate::db::{AppSettings, Database, SearchHit, Session, TranscriptSegment};
+use crate::db::{Database, SearchHit, Session};
 use crate::error::{AppError, AppResult};
-use crate::recorder::{RecordingManager, RecordingStatus, StartRecordingParams};
-
-fn session_segments(chunks: Vec<TranscribedChunk>) -> Vec<TranscriptSegment> {
-    chunks
-        .into_iter()
-        .map(|chunk| TranscriptSegment {
-            id: Uuid::new_v4().to_string(),
-            timestamp_sec: chunk.start_sec,
-            end_sec: Some(chunk.end_sec),
-            speaker: None,
-            text: chunk.text,
-        })
-        .collect()
-}
+use crate::recorder::{
+    RecorderEvent, RecorderEvents, RecordingManager, RecordingStatus, StartRecordingParams,
+};
+use crate::settings::{self, AppSettings};
 
 pub struct AppState {
     pub db: Arc<Mutex<Database>>,
     pub models: Arc<ModelManager>,
     pub asr: Arc<dyn AsrEngine>,
     pub recorder: Arc<RecordingManager>,
-    pub upload_cancel: Arc<Mutex<Option<CancelToken>>>,
+    pub import_cancel: Arc<Mutex<Option<CancelToken>>>,
     pub data_dir: PathBuf,
     pub audio_dir: PathBuf,
     pub cache_dir: PathBuf,
@@ -43,7 +34,7 @@ pub struct AppState {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct UploadProgressEvent {
+pub struct ImportProgressEvent {
     pub filename: String,
     pub percent: u32,
     pub stage: String,
@@ -81,7 +72,7 @@ pub fn create_session(
         .db
         .lock()
         .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-    let settings = db.get_settings()?;
+    let settings = db.get_shared_settings()?;
     db.create_session(
         &title,
         kind.as_deref().unwrap_or("live"),
@@ -207,7 +198,7 @@ pub fn get_settings(state: State<'_, AppState>) -> AppResult<AppSettings> {
         .db
         .lock()
         .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-    db.get_settings()
+    settings::load(&db)
 }
 
 #[tauri::command]
@@ -216,7 +207,7 @@ pub fn update_settings(state: State<'_, AppState>, settings: AppSettings) -> App
         .db
         .lock()
         .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-    db.save_settings(&settings)
+    settings::save(&db, &settings)
 }
 
 #[tauri::command]
@@ -224,6 +215,28 @@ pub fn open_data_folder(app: AppHandle, state: State<'_, AppState>) -> AppResult
     let path_str = state.data_dir.to_string_lossy().into_owned();
     app.opener()
         .open_path(path_str, None::<&str>)
+        .map_err(|e| AppError::Io(std::io::Error::other(e.to_string())))
+}
+
+/// Open a catalog model's original or GGUF page. Only catalog URLs can be
+/// opened, never one supplied by the webview.
+#[tauri::command]
+pub fn open_model_page(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    model_id: String,
+    page: SourcePage,
+) -> AppResult<()> {
+    let url = state
+        .models
+        .list_models()?
+        .into_iter()
+        .find(|m| m.id == model_id)
+        .and_then(|m| m.source)
+        .map(|source| source.url(page).to_string())
+        .ok_or_else(|| sokgi_core::Error::NotFound(format!("No page for model {model_id}")))?;
+    app.opener()
+        .open_url(url, None::<&str>)
         .map_err(|e| AppError::Io(std::io::Error::other(e.to_string())))
 }
 
@@ -254,9 +267,9 @@ pub fn set_global_shortcut(
         .db
         .lock()
         .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-    let mut settings = db.get_settings()?;
-    settings.global_shortcut = shortcut.filter(|s| !s.trim().is_empty());
-    db.save_settings(&settings)
+    let mut desktop = settings::load_desktop(&db)?;
+    desktop.global_shortcut = shortcut.filter(|s| !s.trim().is_empty());
+    settings::save_desktop(&db, &desktop)
 }
 
 #[tauri::command]
@@ -269,10 +282,11 @@ pub async fn download_model(
     app: AppHandle,
     state: State<'_, AppState>,
     model_id: String,
+    quant: Option<String>,
 ) -> AppResult<ModelInfo> {
     let models = Arc::clone(&state.models);
     models
-        .download_model(&model_id, |event| {
+        .download_model(&model_id, quant.as_deref(), |event| {
             let _ = app.emit("model-download-progress", event);
         })
         .await
@@ -314,7 +328,7 @@ pub fn start_recording(
             .db
             .lock()
             .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-        (db.get_session(&session_id)?, db.get_settings()?)
+        (db.get_session(&session_id)?, db.get_shared_settings()?)
     };
 
     let model_path = state.models.resolve_model_path(&session.model)?;
@@ -334,9 +348,24 @@ pub fn start_recording(
         audio_dir: state.audio_dir.clone(),
     };
 
-    state
-        .recorder
-        .start(app, Arc::clone(&state.db), Arc::clone(&state.asr), params)
+    state.recorder.start(
+        recorder_events(app),
+        Arc::clone(&state.db),
+        Arc::clone(&state.asr),
+        params,
+    )
+}
+
+/// Forward recorder events to the webview under their established event names.
+fn recorder_events(app: AppHandle) -> RecorderEvents {
+    Box::new(move |event| {
+        let _ = match event {
+            RecorderEvent::Draft(e) => app.emit("transcript-draft", e),
+            RecorderEvent::Committed(e) => app.emit("transcript-committed", e),
+            RecorderEvent::Level(e) => app.emit("recording-level", e),
+            RecorderEvent::Stopped(e) => app.emit("recording-stopped", e),
+        };
+    })
 }
 
 #[tauri::command]
@@ -386,52 +415,21 @@ pub async fn retranscribe_session(
     state: State<'_, AppState>,
     session_id: String,
 ) -> AppResult<Session> {
-    let session = {
-        let db = state
-            .db
-            .lock()
-            .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-        db.get_session(&session_id)?
-    };
-
-    let audio_path = session.audio_path.clone().ok_or_else(|| {
-        AppError::NotFound("This session has no saved audio file to re-transcribe.".into())
-    })?;
-    let model_path = state.models.resolve_model_path(&session.model)?;
-    let vad_path = state.models.vad_model_path();
-    let asr = Arc::clone(&state.asr);
-    let db = Arc::clone(&state.db);
-    let model_id = session.model.clone();
-    let req = TranscribeRequest {
-        language: Some(session.language.clone()),
-        clean_mode: session.transcript_mode != "verbatim",
-    };
-
+    let (db, models, asr) = (
+        Arc::clone(&state.db),
+        Arc::clone(&state.models),
+        Arc::clone(&state.asr),
+    );
     tokio::task::spawn_blocking(move || {
-        let transcript = FileTranscriber {
-            engine: asr.as_ref(),
-            model_id: &model_id,
-            model_path: &model_path,
-            vad_path: vad_path.as_deref(),
-            request: &req,
-        }
-        .run(Path::new(&audio_path), &CancelToken::new(), None, |_| {})?;
-        let duration_sec = transcript.duration_sec;
-        let segments = session_segments(transcript.chunks);
-
-        let db_guard = db
-            .lock()
-            .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-        db_guard.replace_segments(&session_id, &segments, duration_sec)?;
-        db_guard.get_session(&session_id)
+        transcribe::retranscribe(&db, &models, asr.as_ref(), &session_id)
     })
     .await
     .map_err(|e| AppError::Asr(format!("Re-transcription task failed: {e}")))?
 }
 
 #[tauri::command]
-pub fn cancel_upload_transcription(state: State<'_, AppState>) {
-    if let Ok(guard) = state.upload_cancel.lock() {
+pub fn cancel_import_transcription(state: State<'_, AppState>) {
+    if let Ok(guard) = state.import_cancel.lock() {
         if let Some(token) = guard.as_ref() {
             token.cancel();
         }
@@ -452,28 +450,30 @@ pub async fn transcribe_audio_file(
             .db
             .lock()
             .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-        db.get_settings()?
+        db.get_shared_settings()?
     };
 
-    let chosen_model = model
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| settings.default_model.clone());
-    let chosen_language = language
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| settings.default_language.clone());
-    let chosen_mode = transcript_mode
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| settings.default_transcript_mode.clone());
+    let pick = |value: Option<String>, default: &str| {
+        value
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| default.to_string())
+    };
+    let options = ImportOptions {
+        model: pick(model, &settings.default_model),
+        language: pick(language, &settings.default_language),
+        transcript_mode: pick(transcript_mode, &settings.default_transcript_mode),
+        audio_format: AudioFormat::parse(&settings.audio_format),
+    };
 
-    let model_path = state.models.resolve_model_path(&chosen_model)?;
-    let vad_path = state.models.vad_model_path();
-    let asr = Arc::clone(&state.asr);
-    let db = Arc::clone(&state.db);
+    let (db, models, asr) = (
+        Arc::clone(&state.db),
+        Arc::clone(&state.models),
+        Arc::clone(&state.asr),
+    );
     let audio_dir = state.audio_dir.clone();
-    let format = AudioFormat::parse(&settings.audio_format);
     let cancel = CancelToken::new();
-    let upload_cancel = Arc::clone(&state.upload_cancel);
-    if let Ok(mut guard) = upload_cancel.lock() {
+    let import_cancel = Arc::clone(&state.import_cancel);
+    if let Ok(mut guard) = import_cancel.lock() {
         *guard = Some(cancel.clone());
     }
 
@@ -484,133 +484,37 @@ pub async fn transcribe_audio_file(
             .and_then(|n| n.to_str())
             .unwrap_or("Imported Audio")
             .to_string();
-        let title = path
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or("Imported Audio")
-            .to_string();
-
-        let emit_cancelled = || {
-            let _ = app.emit(
-                "upload-progress",
-                UploadProgressEvent {
-                    filename: filename.clone(),
-                    percent: 100,
-                    stage: "Cancelled".to_string(),
-                },
-            );
-        };
-
-        if cancel.is_cancelled() {
-            emit_cancelled();
-            return Err(AppError::Cancelled);
-        }
-
-        let _ = app.emit(
-            "upload-progress",
-            UploadProgressEvent {
-                filename: filename.clone(),
-                percent: 15,
-                stage: "Decoding audio...".to_string(),
-            },
-        );
-
-        let mut pcm = Vec::new();
-        let req = TranscribeRequest {
-            language: Some(chosen_language.clone()),
-            clean_mode: chosen_mode != "verbatim",
-        };
-        let transcriber = FileTranscriber {
-            engine: asr.as_ref(),
-            model_id: &chosen_model,
-            model_path: &model_path,
-            vad_path: vad_path.as_deref(),
-            request: &req,
-        };
-        let transcript = match transcriber.run(path, &cancel, Some(&mut pcm), |seconds| {
-            if seconds == 0.0 {
+        transcribe::import_file(
+            &db,
+            &models,
+            asr.as_ref(),
+            &audio_dir,
+            path,
+            &options,
+            &cancel,
+            |stage| {
+                let label = match stage {
+                    ImportStage::Decoding => "Decoding audio...",
+                    ImportStage::Transcribing => "Transcribing locally...",
+                    ImportStage::Saving => "Saving session...",
+                    ImportStage::Done => "Done",
+                    ImportStage::Cancelled => "Cancelled",
+                };
                 let _ = app.emit(
-                    "upload-progress",
-                    UploadProgressEvent {
+                    "import-progress",
+                    ImportProgressEvent {
                         filename: filename.clone(),
-                        percent: 45,
-                        stage: "Transcribing locally...".to_string(),
+                        percent: stage.percent(),
+                        stage: label.to_string(),
                     },
                 );
-            }
-        }) {
-            Ok(transcript) => transcript,
-            Err(sokgi_core::Error::Cancelled) => {
-                emit_cancelled();
-                return Err(AppError::Cancelled);
-            }
-            Err(err) => return Err(err.into()),
-        };
-
-        if cancel.is_cancelled() {
-            emit_cancelled();
-            return Err(AppError::Cancelled);
-        }
-
-        let _ = app.emit(
-            "upload-progress",
-            UploadProgressEvent {
-                filename: filename.clone(),
-                percent: 85,
-                stage: "Saving session...".to_string(),
             },
-        );
-
-        let duration_sec = transcript.duration_sec;
-        let segments = session_segments(transcript.chunks);
-
-        let session = {
-            let db_guard = db
-                .lock()
-                .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-            let created = db_guard.create_session(
-                &title,
-                "upload",
-                &chosen_language,
-                &chosen_model,
-                &chosen_mode,
-                "mic",
-            )?;
-            db_guard.append_segments(&created.id, &segments, duration_sec)?;
-            created
-        };
-
-        let dest = audio_dir.join(format!("{}.{}", session.id, format.extension()));
-        if encode_pcm16k(&pcm, format, &dest).is_ok() {
-            let path_str = dest.to_string_lossy().into_owned();
-            if let Ok(db_guard) = db.lock() {
-                let _ = db_guard.set_session_audio(
-                    &session.id,
-                    Some(&path_str),
-                    Some(format.extension()),
-                    Some(duration_sec),
-                );
-            }
-        }
-
-        let _ = app.emit(
-            "upload-progress",
-            UploadProgressEvent {
-                filename,
-                percent: 100,
-                stage: "Done".to_string(),
-            },
-        );
-
-        let db_guard = db
-            .lock()
-            .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
-        db_guard.get_session(&session.id)
+        )
     })
     .await
     .map_err(|e| AppError::Asr(format!("File transcription failed: {e}")))?;
 
-    if let Ok(mut guard) = upload_cancel.lock() {
+    if let Ok(mut guard) = import_cancel.lock() {
         *guard = None;
     }
 

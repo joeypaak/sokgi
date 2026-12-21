@@ -1,6 +1,7 @@
 export const windows = {
-  audioSources: ['mic'] as const,
+  audioSources: ['mic', 'system', 'both'] as const,
   device: 'PC',
+  fileManager: 'File Explorer',
   modifier: 'Ctrl',
   shift: 'Shift',
 };
