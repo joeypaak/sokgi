@@ -45,4 +45,4 @@ Words used in code and UI are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## License
 
-MIT for Sokgi's code. Pretendard is under the SIL Open Font License 1.1.
+Sokgi has no license file yet (to be decided). Pretendard is under the SIL Open Font License 1.1.
