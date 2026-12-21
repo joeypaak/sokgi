@@ -1,5 +1,6 @@
 mod asr;
 pub mod audio;
+mod backends;
 pub mod catalog;
 mod download;
 pub mod models;

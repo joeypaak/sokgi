@@ -66,7 +66,7 @@ pub struct TranscribeCppEngine {
 
 impl TranscribeCppEngine {
     pub fn new() -> Self {
-        let _ = transcribe_cpp::init_backends_default();
+        crate::backends::ensure_loaded();
         Self {
             loaded: Mutex::new(None),
         }

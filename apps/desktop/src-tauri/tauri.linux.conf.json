@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "resources": {
+      "transcribe-libs/*": "./"
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libvulkan1"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "vulkan-loader"
+        ]
+      }
+    }
+  }
+}
