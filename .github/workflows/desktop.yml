@@ -15,6 +15,8 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    env:
+      TRANSCRIBE_CMAKE_ARGS: ${{ matrix.cmake_args }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -25,7 +27,8 @@ jobs:
           - { name: Linux x64, os: ubuntu-24.04, bundles: deb }
           - { name: Linux arm64, os: ubuntu-24.04-arm, bundles: deb }
           - { name: Windows x64, os: windows-2025, bundles: nsis }
-          - { name: Windows arm64, os: windows-11-arm, bundles: nsis }
+          # MSVC can only build ggml's portable Arm CPU modules through clang-cl.
+          - { name: Windows arm64, os: windows-11-arm, bundles: nsis, cmake_args: "-T ClangCL" }
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
