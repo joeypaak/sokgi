@@ -87,3 +87,24 @@ int sokgi_encoder_write(ExtAudioFileRef f, const float *buf, int frames) {
 }
 
 void sokgi_audiofile_close(ExtAudioFileRef f) { ExtAudioFileDispose(f); }
+
+double sokgi_file_duration(const char *path) {
+	CFURLRef url = url_for(path);
+	if (!url) return -1;
+	ExtAudioFileRef f;
+	OSStatus st = ExtAudioFileOpenURL(url, &f);
+	CFRelease(url);
+	if (st) return -1;
+	SInt64 frames = 0;
+	UInt32 size = sizeof(frames);
+	AudioStreamBasicDescription file = {0};
+	UInt32 fsize = sizeof(file);
+	double out = -1;
+	if (!ExtAudioFileGetProperty(f, kExtAudioFileProperty_FileLengthFrames, &size, &frames) &&
+	    !ExtAudioFileGetProperty(f, kExtAudioFileProperty_FileDataFormat, &fsize, &file) &&
+	    file.mSampleRate > 0) {
+		out = (double)frames / file.mSampleRate;
+	}
+	ExtAudioFileDispose(f);
+	return out;
+}

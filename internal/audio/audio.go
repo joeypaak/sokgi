@@ -98,3 +98,9 @@ func Mix(a, b []float32) []float32 {
 	}
 	return out
 }
+
+// Duration returns a file's length in seconds without decoding all of it,
+// where the platform allows. It returns 0 and an error when unknown.
+func Duration(path string) (float64, error) {
+	return durationNative(path)
+}

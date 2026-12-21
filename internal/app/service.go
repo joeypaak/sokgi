@@ -1,0 +1,357 @@
+// Package app is the thin layer between the frontend and Sokgi's packages.
+// Wails turns every exported method of Service into a TypeScript function
+// the frontend can call; return values become JSON, errors become rejected
+// promises. Keep logic out of here: each method should mostly delegate.
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"github.com/joeypaak/sokgi/internal/asr"
+	"github.com/joeypaak/sokgi/internal/audio"
+	"github.com/joeypaak/sokgi/internal/models"
+	"github.com/joeypaak/sokgi/internal/paths"
+	"github.com/joeypaak/sokgi/internal/recorder"
+	"github.com/joeypaak/sokgi/internal/store"
+)
+
+// Version is the app version, set at build time with
+// -ldflags "-X github.com/joeypaak/sokgi/internal/app.Version=2.0.0".
+var Version = "2.0.0-dev"
+
+// Platform hooks that main.go fills in, so this package does not depend on
+// Wails directly (and its tests run without a window).
+type Platform struct {
+	Emit        func(name string, data any)
+	OpenURL     func(url string) error
+	OpenFolder  func(path string) error
+	PickFiles   func(title string, filterName string, patterns []string, multiple bool) ([]string, error)
+	SetShortcut func(accelerator string) error // "" removes it.
+	SystemAudio func() (recorder.Source, error)
+}
+
+// Service holds everything the app needs while running.
+type Service struct {
+	dirs     paths.Dirs
+	store    *store.Store
+	models   *models.Manager
+	engine   *asr.Engine
+	recorder *recorder.Recorder
+	platform Platform
+
+	mu           sync.Mutex
+	importCancel context.CancelFunc
+	vad          *asr.VAD
+	vadPath      string
+}
+
+// New opens the data folders and database.
+func New(dirs paths.Dirs, platform Platform) (*Service, error) {
+	if err := dirs.CreateAll(); err != nil {
+		return nil, err
+	}
+	st, err := store.Open(dirs.Database())
+	if err != nil {
+		return nil, err
+	}
+	mm, err := models.NewManager(dirs.Models)
+	if err != nil {
+		st.Close()
+		return nil, err
+	}
+	if platform.Emit == nil {
+		platform.Emit = func(string, any) {}
+	}
+	s := &Service{dirs: dirs, store: st, models: mm, engine: asr.NewEngine(), platform: platform}
+	s.recorder = recorder.New(st, platform.Emit)
+	return s, nil
+}
+
+// ServiceStartup is called by Wails when the app starts. It begins
+// watching for changes made by other processes.
+func (s *Service) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
+	go s.watchExternalChanges(ctx)
+	return nil
+}
+
+// ServiceShutdown is called by Wails when the app quits.
+func (s *Service) ServiceShutdown() error {
+	s.close()
+	return nil
+}
+
+// close stops recording and closes the database.
+func (s *Service) close() {
+	s.recorder.Stop()
+	s.engine.Unload("")
+	s.store.Close()
+}
+
+// watchExternalChanges emits "data-changed" when another process (for
+// example a second copy of Sokgi) writes to the database. It returns when
+// ctx is cancelled.
+func (s *Service) watchExternalChanges(ctx context.Context) {
+	last, _ := s.store.DataVersion()
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			if v, err := s.store.DataVersion(); err == nil && v != last {
+				last = v
+				s.platform.Emit("data-changed", nil)
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------- Sessions
+
+func (s *Service) ListSessions() ([]store.Session, error) { return s.store.ListSessions() }
+
+func (s *Service) GetSession(id string) (store.Session, error) { return s.store.GetSession(id) }
+
+// CreateSessionInput is what the frontend sends to make a Session. Empty
+// fields take the user's defaults.
+type CreateSessionInput struct {
+	Title          string `json:"title"`
+	Kind           string `json:"kind"`
+	Language       string `json:"language"`
+	Model          string `json:"model"`
+	TranscriptMode string `json:"transcriptMode"`
+	AudioSource    string `json:"audioSource"`
+}
+
+func (s *Service) CreateSession(in CreateSessionInput) (store.Session, error) {
+	set, err := s.store.Settings()
+	if err != nil {
+		return store.Session{}, err
+	}
+	return s.store.CreateSession(store.NewSession{
+		Title:          or(strings.TrimSpace(in.Title), "Untitled"),
+		Kind:           or(in.Kind, "live"),
+		Language:       or(in.Language, set.DefaultLanguage),
+		Model:          or(in.Model, set.DefaultModel),
+		TranscriptMode: or(in.TranscriptMode, set.DefaultTranscriptMode),
+		AudioSource:    or(in.AudioSource, "mic"),
+	})
+}
+
+// or returns v, or fallback when v is empty.
+func or(v, fallback string) string {
+	if strings.TrimSpace(v) == "" {
+		return fallback
+	}
+	return v
+}
+
+func (s *Service) RenameSession(id, title string) error { return s.store.RenameSession(id, title) }
+
+func (s *Service) TogglePinSession(id string) (bool, error) { return s.store.TogglePin(id) }
+
+func (s *Service) DeleteSession(id string) error {
+	if st := s.recorder.Status(); st.SessionID != nil && *st.SessionID == id {
+		s.recorder.Stop()
+	}
+	audioPath, err := s.store.DeleteSession(id)
+	if err != nil {
+		return err
+	}
+	if audioPath != nil {
+		s.removeOwnedFile(*audioPath)
+	}
+	return nil
+}
+
+// removeOwnedFile deletes a file only if it is inside Sokgi's audio folder,
+// so a corrupted database can never make us delete someone's other files.
+func (s *Service) removeOwnedFile(path string) {
+	rel, err := filepath.Rel(s.dirs.Audio(), path)
+	if err != nil || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
+		return
+	}
+	os.Remove(path)
+}
+
+func (s *Service) UpdateSessionMeta(id string, patch store.MetaPatch) error {
+	return s.store.UpdateMeta(id, patch)
+}
+
+func (s *Service) UpdateSessionNotes(id, notes string) error { return s.store.UpdateNotes(id, notes) }
+
+func (s *Service) UpdateSegment(sessionID, segmentID, text string) error {
+	return s.store.UpdateSegment(sessionID, segmentID, text)
+}
+
+func (s *Service) DeleteSegment(sessionID, segmentID string) error {
+	return s.store.DeleteSegment(sessionID, segmentID)
+}
+
+func (s *Service) SearchSessions(query string) ([]store.SearchHit, error) {
+	return s.store.Search(query)
+}
+
+// ---------------------------------------------------------------- Settings
+
+func (s *Service) GetSettings() (store.Settings, error) { return s.store.Settings() }
+
+func (s *Service) UpdateSettings(v store.Settings) error {
+	v.AudioFormat = string(audio.ParseFormat(v.AudioFormat))
+	return s.store.SaveSettings(v)
+}
+
+func (s *Service) OpenDataFolder() error {
+	if s.platform.OpenFolder == nil {
+		return errors.New("not available")
+	}
+	return s.platform.OpenFolder(s.dirs.Data)
+}
+
+// SetGlobalShortcut registers a system-wide key combination that starts or
+// stops recording, and remembers it. nil or "" removes it.
+func (s *Service) SetGlobalShortcut(shortcut *string) error {
+	accel := ""
+	if shortcut != nil {
+		accel = strings.TrimSpace(*shortcut)
+	}
+	if s.platform.SetShortcut != nil {
+		if err := s.platform.SetShortcut(accel); err != nil {
+			return fmt.Errorf("shortcut %q: %w", accel, err)
+		}
+	}
+	set, err := s.store.Settings()
+	if err != nil {
+		return err
+	}
+	set.GlobalShortcut = nil
+	if accel != "" {
+		set.GlobalShortcut = &accel
+	}
+	return s.store.SaveSettings(set)
+}
+
+// AppInfo tells the frontend about the app and computer.
+type AppInfo struct {
+	Version  string `json:"version"`
+	Platform string `json:"platform"` // "darwin", "windows" or "linux"
+	DataDir  string `json:"dataDir"`
+}
+
+func (s *Service) GetAppInfo() AppInfo {
+	return AppInfo{Version: Version, Platform: runtime.GOOS, DataDir: s.dirs.Data}
+}
+
+// ------------------------------------------------------------------ Models
+
+func (s *Service) ListModels() ([]models.Info, error) { return s.models.List() }
+
+func (s *Service) DownloadModel(modelID string, quant string) (models.Info, error) {
+	return s.models.Download(context.Background(), modelID, quant, func(p models.Progress) {
+		s.platform.Emit("model-download-progress", p)
+	})
+}
+
+func (s *Service) CancelModelDownload(modelID string) { s.models.CancelDownload(modelID) }
+
+func (s *Service) DeleteModel(modelID string) error {
+	s.engine.Unload(modelID)
+	if modelID == models.SileroVADID {
+		s.mu.Lock()
+		if s.vad != nil {
+			s.vad.Close()
+			s.vad, s.vadPath = nil, ""
+		}
+		s.mu.Unlock()
+	}
+	return s.models.Delete(modelID)
+}
+
+// OpenModelPage opens a catalog Model's original ("original") or GGUF
+// ("gguf") web page. Only catalog URLs can be opened, never one sent by
+// the frontend.
+func (s *Service) OpenModelPage(modelID, page string) error {
+	m, err := s.models.Find(modelID)
+	if err != nil || m.Source == nil {
+		return fmt.Errorf("no page for model %s", modelID)
+	}
+	url := m.Source.OriginalURL
+	if page == "gguf" {
+		url = m.Source.GGUFURL
+	}
+	if s.platform.OpenURL == nil {
+		return errors.New("not available")
+	}
+	return s.platform.OpenURL(url)
+}
+
+func (s *Service) ImportLocalModel(path string) (models.Info, error) {
+	return s.models.ImportLocal(path)
+}
+
+// PickGGUFModelFile asks the user for a .gguf file. "" means cancelled.
+func (s *Service) PickGGUFModelFile() (string, error) {
+	if s.platform.PickFiles == nil {
+		return "", errors.New("not available")
+	}
+	files, err := s.platform.PickFiles("Choose a GGUF model", "GGUF model", []string{"*.gguf"}, false)
+	if err != nil || len(files) == 0 {
+		return "", err
+	}
+	return files[0], nil
+}
+
+// PickAudioFiles asks the user for audio files to Import.
+func (s *Service) PickAudioFiles() ([]string, error) {
+	if s.platform.PickFiles == nil {
+		return nil, errors.New("not available")
+	}
+	patterns := make([]string, 0, len(audio.SupportedImportExtensions))
+	for _, ext := range audio.SupportedImportExtensions {
+		patterns = append(patterns, "*."+ext)
+	}
+	return s.platform.PickFiles("Choose audio to transcribe", "Audio", patterns, true)
+}
+
+// SupportedAudioExtensions lists what Import accepts, for drag and drop.
+func (s *Service) SupportedAudioExtensions() []string { return audio.SupportedImportExtensions }
+
+// loadModel makes sure the Session's model is loaded and returns the VAD.
+func (s *Service) loadModel(modelID string) (*asr.VAD, error) {
+	if modelID == "" {
+		return nil, errors.New("choose a model first (Settings → Models)")
+	}
+	path, err := s.models.Path(modelID)
+	if err != nil {
+		return nil, fmt.Errorf("%w. Open Settings → Models to download it", err)
+	}
+	if err := s.engine.Load(modelID, path); err != nil {
+		return nil, err
+	}
+	return s.sharedVAD(), nil
+}
+
+// sharedVAD loads Silero VAD once and reuses it.
+func (s *Service) sharedVAD() *asr.VAD {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	path := s.models.VADPath()
+	if s.vad == nil || s.vadPath != path {
+		if s.vad != nil {
+			s.vad.Close()
+		}
+		s.vad, s.vadPath = asr.LoadVAD(path), path
+	}
+	return s.vad
+}

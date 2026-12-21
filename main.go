@@ -1,0 +1,117 @@
+// Sokgi turns speech into text on your own computer.
+//
+// This file starts the app: it opens Sokgi's data, creates the window,
+// and connects the Go Service to the web frontend through Wails.
+package main
+
+import (
+	"embed"
+	"log"
+	"strings"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+
+	"github.com/joeypaak/sokgi/internal/app"
+	"github.com/joeypaak/sokgi/internal/paths"
+)
+
+// The built frontend (frontend/dist) is embedded into the program file, so
+// Sokgi ships as one binary with its web UI inside.
+//
+//go:embed all:frontend/dist
+var assets embed.FS
+
+func main() {
+	dirs, err := paths.ForCurrentUser()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// The Service needs the Wails app (to emit events, open dialogs), and
+	// Wails needs the Service (to bind its methods). We break the circle by
+	// filling in the Platform hooks after the app exists; they are only
+	// called once the app is running.
+	var wails *application.App
+	platform := app.Platform{
+		Emit: func(name string, data any) {
+			if wails != nil {
+				wails.Event.Emit(name, data)
+			}
+		},
+		OpenURL:    func(url string) error { return wails.Browser.OpenURL(url) },
+		OpenFolder: func(path string) error { return wails.Env.OpenFileManager(path, false) },
+		PickFiles: func(title, filterName string, patterns []string, multiple bool) ([]string, error) {
+			d := wails.Dialog.OpenFile().SetTitle(title).CanChooseFiles(true).
+				AddFilter(filterName, strings.Join(patterns, ";"))
+			if multiple {
+				return d.PromptForMultipleSelection()
+			}
+			one, err := d.PromptForSingleSelection()
+			if one == "" {
+				return nil, err
+			}
+			return []string{one}, err
+		},
+	}
+	setupPlatform(&platform)
+
+	svc, err := app.New(dirs, platform)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	wails = application.New(application.Options{
+		Name:        "Sokgi",
+		Description: "Local-first live transcription",
+		Services:    []application.Service{application.NewService(svc)},
+		Assets: application.AssetOptions{
+			Handler:    application.AssetFileServerFS(assets),
+			Middleware: app.AudioMiddleware(svc),
+		},
+		Mac: application.MacOptions{
+			// Closing the window hides it; Sokgi keeps running (and recording)
+			// until you quit from the menu or tray.
+			ApplicationShouldTerminateAfterLastWindowClosed: false,
+		},
+	})
+
+	win := wails.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:           "main",
+		Title:          "Sokgi",
+		Width:          1280,
+		Height:         820,
+		MinWidth:       880,
+		MinHeight:      560,
+		EnableFileDrop: true,
+		Mac: application.MacWindow{
+			InvisibleTitleBarHeight: 52,
+			Backdrop:                application.MacBackdropTranslucent,
+			TitleBar:                application.MacTitleBarHiddenInsetUnified,
+		},
+		BackgroundColour: application.NewRGB(20, 20, 22),
+		URL:              "/",
+	})
+
+	// Dropped files go to the frontend, which decides what to Import.
+	win.OnWindowEvent(events.Common.WindowFilesDropped, func(e *application.WindowEvent) {
+		wails.Event.Emit("files-dropped", e.Context().DroppedFiles())
+	})
+
+	// Closing the window hides it instead of quitting, on every platform.
+	win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		e.Cancel()
+		win.Hide()
+	})
+	// Clicking the Dock icon brings the window back.
+	wails.Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, func(*application.ApplicationEvent) {
+		win.Show()
+		win.Focus()
+	})
+
+	setupTray(wails, win, svc)
+
+	if err := wails.Run(); err != nil {
+		log.Fatal(err)
+	}
+}

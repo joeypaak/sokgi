@@ -14,3 +14,6 @@ int sokgi_encoder_create(const char *path, int format, ExtAudioFileRef *out);
 int sokgi_encoder_write(ExtAudioFileRef f, const float *buf, int frames);
 
 void sokgi_audiofile_close(ExtAudioFileRef f);
+
+// Length of an audio file in seconds, or a negative number if unknown.
+double sokgi_file_duration(const char *path);

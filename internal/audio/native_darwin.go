@@ -74,3 +74,13 @@ func encodeNative(pcm []float32, format Format, dest string) error {
 	C.sokgi_audiofile_close(f)
 	return os.Rename(tmp, dest)
 }
+
+func durationNative(path string) (float64, error) {
+	cpath := C.CString(path)
+	defer C.free(unsafe.Pointer(cpath))
+	d := float64(C.sokgi_file_duration(cpath))
+	if d < 0 {
+		return 0, ErrUnsupported
+	}
+	return d, nil
+}

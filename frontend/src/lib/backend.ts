@@ -1,0 +1,164 @@
+// The bridge between the React UI and the Go backend.
+//
+// Every function here calls a Go method on internal/app.Service through the
+// bindings Wails generates (frontend/bindings, run `wails3 generate bindings`).
+// Events flow the other way: Go calls `Event.Emit(name, data)` and we
+// subscribe with `Events.On(name, ...)`.
+import { Events } from '@wailsio/runtime';
+import * as Service from '../../bindings/github.com/joeypaak/sokgi/internal/app/service';
+import type {
+  AppSettings,
+  DownloadProgress,
+  ModelInfo,
+  RecordingStatus,
+  SearchHit,
+  Session,
+  SessionKind,
+  TranscriptSegment,
+} from '@sokgi/shared/session';
+
+/** True inside the Sokgi app; false in a plain browser (`bun run dev` without Go). */
+export function isNative(): boolean {
+  return typeof window !== 'undefined' && '_wails' in window;
+}
+
+export type UnlistenFn = () => void;
+
+function listen<T>(name: string, cb: (data: T) => void): Promise<UnlistenFn> {
+  const off = Events.On(name, (ev: { data: T }) => cb(ev.data));
+  return Promise.resolve(off);
+}
+
+// The generated bindings use classes with the same fields as our shared
+// types; `as unknown as` tells TypeScript they line up.
+const cast = <T,>(p: Promise<unknown>) => p as unknown as Promise<T>;
+
+export interface LegacyStatus {
+  available: boolean;
+  sessions: number;
+  models: number;
+  folder: string;
+}
+
+export interface LegacyResult {
+  sessions: number;
+  models: number;
+  skipped: string[] | null;
+}
+
+export interface AppInfo {
+  version: string;
+  platform: 'darwin' | 'windows' | 'linux';
+  dataDir: string;
+}
+
+export const backend = {
+  listSessions: () => cast<Session[]>(Service.ListSessions()),
+  getSession: (id: string) => cast<Session>(Service.GetSession(id)),
+  createSession: (args: {
+    title: string;
+    kind?: SessionKind;
+    language?: string;
+    model?: string;
+    transcriptMode?: string;
+    audioSource?: string;
+  }) =>
+    cast<Session>(
+      Service.CreateSession({
+        title: args.title,
+        kind: args.kind ?? '',
+        language: args.language ?? '',
+        model: args.model ?? '',
+        transcriptMode: args.transcriptMode ?? '',
+        audioSource: args.audioSource ?? '',
+      }),
+    ),
+  renameSession: (id: string, title: string) => cast<void>(Service.RenameSession(id, title)),
+  togglePinSession: (id: string) => cast<boolean>(Service.TogglePinSession(id)),
+  deleteSession: (id: string) => cast<void>(Service.DeleteSession(id)),
+  updateSessionMeta: (
+    id: string,
+    patch: { language?: string; model?: string; transcriptMode?: string; audioSource?: string },
+  ) =>
+    cast<void>(
+      Service.UpdateSessionMeta(id, {
+        language: patch.language ?? null,
+        model: patch.model ?? null,
+        transcriptMode: patch.transcriptMode ?? null,
+        audioSource: patch.audioSource ?? null,
+      }),
+    ),
+  updateSessionNotes: (id: string, notes: string) => cast<void>(Service.UpdateSessionNotes(id, notes)),
+  updateSegment: (sessionId: string, segmentId: string, text: string) =>
+    cast<void>(Service.UpdateSegment(sessionId, segmentId, text)),
+  deleteSegment: (sessionId: string, segmentId: string) =>
+    cast<void>(Service.DeleteSegment(sessionId, segmentId)),
+  searchSessions: (query: string) => cast<SearchHit[]>(Service.SearchSessions(query)),
+
+  getSettings: () => cast<AppSettings>(Service.GetSettings()),
+  updateSettings: (settings: AppSettings) => cast<void>(Service.UpdateSettings(settings as never)),
+  openDataFolder: () => cast<void>(Service.OpenDataFolder()),
+  setGlobalShortcut: (shortcut: string | null) => cast<void>(Service.SetGlobalShortcut(shortcut)),
+  getAppInfo: () => cast<AppInfo>(Service.GetAppInfo()),
+
+  listModels: () => cast<ModelInfo[]>(Service.ListModels()),
+  downloadModel: (modelId: string, quant?: string) =>
+    cast<ModelInfo>(Service.DownloadModel(modelId, quant ?? '')),
+  cancelModelDownload: (modelId: string) => cast<void>(Service.CancelModelDownload(modelId)),
+  deleteModel: (modelId: string) => cast<void>(Service.DeleteModel(modelId)),
+  openModelPage: (modelId: string, page: 'original' | 'gguf') =>
+    cast<void>(Service.OpenModelPage(modelId, page)),
+  importLocalModel: (path: string) => cast<ModelInfo>(Service.ImportLocalModel(path)),
+
+  getRecordingStatus: () => cast<RecordingStatus>(Service.GetRecordingStatus()),
+  startRecording: (sessionId: string) => cast<RecordingStatus>(Service.StartRecording(sessionId)),
+  stopRecording: async () => (await Service.StopRecording()) || null,
+  deleteSessionAudio: (sessionId: string) => cast<void>(Service.DeleteSessionAudio(sessionId)),
+  getPlayableAudioUrl: async (sessionId: string): Promise<string | null> =>
+    (await Service.GetPlayableAudioURL(sessionId)) || null,
+  retranscribeSession: (sessionId: string) => cast<Session>(Service.RetranscribeSession(sessionId)),
+  transcribeAudioFile: (
+    filePath: string,
+    options?: { model?: string; language?: string; transcriptMode?: string },
+  ) =>
+    cast<Session>(
+      Service.TranscribeAudioFile(filePath, {
+        model: options?.model ?? '',
+        language: options?.language ?? '',
+        transcriptMode: options?.transcriptMode ?? '',
+      }),
+    ),
+  cancelImportTranscription: () => cast<void>(Service.CancelImportTranscription()),
+  pickAudioFiles: async (): Promise<string[]> => (await Service.PickAudioFiles()) ?? [],
+  pickGgufModelFile: async (): Promise<string | null> => (await Service.PickGGUFModelFile()) || null,
+
+  legacyImportStatus: () => cast<LegacyStatus>(Service.LegacyImportStatus()),
+  runLegacyImport: () => cast<LegacyResult>(Service.RunLegacyImport()),
+  dismissLegacyImport: () => cast<void>(Service.DismissLegacyImport()),
+
+  onTranscriptDraft: (cb: (p: { sessionId: string; timestampSec: number; text: string }) => void) =>
+    listen('transcript-draft', cb),
+  onTranscriptCommitted: (
+    cb: (p: { sessionId: string; segments: TranscriptSegment[]; durationSec: number }) => void,
+  ) => listen('transcript-committed', cb),
+  onRecordingLevel: (
+    cb: (p: { sessionId: string; level: number; peaks: number[] | null; elapsedSec: number }) => void,
+  ) => listen('recording-level', cb),
+  onRecordingStopped: (
+    cb: (p: {
+      sessionId: string;
+      audioPath: string | null;
+      audioFormat: string | null;
+      durationSec: number;
+    }) => void,
+  ) => listen('recording-stopped', cb),
+  onModelDownloadProgress: (cb: (p: DownloadProgress) => void) => listen('model-download-progress', cb),
+  onImportProgress: (cb: (p: { filename: string; percent: number; stage: string }) => void) =>
+    listen('import-progress', cb),
+  /** Another process changed the data, or a Sokgi 1 import finished. */
+  onDataChanged: (cb: () => void) => listen('data-changed', () => cb()),
+  onTrayToggleRecording: (cb: () => void) => listen('tray-toggle-recording', () => cb()),
+  onTrayCheckUpdates: (cb: () => void) => listen('tray-check-updates', () => cb()),
+  /** Files dropped on an element marked `data-file-drop-target`. */
+  onFilesDropped: (cb: (paths: string[]) => void) => listen<string[]>('files-dropped', cb),
+};

@@ -83,7 +83,7 @@ func (e *Engine) loadLocked(modelID, path string) error {
 	}
 	e.freeLocked()
 
-	cpath := C.CString(path) // Copies the Go string into C memory...
+	cpath := C.CString(path)            // Copies the Go string into C memory...
 	defer C.free(unsafe.Pointer(cpath)) // ...which we must free ourselves.
 
 	var model *C.struct_transcribe_model
