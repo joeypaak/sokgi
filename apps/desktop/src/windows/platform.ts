@@ -1,5 +1,5 @@
 export const windows = {
-  audioSources: ['mic'] as const,
+  audioSources: ['mic', 'system', 'both'] as const,
   device: 'PC',
   modifier: 'Ctrl',
   shift: 'Shift',

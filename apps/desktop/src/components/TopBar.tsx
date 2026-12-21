@@ -1,5 +1,5 @@
 import { transcriptText, transcriptMarkdown, transcriptSrt } from '@sokgi/shared/transcript';
-import { isWindows, platform } from '../platform';
+import { isMac, platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
@@ -107,7 +107,7 @@ export function TopBar({
 }: TopBarProps) {
   const [titleDraft, setTitleDraft] = useState(session?.title ?? '');
   const [confirmRetranscribe, setConfirmRetranscribe] = useState(false);
-  const nativeMac = isTauri() && !isWindows;
+  const nativeMac = isTauri() && isMac;
   const asrModels = models.filter((m) => !m.isVad);
 
   useEffect(() => {
@@ -173,7 +173,7 @@ export function TopBar({
         className={clsx('topbar-left', sidebarOpen && 'sidebar-open')}
         data-tauri-drag-region=""
       >
-        {!isWindows && (nativeMac ? (
+        {isMac && (nativeMac ? (
           <div className="traffic-lights-spacer" data-tauri-drag-region="" />
         ) : (
           <div className="traffic-lights" aria-hidden="true">
