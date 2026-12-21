@@ -15,8 +15,6 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    env:
-      TRANSCRIBE_CMAKE_ARGS: ${{ matrix.cmake_args }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -27,8 +25,7 @@ jobs:
           - { name: Linux x64, os: ubuntu-24.04, bundles: deb }
           - { name: Linux arm64, os: ubuntu-24.04-arm, bundles: deb }
           - { name: Windows x64, os: windows-2025, bundles: nsis }
-          # MSVC can only build ggml's portable Arm CPU modules through clang-cl.
-          - { name: Windows arm64, os: windows-11-arm, bundles: nsis, cmake_args: "-T ClangCL" }
+          - { name: Windows arm64, os: windows-11-arm, bundles: nsis }
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -46,6 +43,20 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
             libayatana-appindicator3-dev librsvg2-dev libasound2-dev \
             libvulkan-dev glslc spirv-headers
+
+      # MSVC proper can only build ggml's Arm CPU code tuned to the build
+      # machine, so build transcribe.cpp with clang-cl through Ninja instead.
+      - name: Set up MSVC for Arm64
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: arm64
+      - name: Build transcribe.cpp with clang-cl
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        shell: bash
+        run: |
+          echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
+          echo "TRANSCRIBE_CMAKE_ARGS=-DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl" >> "$GITHUB_ENV"
 
       - name: Install Vulkan SDK
         if: runner.os == 'Windows'
