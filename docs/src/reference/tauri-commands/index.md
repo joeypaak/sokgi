@@ -35,8 +35,8 @@ Sokgi's frontend communicates with the Rust backend over Tauri v2 IPC (`invoke` 
 | `delete_session_audio` | `sessionId: string` | `void` | Clears `audio_path` and `audio_format` in SQLite and deletes the audio file from disk while keeping the transcript. |
 | `get_playable_audio_path` | `sessionId: string` | `string \| null` | Returns a WebView-playable audio path (converting OGG/FLAC to a cached WAV in `cache/` if needed). |
 | `retranscribe_session` | `sessionId: string` | `Session` | Decodes the session's saved audio to 16 kHz PCM, runs full-file ASR with the session's current model/language/mode, and replaces all segments. |
-| `transcribe_audio_file` | `filePath: string`, `model?: string`, `language?: string`, `transcriptMode?: string` | `Session` | Decodes an imported audio file via Symphonia, transcribes it using the supplied settings or defaults, creates a new session, saves the encoded audio, and emits `upload-progress`. |
-| `cancel_upload_transcription` | — | `void` | Requests cancellation of the active file transcription. |
+| `transcribe_audio_file` | `filePath: string`, `model?: string`, `language?: string`, `transcriptMode?: string` | `Session` | Decodes an imported audio file via Symphonia, transcribes it using the supplied settings or defaults, creates a new session, saves the encoded audio, and emits `import-progress`. |
+| `cancel_import_transcription` | — | `void` | Requests cancellation of the active file transcription. |
 
 ### Models
 
@@ -69,5 +69,5 @@ Backend threads emit the following Tauri events to the frontend:
 | `recording-level` | `{ sessionId: string, level: number, elapsedSec: number }` | Roughly every 85 ms during recording with normalized RMS level (`0.0`–`1.0`) and elapsed seconds. |
 | `recording-stopped` | `{ sessionId: string, audioPath: string \| null, audioFormat: string \| null, durationSec: number }` | After the recording worker finishes flushing the final utterance and encoding the saved audio file. |
 | `model-download-progress` | `{ modelId: string, downloadedBytes: number, totalBytes: number \| null, percent: number, status: string }` | Periodically while `download_model` streams weights from Hugging Face. |
-| `upload-progress` | `{ filename: string, percent: number, stage: string }` | During `transcribe_audio_file` at stages `15%` (*Decoding audio...*), `45%` (*Transcribing locally...*), `85%` (*Saving session...*), and `100%` (*Done*). |
+| `import-progress` | `{ filename: string, percent: number, stage: string }` | During `transcribe_audio_file` at stages `15%` (*Decoding audio...*), `45%` (*Transcribing locally...*), `85%` (*Saving session...*), and `100%` (*Done*). |
 | `tray-toggle-recording` | `()` (empty) | When the user triggers recording from the macOS menu bar tray or presses the registered global recording shortcut. |

@@ -51,12 +51,12 @@ interface TopBarProps {
   onGoForward: () => void;
   mode: AppMode;
   session: Session | null;
-  uploadOptions: {
+  importOptions: {
     model: LocalModel;
     language: string;
     transcriptMode: TranscriptMode;
   };
-  onUpdateUploadOptions: (
+  onUpdateImportOptions: (
     patch: Partial<{
       model: LocalModel;
       language: string;
@@ -93,8 +93,8 @@ export function TopBar({
   onGoForward,
   mode,
   session,
-  uploadOptions,
-  onUpdateUploadOptions,
+  importOptions,
+  onUpdateImportOptions,
   models,
   isRetranscribing,
   onRenameSession,
@@ -229,7 +229,7 @@ export function TopBar({
 
       <div className="topbar-main" data-tauri-drag-region="">
         <div className="topbar-title-wrap">
-          {mode === 'upload' && !session ? (
+          {mode === 'import' && !session ? (
             <span className="topbar-title-text">Import audio files</span>
           ) : session ? (
             <Popover.Root
@@ -303,12 +303,12 @@ export function TopBar({
         </div>
 
         <div className="topbar-actions">
-          {(session || mode === 'upload') && (() => {
-            const effectiveModel = session ? session.model : uploadOptions.model;
-            const effectiveLanguage = session ? session.language : uploadOptions.language;
+          {(session || mode === 'import') && (() => {
+            const effectiveModel = session ? session.model : importOptions.model;
+            const effectiveLanguage = session ? session.language : importOptions.language;
             const effectiveTranscriptMode = session
               ? session.transcriptMode
-              : uploadOptions.transcriptMode;
+              : importOptions.transcriptMode;
             const updateMeta = (
               patch: Partial<{
                 model: LocalModel;
@@ -319,7 +319,7 @@ export function TopBar({
               if (session) {
                 onUpdateSessionMeta(session.id, patch);
               } else {
-                onUpdateUploadOptions(patch);
+                onUpdateImportOptions(patch);
               }
             };
 
@@ -442,7 +442,7 @@ export function TopBar({
                         </div>
                       )}
 
-                      {session && session.kind !== 'upload' && (
+                      {session && session.kind !== 'import' && (
                         <div className="popover-field">
                           <span className="popover-label">Audio input</span>
                           <Select.Root

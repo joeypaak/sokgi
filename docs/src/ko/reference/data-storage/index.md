@@ -30,7 +30,7 @@ macOS에서 Tauri의 `app_data_dir()`이 가리키는 폴더입니다. **Setting
 | 열 | 자료형 | 제약 조건 및 기본값 | 설명 |
 | --- | --- | --- | --- |
 | `id` | `TEXT` | `PRIMARY KEY` | 세션 ID(UUID v4) |
-| `kind` | `TEXT` | `NOT NULL DEFAULT 'live'` | 실시간 녹음(`live`) 또는 파일 가져오기(`upload`) |
+| `kind` | `TEXT` | `NOT NULL DEFAULT 'live'` | 실시간 녹음(`live`) 또는 파일 가져오기(`import`) |
 | `title` | `TEXT` | `NOT NULL` | 화면에 표시할 세션 제목 |
 | `pinned` | `INTEGER` | `NOT NULL DEFAULT 0` | 사이드바 상단에 고정하면 `1`, 아니면 `0` |
 | `created_at` | `TEXT` | `NOT NULL` | 생성 시각(RFC 3339, UTC) |

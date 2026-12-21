@@ -56,7 +56,7 @@ pub fn run() {
                 models: Arc::new(ModelManager::new(models_dir)?),
                 asr: Arc::new(TranscribeCppEngine::new()),
                 recorder: Arc::new(RecordingManager::new()),
-                upload_cancel: Arc::new(Mutex::new(None)),
+                import_cancel: Arc::new(Mutex::new(None)),
                 data_dir,
                 audio_dir,
                 cache_dir,
@@ -103,7 +103,7 @@ pub fn run() {
             commands::get_playable_audio_path,
             commands::retranscribe_session,
             commands::transcribe_audio_file,
-            commands::cancel_upload_transcription,
+            commands::cancel_import_transcription,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Sokgi")

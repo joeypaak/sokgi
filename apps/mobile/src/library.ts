@@ -47,7 +47,7 @@ export function listRecordings(): Recording[] {
     }
     recordings.push({
       id,
-      kind: match[2] ? 'upload' : 'live',
+      kind: match[2] ? 'import' : 'live',
       createdAt: date.toISOString(),
       title:
         saved.title || date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
@@ -85,7 +85,7 @@ export async function storeImport(
   const audio = new File(directory, `${id}.import.${ext}`);
   const session: Recording = {
     id,
-    kind: 'upload',
+    kind: 'import',
     title: name.slice(0, name.lastIndexOf('.')).trim() || name,
     createdAt: new Date(Number(id)).toISOString(),
     durationSec,

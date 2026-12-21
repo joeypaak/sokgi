@@ -93,7 +93,7 @@ export const backend = {
       transcriptMode?: string;
     },
   ) => invoke<Session>('transcribe_audio_file', { filePath, ...options }),
-  cancelUploadTranscription: () => invoke<void>('cancel_upload_transcription'),
+  cancelImportTranscription: () => invoke<void>('cancel_import_transcription'),
 
   pickAudioFiles: async (): Promise<string[]> => {
     const selected = await open({
@@ -150,10 +150,10 @@ export const backend = {
   ): Promise<UnlistenFn> =>
     listen('model-download-progress', (e) => cb(e.payload as never)),
 
-  onUploadProgress: (
+  onImportProgress: (
     cb: (payload: { filename: string; percent: number; stage: string }) => void,
   ): Promise<UnlistenFn> =>
-    listen('upload-progress', (e) => cb(e.payload as never)),
+    listen('import-progress', (e) => cb(e.payload as never)),
 
   onTrayToggleRecording: (cb: () => void): Promise<UnlistenFn> =>
     listen('tray-toggle-recording', () => cb()),

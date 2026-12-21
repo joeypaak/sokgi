@@ -59,7 +59,7 @@ export function RightSidebar({
           <div className="inspector-meta-row">
             <span className="inspector-meta-label">Input</span>
             <span className="inspector-meta-value">
-              {session.kind === 'upload'
+              {session.kind === 'import'
                 ? 'Imported file'
                 : AUDIO_SOURCE_LABELS[session.audioSource]}
             </span>

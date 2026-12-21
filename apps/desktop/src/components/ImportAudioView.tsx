@@ -4,25 +4,25 @@ import { FileAudio, Square, Import } from 'lucide-react';
 import { isTauri } from '../lib/backend';
 import type { TranscriptSegment } from '@sokgi/shared/session';
 
-interface UploadAudioViewProps {
-  uploadProgress: { filename: string; percent: number; stage: string } | null;
+interface ImportAudioViewProps {
+  importProgress: { filename: string; percent: number; stage: string } | null;
   isDraggingNative?: boolean;
   busy?: boolean;
   stopping?: boolean;
   onPickNativeFiles: () => void;
-  onCancelUpload: () => void;
+  onCancelImport: () => void;
   onMockImportComplete: (title: string, segments: TranscriptSegment[]) => void;
 }
 
-export function UploadAudioView({
-  uploadProgress,
+export function ImportAudioView({
+  importProgress,
   isDraggingNative = false,
   busy = false,
   stopping = false,
   onPickNativeFiles,
-  onCancelUpload,
+  onCancelImport,
   onMockImportComplete,
-}: UploadAudioViewProps) {
+}: ImportAudioViewProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const timersRef = useRef<number[]>([]);
   const [browserDragging, setBrowserDragging] = useState(false);
@@ -35,7 +35,7 @@ export function UploadAudioView({
 
   const isDragging = Boolean(isDraggingNative || browserDragging);
   const isBusy = Boolean(busy || browserBusy);
-  const activeProgress = uploadProgress ?? mockProgress;
+  const activeProgress = importProgress ?? mockProgress;
 
   const clearBrowserTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -46,7 +46,7 @@ export function UploadAudioView({
 
   const handleStop = () => {
     if (isTauri()) {
-      onCancelUpload();
+      onCancelImport();
     } else {
       clearBrowserTimers();
       setBrowserBusy(false);
@@ -104,9 +104,9 @@ export function UploadAudioView({
   };
 
   return (
-    <div className="upload-view">
+    <div className="import-view">
       <div
-        className={`upload-card ${isDragging ? 'is-dragging' : ''}`}
+        className={`import-card ${isDragging ? 'is-dragging' : ''}`}
         onDragOver={(e) => {
           e.preventDefault();
           if (!isTauri()) setBrowserDragging(true);
@@ -122,11 +122,11 @@ export function UploadAudioView({
           }
         }}
       >
-        <FileAudio size={28} strokeWidth={1.5} className="upload-icon" />
-        <h2 className="upload-title">
+        <FileAudio size={28} strokeWidth={1.5} className="import-icon" />
+        <h2 className="import-title">
           {isDragging ? 'Drop audio files to transcribe' : 'Transcribe local audio files'}
         </h2>
-        <p className="upload-desc">
+        <p className="import-desc">
           Drag &amp; drop a WAV, MP3, M4A, FLAC, or OGG file here, or choose
           from your {platform.device}. Decoded and transcribed 100% on your device.
         </p>
@@ -140,7 +140,7 @@ export function UploadAudioView({
           onChange={(e) => handleBrowserFiles(e.target.files)}
         />
 
-        <div className="upload-actions">
+        <div className="import-actions">
           {isBusy ? (
             <button
               type="button"
@@ -178,7 +178,7 @@ export function UploadAudioView({
         </div>
 
         {activeProgress && (
-          <div className="upload-progress">
+          <div className="import-progress">
             <div className="inspector-meta-row">
               <span className="inspector-meta-label">
                 {activeProgress.stage} ({activeProgress.filename})
@@ -187,9 +187,9 @@ export function UploadAudioView({
                 {activeProgress.percent}%
               </span>
             </div>
-            <div className="upload-progress-bar">
+            <div className="import-progress-bar">
               <div
-                className="upload-progress-fill"
+                className="import-progress-fill"
                 style={{ width: `${activeProgress.percent}%` }}
               />
             </div>

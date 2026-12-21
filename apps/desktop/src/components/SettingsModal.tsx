@@ -505,9 +505,9 @@ export function SettingsModal({
                                 : `~${m.approxSizeMb} MB`}
                           </div>
                           {isDownloading && (
-                            <div className="upload-progress-bar" style={{ marginTop: 6 }}>
+                            <div className="import-progress-bar" style={{ marginTop: 6 }}>
                               <div
-                                className="upload-progress-fill"
+                                className="import-progress-fill"
                                 style={{ width: `${Math.round(dl.percent)}%` }}
                               />
                             </div>

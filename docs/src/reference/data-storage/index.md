@@ -32,7 +32,7 @@ Stores one row per transcription session.
 | Column | Type | Constraints / Default | Description |
 | --- | --- | --- | --- |
 | `id` | `TEXT` | `PRIMARY KEY` | UUID v4 session identifier. |
-| `kind` | `TEXT` | `NOT NULL DEFAULT 'live'` | Live recording (`live`) or imported file (`upload`). |
+| `kind` | `TEXT` | `NOT NULL DEFAULT 'live'` | Live recording (`live`) or imported file (`import`). |
 | `title` | `TEXT` | `NOT NULL` | Display title of the session. |
 | `pinned` | `INTEGER` | `NOT NULL DEFAULT 0` | `1` if pinned to the top of the sidebar, `0` otherwise. |
 | `created_at` | `TEXT` | `NOT NULL` | RFC 3339 UTC timestamp. |

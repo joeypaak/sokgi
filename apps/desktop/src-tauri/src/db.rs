@@ -167,6 +167,11 @@ impl Database {
                 [],
             )?;
         }
+        // Imported files were stored with kind 'upload' before 1.2.
+        self.conn.execute(
+            "UPDATE sessions SET kind = 'import' WHERE kind = 'upload'",
+            [],
+        )?;
 
         Ok(())
     }
@@ -626,19 +631,19 @@ mod tests {
             .expect("create session");
         assert_eq!(s.kind, "live");
 
-        let uploaded = db
+        let imported = db
             .create_session(
                 "lecture.mp3",
-                "upload",
+                "import",
                 "English",
                 "cohere-transcribe-2-nano",
                 "clean",
                 "mic",
             )
-            .expect("create upload session");
-        assert_eq!(uploaded.kind, "upload");
-        db.delete_session(&uploaded.id)
-            .expect("delete upload session");
+            .expect("create import session");
+        assert_eq!(imported.kind, "import");
+        db.delete_session(&imported.id)
+            .expect("delete import session");
 
         let seg = TranscriptSegment {
             id: "seg-1".to_string(),
@@ -664,6 +669,24 @@ mod tests {
 
         db.delete_session(&s.id).expect("delete session");
         assert!(db.list_sessions().expect("list").is_empty());
+    }
+
+    #[test]
+    fn sessions_saved_as_upload_are_migrated_to_import() {
+        let db = Database::open_in_memory().expect("open in-memory db");
+        let old = db
+            .create_session(
+                "lecture.mp3",
+                "upload",
+                "English",
+                "cohere-transcribe-2-nano",
+                "clean",
+                "mic",
+            )
+            .expect("create legacy session");
+        db.init_schema().expect("reopen schema");
+        let loaded = db.get_session(&old.id).expect("get");
+        assert_eq!(loaded.kind, "import");
     }
 
     #[test]

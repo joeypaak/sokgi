@@ -125,7 +125,7 @@ export function TranscriptView({
       <div className={`transcript-column font-${fontSize}`}>
         {isEmpty ? (
           <div className="empty-session">
-            {session.kind === 'upload' ? (
+            {session.kind === 'import' ? (
               <>
                 <h2 className="empty-session-title">No speech detected in this file</h2>
                 <p className="empty-session-desc">
@@ -272,7 +272,7 @@ export function TranscriptView({
                   <span className="live-cursor" aria-hidden="true" />
                 </p>
               </div>
-            ) : session.kind !== 'upload' ? (
+            ) : session.kind !== 'import' ? (
               <div
                 className={`transcript-idle-cue ${showTimestamps ? '' : 'no-timestamps'}`}
               >

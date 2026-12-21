@@ -37,7 +37,7 @@ pub struct AppState {
     pub models: Arc<ModelManager>,
     pub asr: Arc<dyn AsrEngine>,
     pub recorder: Arc<RecordingManager>,
-    pub upload_cancel: Arc<Mutex<Option<CancelToken>>>,
+    pub import_cancel: Arc<Mutex<Option<CancelToken>>>,
     pub data_dir: PathBuf,
     pub audio_dir: PathBuf,
     pub cache_dir: PathBuf,
@@ -45,7 +45,7 @@ pub struct AppState {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct UploadProgressEvent {
+pub struct ImportProgressEvent {
     pub filename: String,
     pub percent: u32,
     pub stage: String,
@@ -455,8 +455,8 @@ pub async fn retranscribe_session(
 }
 
 #[tauri::command]
-pub fn cancel_upload_transcription(state: State<'_, AppState>) {
-    if let Ok(guard) = state.upload_cancel.lock() {
+pub fn cancel_import_transcription(state: State<'_, AppState>) {
+    if let Ok(guard) = state.import_cancel.lock() {
         if let Some(token) = guard.as_ref() {
             token.cancel();
         }
@@ -497,8 +497,8 @@ pub async fn transcribe_audio_file(
     let audio_dir = state.audio_dir.clone();
     let format = AudioFormat::parse(&settings.audio_format);
     let cancel = CancelToken::new();
-    let upload_cancel = Arc::clone(&state.upload_cancel);
-    if let Ok(mut guard) = upload_cancel.lock() {
+    let import_cancel = Arc::clone(&state.import_cancel);
+    if let Ok(mut guard) = import_cancel.lock() {
         *guard = Some(cancel.clone());
     }
 
@@ -517,8 +517,8 @@ pub async fn transcribe_audio_file(
 
         let emit_cancelled = || {
             let _ = app.emit(
-                "upload-progress",
-                UploadProgressEvent {
+                "import-progress",
+                ImportProgressEvent {
                     filename: filename.clone(),
                     percent: 100,
                     stage: "Cancelled".to_string(),
@@ -532,8 +532,8 @@ pub async fn transcribe_audio_file(
         }
 
         let _ = app.emit(
-            "upload-progress",
-            UploadProgressEvent {
+            "import-progress",
+            ImportProgressEvent {
                 filename: filename.clone(),
                 percent: 15,
                 stage: "Decoding audio...".to_string(),
@@ -555,8 +555,8 @@ pub async fn transcribe_audio_file(
         let transcript = match transcriber.run(path, &cancel, Some(&mut pcm), |seconds| {
             if seconds == 0.0 {
                 let _ = app.emit(
-                    "upload-progress",
-                    UploadProgressEvent {
+                    "import-progress",
+                    ImportProgressEvent {
                         filename: filename.clone(),
                         percent: 45,
                         stage: "Transcribing locally...".to_string(),
@@ -578,8 +578,8 @@ pub async fn transcribe_audio_file(
         }
 
         let _ = app.emit(
-            "upload-progress",
-            UploadProgressEvent {
+            "import-progress",
+            ImportProgressEvent {
                 filename: filename.clone(),
                 percent: 85,
                 stage: "Saving session...".to_string(),
@@ -595,7 +595,7 @@ pub async fn transcribe_audio_file(
                 .map_err(|_| AppError::Audio("DB lock poisoned".into()))?;
             let created = db_guard.create_session(
                 &title,
-                "upload",
+                "import",
                 &chosen_language,
                 &chosen_model,
                 &chosen_mode,
@@ -619,8 +619,8 @@ pub async fn transcribe_audio_file(
         }
 
         let _ = app.emit(
-            "upload-progress",
-            UploadProgressEvent {
+            "import-progress",
+            ImportProgressEvent {
                 filename,
                 percent: 100,
                 stage: "Done".to_string(),
@@ -635,7 +635,7 @@ pub async fn transcribe_audio_file(
     .await
     .map_err(|e| AppError::Asr(format!("File transcription failed: {e}")))?;
 
-    if let Ok(mut guard) = upload_cancel.lock() {
+    if let Ok(mut guard) = import_cancel.lock() {
         *guard = None;
     }
 

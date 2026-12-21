@@ -78,7 +78,7 @@ export function SearchModal({
                       }}
                     >
                       <div className="cmdk-item-row">
-                        {session.kind === 'upload' ? (
+                        {session.kind === 'import' ? (
                           <FileAudio size={14} strokeWidth={1.65} className="cmdk-item-icon" />
                         ) : (
                           <FileText size={14} strokeWidth={1.65} className="cmdk-item-icon" />

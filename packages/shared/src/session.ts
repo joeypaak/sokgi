@@ -1,6 +1,6 @@
-export type AppMode = 'live' | 'upload';
+export type AppMode = 'live' | 'import';
 
-export type SessionKind = 'live' | 'upload';
+export type SessionKind = 'live' | 'import';
 
 export type AudioSource = 'mic' | 'system' | 'both';
 

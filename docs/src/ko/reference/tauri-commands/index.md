@@ -35,8 +35,8 @@ description: Sokgi의 Tauri v2 IPC 명령, 매개변수, 반환값과 실시간 
 | `delete_session_audio` | `sessionId: string` | `void` | 텍스트는 유지하고 SQLite의 `audio_path`, `audio_format`을 비운 뒤 파일을 삭제합니다. |
 | `get_playable_audio_path` | `sessionId: string` | `string \| null` | WebView에서 재생할 파일 경로를 반환합니다. 필요한 경우 OGG나 FLAC을 WAV로 변환해 `cache/`에 저장합니다. |
 | `retranscribe_session` | `sessionId: string` | `Session` | 저장된 오디오를 16kHz PCM으로 변환하고 현재 모델, 언어, 받아쓰기 설정으로 전체를 다시 인식해 모든 구간을 대체합니다. |
-| `transcribe_audio_file` | `filePath: string`, `model?: string`, `language?: string`, `transcriptMode?: string` | `Session` | Symphonia로 파일을 읽고 지정한 설정이나 기본값으로 음성을 인식합니다. 새 세션을 만들고 오디오를 저장하며 `upload-progress`를 보냅니다. |
-| `cancel_upload_transcription` | — | `void` | 진행 중인 파일의 음성 인식 작업에 취소를 요청합니다. |
+| `transcribe_audio_file` | `filePath: string`, `model?: string`, `language?: string`, `transcriptMode?: string` | `Session` | Symphonia로 파일을 읽고 지정한 설정이나 기본값으로 음성을 인식합니다. 새 세션을 만들고 오디오를 저장하며 `import-progress`를 보냅니다. |
+| `cancel_import_transcription` | — | `void` | 진행 중인 파일의 음성 인식 작업에 취소를 요청합니다. |
 
 ### 모델
 
@@ -69,5 +69,5 @@ description: Sokgi의 Tauri v2 IPC 명령, 매개변수, 반환값과 실시간 
 | `recording-level` | `{ sessionId: string, level: number, elapsedSec: number }` | 녹음 중 약 85ms마다 정규화한 RMS 크기(`0.0`~`1.0`)와 경과 시간(초)을 보냅니다. |
 | `recording-stopped` | `{ sessionId: string, audioPath: string \| null, audioFormat: string \| null, durationSec: number }` | 마지막 발화 처리와 녹음 파일 인코딩이 끝났을 때 보냅니다. |
 | `model-download-progress` | `{ modelId: string, downloadedBytes: number, totalBytes: number \| null, percent: number, status: string }` | `download_model`이 Hugging Face에서 모델을 받는 동안 주기적으로 보냅니다. |
-| `upload-progress` | `{ filename: string, percent: number, stage: string }` | `transcribe_audio_file`에서 디코딩(15%), 음성 인식(45%), 세션 저장(85%), 완료(100%) 단계마다 보냅니다. |
+| `import-progress` | `{ filename: string, percent: number, stage: string }` | `transcribe_audio_file`에서 디코딩(15%), 음성 인식(45%), 세션 저장(85%), 완료(100%) 단계마다 보냅니다. |
 | `tray-toggle-recording` | `()` (empty) | macOS 메뉴 막대에서 녹음을 제어하거나 전역 녹음 단축키를 눌렀을 때 보냅니다. |
