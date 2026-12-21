@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -81,6 +82,11 @@ func New(dirs paths.Dirs, platform Platform) (*Service, error) {
 // watching for changes made by other processes.
 func (s *Service) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
 	go s.watchExternalChanges(ctx)
+	if set, err := s.store.Settings(); err == nil && set.GlobalShortcut != nil && s.platform.SetShortcut != nil {
+		if err := s.platform.SetShortcut(*set.GlobalShortcut); err != nil {
+			log.Printf("global shortcut %q: %v", *set.GlobalShortcut, err)
+		}
+	}
 	return nil
 }
 

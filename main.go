@@ -55,6 +55,7 @@ func main() {
 		},
 	}
 	setupPlatform(&platform)
+	setupShortcut(&wails, &platform)
 
 	svc, err := app.New(dirs, platform)
 	if err != nil {
@@ -109,7 +110,7 @@ func main() {
 		win.Focus()
 	})
 
-	setupTray(wails, win, svc)
+	setupTray(wails, win)
 
 	if err := wails.Run(); err != nil {
 		log.Fatal(err)
