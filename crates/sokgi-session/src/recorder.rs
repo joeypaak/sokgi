@@ -437,48 +437,10 @@ mod tests {
     //! relies on, using a stub ASR engine and the RMS fallback of the VAD.
     use super::*;
     use crate::db::Session;
+    use crate::test_support::{chunk, StubAsr};
     use serde_json::Value;
-    use sokgi_core::{CancelToken, CoreResult, TranscribedChunk};
     use std::path::Path;
     use std::sync::mpsc::Sender;
-
-    struct StubAsr;
-
-    impl AsrEngine for StubAsr {
-        fn ensure_loaded(&self, _: &str, _: &Path) -> CoreResult<()> {
-            Ok(())
-        }
-        fn unload_if_matches(&self, _: &str) {}
-        fn transcribe_pcm_cancellable(
-            &self,
-            _: &str,
-            _: &Path,
-            pcm: &[f32],
-            _: &TranscribeRequest,
-            _: Option<&CancelToken>,
-        ) -> CoreResult<Vec<TranscribedChunk>> {
-            let secs = pcm.len() as f64 / 16_000.0;
-            Ok(vec![TranscribedChunk {
-                start_sec: 0.0,
-                end_sec: secs,
-                text: format!("heard {} samples", pcm.len()),
-            }])
-        }
-    }
-
-    /// 100 ms of 16 kHz audio: a 440 Hz tone counts as speech, zeros as silence.
-    fn chunk(speech: bool, ms: usize) -> Vec<f32> {
-        let n = 16 * ms;
-        (0..n)
-            .map(|i| {
-                if speech {
-                    0.2 * (i as f32 * 440.0 * std::f32::consts::TAU / 16_000.0).sin()
-                } else {
-                    0.0
-                }
-            })
-            .collect()
-    }
 
     /// Feed audio in real time, 100 ms per step.
     fn feed(tx: &Sender<Vec<f32>>, speech: bool, ms: usize) {
