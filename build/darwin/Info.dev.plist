@@ -6,7 +6,7 @@
         <key>CFBundleName</key>
             <string>Sokgi</string>
         <key>CFBundleExecutable</key>
-            <string>sokgi</string>
+            <string>Sokgi</string>
         <key>CFBundleIdentifier</key>
             <string>sh.paak.sokgi</string>
         <key>CFBundleVersion</key>
