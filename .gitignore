@@ -1,0 +1,13 @@
+# Build output
+.task
+.wails
+bin
+frontend/dist
+frontend/node_modules
+frontend/bindings
+
+# Native engine: downloaded and built by scripts/build-native.sh
+third_party/
+native/
+
+.DS_Store
