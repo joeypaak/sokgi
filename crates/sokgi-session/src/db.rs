@@ -179,6 +179,14 @@ impl Database {
         Ok(())
     }
 
+    /// A counter that changes whenever another connection (such as the other
+    /// Sokgi app) commits a write. This connection's own writes leave it alone.
+    pub fn data_version(&self) -> AppResult<i64> {
+        Ok(self
+            .conn
+            .query_row("PRAGMA data_version", [], |row| row.get(0))?)
+    }
+
     /// Read the JSON settings stored under `key`. Missing or unreadable
     /// settings fall back to defaults rather than failing.
     pub fn get_setting<T: DeserializeOwned + Default>(&self, key: &str) -> AppResult<T> {

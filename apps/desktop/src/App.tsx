@@ -777,6 +777,22 @@ export function App() {
         }),
       );
       await register(
+        backend.onDataChanged(() => {
+          // The Terminal app wrote to the shared store; reload what it can change.
+          Promise.all([
+            backend.listSessions(),
+            backend.getSettings(),
+            backend.listModels(),
+          ])
+            .then(([loadedSessions, loadedSettings, loadedModels]) => {
+              setSessions(loadedSessions);
+              setSettings(loadedSettings);
+              setModels(loadedModels);
+            })
+            .catch(() => {});
+        }),
+      );
+      await register(
         backend.onTrayToggleRecording(() => {
           toggleRecordingRef.current();
         }),

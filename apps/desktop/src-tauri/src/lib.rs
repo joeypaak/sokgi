@@ -5,6 +5,7 @@ mod tray;
 use sokgi_session::{audio, db, error, recorder};
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use tauri::{Emitter, Manager, WindowEvent};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
@@ -13,6 +14,7 @@ use crate::commands::AppState;
 use crate::db::Database;
 use crate::recorder::RecordingManager;
 use sokgi_core::{models::ModelManager, TranscribeCppEngine};
+use sokgi_session::watch::watch_external_changes;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -60,6 +62,14 @@ pub fn run() {
                 audio_dir,
                 cache_dir,
             };
+
+            // Refresh the UI when the Terminal app writes to the shared store.
+            let handle = app.handle().clone();
+            let watcher =
+                watch_external_changes(Arc::clone(&state.db), Duration::from_secs(1), move || {
+                    let _ = handle.emit("data-changed", ());
+                });
+            app.manage(watcher);
 
             app.manage(state);
             tray::setup_tray(app)?;

@@ -155,6 +155,10 @@ export const backend = {
   ): Promise<UnlistenFn> =>
     listen('import-progress', (e) => cb(e.payload as never)),
 
+  /** The other Sokgi app changed sessions or settings in the shared store. */
+  onDataChanged: (cb: () => void): Promise<UnlistenFn> =>
+    listen('data-changed', () => cb()),
+
   onTrayToggleRecording: (cb: () => void): Promise<UnlistenFn> =>
     listen('tray-toggle-recording', () => cb()),
 

@@ -6,6 +6,7 @@ pub mod db;
 pub mod error;
 pub mod recorder;
 pub mod transcribe;
+pub mod watch;
 
 #[cfg(test)]
 mod test_support;
