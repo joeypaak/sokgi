@@ -19,7 +19,14 @@ import type {
 
 /** True inside the Sokgi app; false in a plain browser (`bun run dev` without Go). */
 export function isNative(): boolean {
-  return typeof window !== 'undefined' && '_wails' in window;
+  // The Wails runtime defines window._wails even in a browser, so look for
+  // the webview's message channel instead (macOS WKWebView, Windows WebView2;
+  // WebKitGTK on Linux uses the same webkit.messageHandlers name).
+  const w = window as unknown as {
+    webkit?: { messageHandlers?: Record<string, unknown> };
+    chrome?: { webview?: unknown };
+  };
+  return Boolean(w.webkit?.messageHandlers?.external || w.chrome?.webview);
 }
 
 export type UnlistenFn = () => void;
@@ -35,6 +42,8 @@ const cast = <T,>(p: Promise<unknown>) => p as unknown as Promise<T>;
 
 export interface LegacyStatus {
   available: boolean;
+  found: boolean;
+  done: boolean;
   sessions: number;
   models: number;
   folder: string;

@@ -18,6 +18,12 @@ body,
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'ss06', 'tnum' 0;
+  caret-color: var(--accent-ink);
+}
+
+::selection {
+  background-color: var(--selection);
 }
 
 button,
@@ -475,11 +481,7 @@ textarea:focus-visible {
 }
 
 .transcript-row:hover {
-  background-color: rgba(216, 222, 233, 0.03);
-}
-
-[data-theme='light'] .transcript-row:hover {
-  background-color: rgba(46, 52, 64, 0.035);
+  background-color: color-mix(in srgb, var(--bg-hover) 55%, transparent);
 }
 
 .transcript-row.is-editing {
@@ -488,7 +490,7 @@ textarea:focus-visible {
 }
 
 .transcript-ts {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary);
@@ -559,7 +561,69 @@ textarea:focus-visible {
 }
 
 .transcript-live-text {
-  color: var(--text-secondary);
+  color: var(--text-draft);
+  transition: color var(--dur-base) var(--ease-out);
+}
+
+.live-listening {
+  color: var(--text-tertiary);
+}
+
+/* The signature move: a committed line arrives as soft as the live draft
+   it replaces, then settles into ink. */
+.transcript-row.is-settling .transcript-text {
+  animation: settle-ink var(--dur-settle) var(--ease-out) both;
+}
+
+.transcript-row.is-settling .transcript-ts {
+  animation: settle-ts var(--dur-settle) var(--ease-out) both;
+}
+
+@keyframes settle-ink {
+  from {
+    color: var(--text-draft);
+    filter: blur(1.4px);
+    transform: translateY(3px);
+  }
+  to {
+    color: var(--text-primary);
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes settle-ts {
+  from {
+    color: var(--accent-record);
+  }
+  to {
+    color: var(--text-tertiary);
+  }
+}
+
+.live-waveform {
+  display: block;
+  width: 84px;
+  height: 18px;
+  color: var(--accent-record);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transcript-row.is-settling .transcript-text {
+    animation-name: settle-ink-reduced;
+  }
+  @keyframes settle-ink-reduced {
+    from {
+      color: var(--text-draft);
+    }
+    to {
+      color: var(--text-primary);
+    }
+  }
+  .live-cursor {
+    animation: none;
+  }
 }
 
 .live-cursor {
@@ -759,7 +823,7 @@ textarea:focus-visible {
 }
 
 .dock-timer {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -821,7 +885,7 @@ textarea:focus-visible {
 .dock-record-btn.is-recording {
   background-color: var(--accent-record);
   border-color: transparent;
-  color: var(--nord6);
+  color: #fff;
 }
 
 .dock-record-btn.is-recording:hover {
@@ -1795,6 +1859,63 @@ body.is-resizing-sidebar {
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar.is-floating {
+    animation: none;
+  }
+}
+
+/* Sokgi 1 import offer */
+.legacy-banner {
+  position: absolute;
+  top: calc(var(--topbar-height) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(640px, calc(100% - 48px));
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  box-shadow: var(--shadow-popover);
+  animation: banner-in var(--dur-base) var(--ease-out) both;
+}
+
+.legacy-banner-icon {
+  color: var(--accent-ink);
+  flex-shrink: 0;
+}
+
+.legacy-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.legacy-banner-text strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.legacy-banner-btn {
+  flex-shrink: 0;
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legacy-banner {
     animation: none;
   }
 }

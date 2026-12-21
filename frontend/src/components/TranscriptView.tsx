@@ -52,6 +52,34 @@ export function TranscriptView({
   const finishedRef = useRef(false);
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Lines committed while recording "settle": they arrive soft (like the
+  // live draft) and sharpen into ink. Remember which ids existed before so
+  // only new lines animate, not a whole session on first open.
+  const seenIdsRef = useRef<Set<string> | null>(null);
+  const [settlingIds, setSettlingIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    seenIdsRef.current = new Set(session.segments.map((s) => s.id));
+    setSettlingIds(new Set());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.id]);
+  useEffect(() => {
+    const seen = seenIdsRef.current;
+    if (!seen) return;
+    const fresh = session.segments.filter((s) => !seen.has(s.id)).map((s) => s.id);
+    if (fresh.length === 0) return;
+    fresh.forEach((id) => seen.add(id));
+    if (!isRecording) return;
+    setSettlingIds((prev) => new Set([...prev, ...fresh]));
+    const t = window.setTimeout(() => {
+      setSettlingIds((prev) => {
+        const next = new Set(prev);
+        fresh.forEach((id) => next.delete(id));
+        return next;
+      });
+    }, 900);
+    return () => window.clearTimeout(t);
+  }, [session.segments, isRecording]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftText, setDraftText] = useState<string>('');
 
@@ -195,7 +223,7 @@ export function TranscriptView({
                 return (
                   <div
                     key={seg.id}
-                    className={`transcript-row ${showTimestamps ? '' : 'no-timestamps'} ${isEditing ? 'is-editing' : ''} ${isCurrentPlayback ? 'is-playing' : ''}`}
+                    className={`transcript-row ${showTimestamps ? '' : 'no-timestamps'} ${isEditing ? 'is-editing' : ''} ${isCurrentPlayback ? 'is-playing' : ''} ${settlingIds.has(seg.id) ? 'is-settling' : ''}`}
                   >
                     {showTimestamps && (
                       <button
@@ -268,7 +296,7 @@ export function TranscriptView({
                   </span>
                 )}
                 <p className="transcript-text transcript-live-text">
-                  {liveText || 'Listening...'}
+                  {liveText || <span className="live-listening">Listening…</span>}
                   <span className="live-cursor" aria-hidden="true" />
                 </p>
               </div>

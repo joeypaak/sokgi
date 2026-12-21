@@ -1,3 +1,4 @@
+import { LiveWaveform } from './LiveWaveform';
 import { platform } from '../platform';
 import { Menu } from '@base-ui/react/menu';
 import { Slider } from '@base-ui/react/slider';
@@ -51,7 +52,7 @@ export function BottomDock({
   isRecordingThisSession,
   recordingSessionTitle,
   recordingElapsedSec,
-  recordingLevel,
+  recordingLevel: _recordingLevel,
   audioSource,
   model,
   models,
@@ -218,19 +219,7 @@ export function BottomDock({
 
               {isRecordingThisSession ? (
                 <div className="dock-status dock-status--recording">
-                  <span
-                    className="wave-bars"
-                    aria-hidden="true"
-                    style={{
-                      opacity: 0.65 + Math.min(0.35, recordingLevel * 0.35),
-                    }}
-                  >
-                    <span className="wave-bar" />
-                    <span className="wave-bar" />
-                    <span className="wave-bar" />
-                    <span className="wave-bar" />
-                    <span className="wave-bar" />
-                  </span>
+                  <LiveWaveform />
                   <span className="dock-timer">
                     {formatTimestamp(recordingElapsedSec)}
                   </span>

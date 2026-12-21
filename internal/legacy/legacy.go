@@ -23,7 +23,9 @@ import (
 
 // Status says what an import would bring over.
 type Status struct {
-	Available bool   `json:"available"` // There is Sokgi 1 data that was not imported yet.
+	Available bool   `json:"available"` // There is Sokgi 1 data that was not imported or dismissed yet.
+	Found     bool   `json:"found"`     // There is Sokgi 1 data at all (for the Settings row).
+	Done      bool   `json:"done"`      // It was already imported.
 	Sessions  int    `json:"sessions"`
 	Models    int    `json:"models"`
 	Folder    string `json:"folder"`
@@ -47,10 +49,7 @@ type state struct {
 func Check(old paths.Dirs, st *store.Store) Status {
 	var s state
 	_ = st.GetJSON(stateKey, &s)
-	out := Status{Folder: old.Data}
-	if s.Done || s.Dismissed {
-		return out
-	}
+	out := Status{Folder: old.Data, Done: s.Done}
 	db, err := openOld(old)
 	if err != nil {
 		return out
@@ -58,7 +57,8 @@ func Check(old paths.Dirs, st *store.Store) Status {
 	defer db.Close()
 	_ = db.QueryRow(`SELECT COUNT(*) FROM sessions`).Scan(&out.Sessions)
 	out.Models = len(movableModels(old.Models))
-	out.Available = out.Sessions > 0 || out.Models > 0
+	out.Found = out.Sessions > 0 || out.Models > 0
+	out.Available = out.Found && !s.Done && !s.Dismissed
 	return out
 }
 

@@ -5,6 +5,8 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { FileAudio } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { BottomDock } from './components/BottomDock';
+import { LegacyImportBanner } from './components/LegacyImportBanner';
+import { pushPeaks } from './components/LiveWaveform';
 import { RightSidebar } from './components/RightSidebar';
 import { SearchModal } from './components/SearchModal';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
@@ -434,7 +436,7 @@ export function App() {
 
       if (validPaths.length === 0) {
         showError(
-          'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or WebM file.',
+          'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, or MP4 file.',
         );
         return;
       }
@@ -724,6 +726,7 @@ export function App() {
       );
       await register(
         backend.onRecordingLevel((ev) => {
+          pushPeaks(ev.peaks, ev.level);
           setRecordingLevel(ev.level);
           setRecordingElapsedSec(ev.elapsedSec);
         }),
@@ -764,7 +767,7 @@ export function App() {
       );
       await register(
         backend.onDataChanged(() => {
-          // The Terminal app wrote to the shared store; reload what it can change.
+          // Another process (or the Sokgi 1 import) changed the data.
           Promise.all([
             backend.listSessions(),
             backend.getSettings(),
@@ -1290,6 +1293,7 @@ export function App() {
         )}
 
         <main className="main-workspace">
+          <LegacyImportBanner native={native} />
           {mode === 'import' && activeImportSession && isDraggingImport && (
             <div className="import-drop-overlay" aria-hidden="true">
               <div className="import-drop-overlay-box">

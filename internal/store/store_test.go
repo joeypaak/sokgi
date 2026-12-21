@@ -145,7 +145,7 @@ func TestSettingsDefaultsAndPartialJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, _ = s.Settings()
-	if got.Theme != "light" || got.AudioFormat != "mp3" {
+	if got.Theme != "light" || got.AudioFormat != "m4a" {
 		t.Fatalf("partial JSON: %+v", got)
 	}
 }

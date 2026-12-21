@@ -1,14 +1,14 @@
 import type { AppSettings, ModelInfo, Session } from '@sokgi/shared/session';
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'dark',
+  theme: 'system',
   showTimestamps: true,
   autoScroll: true,
   fontSize: 'default',
   defaultModel: 'cohere-transcribe-2-nano',
   defaultLanguage: 'Auto-detect',
   defaultTranscriptMode: 'clean',
-  audioFormat: 'mp3',
+  audioFormat: 'm4a',
   globalShortcut: null,
   autoCheckUpdates: true,
 };
@@ -70,33 +70,6 @@ export const MOCK_MODELS: ModelInfo[] = [
       ggufUrl: 'https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf',
       revision: 'c5ee570b152bafdede71a08da15a10526d889209',
       license: 'Apache-2.0',
-    },
-  },
-  {
-    id: 'whisper-large-v3-turbo',
-    name: 'Whisper Large v3 Turbo',
-    description: 'Multilingual 99-language Whisper model with fast Metal inference.',
-    filename: 'whisper-large-v3-turbo-Q8_0.gguf',
-    downloadUrl: '',
-    approxSizeMb: 874,
-    installed: false,
-    installedSizeBytes: null,
-    localPath: null,
-    supportsCleanMode: false,
-    isVad: false,
-    isCustom: false,
-    recommended: false,
-    quants: [
-      { quant: 'Q8_0', tier: 'standard', filename: 'whisper-large-v3-turbo-Q8_0.gguf', downloadUrl: '', sizeBytes: 886381728, sha256: '', installed: false },
-    ],
-    installedQuant: null,
-    source: {
-      originalModel: 'openai/whisper-large-v3-turbo',
-      originalUrl: 'https://huggingface.co/openai/whisper-large-v3-turbo',
-      ggufRepo: 'handy-computer/whisper-large-v3-turbo-gguf',
-      ggufUrl: 'https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf',
-      revision: '18ada752005f5fddef499256f9a458d0b37a203a',
-      license: 'MIT',
     },
   },
   {

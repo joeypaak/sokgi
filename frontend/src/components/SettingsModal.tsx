@@ -1,3 +1,4 @@
+import { LegacyImportSettingsRow } from './LegacyImportSettingsRow';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -318,6 +319,8 @@ export function SettingsModal({
                     <span>Open in {platform.fileManager}</span>
                   </button>
                 </div>
+
+                <LegacyImportSettingsRow />
               </Tabs.Panel>
 
               <Tabs.Panel value="audio" className="settings-tab-panel">
@@ -367,9 +370,8 @@ export function SettingsModal({
                   </Select.Root>
                 </div>
                 <p className="setting-note">
-                  Tip: <strong>OGG</strong> has the best size-to-quality ratio for
-                  voice recordings. <strong>MP3</strong> is the default so files
-                  open in any audio player.
+                  <strong>M4A</strong> is small and opens in any audio player.
+                  Choose <strong>FLAC</strong> to keep every detail.
                 </p>
               </Tabs.Panel>
 

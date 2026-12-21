@@ -5,7 +5,11 @@ export const SUPPORTED_AUDIO_EXTENSIONS = [
   'flac',
   'ogg',
   'aac',
-  'webm',
+  'aif',
+  'aiff',
+  'caf',
+  'mp4',
+  'mov',
 ] as const;
 
 export function isSupportedAudioPath(filePath: string): boolean {

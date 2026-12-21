@@ -27,9 +27,13 @@ func (s *Service) StartRecording(sessionID string) (recorder.Status, error) {
 	if err != nil {
 		return recorder.Status{}, err
 	}
-	vad, err := s.loadModel(sess.Model)
+	model := sess.Model
+	vad, err := s.loadModel(&model)
 	if err != nil {
 		return recorder.Status{}, err
+	}
+	if model != sess.Model {
+		_ = s.store.UpdateMeta(sess.ID, store.MetaPatch{Model: &model})
 	}
 	sources, err := s.sources(sess.AudioSource)
 	if err != nil {
@@ -156,7 +160,7 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	}()
 
 	progress(2, "decoding")
-	vad, err := s.loadModel(model)
+	vad, err := s.loadModel(&model)
 	if err != nil {
 		return store.Session{}, err
 	}
@@ -216,9 +220,13 @@ func (s *Service) RetranscribeSession(sessionID string) (store.Session, error) {
 	if sess.AudioPath == nil {
 		return store.Session{}, errors.New("this session has no saved audio to transcribe again")
 	}
-	vad, err := s.loadModel(sess.Model)
+	model := sess.Model
+	vad, err := s.loadModel(&model)
 	if err != nil {
 		return store.Session{}, err
+	}
+	if model != sess.Model {
+		_ = s.store.UpdateMeta(sess.ID, store.MetaPatch{Model: &model})
 	}
 	f := &transcribe.File{Engine: s.engine, VAD: vad,
 		Req: asr.Request{Language: sess.Language, Clean: sess.TranscriptMode != "verbatim"}}

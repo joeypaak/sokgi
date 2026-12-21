@@ -34,7 +34,7 @@ func DefaultSettings() Settings {
 		DefaultModel:          "",
 		DefaultLanguage:       "Auto-detect",
 		DefaultTranscriptMode: "clean",
-		AudioFormat:           "mp3",
+		AudioFormat:           "m4a",
 		AutoCheckUpdates:      true,
 	}
 }

@@ -127,7 +127,7 @@ export function ImportAudioView({
           {isDragging ? 'Drop audio files to transcribe' : 'Transcribe local audio files'}
         </h2>
         <p className="import-desc">
-          Drag &amp; drop a WAV, MP3, M4A, FLAC, or OGG file here, or choose
+          Drag &amp; drop a WAV, MP3, M4A, FLAC, OGG, or AIFF file here, or choose
           from your {platform.device}. Decoded and transcribed 100% on your device.
         </p>
 

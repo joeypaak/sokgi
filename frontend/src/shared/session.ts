@@ -6,12 +6,11 @@ export type AudioSource = 'mic' | 'system' | 'both';
 
 export type TranscriptMode = 'clean' | 'verbatim';
 
-export type AudioFormat = 'mp3' | 'ogg' | 'flac' | 'wav';
+export type AudioFormat = 'm4a' | 'flac' | 'wav';
 
 export type LocalModel =
   | 'cohere-transcribe-2-nano'
   | 'cohere-transcribe-2'
-  | 'whisper-large-v3-turbo'
   | 'qwen3-asr-0.6b'
   | 'qwen3-asr-1.7b'
   | (string & {});
@@ -146,8 +145,7 @@ export const AUDIO_SOURCE_LABELS: Record<AudioSource, string> = {
 };
 
 export const AUDIO_FORMAT_LABELS: Record<AudioFormat, string> = {
-  mp3: 'MP3 (Default)',
-  ogg: 'OGG (Best size-to-quality)',
+  m4a: 'M4A · AAC (Default)',
   flac: 'FLAC (Lossless)',
   wav: 'WAV (Uncompressed)',
 };

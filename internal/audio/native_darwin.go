@@ -1,7 +1,8 @@
 package audio
 
 /*
-#cgo LDFLAGS: -framework AudioToolbox -framework CoreFoundation
+#cgo CFLAGS: -mmacosx-version-min=13.0
+#cgo LDFLAGS: -mmacosx-version-min=13.0 -framework AudioToolbox -framework CoreFoundation
 #include <stdlib.h>
 #include "native_darwin.h"
 */

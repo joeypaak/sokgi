@@ -205,7 +205,13 @@ func (s *Service) SearchSessions(query string) ([]store.SearchHit, error) {
 
 // ---------------------------------------------------------------- Settings
 
-func (s *Service) GetSettings() (store.Settings, error) { return s.store.Settings() }
+// GetSettings returns the saved settings. The audio format is normalized
+// so older values ("mp3", "ogg") show up as the format Sokgi 2 will use.
+func (s *Service) GetSettings() (store.Settings, error) {
+	v, err := s.store.Settings()
+	v.AudioFormat = string(audio.ParseFormat(v.AudioFormat))
+	return v, err
+}
 
 func (s *Service) UpdateSettings(v store.Settings) error {
 	v.AudioFormat = string(audio.ParseFormat(v.AudioFormat))
@@ -258,9 +264,17 @@ func (s *Service) GetAppInfo() AppInfo {
 func (s *Service) ListModels() ([]models.Info, error) { return s.models.List() }
 
 func (s *Service) DownloadModel(modelID string, quant string) (models.Info, error) {
-	return s.models.Download(context.Background(), modelID, quant, func(p models.Progress) {
+	info, err := s.models.Download(context.Background(), modelID, quant, func(p models.Progress) {
 		s.platform.Emit("model-download-progress", p)
 	})
+	// The first Model someone downloads becomes the default.
+	if err == nil && modelID != models.SileroVADID {
+		if set, serr := s.store.Settings(); serr == nil && set.DefaultModel == "" {
+			set.DefaultModel = modelID
+			_ = s.store.SaveSettings(set)
+		}
+	}
+	return info, err
 }
 
 func (s *Service) CancelModelDownload(modelID string) { s.models.CancelDownload(modelID) }
@@ -328,18 +342,54 @@ func (s *Service) PickAudioFiles() ([]string, error) {
 func (s *Service) SupportedAudioExtensions() []string { return audio.SupportedImportExtensions }
 
 // loadModel makes sure the Session's model is loaded and returns the VAD.
-func (s *Service) loadModel(modelID string) (*asr.VAD, error) {
-	if modelID == "" {
-		return nil, errors.New("choose a model first (Settings → Models)")
+// loadModel loads a Model into the engine. *modelID may be changed: when
+// it is empty or not installed, the default Model is used, and failing
+// that the first installed catalog Model, so a fresh install "just works"
+// once any Model is downloaded.
+func (s *Service) loadModel(modelID *string) (*asr.VAD, error) {
+	id := s.resolveModel(*modelID)
+	if id == "" {
+		return nil, errors.New("download a model first (Settings → Models)")
 	}
-	path, err := s.models.Path(modelID)
+	path, err := s.models.Path(id)
 	if err != nil {
 		return nil, fmt.Errorf("%w. Open Settings → Models to download it", err)
 	}
-	if err := s.engine.Load(modelID, path); err != nil {
+	if err := s.engine.Load(id, path); err != nil {
 		return nil, err
 	}
+	*modelID = id
 	return s.sharedVAD(), nil
+}
+
+func (s *Service) resolveModel(want string) string {
+	list, err := s.models.List()
+	if err != nil {
+		return want
+	}
+	installed := func(id string) bool {
+		for _, m := range list {
+			if m.ID == id && m.Installed && m.ID != models.SileroVADID {
+				return true
+			}
+		}
+		return false
+	}
+	if want != "" && installed(want) {
+		return want
+	}
+	if set, err := s.store.Settings(); err == nil && installed(set.DefaultModel) {
+		return set.DefaultModel
+	}
+	for _, m := range list {
+		if installed(m.ID) {
+			return m.ID
+		}
+	}
+	if want != "" {
+		return want // Path() will explain that it is not installed.
+	}
+	return ""
 }
 
 // sharedVAD loads Silero VAD once and reuses it.

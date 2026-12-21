@@ -22,7 +22,8 @@ package asr
 #cgo windows,arm64 CFLAGS: -I${SRCDIR}/../../native/windows-arm64/include
 #cgo windows,arm64 LDFLAGS: -L${SRCDIR}/../../native/windows-arm64/lib
 #cgo LDFLAGS: -ltranscribe -lggml -lggml-cpu -lggml-base
-#cgo darwin LDFLAGS: -lggml-metal -lc++ -framework Accelerate -framework Foundation -framework Metal -framework MetalKit
+#cgo darwin CFLAGS: -mmacosx-version-min=13.0
+#cgo darwin LDFLAGS: -mmacosx-version-min=13.0 -lggml-metal -lc++ -framework Accelerate -framework Foundation -framework Metal -framework MetalKit
 #cgo linux LDFLAGS: -lstdc++ -lm -ldl -lpthread
 #cgo windows LDFLAGS: -lstdc++
 
