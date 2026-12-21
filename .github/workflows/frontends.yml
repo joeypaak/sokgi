@@ -47,6 +47,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      # The host build of sokgi-core (bindings, cargo test) uses the Linux
+      # desktop configuration, which compiles the Vulkan backend module.
+      - name: Install Vulkan build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan-dev glslc spirv-headers
       - run: bun install --frozen-lockfile
       - name: Build native transcription module
         run: |
