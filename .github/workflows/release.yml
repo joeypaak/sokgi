@@ -117,8 +117,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="v$(bun -e "console.log(require('./apps/desktop/src-tauri/tauri.conf.json').version)")"
-          mkdir assets
-          gh release download "$tag" --dir assets --pattern '*.sig' --pattern '*.tar.gz' --pattern '*.AppImage' --pattern '*.deb' --pattern '*.rpm' --pattern '*-setup.exe'
-          bun scripts/release/updater-manifest.ts "$tag" assets > latest.json
+          # Not ./assets: the repository already has a folder with that name.
+          dir="$RUNNER_TEMP/release-assets"
+          mkdir -p "$dir"
+          gh release download "$tag" --dir "$dir" --pattern '*.sig' --pattern '*.tar.gz' --pattern '*.AppImage' --pattern '*.deb' --pattern '*.rpm' --pattern '*-setup.exe'
+          bun scripts/release/updater-manifest.ts "$tag" "$dir" > latest.json
           cat latest.json
           gh release upload "$tag" latest.json --clobber
