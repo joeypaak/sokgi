@@ -1,3 +1,4 @@
+import { LOCALES, resolveLocale, t } from '../i18n';
 import { LegacyImportSettingsRow } from './LegacyImportSettingsRow';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
@@ -111,7 +112,7 @@ export function SettingsModal({
       <Dialog.Portal>
         <Dialog.Backdrop className="modal-scrim" />
         <Dialog.Popup className="modal-panel settings-dialog-popup">
-          <Dialog.Title className="sr-only">Settings</Dialog.Title>
+          <Dialog.Title className="sr-only">{t('Settings')}</Dialog.Title>
           <Tabs.Root
             value={tab}
             onValueChange={(v) => setTab(v as SettingsTab)}
@@ -119,18 +120,18 @@ export function SettingsModal({
             <div className="modal-header">
               <Tabs.List className="segmented-control">
                 {(['general', 'audio', 'models', 'shortcuts'] as SettingsTab[]).map(
-                  (t) => (
+                  (tab) => (
                     <Tabs.Tab
-                      key={t}
-                      value={t}
+                      key={tab}
+                      value={tab}
                       className="segmented-option"
                     >
-                      {t.charAt(0).toUpperCase() + t.slice(1)}
+                      {t(tab.charAt(0).toUpperCase() + tab.slice(1))}
                     </Tabs.Tab>
                   ),
                 )}
               </Tabs.List>
-              <Dialog.Close className="icon-btn" aria-label="Close settings">
+              <Dialog.Close className="icon-btn" aria-label={t('Close settings')}>
                 <X size={16} strokeWidth={1.7} />
               </Dialog.Close>
             </div>
@@ -139,9 +140,33 @@ export function SettingsModal({
               <Tabs.Panel value="general" className="settings-tab-panel">
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Appearance</div>
+                    <div className="setting-label">{t('Language')}</div>
                     <div className="setting-hint">
-                      Follow system or choose Nord Dark / Light
+                      {LOCALES.find((l) => l.id === resolveLocale(settings.uiLanguage))?.machine
+                        ? t('This language was machine-translated. Corrections are welcome.')
+                        : t('Language of menus and buttons. Transcription language is set per session.')}
+                    </div>
+                  </div>
+                  <select
+                    className="setting-select"
+                    value={settings.uiLanguage || 'system'}
+                    onChange={(e) => onUpdateSettings({ uiLanguage: e.target.value })}
+                    aria-label={t('Language')}
+                  >
+                    <option value="system">{t('Same as system')}</option>
+                    {LOCALES.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.machine ? `${l.label} (${t('machine-translated')})` : l.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="setting-row">
+                  <div>
+                    <div className="setting-label">{t('Appearance')}</div>
+                    <div className="setting-hint">
+                      {t('Follow the system, or always use dark or light')}
                     </div>
                   </div>
                   <div className="segmented-control">
@@ -150,29 +175,29 @@ export function SettingsModal({
                       className={clsx('segmented-option', settings.theme === 'system' && 'is-active')}
                       onClick={() => onUpdateSettings({ theme: 'system' })}
                     >
-                      System
+                      {t('System')}
                     </button>
                     <button
                       type="button"
                       className={clsx('segmented-option', settings.theme === 'dark' && 'is-active')}
                       onClick={() => onUpdateSettings({ theme: 'dark' })}
                     >
-                      Dark
+                      {t('Dark')}
                     </button>
                     <button
                       type="button"
                       className={clsx('segmented-option', settings.theme === 'light' && 'is-active')}
                       onClick={() => onUpdateSettings({ theme: 'light' })}
                     >
-                      Light
+                      {t('Light')}
                     </button>
                   </div>
                 </div>
 
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Transcript text size</div>
-                    <div className="setting-hint">Adjust reading comfort</div>
+                    <div className="setting-label">{t('Transcript text size')}</div>
+                    <div className="setting-hint">{t('Adjust reading comfort')}</div>
                   </div>
                   <div className="segmented-control">
                     {(['compact', 'default', 'large'] as FontSize[]).map((size) => (
@@ -190,8 +215,8 @@ export function SettingsModal({
 
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Show timestamps</div>
-                    <div className="setting-hint">Tabular timecodes beside each line</div>
+                    <div className="setting-label">{t('Show timestamps')}</div>
+                    <div className="setting-hint">{t('Tabular timecodes beside each line')}</div>
                   </div>
                   <Switch.Root
                     checked={settings.showTimestamps}
@@ -199,7 +224,7 @@ export function SettingsModal({
                       onUpdateSettings({ showTimestamps: checked })
                     }
                     className="toggle-switch"
-                    aria-label="Show timestamps"
+                    aria-label={t('Show timestamps')}
                   >
                     <Switch.Thumb className="toggle-knob" />
                   </Switch.Root>
@@ -207,8 +232,8 @@ export function SettingsModal({
 
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Auto-scroll live transcript</div>
-                    <div className="setting-hint">Follow new words while recording</div>
+                    <div className="setting-label">{t('Auto-scroll live transcript')}</div>
+                    <div className="setting-hint">{t('Follow new words while recording')}</div>
                   </div>
                   <Switch.Root
                     checked={settings.autoScroll}
@@ -216,7 +241,7 @@ export function SettingsModal({
                       onUpdateSettings({ autoScroll: checked })
                     }
                     className="toggle-switch"
-                    aria-label="Auto-scroll live transcript"
+                    aria-label={t('Auto-scroll live transcript')}
                   >
                     <Switch.Thumb className="toggle-knob" />
                   </Switch.Root>
@@ -224,7 +249,7 @@ export function SettingsModal({
 
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Global recording shortcut</div>
+                    <div className="setting-label">{t('Global recording shortcut')}</div>
                     <div className="setting-hint">
                       Opt-in system-wide toggle (e.g. CommandOrControl+Shift+R)
                     </div>
@@ -233,7 +258,7 @@ export function SettingsModal({
                     <input
                       className="popover-input"
                       style={{ width: 170 }}
-                      placeholder="Off"
+                      placeholder={t('Off')}
                       value={shortcutDraft}
                       onChange={(e) => setShortcutDraft(e.target.value)}
                       onBlur={() =>
@@ -249,7 +274,7 @@ export function SettingsModal({
                           onSetGlobalShortcut(null);
                         }}
                       >
-                        Clear
+                        {t('Clear')}
                       </button>
                     )}
                   </div>
@@ -257,9 +282,9 @@ export function SettingsModal({
 
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Check for updates automatically</div>
+                    <div className="setting-label">{t('Check for updates automatically')}</div>
                     <div className="setting-hint">
-                      Checks GitHub Releases at launch and once a day
+                      {t('Checks GitHub Releases at launch and once a day')}
                     </div>
                   </div>
                   <Switch.Root
@@ -268,7 +293,7 @@ export function SettingsModal({
                       onUpdateSettings({ autoCheckUpdates: checked })
                     }
                     className="toggle-switch"
-                    aria-label="Check for updates automatically"
+                    aria-label={t('Check for updates automatically')}
                   >
                     <Switch.Thumb className="toggle-knob" />
                   </Switch.Root>
@@ -276,7 +301,7 @@ export function SettingsModal({
 
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Software update</div>
+                    <div className="setting-label">{t('Software update')}</div>
                     <div className="setting-hint">
                       {appVersion ? `Sokgi ${appVersion}` : 'Sokgi'}
                       {updateStatus === 'ready' && ' · update ready, restart to finish'}
@@ -292,21 +317,21 @@ export function SettingsModal({
                     <RefreshCw size={14} strokeWidth={1.7} />
                     <span>
                       {updateStatus === 'checking'
-                        ? 'Checking…'
+                        ? t('Checking…')
                         : updateStatus === 'downloading'
-                          ? 'Downloading…'
+                          ? t('Downloading…')
                           : updateStatus === 'ready'
-                            ? 'Restart to Update'
-                            : 'Check Now'}
+                            ? t('Restart to Update')
+                            : t('Check Now')}
                     </span>
                   </button>
                 </div>
 
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Local data folder</div>
+                    <div className="setting-label">{t('Local data folder')}</div>
                     <div className="setting-hint">
-                      Database, saved audio, and downloaded GGUF models
+                      {t('Database, saved audio, and downloaded GGUF models')}
                     </div>
                   </div>
                   <button
@@ -326,9 +351,9 @@ export function SettingsModal({
               <Tabs.Panel value="audio" className="settings-tab-panel">
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Saved recording format</div>
+                    <div className="setting-label">{t('Saved recording format')}</div>
                     <div className="setting-hint">
-                      Format used when saving session audio to disk
+                      {t('Format used when saving session audio to disk')}
                     </div>
                   </div>
                   <Select.Root
@@ -339,7 +364,7 @@ export function SettingsModal({
                   >
                     <Select.Trigger className="ui-select-trigger" style={{ width: 224, flexShrink: 0 }}>
                       <Select.Value>
-                        {AUDIO_FORMAT_LABELS[settings.audioFormat]}
+                        {t(AUDIO_FORMAT_LABELS[settings.audioFormat])}
                       </Select.Value>
                       <Select.Icon>
                         <ChevronDown size={14} strokeWidth={1.7} />
@@ -356,7 +381,7 @@ export function SettingsModal({
                                 className="ui-menu-item"
                               >
                                 <Select.ItemText>
-                                  {AUDIO_FORMAT_LABELS[fmt]}
+                                  {t(AUDIO_FORMAT_LABELS[fmt])}
                                 </Select.ItemText>
                                 <Select.ItemIndicator className="ui-check">
                                   <Check size={13} strokeWidth={1.9} />
@@ -378,9 +403,9 @@ export function SettingsModal({
               <Tabs.Panel value="models" className="settings-tab-panel">
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">Default model</div>
+                    <div className="setting-label">{t('Default model')}</div>
                     <div className="setting-hint">
-                      Used for new live sessions and imported files
+                      {t('Used for new live sessions and imported files')}
                     </div>
                   </div>
                   <Select.Root
@@ -439,7 +464,7 @@ export function SettingsModal({
                           <div className="setting-label">
                             {m.name}
                             {m.recommended && (
-                              <span className="model-badge">Recommended</span>
+                              <span className="model-badge">{t('Recommended')}</span>
                             )}
                           </div>
                           <div className="setting-hint">{m.description}</div>
@@ -454,7 +479,7 @@ export function SettingsModal({
                                 title={m.source.originalUrl}
                                 onClick={() => onOpenModelPage(m.id, 'original')}
                               >
-                                Model card
+                                {t('Model card')}
                                 <ExternalLink size={11} strokeWidth={1.8} />
                               </button>
                               <button
@@ -463,7 +488,7 @@ export function SettingsModal({
                                 title={m.source.ggufUrl}
                                 onClick={() => onOpenModelPage(m.id, 'gguf')}
                               >
-                                GGUF files
+                                {t('GGUF files')}
                                 <ExternalLink size={11} strokeWidth={1.8} />
                               </button>
                             </div>
@@ -490,7 +515,7 @@ export function SettingsModal({
                                     setPickedQuant((prev) => ({ ...prev, [m.id]: q.quant }))
                                   }
                                 >
-                                  {QUANT_TIER_LABELS[q.tier]} · {formatBytes(q.sizeBytes)}
+                                  {t(QUANT_TIER_LABELS[q.tier])} · {formatBytes(q.sizeBytes)}
                                 </button>
                               ))}
                             </div>
@@ -499,7 +524,7 @@ export function SettingsModal({
                             {m.installed && m.installedSizeBytes
                               ? `Installed${
                                   installedInfo && m.quants.length > 1
-                                    ? ` · ${QUANT_TIER_LABELS[installedInfo.tier]}`
+                                    ? ` · ${t(QUANT_TIER_LABELS[installedInfo.tier])}`
                                     : ''
                                 } (${installedInfo ? `${installedInfo.quant}, ` : ''}${formatBytes(m.installedSizeBytes)})`
                               : pickedInfo
@@ -530,17 +555,17 @@ export function SettingsModal({
                               type="button"
                               className="primary-btn"
                               style={{ height: 30, fontSize: 12.5 }}
-                              title={`Download ${QUANT_TIER_LABELS[pickedInfo.tier]}, then remove the installed file`}
+                              title={t('Download {tier}, then remove the installed file', { tier: t(QUANT_TIER_LABELS[pickedInfo.tier]) })}
                               onClick={() => onDownloadModel(m.id, pickedInfo.quant)}
                             >
                               <Download size={13} strokeWidth={1.7} />
-                              <span>Switch to {QUANT_TIER_LABELS[pickedInfo.tier]}</span>
+                              <span>{t('Switch to {tier}', { tier: t(QUANT_TIER_LABELS[pickedInfo.tier]) })}</span>
                             </button>
                           ) : m.installed ? (
                             <button
                               type="button"
                               className="icon-btn popover-item--danger"
-                              title="Delete model"
+                              title={t('Delete model')}
                               onClick={() => onDeleteModel(m.id)}
                             >
                               <Trash2 size={15} strokeWidth={1.65} />
@@ -553,7 +578,7 @@ export function SettingsModal({
                               onClick={() => onDownloadModel(m.id, picked)}
                             >
                               <Download size={13} strokeWidth={1.7} />
-                              <span>Download</span>
+                              <span>{t('Download')}</span>
                             </button>
                           )}
                         </div>
@@ -568,8 +593,8 @@ export function SettingsModal({
                       <div className="setting-label">{vadModel.name}</div>
                       <div className="setting-hint">
                         {vadModel.installed
-                          ? 'Installed — powers pause detection during live recording'
-                          : 'Auto-downloads (~1.2 MB) with your first ASR model'}
+                          ? t('Installed — powers pause detection during live recording')
+                          : t('Auto-downloads (~1.2 MB) with your first ASR model')}
                       </div>
                     </div>
                   </div>
@@ -577,7 +602,7 @@ export function SettingsModal({
 
                 <div className="setting-row" style={{ paddingTop: 6 }}>
                   <span className="setting-hint">
-                    Have your own GGUF weights?
+                    {t('Have your own GGUF weights?')}
                   </span>
                   <button
                     type="button"
@@ -585,7 +610,7 @@ export function SettingsModal({
                     onClick={onImportLocalModel}
                   >
                     <Import size={13} strokeWidth={1.7} />
-                    <span>Import local .gguf</span>
+                    <span>{t('Import local .gguf')}</span>
                   </button>
                 </div>
               </Tabs.Panel>
@@ -594,7 +619,7 @@ export function SettingsModal({
                 <div className="shortcuts-list">
                   {SHORTCUTS.map((item) => (
                     <div className="shortcut-row" key={item.label}>
-                      <span className="setting-label">{item.label}</span>
+                      <span className="setting-label">{t(item.label)}</span>
                       <span className="shortcut-keys">
                         {item.keys.map((k) => (
                           <kbd className="kbd" key={k}>

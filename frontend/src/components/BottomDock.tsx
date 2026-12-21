@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { LiveWaveform } from './LiveWaveform';
 import { platform } from '../platform';
 import { Menu } from '@base-ui/react/menu';
@@ -76,7 +77,7 @@ export function BottomDock({
 
   return (
     <div className="dock-wrap">
-      <div className="dock" role="region" aria-label="Recording and playback controls">
+      <div className="dock" role="region" aria-label={t('Recording and playback controls')}>
         {recordingOtherSession ? (
           <>
             <div className="dock-left">
@@ -98,17 +99,17 @@ export function BottomDock({
                 className="dock-pill-btn dock-action-btn"
                 onClick={onJumpToRecordingSession}
               >
-                <span>Open</span>
+                <span>{t('Open')}</span>
                 <ArrowUpRight size={13} strokeWidth={1.7} />
               </button>
-              <Tooltip label="Stop recording (⌘⇧R)" side="top">
+              <Tooltip label={t('Stop recording (⌘⇧R)')} side="top">
                 <button
                   type="button"
                   className="dock-record-btn is-recording"
                   onClick={onToggleRecord}
                 >
                   <Square size={11} fill="currentColor" strokeWidth={0} />
-                  <span>Stop</span>
+                  <span>{t('Stop')}</span>
                 </button>
               </Tooltip>
             </div>
@@ -116,12 +117,12 @@ export function BottomDock({
         ) : !isRecordingThisSession && hasSavedAudio ? (
           <>
             <div className="dock-left dock-player">
-              <Tooltip label={isPlaying ? 'Pause (Space)' : 'Play (Space)'} side="top">
+              <Tooltip label={isPlaying ? t('Pause (Space)') : t('Play (Space)')} side="top">
                 <button
                   type="button"
                   className="icon-btn dock-play-btn"
                   onClick={onTogglePlay}
-                  aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
+                  aria-label={isPlaying ? t('Pause audio') : t('Play audio')}
                 >
                   {isPlaying ? (
                     <Pause size={15} fill="currentColor" strokeWidth={0} />
@@ -142,7 +143,7 @@ export function BottomDock({
                   const next = Array.isArray(val) ? val[0] : val;
                   onSeek(next);
                 }}
-                aria-label="Seek audio playback"
+                aria-label={t('Seek audio playback')}
               >
                 <Slider.Control className="ui-slider-control">
                   <Slider.Track className="ui-slider-track">
@@ -159,7 +160,7 @@ export function BottomDock({
                 type="button"
                 className="dock-pill-btn dock-speed-btn"
                 onClick={onCyclePlaybackRate}
-                title="Playback speed"
+                title={t('Playback speed')}
               >
                 {playbackRate}x
               </button>
@@ -167,14 +168,14 @@ export function BottomDock({
 
             {!isImportSession && (
               <div className="dock-right">
-                <Tooltip label="Continue recording (⌘⇧R)" side="top">
+                <Tooltip label={t('Continue recording (⌘⇧R)')} side="top">
                   <button
                     type="button"
                     className="dock-record-btn"
                     onClick={onToggleRecord}
                   >
                     <span className="record-dot-static" />
-                    <span>Record</span>
+                    <span>{t('Record')}</span>
                   </button>
                 </Tooltip>
               </div>
@@ -186,7 +187,7 @@ export function BottomDock({
               <Menu.Root>
                 <Menu.Trigger className="dock-pill-btn dock-source-btn">
                   <Mic size={14} strokeWidth={1.7} />
-                  <span>{AUDIO_SOURCE_LABELS[audioSource]}</span>
+                  <span>{t(AUDIO_SOURCE_LABELS[audioSource])}</span>
                   <ChevronDown size={13} strokeWidth={1.7} />
                 </Menu.Trigger>
                 <Menu.Portal>
@@ -198,7 +199,7 @@ export function BottomDock({
                           className="ui-menu-item"
                           onClick={() => onChangeAudioSource(key)}
                         >
-                          <span>{AUDIO_SOURCE_LABELS[key]}</span>
+                          <span>{t(AUDIO_SOURCE_LABELS[key])}</span>
                           {audioSource === key && (
                             <Check size={13} strokeWidth={1.9} className="ui-check" />
                           )}
@@ -225,7 +226,7 @@ export function BottomDock({
                   </span>
                 </div>
               ) : hasInstalledModel ? (
-                <span className="dock-status dock-status--ready">On-device ready</span>
+                <span className="dock-status dock-status--ready">{t('On-device ready')}</span>
               ) : (
                 <button
                   type="button"
@@ -233,7 +234,7 @@ export function BottomDock({
                   style={{ color: 'var(--accent-frost)' }}
                   onClick={onOpenModelsSettings}
                 >
-                  Download model
+                  {t('Download model')}
                 </button>
               )}
             </div>
@@ -243,13 +244,13 @@ export function BottomDock({
                 type="button"
                 className="dock-pill-btn dock-model-btn"
                 onClick={onOpenSessionSettings}
-                title="Change local model"
+                title={t('Change local model')}
               >
                 <span>{getModelLabel(model, models)}</span>
               </button>
 
               <Tooltip
-                label={isRecordingThisSession ? 'Stop recording (⌘⇧R)' : 'Start recording (⌘⇧R)'}
+                label={isRecordingThisSession ? t('Stop recording (⌘⇧R)') : t('Start recording (⌘⇧R)')}
                 side="top"
               >
                 <button
@@ -263,12 +264,12 @@ export function BottomDock({
                   {isRecordingThisSession ? (
                     <>
                       <Square size={11} fill="currentColor" strokeWidth={0} />
-                      <span>Stop</span>
+                      <span>{t('Stop')}</span>
                     </>
                   ) : (
                     <>
                       <span className="record-dot-static" />
-                      <span>Record</span>
+                      <span>{t('Record')}</span>
                     </>
                   )}
                 </button>

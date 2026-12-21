@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { shortcut } from '../platform';
 import { Dialog } from '@base-ui/react/dialog';
 import { Command } from 'cmdk';
@@ -41,8 +42,8 @@ export function SearchModal({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="modal-scrim" />
-        <Dialog.Popup className="modal-panel cmdk-dialog-popup" aria-label="Search sessions and commands">
-          <Dialog.Title className="sr-only">Search sessions and commands</Dialog.Title>
+        <Dialog.Popup className="modal-panel cmdk-dialog-popup" aria-label={t('Search sessions and commands')}>
+          <Dialog.Title className="sr-only">{t('Search sessions and commands')}</Dialog.Title>
           <Command className="cmdk-root" loop>
             <div className="search-input-row">
               <Search
@@ -52,20 +53,20 @@ export function SearchModal({
               />
               <Command.Input
                 className="search-input"
-                placeholder="Search sessions, transcripts, or commands..."
+                placeholder={t('Search sessions, transcripts, or commands...')}
                 autoFocus
               />
             </div>
 
             <Command.List className="search-results">
               <Command.Empty className="cmdk-empty">
-                No matching sessions or commands.
+                {t('No matching sessions or commands.')}
               </Command.Empty>
 
               <Command.Group heading="Sessions" className="cmdk-group">
                 {sessions.map((session) => {
                   const snippet =
-                    session.segments[0]?.text ?? 'Empty session';
+                    session.segments[0]?.text ?? t('Empty session');
                   const searchableValue = sessionSearchText(session);
                   return (
                     <Command.Item
@@ -104,7 +105,7 @@ export function SearchModal({
                 >
                   <div className="cmdk-item-row">
                     <Plus size={14} strokeWidth={1.7} className="cmdk-item-icon" />
-                    <span className="search-result-title">New Session</span>
+                    <span className="search-result-title">{t('New Session')}</span>
                     <kbd className="kbd cmdk-kbd">{shortcut('⌘N')}</kbd>
                   </div>
                 </Command.Item>
@@ -120,7 +121,7 @@ export function SearchModal({
                   <div className="cmdk-item-row">
                     <Mic size={14} strokeWidth={1.7} className="cmdk-item-icon" />
                     <span className="search-result-title">
-                      {isRecording ? 'Stop Recording' : 'Start Recording'}
+                      {isRecording ? t('Stop Recording') : t('Start Recording')}
                     </span>
                     <kbd className="kbd cmdk-kbd">{shortcut('⌘⇧R')}</kbd>
                   </div>
@@ -136,7 +137,7 @@ export function SearchModal({
                 >
                   <div className="cmdk-item-row">
                     <SunMoon size={14} strokeWidth={1.7} className="cmdk-item-icon" />
-                    <span className="search-result-title">Toggle Dark / Light Theme</span>
+                    <span className="search-result-title">{t('Toggle Dark / Light Theme')}</span>
                   </div>
                 </Command.Item>
 
@@ -150,7 +151,7 @@ export function SearchModal({
                 >
                   <div className="cmdk-item-row">
                     <Settings size={14} strokeWidth={1.7} className="cmdk-item-icon" />
-                    <span className="search-result-title">Open Settings</span>
+                    <span className="search-result-title">{t('Open Settings')}</span>
                     <kbd className="kbd cmdk-kbd">{shortcut('⌘,')}</kbd>
                   </div>
                 </Command.Item>

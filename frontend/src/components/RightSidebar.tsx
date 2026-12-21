@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import {
   AUDIO_SOURCE_LABELS,
@@ -26,8 +27,8 @@ export function RightSidebar({
 }: RightSidebarProps) {
   if (!session) {
     return (
-      <aside className="inspector" aria-label="Session details">
-        <p className="inspector-section-title">No session selected</p>
+      <aside className="inspector" aria-label={t('Session details')}>
+        <p className="inspector-section-title">{t('No session selected')}</p>
       </aside>
     );
   }
@@ -38,44 +39,44 @@ export function RightSidebar({
   );
 
   return (
-    <aside className="inspector" aria-label="Session details">
+    <aside className="inspector" aria-label={t('Session details')}>
       <div>
-        <h3 className="inspector-section-title">Session details</h3>
+        <h3 className="inspector-section-title">{t('Session details')}</h3>
         <div className="inspector-meta">
           <div className="inspector-meta-row">
-            <span className="inspector-meta-label">Processing</span>
-            <span className="inspector-meta-value">On-device</span>
+            <span className="inspector-meta-label">{t('Processing')}</span>
+            <span className="inspector-meta-value">{t('On-device')}</span>
           </div>
           <div className="inspector-meta-row">
-            <span className="inspector-meta-label">Model</span>
+            <span className="inspector-meta-label">{t('Model')}</span>
             <span className="inspector-meta-value">
               {getModelLabel(session.model, models)}
             </span>
           </div>
           <div className="inspector-meta-row">
-            <span className="inspector-meta-label">Language</span>
-            <span className="inspector-meta-value">{session.language}</span>
+            <span className="inspector-meta-label">{t('Language')}</span>
+            <span className="inspector-meta-value">{t(session.language)}</span>
           </div>
           <div className="inspector-meta-row">
-            <span className="inspector-meta-label">Input</span>
+            <span className="inspector-meta-label">{t('Input')}</span>
             <span className="inspector-meta-value">
               {session.kind === 'import'
-                ? 'Imported file'
-                : AUDIO_SOURCE_LABELS[session.audioSource]}
+                ? t('Imported file')
+                : t(AUDIO_SOURCE_LABELS[session.audioSource])}
             </span>
           </div>
           <div className="inspector-meta-row">
-            <span className="inspector-meta-label">Duration</span>
+            <span className="inspector-meta-label">{t('Duration')}</span>
             <span className="inspector-meta-value">
               {formatTimestamp(session.durationSec)}
             </span>
           </div>
           <div className="inspector-meta-row">
-            <span className="inspector-meta-label">Words</span>
+            <span className="inspector-meta-label">{t('Words')}</span>
             <span className="inspector-meta-value">{wordCount}</span>
           </div>
           <div className="inspector-meta-row">
-            <span className="inspector-meta-label">Saved audio</span>
+            <span className="inspector-meta-label">{t('Saved audio')}</span>
             <span className="inspector-meta-value">
               {session.audioPath
                 ? (session.audioFormat ?? 'audio').toUpperCase()
@@ -93,7 +94,7 @@ export function RightSidebar({
               onClick={() => onRetranscribe(session.id)}
             >
               <RotateCcw size={13} strokeWidth={1.7} />
-              <span>{isRetranscribing ? 'Re-transcribing...' : 'Re-transcribe'}</span>
+              <span>{isRetranscribing ? t('Re-transcribing...') : 'Re-transcribe'}</span>
             </button>
             <button
               type="button"
@@ -101,19 +102,19 @@ export function RightSidebar({
               onClick={() => onDeleteAudio(session.id)}
             >
               <Trash2 size={13} strokeWidth={1.7} />
-              <span>Delete audio</span>
+              <span>{t('Delete audio')}</span>
             </button>
           </div>
         )}
       </div>
 
       <div>
-        <h3 className="inspector-section-title">Session notes</h3>
+        <h3 className="inspector-section-title">{t('Session notes')}</h3>
         <textarea
           className="inspector-notes"
           value={session.notes}
           onChange={(e) => onUpdateNotes(session.id, e.target.value)}
-          placeholder="Add notes, key terms, or follow-ups for this session..."
+          placeholder={t('Add notes, key terms, or follow-ups for this session...')}
         />
       </div>
     </aside>

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { ArrowDownToLine, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -27,17 +28,14 @@ export function LegacyImportBanner({ native }: { native: boolean }) {
     try {
       const res = await backend.runLegacyImport();
       setStatus(null);
-      toast.success(
-        `Brought over ${res.sessions} session${res.sessions === 1 ? '' : 's'} and ${res.models} model${res.models === 1 ? '' : 's'}.`,
-        {
-          description:
-            res.skipped && res.skipped.length > 0
-              ? `Skipped: ${res.skipped.join('; ')}`
-              : 'Your Sokgi 1 folder is untouched apart from the moved models.',
-        },
-      );
+      toast.success(t('Brought over {sessions} sessions and {models} models.', { sessions: res.sessions, models: res.models }), {
+        description:
+          res.skipped && res.skipped.length > 0
+            ? t('Skipped: {list}', { list: res.skipped.join('; ') })
+            : t('Your Sokgi 1 folder stays as a backup.'),
+      });
     } catch (err) {
-      toast.error('Could not bring over Sokgi 1', { description: String(err) });
+      toast.error(t('Could not bring over Sokgi 1'), { description: String(err) });
     } finally {
       setBusy(false);
     }
@@ -49,30 +47,31 @@ export function LegacyImportBanner({ native }: { native: boolean }) {
   };
 
   const parts = [
-    status.sessions > 0 && `${status.sessions} session${status.sessions === 1 ? '' : 's'}`,
-    status.models > 0 && `${status.models} model${status.models === 1 ? '' : 's'}`,
+    status.sessions > 0 && t('{n} sessions', { n: status.sessions }),
+    status.models > 0 && t('{n} models', { n: status.models }),
   ].filter(Boolean);
 
   return (
-    <div className="legacy-banner" role="region" aria-label="Bring over Sokgi 1">
+    <div className="legacy-banner" role="region" aria-label={t('Bring over Sokgi 1')}>
       <ArrowDownToLine size={16} strokeWidth={1.7} className="legacy-banner-icon" />
       <div className="legacy-banner-text">
-        <strong>Bring over Sokgi 1?</strong>
+        <strong>{t('Bring over Sokgi 1?')}</strong>
         <span>
-          Found {parts.join(' and ') || 'your settings'}. Sessions and audio are copied; models are
-          moved so they don't take space twice.
+          {t('Found {what}. Sessions and audio are copied; models are moved so they don’t take space twice.', {
+            what: parts.join(t(' and ')) || t('your settings'),
+          })}
         </span>
       </div>
       <button type="button" className="primary-btn legacy-banner-btn" onClick={run} disabled={busy}>
-        {busy ? 'Bringing over…' : 'Bring over'}
+        {busy ? t('Bringing over…') : t('Bring over')}
       </button>
       <button
         type="button"
         className="icon-btn"
         onClick={dismiss}
         disabled={busy}
-        aria-label="Not now"
-        title="Not now (you can do this later from Settings)"
+        aria-label={t('Not now')}
+        title={t('Not now (you can do this later from Settings)')}
       >
         <X size={15} strokeWidth={1.7} />
       </button>

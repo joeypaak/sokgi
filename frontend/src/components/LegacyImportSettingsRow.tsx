@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { ArrowDownToLine } from 'lucide-react';
 import { toast } from 'sonner';
@@ -19,10 +20,10 @@ export function LegacyImportSettingsRow() {
     setBusy(true);
     try {
       const res = await backend.runLegacyImport();
-      toast.success(`Brought over ${res.sessions} sessions and ${res.models} models.`);
+      toast.success(t('Brought over {sessions} sessions and {models} models.', { sessions: res.sessions, models: res.models }));
       setStatus({ ...status, done: true, available: false });
     } catch (err) {
-      toast.error('Could not bring over Sokgi 1', { description: String(err) });
+      toast.error(t('Could not bring over Sokgi 1'), { description: String(err) });
     } finally {
       setBusy(false);
     }
@@ -34,13 +35,13 @@ export function LegacyImportSettingsRow() {
         <div className="setting-label">Sokgi 1</div>
         <div className="setting-hint">
           {status.done
-            ? 'Already brought over. Running it again adds anything new and skips duplicates.'
-            : `${status.sessions} sessions and ${status.models} models in your Sokgi 1 folder.`}
+            ? t('Already brought over. Running it again adds anything new and skips duplicates.')
+            : t('{sessions} sessions and {models} models in your Sokgi 1 folder.', { sessions: status.sessions, models: status.models })}
         </div>
       </div>
       <button type="button" className="primary-btn" style={{ height: 32 }} onClick={run} disabled={busy}>
         <ArrowDownToLine size={14} strokeWidth={1.7} />
-        <span>{busy ? 'Bringing over…' : 'Bring over'}</span>
+        <span>{busy ? t('Bringing over…') : t('Bring over')}</span>
       </button>
     </div>
   );

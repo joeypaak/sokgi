@@ -2,6 +2,7 @@ import type { AppSettings, ModelInfo, Session } from '@sokgi/shared/session';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
+  uiLanguage: 'system',
   showTimestamps: true,
   autoScroll: true,
   fontSize: 'default',

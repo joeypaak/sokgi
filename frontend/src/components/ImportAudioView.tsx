@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { platform } from '../platform';
 import { useEffect, useRef, useState } from 'react';
 import { FileAudio, Square, Import } from 'lucide-react';
@@ -62,7 +63,7 @@ export function ImportAudioView({
     const runOne = (idx: number) => {
       const filename = filenames[idx];
       const cleanTitle = filename.replace(/\.[^/.]+$/, '') || 'Imported Audio';
-      setMockProgress({ filename, percent: 20, stage: 'Decoding audio...' });
+      setMockProgress({ filename, percent: 20, stage: t('Decoding audio...') });
 
       const steps = [50, 85, 100];
       steps.forEach((pct, stepIdx) => {
@@ -70,7 +71,7 @@ export function ImportAudioView({
           setMockProgress({
             filename,
             percent: pct,
-            stage: pct < 100 ? 'Transcribing locally...' : 'Done',
+            stage: pct < 100 ? t('Transcribing locally...') : 'Done',
           });
           if (pct === 100) {
             const innerId = window.setTimeout(() => {
@@ -124,7 +125,7 @@ export function ImportAudioView({
       >
         <FileAudio size={28} strokeWidth={1.5} className="import-icon" />
         <h2 className="import-title">
-          {isDragging ? 'Drop audio files to transcribe' : 'Transcribe local audio files'}
+          {isDragging ? t('Drop audio files to transcribe') : t('Transcribe local audio files')}
         </h2>
         <p className="import-desc">
           Drag &amp; drop a WAV, MP3, M4A, FLAC, OGG, or AIFF file here, or choose
@@ -149,7 +150,7 @@ export function ImportAudioView({
               onClick={handleStop}
             >
               <Square size={11} fill="currentColor" strokeWidth={0} />
-              <span>{stopping ? 'Stopping...' : 'Stop'}</span>
+              <span>{stopping ? t('Stopping...') : 'Stop'}</span>
             </button>
           ) : (
             <>
@@ -161,7 +162,7 @@ export function ImportAudioView({
                 }
               >
                 <Import size={14} strokeWidth={1.7} />
-                <span>Choose audio file</span>
+                <span>{t('Choose audio file')}</span>
               </button>
 
               {!isNative() && (
@@ -170,7 +171,7 @@ export function ImportAudioView({
                   className="dock-pill-btn"
                   onClick={() => simulateTranscribe(['lecture-recording.m4a'])}
                 >
-                  Try sample audio
+                  {t('Try sample audio')}
                 </button>
               )}
             </>

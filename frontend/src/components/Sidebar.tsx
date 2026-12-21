@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { shortcut } from '../platform';
 import { Collapsible } from '@base-ui/react/collapsible';
 import { Menu } from '@base-ui/react/menu';
@@ -83,8 +84,8 @@ export function Sidebar({
           {isRecordingThis && (
             <span
               className="sidebar-recording-indicator"
-              title="Listening..."
-              aria-label="Currently recording"
+              title={t('Listening...')}
+              aria-label={t('Currently recording')}
             >
               <span className="sidebar-wave-bar" />
               <span className="sidebar-wave-bar" />
@@ -120,7 +121,7 @@ export function Sidebar({
                     onClick={() => onDeleteSession(session.id)}
                   >
                     <Trash2 size={14} strokeWidth={1.65} />
-                    <span>Delete</span>
+                    <span>{t('Delete')}</span>
                   </Menu.Item>
                 </Menu.Popup>
               </Menu.Positioner>
@@ -134,13 +135,13 @@ export function Sidebar({
   return (
     <aside
       className={clsx('sidebar', isFloating && 'is-floating')}
-      aria-label={mode === 'import' ? 'Imported audio sessions' : 'Live sessions'}
+      aria-label={mode === 'import' ? t('Imported audio sessions') : t('Live sessions')}
       onMouseEnter={isFloating ? onMouseEnter : undefined}
       onMouseLeave={isFloating ? onMouseLeave : undefined}
     >
       <div className="sidebar-top">
-        <div className="mode-toggle" role="tablist" aria-label="Transcription mode">
-          <Tooltip label="Live transcribe (⌘1)">
+        <div className="mode-toggle" role="tablist" aria-label={t('Transcription mode')}>
+          <Tooltip label={t('Live transcribe (⌘1)')}>
             <button
               type="button"
               role="tab"
@@ -151,7 +152,7 @@ export function Sidebar({
               <AudioLines size={14} strokeWidth={1.75} />
             </button>
           </Tooltip>
-          <Tooltip label="Import audio files (⌘2)">
+          <Tooltip label={t('Import audio files (⌘2)')}>
             <button
               type="button"
               role="tab"
@@ -171,7 +172,7 @@ export function Sidebar({
             onClick={onNewImport}
           >
             <Import size={15} strokeWidth={1.75} className="sidebar-action-icon" />
-            <span>Import Audio</span>
+            <span>{t('Import Audio')}</span>
             <span className="sidebar-shortcut">{shortcut('⌘N')}</span>
           </button>
         ) : (
@@ -181,7 +182,7 @@ export function Sidebar({
             onClick={onCreateSession}
           >
             <Plus size={15} strokeWidth={1.75} className="sidebar-action-icon" />
-            <span>New Session</span>
+            <span>{t('New Session')}</span>
             <span className="sidebar-shortcut">{shortcut('⌘N')}</span>
           </button>
         )}
@@ -192,7 +193,7 @@ export function Sidebar({
           onClick={onOpenSearch}
         >
           <Search size={15} strokeWidth={1.7} className="sidebar-action-icon" />
-          <span>Search</span>
+          <span>{t('Search')}</span>
           <span className="sidebar-shortcut">{shortcut('⌘K')}</span>
         </button>
       </div>
@@ -202,7 +203,7 @@ export function Sidebar({
       <div className="sidebar-scroll">
         <Collapsible.Root defaultOpen className="sidebar-section">
           <Collapsible.Trigger className="sidebar-section-header">
-            <span>Pinned</span>
+            <span>{t('Pinned')}</span>
             <ChevronDown size={13} strokeWidth={1.7} className="collapsible-chevron" />
           </Collapsible.Trigger>
           <Collapsible.Panel className="sidebar-list">
@@ -210,7 +211,7 @@ export function Sidebar({
               pinnedSessions.map(renderSessionRow)
             ) : (
               <div className="sidebar-empty-hint">
-                {mode === 'import' ? 'No pinned imports' : 'No pinned sessions'}
+                {mode === 'import' ? t('No pinned imports') : t('No pinned sessions')}
               </div>
             )}
           </Collapsible.Panel>
@@ -220,7 +221,7 @@ export function Sidebar({
 
         <Collapsible.Root defaultOpen className="sidebar-section">
           <Collapsible.Trigger className="sidebar-section-header">
-            <span>Recents</span>
+            <span>{t('Recents')}</span>
             <ChevronDown size={13} strokeWidth={1.7} className="collapsible-chevron" />
           </Collapsible.Trigger>
           <Collapsible.Panel className="sidebar-list">
@@ -228,7 +229,7 @@ export function Sidebar({
               recentSessions.map(renderSessionRow)
             ) : (
               <div className="sidebar-empty-hint">
-                {mode === 'import' ? 'No imported files yet' : 'No recent sessions'}
+                {mode === 'import' ? t('No imported files yet') : t('No recent sessions')}
               </div>
             )}
           </Collapsible.Panel>
@@ -236,11 +237,11 @@ export function Sidebar({
       </div>
 
       <div className="sidebar-footer">
-        <Tooltip label="Settings (⌘,)" side="right">
+        <Tooltip label={t('Settings (⌘,)')} side="right">
           <button
             type="button"
             className="icon-btn"
-            aria-label="Settings"
+            aria-label={t('Settings')}
             onClick={onOpenSettings}
           >
             <Settings size={16} strokeWidth={1.65} />
@@ -253,7 +254,7 @@ export function Sidebar({
           className={clsx('sidebar-resizer', isResizing && 'is-resizing')}
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize sidebar"
+          aria-label={t('Resize sidebar')}
           onMouseDown={onStartResize}
           onDoubleClick={onResetWidth}
         />

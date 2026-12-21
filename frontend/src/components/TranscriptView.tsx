@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { platform } from '../platform';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
@@ -155,20 +156,16 @@ export function TranscriptView({
           <div className="empty-session">
             {session.kind === 'import' ? (
               <>
-                <h2 className="empty-session-title">No speech detected in this file</h2>
+                <h2 className="empty-session-title">{t('No speech detected in this file')}</h2>
                 <p className="empty-session-desc">
-                  You can re-transcribe this audio file with a different model or
-                  language from session settings.
+                  {t('You can re-transcribe this audio file with a different model or language from session settings.')}
                 </p>
               </>
             ) : !hasInstalledModel ? (
               <>
-                <h2 className="empty-session-title">Download a local model to begin</h2>
+                <h2 className="empty-session-title">{t('Download a local model to begin')}</h2>
                 <p className="empty-session-desc">
-                  Sokgi runs speech recognition directly on your {platform.device} using
-                  transcribe.cpp and Metal. Download Cohere Transcribe 2 Nano
-                  (~500 MB) to get started with Korean and English live
-                  transcription.
+                  {t('Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.', { device: platform.device })}
                 </p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <button
@@ -177,24 +174,22 @@ export function TranscriptView({
                     onClick={onDownloadStarterModel}
                   >
                     <Download size={14} strokeWidth={1.7} />
-                    <span>Download Cohere Transcribe 2 Nano</span>
+                    <span>{t('Download Cohere Transcribe 2 Nano')}</span>
                   </button>
                   <button
                     type="button"
                     className="dock-pill-btn"
                     onClick={onOpenModelsSettings}
                   >
-                    Browse models
+                    {t('Browse models')}
                   </button>
                 </div>
               </>
             ) : (
               <>
-                <h2 className="empty-session-title">Ready to transcribe locally</h2>
+                <h2 className="empty-session-title">{t('Ready to transcribe locally')}</h2>
                 <p className="empty-session-desc">
-                  Audio is processed directly on this device. Start recording
-                  when you are ready and spoken words will appear here in real
-                  time.
+                  {t('Audio is processed directly on this device. Start recording when you are ready and spoken words will appear here in real time.')}
                 </p>
                 <button
                   type="button"
@@ -202,7 +197,7 @@ export function TranscriptView({
                   onClick={onStartRecording}
                 >
                   <span className="record-dot-static" />
-                  <span>Start recording</span>
+                  <span>{t('Start recording')}</span>
                 </button>
               </>
             )}
@@ -232,8 +227,8 @@ export function TranscriptView({
                         onClick={() => handleTimestampClick(seg)}
                         title={
                           hasSavedAudio
-                            ? 'Jump audio playback to this timestamp'
-                            : 'Copy line with timestamp'
+                            ? t('Jump audio playback to this timestamp')
+                            : t('Copy line with timestamp')
                         }
                       >
                         {copiedId === seg.id
@@ -266,7 +261,7 @@ export function TranscriptView({
                       <p
                         className="transcript-text transcript-text--editable"
                         tabIndex={0}
-                        title="Click to edit"
+                        title={t('Click to edit')}
                         onClick={() => {
                           if (window.getSelection()?.toString()) return;
                           startEditing(seg);
@@ -296,7 +291,7 @@ export function TranscriptView({
                   </span>
                 )}
                 <p className="transcript-text transcript-live-text">
-                  {liveText || <span className="live-listening">Listening…</span>}
+                  {liveText || <span className="live-listening">{t('Listening…')}</span>}
                   <span className="live-cursor" aria-hidden="true" />
                 </p>
               </div>
@@ -304,7 +299,7 @@ export function TranscriptView({
               <div
                 className={`transcript-idle-cue ${showTimestamps ? '' : 'no-timestamps'}`}
               >
-                New words show here.
+                {t('New words show here.')}
               </div>
             ) : null}
           </>

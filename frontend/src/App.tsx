@@ -1,3 +1,4 @@
+import { resolveLocale, setLocale, t, useT } from './i18n';
 import { platform } from './platform';
 import { isSupportedAudioPath } from '@sokgi/shared/audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -55,6 +56,7 @@ function loadSavedSidebarWidth(): number {
 }
 
 export function App() {
+  useT();
   const native = isNative();
 
   const [sessions, setSessions] = useState<Session[]>(
@@ -214,6 +216,11 @@ export function App() {
 
   const resolvedTheme: 'dark' | 'light' =
     settings.theme === 'system' ? systemTheme : settings.theme;
+
+  // Follow the UI language setting ("system" = the OS language).
+  useEffect(() => {
+    setLocale(resolveLocale(settings.uiLanguage));
+  }, [settings.uiLanguage]);
 
   // Sync theme to document root
   useEffect(() => {
@@ -436,14 +443,14 @@ export function App() {
 
       if (validPaths.length === 0) {
         showError(
-          'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, or MP4 file.',
+          t('Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, or MP4 file.'),
         );
         return;
       }
 
       if (skippedCount > 0) {
         toast.warning(
-          `Skipped ${skippedCount} unsupported ${skippedCount === 1 ? 'file' : 'files'}.`,
+          t('Skipped {n} unsupported files.', { n: skippedCount }),
         );
       }
 
@@ -989,7 +996,7 @@ export function App() {
       await backend.downloadModel(modelId, quant);
       const updated = await backend.listModels();
       setModels(updated);
-      toast.success(switching ? 'Model quality switched' : 'Model downloaded');
+      toast.success(switching ? t('Model quality switched') : t('Model downloaded'));
     } catch (err) {
       showError(err);
     }
@@ -1028,7 +1035,7 @@ export function App() {
     if (native) {
       void backend
         .deleteSessionAudio(sessionId)
-        .then(() => toast.success('Saved audio deleted'))
+        .then(() => toast.success(t('Saved audio deleted')))
         .catch(showError);
     }
   };
@@ -1039,7 +1046,7 @@ export function App() {
       setIsRetranscribing(true);
       const updated = await backend.retranscribeSession(sessionId);
       setSessions((prev) => prev.map((s) => (s.id === sessionId ? updated : s)));
-      toast.success('Re-transcription complete');
+      toast.success(t('Re-transcription complete'));
     } catch (err) {
       showError(err);
     } finally {
@@ -1298,7 +1305,7 @@ export function App() {
             <div className="import-drop-overlay" aria-hidden="true">
               <div className="import-drop-overlay-box">
                 <FileAudio size={24} strokeWidth={1.6} />
-                <span>Drop audio files to transcribe</span>
+                <span>{t('Drop audio files to transcribe')}</span>
               </div>
             </div>
           )}
@@ -1409,16 +1416,16 @@ export function App() {
           ) : (
             <div className="transcript-scroll">
               <div className="empty-session">
-                <h2 className="empty-session-title">Welcome to Sokgi</h2>
+                <h2 className="empty-session-title">{t('Welcome to Sokgi')}</h2>
                 <p className="empty-session-desc">
-                  Create a session to start local live transcription on your {platform.device}.
+                  {t('Create a session to start local live transcription on your {device}.', { device: platform.device })}
                 </p>
                 <button
                   type="button"
                   className="primary-btn"
                   onClick={() => void handleCreateSession()}
                 >
-                  <span>New Session</span>
+                  <span>{t('New Session')}</span>
                 </button>
               </div>
             </div>

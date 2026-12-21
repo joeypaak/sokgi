@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { transcriptText, transcriptMarkdown, transcriptSrt } from '@sokgi/shared/transcript';
 import { isMac, platform } from '../platform';
 import { useEffect, useState } from 'react';
@@ -143,28 +144,28 @@ export function TopBar({
     if (!session) return;
     const text = transcriptText(session);
     await navigator.clipboard?.writeText(text).catch(() => {});
-    toast.success('Copied plain text');
+    toast.success(t('Copied plain text'));
   };
 
   const handleCopyWithTimestamps = async () => {
     if (!session) return;
     const text = transcriptText(session, true);
     await navigator.clipboard?.writeText(text).catch(() => {});
-    toast.success('Copied with timestamps');
+    toast.success(t('Copied with timestamps'));
   };
 
   const handleDownloadMarkdown = () => {
     if (!session) return;
     const safeName = session.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'transcript';
     triggerDownload(`${safeName}.md`, transcriptMarkdown(session), 'text/markdown;charset=utf-8');
-    toast.success(`Exported ${safeName}.md`);
+    toast.success(t('Exported {name}', { name: `${safeName}.md` }));
   };
 
   const handleDownloadSrt = () => {
     if (!session) return;
     const safeName = session.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'transcript';
     triggerDownload(`${safeName}.srt`, transcriptSrt(session), 'text/plain;charset=utf-8');
-    toast.success(`Exported ${safeName}.srt`);
+    toast.success(t('Exported {name}', { name: `${safeName}.srt` }));
   };
 
   return (
@@ -188,13 +189,13 @@ export function TopBar({
           onMouseEnter={onSidebarToggleMouseEnter}
           onMouseLeave={onSidebarToggleMouseLeave}
         >
-          <Tooltip label="Toggle sidebar (⌘B)">
+          <Tooltip label={t('Toggle sidebar (⌘B)')}>
             <button
               type="button"
               className={clsx('icon-btn', sidebarOpen && 'is-active')}
               onClick={onToggleSidebar}
               disabled={sidebarToggleDisabled}
-              aria-label="Toggle sidebar"
+              aria-label={t('Toggle sidebar')}
             >
               <PanelLeft size={16} strokeWidth={1.65} />
             </button>
@@ -202,24 +203,24 @@ export function TopBar({
         </span>
 
         <div className="topbar-nav-group">
-          <Tooltip label="Back (⌘[)">
+          <Tooltip label={t('Back (⌘[)')}>
             <button
               type="button"
               className="icon-btn"
               onClick={onGoBack}
               disabled={!canGoBack}
-              aria-label="Previous session"
+              aria-label={t('Previous session')}
             >
               <ChevronLeft size={16} strokeWidth={1.65} />
             </button>
           </Tooltip>
-          <Tooltip label="Forward (⌘])">
+          <Tooltip label={t('Forward (⌘])')}>
             <button
               type="button"
               className="icon-btn"
               onClick={onGoForward}
               disabled={!canGoForward}
-              aria-label="Next session"
+              aria-label={t('Next session')}
             >
               <ChevronRight size={16} strokeWidth={1.65} />
             </button>
@@ -230,7 +231,7 @@ export function TopBar({
       <div className="topbar-main" data-tauri-drag-region="">
         <div className="topbar-title-wrap">
           {mode === 'import' && !session ? (
-            <span className="topbar-title-text">Import audio files</span>
+            <span className="topbar-title-text">{t('Import audio files')}</span>
           ) : session ? (
             <Popover.Root
               open={openPopover === 'title'}
@@ -252,7 +253,7 @@ export function TopBar({
                   <Popover.Popup className="ui-popup" style={{ minWidth: 236 }}>
                     <form className="popover-field" onSubmit={handleTitleSubmit}>
                       <label className="popover-label" htmlFor="session-rename-input">
-                        Session name
+                        {t('Session name')}
                       </label>
                       <input
                         id="session-rename-input"
@@ -282,7 +283,7 @@ export function TopBar({
                       ) : (
                         <Pin size={14} strokeWidth={1.65} />
                       )}
-                      <span>{session.pinned ? 'Unpin session' : 'Pin session'}</span>
+                      <span>{session.pinned ? t('Unpin session') : t('Pin session')}</span>
                     </button>
                     <button
                       type="button"
@@ -293,7 +294,7 @@ export function TopBar({
                       }}
                     >
                       <Trash2 size={14} strokeWidth={1.65} />
-                      <span>Delete session</span>
+                      <span>{t('Delete session')}</span>
                     </button>
                   </Popover.Popup>
                 </Popover.Positioner>
@@ -331,13 +332,13 @@ export function TopBar({
                   onSetOpenPopover(open ? 'sessionSettings' : null);
                 }}
               >
-                <Tooltip label={session ? 'Session settings' : 'Import settings'}>
+                <Tooltip label={session ? t('Session settings') : t('Import settings')}>
                   <Popover.Trigger
                     className={clsx(
                       'icon-btn',
                       openPopover === 'sessionSettings' && 'is-active',
                     )}
-                    aria-label={session ? 'Session settings' : 'Import settings'}
+                    aria-label={session ? t('Session settings') : t('Import settings')}
                   >
                     <Settings size={15} strokeWidth={1.65} />
                   </Popover.Trigger>
@@ -346,7 +347,7 @@ export function TopBar({
                   <Popover.Positioner align="end" sideOffset={6} className="ui-positioner">
                     <Popover.Popup className="ui-popup" style={{ minWidth: 264 }}>
                       <div className="popover-field">
-                        <span className="popover-label">Local model</span>
+                        <span className="popover-label">{t('Local model')}</span>
                         <Select.Root
                           value={effectiveModel}
                           onValueChange={(val) => {
@@ -386,7 +387,7 @@ export function TopBar({
                       </div>
 
                       <div className="popover-field">
-                        <span className="popover-label">Language</span>
+                        <span className="popover-label">{t('Language')}</span>
                         <Select.Root
                           value={effectiveLanguage}
                           onValueChange={(val) => {
@@ -408,7 +409,7 @@ export function TopBar({
                                     value={lang}
                                     className="ui-menu-item"
                                   >
-                                    <Select.ItemText>{lang}</Select.ItemText>
+                                    <Select.ItemText>{t(lang)}</Select.ItemText>
                                     <Select.ItemIndicator className="ui-check">
                                       <Check size={13} strokeWidth={1.9} />
                                     </Select.ItemIndicator>
@@ -422,7 +423,7 @@ export function TopBar({
 
                       {supportsCleanMode(effectiveModel, models) && (
                         <div className="popover-field">
-                          <span className="popover-label">Transcript style</span>
+                          <span className="popover-label">{t('Transcript style')}</span>
                           <div className="segmented-control" style={{ width: '100%' }}>
                             {(['clean', 'verbatim'] as TranscriptMode[]).map((style) => (
                               <button
@@ -435,7 +436,7 @@ export function TopBar({
                                 )}
                                 onClick={() => updateMeta({ transcriptMode: style })}
                               >
-                                {style === 'clean' ? 'Clean' : 'Verbatim'}
+                                {t(style === 'clean' ? 'Clean' : 'Verbatim')}
                               </button>
                             ))}
                           </div>
@@ -444,7 +445,7 @@ export function TopBar({
 
                       {session && session.kind !== 'import' && (
                         <div className="popover-field">
-                          <span className="popover-label">Audio input</span>
+                          <span className="popover-label">{t('Audio input')}</span>
                           <Select.Root
                             value={session.audioSource}
                             onValueChange={(val) => {
@@ -457,7 +458,7 @@ export function TopBar({
                           >
                             <Select.Trigger className="ui-select-trigger">
                               <Select.Value>
-                                {AUDIO_SOURCE_LABELS[session.audioSource]}
+                                {t(AUDIO_SOURCE_LABELS[session.audioSource])}
                               </Select.Value>
                               <Select.Icon>
                                 <ChevronDown size={13} strokeWidth={1.7} />
@@ -474,7 +475,7 @@ export function TopBar({
                                         className="ui-menu-item"
                                       >
                                         <Select.ItemText>
-                                          {AUDIO_SOURCE_LABELS[key]}
+                                          {t(AUDIO_SOURCE_LABELS[key])}
                                         </Select.ItemText>
                                         <Select.ItemIndicator className="ui-check">
                                           <Check size={13} strokeWidth={1.9} />
@@ -495,7 +496,7 @@ export function TopBar({
                           {confirmRetranscribe ? (
                             <div className="popover-field">
                               <span className="popover-label">
-                                Replace current transcript?
+                                {t('Replace current transcript?')}
                               </span>
                               <div style={{ display: 'flex', gap: 6 }}>
                                 <button
@@ -509,7 +510,7 @@ export function TopBar({
                                     onSetOpenPopover(null);
                                   }}
                                 >
-                                  Confirm
+                                  {t('Confirm')}
                                 </button>
                                 <button
                                   type="button"
@@ -517,7 +518,7 @@ export function TopBar({
                                   style={{ height: 28 }}
                                   onClick={() => setConfirmRetranscribe(false)}
                                 >
-                                  Cancel
+                                  {t('Cancel')}
                                 </button>
                               </div>
                             </div>
@@ -538,8 +539,8 @@ export function TopBar({
                               <RotateCcw size={14} strokeWidth={1.65} />
                               <span>
                                 {isRetranscribing
-                                  ? 'Re-transcribing...'
-                                  : 'Re-transcribe audio'}
+                                  ? t('Re-transcribing...')
+                                  : t('Re-transcribe audio')}
                               </span>
                             </button>
                           )}
@@ -557,13 +558,13 @@ export function TopBar({
               open={openPopover === 'export'}
               onOpenChange={(open) => onSetOpenPopover(open ? 'export' : null)}
             >
-              <Tooltip label="Export transcript (⌘E)">
+              <Tooltip label={t('Export transcript (⌘E)')}>
                 <Menu.Trigger
                   className={clsx(
                     'icon-btn',
                     openPopover === 'export' && 'is-active',
                   )}
-                  aria-label="Export transcript"
+                  aria-label={t('Export transcript')}
                 >
                   <Share size={15} strokeWidth={1.65} />
                 </Menu.Trigger>
@@ -573,14 +574,14 @@ export function TopBar({
                   <Menu.Popup className="ui-popup" style={{ minWidth: 214 }}>
                     <Menu.Item className="ui-menu-item" onClick={handleCopyPlain}>
                       <Copy size={14} strokeWidth={1.65} />
-                      <span>Copy plain text</span>
+                      <span>{t('Copy plain text')}</span>
                     </Menu.Item>
                     <Menu.Item
                       className="ui-menu-item"
                       onClick={handleCopyWithTimestamps}
                     >
                       <Copy size={14} strokeWidth={1.65} />
-                      <span>Copy with timestamps</span>
+                      <span>{t('Copy with timestamps')}</span>
                     </Menu.Item>
                     <Menu.Separator className="popover-sep" />
                     <Menu.Item
@@ -588,11 +589,11 @@ export function TopBar({
                       onClick={handleDownloadMarkdown}
                     >
                       <Download size={14} strokeWidth={1.65} />
-                      <span>Export as Markdown (.md)</span>
+                      <span>{t('Export as Markdown (.md)')}</span>
                     </Menu.Item>
                     <Menu.Item className="ui-menu-item" onClick={handleDownloadSrt}>
                       <Download size={14} strokeWidth={1.65} />
-                      <span>Export as Subtitles (.srt)</span>
+                      <span>{t('Export as Subtitles (.srt)')}</span>
                     </Menu.Item>
                   </Menu.Popup>
                 </Menu.Positioner>
@@ -600,12 +601,12 @@ export function TopBar({
             </Menu.Root>
           )}
 
-          <Tooltip label="Toggle right sidebar (⌘⇧\)">
+          <Tooltip label={t('Toggle right sidebar (⌘⇧\)')}>
             <button
               type="button"
               className={clsx('icon-btn', rightSidebarOpen && 'is-active')}
               onClick={onToggleRightSidebar}
-              aria-label="Toggle right sidebar"
+              aria-label={t('Toggle right sidebar')}
             >
               <PanelRight size={16} strokeWidth={1.65} />
             </button>

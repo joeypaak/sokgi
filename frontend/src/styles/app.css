@@ -1919,3 +1919,18 @@ body.is-resizing-sidebar {
     animation: none;
   }
 }
+
+.setting-select {
+  height: 32px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.setting-select:hover {
+  background-color: var(--bg-hover);
+}

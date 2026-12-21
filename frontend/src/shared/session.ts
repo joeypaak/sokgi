@@ -47,6 +47,8 @@ export interface Session {
 
 export interface AppSettings {
   theme: ThemePreference;
+  /** 'system' follows the OS; otherwise 'ko' | 'en' | 'ja' | 'zh-Hans'. */
+  uiLanguage: string;
   showTimestamps: boolean;
   autoScroll: boolean;
   fontSize: FontSize;
@@ -133,7 +135,6 @@ export interface SearchHit {
 export const MODEL_LABELS: Record<string, string> = {
   'cohere-transcribe-2-nano': 'Cohere Transcribe 2 Nano',
   'cohere-transcribe-2': 'Cohere Transcribe 2',
-  'whisper-large-v3-turbo': 'Whisper Large v3 Turbo',
   'qwen3-asr-0.6b': 'Qwen3-ASR 0.6B',
   'qwen3-asr-1.7b': 'Qwen3-ASR 1.7B',
 };
