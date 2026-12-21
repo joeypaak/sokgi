@@ -1,15 +1,17 @@
 ---
 title: 첫 녹음 시작하기
-description: Sokgi에서 음성 인식 모델을 설치하고 처음 녹음한 내용을 편집해 Markdown이나 SRT로 내보내세요.
+description: Sokgi와 음성 인식 모델을 설치하고 처음 녹음한 내용을 편집해 Markdown이나 SRT로 내보내세요.
 ---
 
 # 첫 녹음 시작하기
 
 짧은 음성 메모를 녹음하면서 말한 내용이 화면에 나타나는지 확인해 보세요. 녹음이 끝나면 잘못 인식된 부분을 고치고 문서나 자막으로 저장할 수 있습니다.
 
+아래 단축키는 macOS 기준입니다. Windows와 Linux에서는 `⌘` 대신 `Ctrl`을, `⇧` 대신 `Shift`를 누르세요.
+
 ## 1. Sokgi 설치하기
 
-Apple Silicon Mac(macOS 13 이상)에서 [최신 버전](https://github.com/joeypaak/sokgi/releases/latest)의 `.dmg` 파일을 열고 Sokgi를 응용 프로그램 폴더로 드래그한 다음 실행하세요. 마이크도 준비해 주세요.
+macOS, Windows, Linux용 Sokgi를 내려받아 설치한 뒤 실행하세요. 운영체제별 파일과 설치 중 경고가 나타날 때의 해결 방법은 [Sokgi 설치하기](/ko/guides/install/)를 참고하세요. 마이크도 준비해 주세요.
 
 ## 2. 음성 인식 모델 설치하기
 
@@ -22,9 +24,9 @@ Apple Silicon Mac(macOS 13 이상)에서 [최신 버전](https://github.com/joey
 1. `⌘1`을 눌러 **Live transcribe** 화면을 엽니다.
 2. 하단에서 **Microphone**를 선택합니다.
 3. **Start recording**를 클릭하거나 `⌘⇧R`을 누릅니다.
-4. macOS에서 마이크 접근 권한을 요청하면 **허용**을 클릭합니다.
+4. 운영체제에서 마이크 접근 권한을 요청하면 **허용**을 클릭합니다.
 5. 몇 문장을 자연스럽게 말하고 문장 사이에 잠시 쉬어 보세요. 말을 멈출 때마다 화면에 시간 표시와 함께 받아쓴 내용이 한 구간씩 추가됩니다.
-6. `⌘⇧R`을 다시 누릅니다. 녹음 파일과 텍스트가 Mac에 저장됩니다.
+6. `⌘⇧R`을 다시 누릅니다. 녹음 파일과 텍스트가 컴퓨터에 저장됩니다.
 
 ## 4. 텍스트 수정하기
 

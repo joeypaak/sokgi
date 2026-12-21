@@ -33,7 +33,7 @@ Sokgi's frontend communicates with the Rust backend over Tauri v2 IPC (`invoke` 
 | `start_recording` | `sessionId: string` | `RecordingStatus` | Pre-warms the session's ASR model, starts mic/system capture, and spawns the live VAD + ASR worker thread. |
 | `stop_recording` | — | `string \| null` | Signals the recording worker to stop, flushes any pending utterance, encodes the audio file, and returns the stopped `sessionId`. |
 | `delete_session_audio` | `sessionId: string` | `void` | Clears `audio_path` and `audio_format` in SQLite and deletes the audio file from disk while keeping the transcript. |
-| `get_playable_audio_path` | `sessionId: string` | `string \| null` | Returns a WebView-playable audio path (converting OGG/FLAC to a cached WAV in `cache/` if needed). |
+| `get_playable_audio_path` | `sessionId: string` | `string \| null` | Returns a WebView-playable audio path (converting OGG to a cached WAV in `cache/` if needed). |
 | `retranscribe_session` | `sessionId: string` | `Session` | Decodes the session's saved audio to 16 kHz PCM, runs full-file ASR with the session's current model/language/mode, and replaces all segments. |
 | `transcribe_audio_file` | `filePath: string`, `model?: string`, `language?: string`, `transcriptMode?: string` | `Session` | Decodes an imported audio file via Symphonia, transcribes it using the supplied settings or defaults, creates a new session, saves the encoded audio, and emits `import-progress`. |
 | `cancel_import_transcription` | — | `void` | Requests cancellation of the active file transcription. |
@@ -53,14 +53,14 @@ Sokgi's frontend communicates with the Rust backend over Tauri v2 IPC (`invoke` 
 
 | Command | Parameters | Returns | Description |
 | --- | --- | --- | --- |
-| `get_settings` | — | `AppSettings` | Reads persisted settings from `sokgi.db`, returning defaults if none are saved. |
-| `update_settings` | `settings: AppSettings` | `void` | Persists the `AppSettings` JSON object to the `settings` table. |
-| `open_data_folder` | — | `void` | Opens Sokgi's local data directory in macOS Finder via `tauri-plugin-opener`. |
+| `get_settings` | — | `AppSettings` | Reads the `shared_settings` and `desktop_settings` rows from `sokgi.db` and returns them as one flat object, with defaults for anything not saved. |
+| `update_settings` | `settings: AppSettings` | `void` | Splits `AppSettings` into its shared and desktop fields and saves them to the `settings` table. |
+| `open_data_folder` | — | `void` | Opens Sokgi's local data directory in the system file manager via `tauri-plugin-opener`. |
 | `set_global_shortcut` | `shortcut: string \| null` | `void` | Unregisters previous global shortcuts, registers the new accelerator (if non-empty), and saves it in `AppSettings`. |
 
 ## Real-time events
 
-Backend threads emit the following Tauri events to the frontend:
+Backend threads emit the following Tauri events to the frontend. The recorder in `sokgi-session` reports `RecorderEvent` values to a callback, and the desktop app forwards them as the `transcript-*`, `recording-level`, and `recording-stopped` events.
 
 | Event | Payload | When emitted |
 | --- | --- | --- |
@@ -70,4 +70,5 @@ Backend threads emit the following Tauri events to the frontend:
 | `recording-stopped` | `{ sessionId: string, audioPath: string \| null, audioFormat: string \| null, durationSec: number }` | After the recording worker finishes flushing the final utterance and encoding the saved audio file. |
 | `model-download-progress` | `{ modelId: string, downloadedBytes: number, totalBytes: number \| null, percent: number, status: string }` | Periodically while `download_model` streams weights from Hugging Face. |
 | `import-progress` | `{ filename: string, percent: number, stage: string }` | During `transcribe_audio_file` at stages `15%` (*Decoding audio...*), `45%` (*Transcribing locally...*), `85%` (*Saving session...*), and `100%` (*Done*). |
-| `tray-toggle-recording` | `()` (empty) | When the user triggers recording from the macOS menu bar tray or presses the registered global recording shortcut. |
+| `tray-toggle-recording` | `()` (empty) | When the user triggers recording from the tray icon (the menu bar on macOS) or presses the registered global recording shortcut. |
+| `data-changed` | `()` (empty) | When another process, such as a future Terminal app, writes to the shared database. The desktop app reloads sessions, settings, and models. |

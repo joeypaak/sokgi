@@ -315,7 +315,7 @@ export function SettingsModal({
                     onClick={onOpenDataFolder}
                   >
                     <FolderOpen size={14} strokeWidth={1.7} />
-                    <span>Open in Finder</span>
+                    <span>Open in {platform.fileManager}</span>
                   </button>
                 </div>
               </Tabs.Panel>
@@ -369,7 +369,7 @@ export function SettingsModal({
                 <p className="setting-note">
                   Tip: <strong>OGG</strong> has the best size-to-quality ratio for
                   voice recordings. <strong>MP3</strong> is the default so files
-                  also open natively in Finder Quick Look and QuickTime.
+                  open in any audio player.
                 </p>
               </Tabs.Panel>
 

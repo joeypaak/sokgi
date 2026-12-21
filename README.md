@@ -1,47 +1,49 @@
 # Sokgi
 
-Sokgi transcribes microphone input, system audio, and audio files locally on your Mac. Your recordings and transcripts stay on your device.
+Sokgi transcribes microphone input, system audio, and audio files locally on macOS, Windows, and Linux. Your recordings and transcripts stay on your device.
 
-## Install on macOS
+## Install
 
-1. On an Apple silicon Mac running macOS 13 or later, download the latest `.dmg` from [Sokgi Releases](https://github.com/joeypaak/sokgi/releases/latest).
-2. Open the disk image and drag **Sokgi** into **Applications**.
-3. Eject the disk image, then open **Sokgi** from **Applications**.
+Download the file for your computer from [Sokgi Releases](https://github.com/joeypaak/sokgi/releases/latest). The [install guide](https://sokgi.paak.sh/guides/install/) covers each platform in more detail.
 
-## If macOS says “Sokgi” is damaged
+| Platform | File |
+| --- | --- |
+| macOS 13 or later | `.dmg`: `aarch64` for Apple silicon, `x64` for Intel. Or `brew install --cask joeypaak/tap/sokgi`. |
+| Windows 10 or 11 | `Sokgi_<version>_x64-setup.exe` or `_arm64-setup.exe` |
+| Linux | `.AppImage` (run `chmod +x Sokgi_*.AppImage` first), `.deb` for Debian and Ubuntu, or `.rpm` for Fedora and openSUSE. Needs WebKitGTK 4.1 and the Vulkan loader; the `.deb` and `.rpm` packages install them. |
 
-> “Sokgi” is damaged and can’t be opened. You should move it to the Trash.
+Sokgi installs its own updates on every platform. On macOS it uses the GPU through Metal; on Windows and Linux it uses the GPU through Vulkan when a Vulkan driver is present and runs on the CPU otherwise.
 
-macOS can show this message for an unsigned build. If you downloaded Sokgi from the official release page above and trust that copy, dismiss the alert without moving the app to the Trash.
+### Unsigned builds
 
-Open **Terminal** and run:
+Builds are not signed yet.
 
-```sh
-xattr -dr com.apple.quarantine "/Applications/Sokgi.app"
-```
-
-This removes the download quarantine flag only from Sokgi and its contents. Open **Sokgi** again from **Applications**.
-
-If the alert persists, delete that copy and download a fresh disk image from the release page. The command can’t repair a corrupted download.
-
+- **macOS**: if macOS says “Sokgi” is damaged and can’t be opened, and you downloaded it from the release page above, dismiss the alert without moving the app to the Trash and run `xattr -cr /Applications/Sokgi.app` in Terminal. The Homebrew cask does this for you. If the alert persists, download a fresh copy; the command can’t repair a corrupted download.
+- **Windows**: if SmartScreen warns about the installer, choose **More info** → **Run anyway**.
 ## Project structure
 
 | Path | Responsibility |
 | --- | --- |
 | `crates/sokgi-core` | Model management, audio decoding, speech detection, and transcription |
 | `crates/sokgi-uniffi` | Swift and Kotlin bindings for the shared Rust core |
-| `apps/desktop/src-tauri` | Desktop commands, recording, storage, and OS integration |
+| `crates/sokgi-session` | Sessions database, live recording, audio capture, and Import, with no Tauri dependency |
+| `apps/desktop/src-tauri` | Tauri commands, tray, global shortcut, and updater |
 | `packages/shared` | Shared TypeScript types and utilities |
 | `apps/desktop/src` | React desktop UI |
 | `apps/mobile` | Expo UI and native bridge modules |
 
-Run commands from the repository root. Install [Bun](https://bun.sh) 1.4 or later, install both apps with
-`bun install`, then use `bun run tauri dev` for desktop development or
-`bun run mobile` for Expo. `bun run typecheck` checks both apps. The
+Run commands from the repository root. Install [Bun](https://bun.sh) 1.4 or later,
+stable Rust, and CMake, plus the platform tools: Xcode Command Line Tools on macOS;
+the WebKitGTK, Vulkan, and audio development packages on Linux; or Visual Studio
+Build Tools, WebView2, and the LunarG Vulkan SDK on Windows. The
+[source guide](https://sokgi.paak.sh/engineering/) lists the exact packages.
+Install both apps with `bun install`, then use `bun run tauri dev` for desktop
+development or `bun run mobile` for Expo. `bun run typecheck` checks both apps. The
 documentation site has its own Bun project in `docs/`.
 
-Run `cargo test --locked -p sokgi-core -p sokgi-uniffi` for the shared engine and
-bindings, or `cargo test --locked -p sokgi --lib` for desktop integration.
+Run `cargo test --locked -p sokgi-core -p sokgi-session -p sokgi-uniffi` for the
+shared engine, sessions, and bindings, or `cargo test --locked -p sokgi --lib` for
+desktop integration.
 
 ## Release a desktop update
 
@@ -58,10 +60,17 @@ One-time setup:
 3. Add the repository secrets `TAURI_SIGNING_PRIVATE_KEY` (the contents of
    `~/.tauri/sokgi.key`) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
-For each release, raise `version` in `tauri.conf.json`, then push a `v*` tag.
-The workflow creates a draft release. Users are offered the update only after
-you publish it.
+For each release:
 
+1. Raise `version` in `apps/desktop/src-tauri/tauri.conf.json`, and the matching
+   versions in `package.json`, `apps/desktop/package.json`, and
+   `apps/desktop/src-tauri/Cargo.toml`.
+2. Push a `v*` tag. The Release workflow builds macOS (arm64, x64), Linux (x64,
+   arm64: AppImage, deb, rpm), and Windows (x64, arm64: NSIS installer) into a
+   draft release and attaches `latest.json`.
+3. Publish the draft. Installed apps see the update only after this step. If the
+   `HOMEBREW_TAP_TOKEN` secret (a token with `contents: write` on
+   `joeypaak/homebrew-tap`) is set, publishing also updates the `sokgi` cask.
 ## Build the mobile app
 
 Install Rust via rustup and CMake. For iOS, use an Apple silicon Mac with Xcode

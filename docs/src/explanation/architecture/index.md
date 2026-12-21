@@ -1,11 +1,11 @@
 ---
 title: Architecture
-description: How Sokgi's local-first transcription pipeline combines transcribe.cpp, Silero VAD, Symphonia, and OS-agnostic Rust traits.
+description: How Sokgi's local-first transcription pipeline combines transcribe.cpp, Silero VAD, Symphonia, and per-OS audio capture on macOS, Windows, and Linux.
 ---
 
 # Architecture
 
-Sokgi is a local-first desktop transcription app built with Tauri v2, React, and TypeScript on the frontend and a native Rust backend. Every stage of the pipeline—audio capture, voice activity detection, speech recognition, audio encoding, and storage—runs on your machine without cloud APIs or external CLI dependencies.
+Sokgi is a local-first desktop transcription app for macOS, Windows, and Linux, built with Tauri v2, React, and TypeScript on the frontend and a native Rust backend. Every stage of the pipeline—audio capture, voice activity detection, speech recognition, audio encoding, and storage—runs on your machine without cloud APIs or external CLI dependencies.
 
 ## End-to-end local pipeline
 
@@ -15,18 +15,20 @@ Mic / System Audio (16 kHz mono f32 PCM)
         ▼
   Silero VAD v6.2 (with RMS fallback)
         │
-        ├── Every ~900 ms while speaking ──▶ transcribe.cpp (Metal) ──▶ transcript-draft
+        ├── Every ~900 ms while speaking ──▶ transcribe.cpp ──▶ transcript-draft
         │
-        └── On 700 ms pause / 18 s cap / stop ──▶ transcribe.cpp (Metal) ──▶ SQLite + transcript-committed
+        └── On 700 ms pause / 18 s cap / stop ──▶ transcribe.cpp ──▶ SQLite + transcript-committed
         │
         ▼ (on stop)
   Pure-Rust Encoder (MP3 / OGG / FLAC / WAV) ──▶ audio/<session_id>.<ext>
 ```
 
-## Inference engine: `transcribe.cpp` (`ggml` + Apple Metal)
+## Inference engine: `transcribe.cpp` (`ggml`)
 
-Speech recognition runs in-process through Rust bindings to `transcribe.cpp`, backed by `ggml`. On Apple Silicon Macs, `transcribe_cpp::init_backends_default()` initializes the Metal backend so quantized GGUF models (such as `cohere-transcribe-2.0-nano-Q8_0.gguf`, `Qwen3-ASR-1.7B-Q4_K_M.gguf`, and `whisper-large-v3-turbo-Q8_0.gguf`) execute on the GPU.
+Speech recognition runs in-process through Rust bindings to `transcribe.cpp`, backed by `ggml`. Quantized GGUF models (such as `cohere-transcribe-2.0-nano-Q8_0.gguf`, `Qwen3-ASR-1.7B-Q4_K_M.gguf`, and `whisper-large-v3-turbo-Q8_0.gguf`) run on whichever compute device is available:
 
+- **macOS**: the Metal backend is compiled in, so models run on the GPU on both Apple silicon and Intel Macs.
+- **Linux and Windows**: `transcribe.cpp` is a shared library with loadable backend modules: one CPU module per x86 ISA level, plus Vulkan. `crates/sokgi-core/src/backends.rs` calls `transcribe_cpp::init_backends_default()` once per process, before the first model loads. Models run on the GPU when a Vulkan driver is present and fall back to the best CPU module otherwise. The installer ships the modules in `/usr/lib/Sokgi` on Linux and next to `sokgi.exe` on Windows.
 Each catalog model lists its quants in `crates/sokgi-core/src/catalog.rs`: a Standard file (`Q8_0`) and, for most models, a smaller Compact file. Every download URL is pinned to a Hugging Face commit and checked against its size and SHA-256. Only one quant per model is kept on disk; switching downloads and verifies the new file before deleting the old one, so the model ID and any session that uses it stay the same.
 
 To avoid cold-start delays during live recording:
@@ -53,11 +55,23 @@ Sokgi avoids bundling or requiring `ffmpeg`:
 
 - **Decoding**: `decode_audio_to_pcm16k` uses **Symphonia** in pure Rust to probe and decode WAV, MP3, M4A/AAC, FLAC, and OGG files directly into 16 kHz mono `f32` PCM for file import, re-transcription, and appending to existing sessions.
 - **Encoding**: Saved session recordings are encoded directly from 16 kHz PCM using `mp3lame-encoder` (MP3), `vorbis-rs` (OGG), `flacenc` (FLAC), and `hound` (WAV).
-- **Playback**: Because macOS WebKit does not natively play OGG or FLAC in `<audio>` elements, `get_playable_audio_path` transparently caches a WAV copy in `cache/` when needed.
+- **Playback**: Because not every platform's WebView plays OGG in `<audio>` elements, `get_playable_audio_path` transparently caches a WAV copy in `cache/` for OGG recordings.
 
-## OS-agnostic traits for future platforms
+## Code layout and platform code
 
-Although v1 targets macOS, Sokgi's backend isolates platform-specific and engine-specific code behind traits:
+Sokgi's backend is split so that a future Terminal app can share everything except the UI:
 
-- **`AsrEngine`** (`crates/sokgi-core/src/asr.rs`): Abstracts model lifecycle (`ensure_loaded`, `unload_if_matches`) and PCM inference (`transcribe_pcm`). `TranscribeCppEngine` is the default implementation, and future backends (such as CUDA, Vulkan, or mock test engines) can be swapped in without changing `commands.rs` or `recorder.rs`.
-- **`CaptureHandle`** (`crates/sokgi-session/src/audio/mod.rs`): Abstracts active audio capture streams with a single `stop(self: Box<Self>)` method. System audio capture is conditionally compiled (`system_macos.rs` on macOS, `system_stub.rs` on other targets), allowing Windows (WASAPI loopback) and Linux (PipeWire/PulseAudio) implementations to plug into the same recording worker.
+- **`crates/sokgi-core`**: models, the speech engine, speech detection, and audio decoding.
+- **`crates/sokgi-session`**: the sessions database (`db.rs`), the live recorder (`recorder.rs`), audio capture (`audio/`), Import and re-transcription (`transcribe.rs`), the shared data paths (`paths.rs`), and a watcher that notices when another process writes to the database (`watch.rs`). It does not depend on Tauri. The recorder reports each draft, commit, level reading, and stop as a `RecorderEvent` to a callback.
+- **`apps/desktop/src-tauri`**: a thin Tauri layer. `commands.rs` exposes the [commands](/reference/tauri-commands/) and forwards recorder events to the webview; `lib.rs` turns external database changes into the `data-changed` event.
+
+Platform- and engine-specific code sits behind traits:
+
+- **`AsrEngine`** (`crates/sokgi-core/src/asr.rs`): Abstracts model lifecycle (`ensure_loaded`, `unload_if_matches`) and PCM inference (`transcribe_pcm`). `TranscribeCppEngine` is the default implementation; a mock engine can be swapped in for tests without changing the recorder.
+- **`CaptureHandle`** (`crates/sokgi-session/src/audio/mod.rs`): Abstracts active audio capture streams with a single `stop(self: Box<Self>)` method. Microphone capture uses `cpal` on every platform. System audio is compiled per OS:
+
+  | OS | System audio | Module |
+  | --- | --- | --- |
+  | macOS | ScreenCaptureKit | `system_macos.rs` |
+  | Windows | WASAPI loopback on the default output device | `system_windows.rs` |
+  | Linux | Monitor source of the default output through PulseAudio (or PipeWire with `pipewire-pulse`) | `system_linux.rs` |

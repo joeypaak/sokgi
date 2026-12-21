@@ -9,7 +9,7 @@ Sokgi supports keyboard navigation across sessions, live recording, audio playba
 
 ## In-app shortcuts
 
-In-app shortcuts are active when the Sokgi window is focused. On macOS they use the Command (`⌘`) modifier; on Windows and Linux equivalents use `Ctrl`.
+In-app shortcuts are active when the Sokgi window is focused. On Windows and Linux, press `Ctrl` instead of `⌘` and `Shift` instead of `⇧`.
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ In-app shortcuts are active when the Sokgi window is focused. On macOS they use 
 
 Set a global shortcut to start and stop recording without leaving a call. It’s off by default.
 
-1. Open **Settings** (`⌘,`) → **General** → **Global recording shortcut**.
+1. Open **Settings** (`⌘,` or `Ctrl+,`) → **General** → **Global recording shortcut**.
 2. Enter a combination you don’t use elsewhere, such as `Alt+Shift+Space`, then click outside the field.
 3. Switch to another app, press the shortcut, and check that Sokgi is recording. Press the same shortcut again to stop.
 

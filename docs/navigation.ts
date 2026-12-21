@@ -9,6 +9,7 @@ export function sections(lang: string) {
     {
       text: ko ? '사용 가이드' : 'User guide',
       items: [
+        page('/guides/install/', 'Install Sokgi', 'Sokgi 설치하기'),
         page('/tutorials/first-live-session/', 'Your first recording', '첫 녹음 시작하기'),
         page('/guides/system-audio-macos/', 'Record a meeting', '온라인 회의 녹음'),
         page('/guides/transcribe-audio-files/', 'Transcribe a file', '오디오 파일 받아쓰기'),
