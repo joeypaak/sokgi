@@ -1,11 +1,26 @@
+mod capture;
 pub mod codec;
 pub mod mic;
 
 #[cfg(target_os = "macos")]
-pub mod system_macos;
+mod system_macos;
+#[cfg(target_os = "macos")]
+use system_macos as system;
 
-#[cfg(not(target_os = "macos"))]
-pub mod system_stub;
+#[cfg(target_os = "windows")]
+mod system_windows;
+#[cfg(target_os = "windows")]
+use system_windows as system;
+
+#[cfg(target_os = "linux")]
+mod system_linux;
+#[cfg(target_os = "linux")]
+use system_linux as system;
+
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+mod system_stub;
+#[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+use system_stub as system;
 
 use std::sync::mpsc::Sender;
 
@@ -63,13 +78,8 @@ pub trait CaptureHandle: Send {
     fn stop(self: Box<Self>);
 }
 
+/// Record what this computer plays: ScreenCaptureKit on macOS, WASAPI
+/// loopback on Windows, the PulseAudio/PipeWire monitor source on Linux.
 pub fn start_system_audio_capture(tx: Sender<Vec<f32>>) -> AppResult<Box<dyn CaptureHandle>> {
-    #[cfg(target_os = "macos")]
-    {
-        system_macos::start_system_capture(tx)
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        system_stub::start_system_capture(tx)
-    }
+    system::start_system_capture(tx)
 }

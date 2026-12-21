@@ -14,13 +14,17 @@ chrono = { version = "0.4", features = ["serde"] }
 dirs = "6"
 
 # Audio capture, decoding, resampling, and encoding
-cpal = "0.15"
+cpal = "0.18"
 hound = "3.5"
 flacenc = "0.5"
 mp3lame-encoder = "0.2"
 vorbis_rs = "0.5"
 
 sokgi-core = { path = "../sokgi-core" }
+
+# PulseAudio protocol in pure Rust; also served by PipeWire through pipewire-pulse.
+[target.'cfg(target_os = "linux")'.dependencies]
+cpal = { version = "0.18", features = ["pulseaudio"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 screencapturekit = { version = "1", features = ["macos_13_0"] }

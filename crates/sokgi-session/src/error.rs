@@ -20,7 +20,6 @@ pub enum AppError {
     NotFound(String),
     #[error("Cancelled")]
     Cancelled,
-    #[cfg(not(target_os = "macos"))]
     #[error("Unsupported on this platform: {0}")]
     Unsupported(String),
 }
