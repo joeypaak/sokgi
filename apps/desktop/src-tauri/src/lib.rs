@@ -1,9 +1,7 @@
-mod audio;
 mod commands;
-mod db;
-mod error;
-mod recorder;
 mod tray;
+
+use sokgi_session::{audio, db, error, recorder};
 
 use std::sync::{Arc, Mutex};
 

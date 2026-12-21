@@ -27,8 +27,8 @@ bun run tauri dev
 | 확인할 동작 | 관련 코드 |
 | --- | --- |
 | 녹음이 시작됩니다. | `apps/desktop/src/lib/backend.ts`에서 `apps/desktop/src-tauri/src/commands.rs`의 `start_recording`을 호출합니다. |
-| 말하는 동안 텍스트가 나타납니다. | `apps/desktop/src-tauri/src/recorder.rs`에서 `crates/sokgi-core/src/asr.rs`로 오디오를 전달하고 `transcript-draft`를 보냅니다. |
-| 말을 멈춰도 텍스트가 남습니다. | 녹음 작업 스레드가 구간을 저장하고 `transcript-committed`를 보냅니다. 저장 코드는 `apps/desktop/src-tauri/src/db.rs`에 있습니다. |
+| 말하는 동안 텍스트가 나타납니다. | `crates/sokgi-session/src/recorder.rs`에서 `crates/sokgi-core/src/asr.rs`로 오디오를 전달하고 `transcript-draft`를 보냅니다. |
+| 말을 멈춰도 텍스트가 남습니다. | 녹음 작업 스레드가 구간을 저장하고 `transcript-committed`를 보냅니다. 저장 코드는 `crates/sokgi-session/src/db.rs`에 있습니다. |
 | 세션을 다시 열어도 녹음이 재생됩니다. | `recording-stopped`와 `get_playable_audio_path`를 확인하세요. |
 
 말할 때는 텍스트가 보이는데 세션을 다시 열면 사라진다면 구간을 확정하고 데이터베이스에 저장하는 단계부터 확인하세요. 미리보기는 화면에만 표시됩니다.

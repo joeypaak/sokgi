@@ -57,4 +57,4 @@ Sokgi는 `ffmpeg` 없이 오디오 파일을 처리합니다.
 첫 버전은 macOS용이지만 Rust 트레이트로 플랫폼과 엔진에 따라 달라지는 코드를 분리했습니다.
 
 - **`AsrEngine`**(`crates/sokgi-core/src/asr.rs`): 모델 관리(`ensure_loaded`, `unload_if_matches`)와 PCM 추론(`transcribe_pcm`)을 정의합니다. 기본 구현은 `TranscribeCppEngine`입니다. `commands.rs`나 `recorder.rs`를 수정하지 않고도 CUDA, Vulkan, 테스트용 엔진으로 교체할 수 있습니다.
-- **`CaptureHandle`**(`apps/desktop/src-tauri/src/audio/mod.rs`): `stop(self: Box<Self>)`으로 녹음 스트림을 종료합니다. macOS에서는 `system_macos.rs`, 다른 환경에서는 `system_stub.rs`를 컴파일합니다. 향후 Windows의 WASAPI 루프백이나 Linux의 PipeWire/PulseAudio도 같은 녹음 작업 스레드에 연결할 수 있습니다.
+- **`CaptureHandle`**(`crates/sokgi-session/src/audio/mod.rs`): `stop(self: Box<Self>)`으로 녹음 스트림을 종료합니다. macOS에서는 `system_macos.rs`, 다른 환경에서는 `system_stub.rs`를 컴파일합니다. 향후 Windows의 WASAPI 루프백이나 Linux의 PipeWire/PulseAudio도 같은 녹음 작업 스레드에 연결할 수 있습니다.

@@ -4355,16 +4355,10 @@ dependencies = [
 name = "sokgi"
 version = "1.1.0"
 dependencies = [
- "chrono",
- "cpal",
- "flacenc",
- "hound",
- "mp3lame-encoder",
- "rusqlite",
- "screencapturekit",
  "serde",
  "serde_json",
  "sokgi-core",
+ "sokgi-session",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
@@ -4372,10 +4366,8 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-process",
  "tauri-plugin-updater",
- "thiserror 2.0.21",
  "tokio",
  "uuid",
- "vorbis_rs",
 ]
 
 [[package]]
@@ -4390,6 +4382,25 @@ dependencies = [
  "thiserror 2.0.21",
  "tokio",
  "transcribe-cpp",
+]
+
+[[package]]
+name = "sokgi-session"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "cpal",
+ "flacenc",
+ "hound",
+ "mp3lame-encoder",
+ "rusqlite",
+ "screencapturekit",
+ "serde",
+ "serde_json",
+ "sokgi-core",
+ "thiserror 2.0.21",
+ "uuid",
+ "vorbis_rs",
 ]
 
 [[package]]

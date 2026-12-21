@@ -27,8 +27,8 @@ In the desktop window, download the starter model, select **Microphone**, and pr
 | What to check | Where to look |
 | --- | --- |
 | The recording starts | `apps/desktop/src/lib/backend.ts` calls `start_recording` in `apps/desktop/src-tauri/src/commands.rs`. |
-| Words appear while you speak | `apps/desktop/src-tauri/src/recorder.rs` passes audio to `crates/sokgi-core/src/asr.rs` and emits `transcript-draft`. |
-| Text stays after a pause | The recorder saves the final segments and emits `transcript-committed`. See `apps/desktop/src-tauri/src/db.rs` for persistence. |
+| Words appear while you speak | `crates/sokgi-session/src/recorder.rs` passes audio to `crates/sokgi-core/src/asr.rs` and emits `transcript-draft`. |
+| Text stays after a pause | The recorder saves the final segments and emits `transcript-committed`. See `crates/sokgi-session/src/db.rs` for persistence. |
 | The recording plays after reopening the session | Check `recording-stopped` and `get_playable_audio_path`. |
 
 If drafts appear but the text disappears after reopening, check the commit and database steps first. Drafts only live in the UI.

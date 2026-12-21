@@ -1,0 +1,25 @@
+[package]
+name = "sokgi-session"
+version = "0.1.0"
+description = "Sessions, live recording and audio capture shared by Sokgi's desktop and terminal apps"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+# Audio capture, decoding, resampling, and encoding
+cpal = "0.15"
+hound = "3.5"
+flacenc = "0.5"
+mp3lame-encoder = "0.2"
+vorbis_rs = "0.5"
+
+sokgi-core = { path = "../sokgi-core" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+screencapturekit = { version = "1", features = ["macos_13_0"] }
