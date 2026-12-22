@@ -1115,25 +1115,35 @@ button.speaker-time:hover,
   align-items: center;
   gap: 7px;
   height: 34px;
-  padding: 0 13px;
+  padding: 0 14px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
-  background-color: var(--bg-active);
-  color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  /* The most important button, so the strongest contrast: dark on light, and
+     light on dark. Solid red means that Sokgi is recording. */
+  background-color: var(--text-primary);
+  color: var(--bg-canvas);
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .dock-record-btn:hover {
-  background-color: var(--bg-hover);
+  background-color: color-mix(in srgb, var(--text-primary) 90%, var(--bg-canvas));
+}
+
+/* A red that stands out on dark and on light. */
+.dock-record-btn .record-dot-static {
+  background-color: #e5574d;
+}
+
+/* The same space on the right of the button as above and below it. */
+.dock:has(.dock-record-btn) {
+  padding-right: 7px;
 }
 
 .dock-record-btn.is-recording {
   background-color: var(--accent-record);
-  border-color: transparent;
   color: #fff;
 }
 

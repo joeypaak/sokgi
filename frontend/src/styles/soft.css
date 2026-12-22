@@ -85,9 +85,19 @@
   filter: drop-shadow(0 1px 1px var(--shade));
 }
 
+/* The usual bright edge would be a white line on these strong colors. (With
+   `.dock`, because the rule above counts as more specific than one class.) */
+[data-design='soft'] .dock .dock-record-btn {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px var(--shade);
+}
+
 /* Pressing pushes a button in. */
 [data-design='soft'] :is(.primary-btn, .ui-select-trigger, .dock-record-btn):active:not(:disabled) {
   box-shadow: var(--look-sunken);
+}
+
+[data-design='soft'] .dock .dock-record-btn:active {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 [data-design='soft'] .sidebar-item.is-selected {
@@ -161,7 +171,11 @@
   --glow-strength: 0.85;
 }
 
-/* On blue and red, a strong light would hide the white on top of it. */
+/* On strong colors, a strong light would hide the white on top of it. */
 [data-design='soft'] :is(.toggle-switch[data-checked], .dock-record-btn.is-recording) {
   --glow-strength: 0.2;
+}
+
+[data-design='soft'] .dock .dock-record-btn:not(.is-recording) {
+  --glow-strength: 0.12;
 }
