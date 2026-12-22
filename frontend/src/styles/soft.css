@@ -169,6 +169,13 @@
   --glow-strength: 0.16;
 }
 
+/* These turn gray under the pointer. A tint looks muddy on gray, and gray can
+   get brighter, so here the light is white again. */
+[data-design='soft'][data-theme='light'] :is(.primary-btn, .ui-select-trigger, .setting-select):hover {
+  --glow: 255 252 244;
+  --glow-strength: 0.85;
+}
+
 /* On blue and red, a strong light would hide the white on top of it. */
 [data-design='soft'] :is(.toggle-switch[data-checked], .dock-record-btn.is-recording) {
   --glow-strength: 0.2;
