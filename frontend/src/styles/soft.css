@@ -64,16 +64,19 @@
 /* White can't get any brighter, so on white the light shows as a warm tint. */
 [data-design='soft'][data-theme='light']
   :is(.sliding-pill, .primary-btn, .ui-select-trigger) {
-  --glow: 255 205 120;
-  --glow-strength: 0.24;
+  --glow: 255 218 150;
+  --glow-strength: 0.16;
 }
 
 /* The pool of light under the pointer. */
 [data-design='soft']
   :is(.mode-toggle, .segmented-control, .sliding-pill, .primary-btn, .ui-select-trigger, .dock-record-btn) {
+  /* Dark until mouseLight.ts says otherwise. Without this line, a pill would
+     inherit the light of the switch around it, and show it in the wrong spot. */
+  --light: 0;
   background-image: radial-gradient(
     circle 80px at var(--light-x, 0) var(--light-y, 0),
-    rgb(var(--glow) / calc(var(--light, 0) * var(--glow-strength))),
+    rgb(var(--glow) / calc(var(--light) * var(--glow-strength))),
     transparent
   );
 }
