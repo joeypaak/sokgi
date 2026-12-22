@@ -31,8 +31,11 @@ func TestFind(t *testing.T) {
 		"pharma insulin":    "pharma",        // Also one in the title.
 		"실습 일정":             "korean",
 		"회의":                "korean", // The middle of a word.
-		"간학":                "",       // Two letters have to be together.
+		"간학":                "korean", // Two syllables of a word are enough,
+		"실일":                "",       // but in a line not from two words.
 		"녹음":                "",
+		"ph":                "pharma",
+		"py":                "", // Two English letters have to be together.
 		"50%":               "korean",
 		"plec":              "pharma", // Letters from two words of a title...
 		"tnts":              "",       // ...but not of a line: "then takes notes".

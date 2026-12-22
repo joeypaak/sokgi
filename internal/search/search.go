@@ -115,8 +115,9 @@ func (m *matcher) match(text *util.Chars, t term, isTitle bool) (score int, mark
 		}
 		return t.perfect + r.Score, marks
 	}
-	// Two scattered letters say nothing, and most Korean words have only two.
-	if len(t.letters) < 3 {
+	// Two scattered letters say nothing. Two Korean syllables do: "보복" is short
+	// for "보건복지부".
+	if len(t.letters) < 3 && !unicode.Is(unicode.Hangul, t.letters[0]) {
 		return 0, nil
 	}
 	if isTitle {

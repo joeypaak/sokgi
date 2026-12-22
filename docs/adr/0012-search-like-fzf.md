@@ -8,7 +8,7 @@ Three rules differ from the fzf command, because a transcript is prose and not a
 
 - The word itself always ranks above its letters with others in between.
 - In lines, the letters have to be in one word. In titles and commands they may be spread out.
-- One or two letters have to be together. Most Korean words have two.
+- Two letters have to be together, except in Korean: "보복" finds "보건복지부". With 2,525 two-syllable searches in real sessions, this added 0.13 sessions to a search on average.
 
 ## Considered Options
 
