@@ -1,13 +1,15 @@
-// Sokgi turns speech into text on your own computer.
+// Package desktop is Sokgi as an app on your computer: the window, the menu bar
+// icon, the right-click menus, the global shortcut and updates. It connects the
+// Go Service (internal/app) to the web frontend through Wails.
 //
-// This file starts the app: it opens Sokgi's data, creates the window,
-// and connects the Go Service to the web frontend through Wails.
-package main
+// Go note: files that end in _darwin.go are only built for macOS. The _other.go
+// files stand in for them on Windows and Linux.
+package desktop
 
 import (
 	"context"
-	"embed"
 	"errors"
+	"io/fs"
 	"log"
 	"strings"
 
@@ -20,16 +22,12 @@ import (
 	"github.com/joeypaak/sokgi/internal/store"
 )
 
-// The built frontend (frontend/dist) is embedded into the program file, so
-// Sokgi ships as one binary with its web UI inside.
-//
-//go:embed all:frontend/dist
-var assets embed.FS
-
-func main() {
+// Run opens Sokgi's data and its window, and returns when the user quits.
+// frontend holds the files of the built web UI.
+func Run(frontend fs.FS) error {
 	dirs, err := paths.ForCurrentUser()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	// The Service needs the Wails app (to emit events, open dialogs), and
@@ -90,7 +88,7 @@ func main() {
 
 	svc, err := app.New(dirs, platform)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	wails = application.New(application.Options{
@@ -98,7 +96,7 @@ func main() {
 		Description: "Local-first live transcription",
 		Services:    []application.Service{application.NewService(svc)},
 		Assets: application.AssetOptions{
-			Handler:    application.AssetFileServerFS(assets),
+			Handler:    application.AssetFileServerFS(frontend),
 			Middleware: app.AudioMiddleware(svc),
 		},
 		Mac: application.MacOptions{
@@ -153,9 +151,7 @@ func main() {
 		log.Printf("updates are off: %v", err)
 	}
 
-	if err := wails.Run(); err != nil {
-		log.Fatal(err)
-	}
+	return wails.Run()
 }
 
 // macTitleBar hides the title bar but keeps the window buttons. macOS has two

@@ -5,8 +5,8 @@ import (
 	"errors"
 )
 
-// Updates is the part of the Wails updater that Sokgi uses. main.go connects
-// it, because only the running app has one.
+// Updates is the part of the Wails updater that Sokgi uses.
+// internal/desktop connects it, because only the running app has one.
 type Updates struct {
 	Check   func(ctx context.Context) (version string, err error) // "" when Sokgi is up to date.
 	Install func(ctx context.Context) error                       // Downloads and checks what Check found.

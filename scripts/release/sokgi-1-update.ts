@@ -1,7 +1,7 @@
 /**
  * Prints latest.json, the file in which Sokgi 1 (built with Tauri) looks for a
  * newer version. Through it, Sokgi 1 updates itself to Sokgi 2 on Macs with
- * Apple silicon. Sokgi 2 doesn't read it; see updater.go.
+ * Apple silicon. Sokgi 2 doesn't read it; see internal/desktop/updater.go.
  *
  *   bun scripts/release/sokgi-1-update.ts <version> <signature-file>
  */

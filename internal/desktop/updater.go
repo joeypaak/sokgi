@@ -1,4 +1,4 @@
-package main
+package desktop
 
 import (
 	"context"
@@ -16,12 +16,12 @@ import (
 )
 
 // updateAPI replaces GitHub's address in tests of the updater. A normal build
-// leaves it empty. Set it with: go build -ldflags "-X main.updateAPI=http://..."
+// leaves it empty. Set it with: go build -ldflags "-X github.com/joeypaak/sokgi/internal/desktop.updateAPI=http://..."
 var updateAPI string
 
 // setupUpdater lets the Service look for a newer Sokgi on GitHub Releases.
 // Wails downloads it, checks it and swaps the app; the frontend shows the
-// buttons (frontend/src/lib/useUpdater.ts).
+// buttons (frontend/src/hooks/useUpdater.ts).
 func setupUpdater(wails *application.App) error {
 	if wails.Env.Info().Debug {
 		return nil // `wails3 dev` must not replace itself with a release.

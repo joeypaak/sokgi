@@ -62,7 +62,7 @@ macOS에 포함된 AudioToolbox로 오디오를 읽고 쓰므로 `ffmpeg`가 필
 
 | 패키지 | 역할 |
 | --- | --- |
-| `main.go`, `platform*.go`, `updater.go` | Wails 시작: 창, 메뉴 막대 아이콘, 전역 단축키, 업데이트 |
+| `main.go`, `internal/desktop` | Wails 시작: 창, 메뉴 막대 아이콘, 메뉴, 전역 단축키, 업데이트 |
 | `internal/app` | 화면이 호출하는 [메서드](/ko/reference/methods-and-events/) |
 | `internal/recorder` | 실시간 녹음 |
 | `internal/transcribe` | 파일 가져오기와 다시 받아쓰기 |
@@ -73,4 +73,4 @@ macOS에 포함된 AudioToolbox로 오디오를 읽고 쓰므로 `ffmpeg`가 필
 | `internal/models` | 모델 목록과 다운로드 |
 | `internal/store` | [데이터베이스](/ko/reference/data-storage/) |
 
-Wails를 사용하는 코드는 `internal/app`과 `main.go` 옆의 파일뿐입니다. `internal/app`은 창과 관련된 기능을 `Platform` 구조체로 전달받으므로 창 없이도 테스트할 수 있습니다.
+Wails를 사용하는 코드는 `internal/desktop`과 `internal/app`뿐입니다. `internal/app`은 창과 관련된 기능을 `Platform` 구조체로 전달받으므로 창 없이도 테스트할 수 있습니다.

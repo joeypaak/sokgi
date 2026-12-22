@@ -62,7 +62,7 @@ macOS's own AudioToolbox reads and writes audio, so Sokgi doesn't need `ffmpeg`.
 
 | Package | What it does |
 | --- | --- |
-| `main.go`, `platform*.go`, `updater.go` | Start Wails: window, menu bar icon, global shortcut, updates |
+| `main.go`, `internal/desktop` | Start Wails: window, menu bar icon, menus, global shortcut, updates |
 | `internal/app` | The [methods](/reference/methods-and-events/) the screen can call |
 | `internal/recorder` | Live recording |
 | `internal/transcribe` | Import and re-transcribe |
@@ -73,4 +73,4 @@ macOS's own AudioToolbox reads and writes audio, so Sokgi doesn't need `ffmpeg`.
 | `internal/models` | The model catalog and downloads |
 | `internal/store` | The [database](/reference/data-storage/) |
 
-Only `internal/app` and the files next to `main.go` know about Wails. `internal/app` gets the window's features through a `Platform` struct, so tests run without a window.
+Only `internal/desktop` and `internal/app` know about Wails. `internal/app` gets the window's features through a `Platform` struct, so tests run without a window.

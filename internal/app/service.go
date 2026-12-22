@@ -32,8 +32,8 @@ import (
 // build/config.yml, frontend/package.json and the files under build/ too.
 var Version = "2.0.0"
 
-// Platform hooks that main.go fills in, so this package does not depend on
-// Wails directly (and its tests run without a window).
+// Platform hooks that internal/desktop fills in, so this package does not depend
+// on Wails directly (and its tests run without a window).
 type Platform struct {
 	Emit        func(name string, data any)
 	OpenURL     func(url string) error

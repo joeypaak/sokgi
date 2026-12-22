@@ -104,7 +104,7 @@
 
 [data-layout='large-paper'] {
   /* Part of the bar is above the sheet, so it needs more height. Our buttons
-     line up with the macOS ones, which move too (see macTitleBar in main.go):
+     line up with the macOS ones, which move too (see macTitleBar in internal/desktop):
      6px down, and 7px to the right. */
   --topbar-height: 52px;
   --sheet-rise: calc(var(--topbar-height) - var(--desk-gap));

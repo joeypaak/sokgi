@@ -20,7 +20,7 @@
 
   --sidebar-width: 264px;
   --inspector-width: 288px;
-  /* Centers our buttons on the macOS window buttons (see macTitleBar in main.go). */
+  /* Centers our buttons on the macOS window buttons (see macTitleBar in internal/desktop). */
   --topbar-height: 41px; /* 40px and the line under it */
   --scrollbar-width: 7px;
 

@@ -1,4 +1,4 @@
-package main
+package desktop
 
 /*
 #cgo CFLAGS: -x objective-c
@@ -30,7 +30,7 @@ import "C"
 import "unsafe"
 
 // setTallTitleBar switches an open window between the two styles described at
-// macTitleBar in main.go. Wails can only choose one when it makes the window.
+// macTitleBar in desktop.go. Wails can only choose one when it makes the window.
 //
 // Go note: the comment above `import "C"` is Objective-C. cgo compiles it and
 // lets Go call it as C.setTallTitleBar.

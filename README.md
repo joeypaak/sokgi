@@ -36,8 +36,8 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 
 | Path | What it is |
 | --- | --- |
-| `main.go`, `platform*.go` | Starts Wails: window, tray, global shortcut, system audio hook |
-| `updater.go` | Finds and installs new versions from GitHub releases |
+| `main.go` | Starts the app, with the built UI inside |
+| `internal/desktop` | The app on your computer (Wails): window, tray, menus, global shortcut, updates |
 | `internal/app` | The `Service` the UI calls (one Go method → one TS function) |
 | `internal/store` | SQLite: Sessions, Segments, settings, migrations |
 | `internal/search` | The search window: finds Sessions and commands with fzf's matching |
@@ -49,6 +49,12 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 | `internal/recorder` | Live pipeline: drafts, commits, saves audio |
 | `internal/transcribe` | Whole files: Import and re-transcribe |
 | `frontend/` | React 19 + Vite UI; `frontend/bindings` is generated |
+| `frontend/src/App.tsx` | The whole window: connects the hooks to the components |
+| `frontend/src/hooks` | One job each: sessions, recording, playback, import, settings, … |
+| `frontend/src/components` | What you see; `components/ui` has the small parts, such as switches |
+| `frontend/src/domain` | What sessions, speakers and transcripts are; no UI |
+| `frontend/src/lib` | Helpers: calls to Go, popups, animations, scrolling |
+| `frontend/src/demo` | Pretend data for `bun run dev` in a browser, without Go |
 | `docs/adr/` | Why things are the way they are |
 | `docs/` (the rest) | The website, [sokgi.paak.sh](https://sokgi.paak.sh) |
 | `scripts/release/`, `.github/` | Builds and publishes releases |
