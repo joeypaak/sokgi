@@ -1,3 +1,5 @@
+//go:build !darwin
+
 package main
 
 import (
@@ -13,8 +15,7 @@ type contextMenu struct {
 	last *application.ContextMenu
 }
 
-// show returns when the menu is closed (on a Mac), and picked is called a
-// moment later, only if an item was chosen. An empty label is a line.
+// show calls picked if an item was chosen. An empty label is a line.
 func (m *contextMenu) show(wails *application.App, win *application.WebviewWindow, labels []string, x, y int, picked func(item int)) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
