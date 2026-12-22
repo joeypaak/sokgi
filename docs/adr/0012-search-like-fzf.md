@@ -12,6 +12,8 @@ Three rules differ from the fzf command, because a transcript is prose and not a
 
 To fzf a Korean syllable is one letter, so a half-typed word ("녹으" for "녹음") would find nothing, and first consonants ("ㄴㅇ") neither. `korean.go` adds both, but only for names: titles of Sessions and commands. In a transcript they would match nearly anything.
 
+The same Korean word can be stored as syllables or as separate letters, which is common in file names on a Mac. Search joins both into syllables (Unicode NFC), and an Import does so for the new title. Titles saved before stay as they are.
+
 ## Considered Options
 
 - **Only exact text**: simple and fast, but "stngs" finds nothing.

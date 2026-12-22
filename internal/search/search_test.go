@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 var sessions = NewIndex([]Item{
@@ -147,5 +149,20 @@ func TestKoreanOnlyInTitles(t *testing.T) {
 	}
 	if got := x.Find("ㄱㅅ"); len(got) != len(x.Find("ㄳ")) {
 		t.Error("ㄳ is not ㄱㅅ")
+	}
+}
+
+// Imported file names often have Korean as separate letters.
+func TestSeparateLetters(t *testing.T) {
+	apart := norm.NFD.String("여성 강의")
+	x := NewIndex([]Item{{ID: "yes", Title: apart, Lines: []string{norm.NFD.String("간호 기록")}}})
+	for _, query := range []string{"ㅇㅅ", "여", "여서", "여성", "강의", "기록", apart} {
+		hits := x.Find(query)
+		if len(hits) != 1 || hits[0].Title != "여성 강의" {
+			t.Errorf("%q found %+v", query, hits)
+		}
+	}
+	if got := fmt.Sprint(x.Find("ㅇㅅ")[0].TitleMarks); got != "[0 1]" {
+		t.Error(got)
 	}
 }

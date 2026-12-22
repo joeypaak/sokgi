@@ -8,6 +8,7 @@ require (
 	github.com/junegunn/fzf v0.76.0
 	github.com/wailsapp/wails/v3 v3.1.0
 	golang.org/x/sys v0.49.0
+	golang.org/x/text v0.42.0
 	modernc.org/sqlite v1.64.0
 )
 

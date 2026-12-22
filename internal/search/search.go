@@ -13,6 +13,7 @@ import (
 
 	"github.com/junegunn/fzf/src/algo"
 	"github.com/junegunn/fzf/src/util"
+	"golang.org/x/text/unicode/norm"
 )
 
 const (
@@ -59,13 +60,18 @@ type indexed struct {
 	lines []util.Chars
 }
 
+// chars prepares a text for fzf. The same Korean word can be stored as whole
+// syllables or as separate letters, as in many file names on a Mac. They look
+// the same but are different text, so everything is joined into syllables (NFC).
+func chars(text string) util.Chars { return util.ToChars([]byte(norm.NFC.String(text))) }
+
 // NewIndex prepares items. With the same score, earlier ones are found first.
 func NewIndex(items []Item) *Index {
 	x := &Index{items: make([]indexed, len(items))}
 	for i, item := range items {
-		x.items[i] = indexed{id: item.ID, title: util.ToChars([]byte(item.Title))}
+		x.items[i] = indexed{id: item.ID, title: chars(item.Title)}
 		for _, line := range item.Lines {
-			x.items[i].lines = append(x.items[i].lines, util.ToChars([]byte(line)))
+			x.items[i].lines = append(x.items[i].lines, chars(line))
 		}
 	}
 	return x
@@ -96,7 +102,7 @@ func parse(query string) []term {
 	setup()
 	m := newMatcher(nil)
 	var terms []term
-	for _, word := range strings.Fields(strings.ToLower(query)) {
+	for _, word := range strings.Fields(strings.ToLower(norm.NFC.String(query))) {
 		text := util.ToChars([]byte(word))
 		t := term{letters: algo.NormalizeRunes([]rune(word))}
 		r, _ := algo.FuzzyMatchV2(false, true, true, &text, t.letters, false, m.slab)

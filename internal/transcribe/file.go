@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
+	"golang.org/x/text/unicode/norm"
+
 	"github.com/joeypaak/sokgi/internal/asr"
 	"github.com/joeypaak/sokgi/internal/audio"
 	"github.com/joeypaak/sokgi/internal/segmenter"
@@ -122,10 +124,12 @@ func (r Result) Segments() []store.Segment {
 }
 
 // TitleFromPath makes a Session title from a file name: "lecture 3.mp3" → "lecture 3".
+// File names on a Mac often have Korean as separate letters (ㅎㅚ). NFC joins
+// them into syllables (회), the way people type them.
 func TitleFromPath(path string) string {
 	base := filepath.Base(path)
 	if t := strings.TrimSuffix(base, filepath.Ext(base)); t != "" {
-		return t
+		return norm.NFC.String(t)
 	}
 	return "Imported audio"
 }
