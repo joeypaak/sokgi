@@ -122,6 +122,9 @@ export function BottomDock({
   const recordingOtherSession = !isRecordingThisSession && Boolean(recordingSessionTitle);
   const maxDur = Math.max(1, audioDuration);
 
+  // The bar has three forms. The key tells React that the record button is the
+  // same one in all of them; otherwise it would make a new button when the form
+  // changes, and that one can't glide from the old width and color.
   return (
     <div className="dock-wrap">
       <div className="dock" role="region" aria-label={t('Recording and playback controls')}>
@@ -152,6 +155,7 @@ export function BottomDock({
                 <ArrowUpRight size={13} strokeWidth={1.7} />
               </button>
               <RecordButton
+                key="record"
                 isRecording
                 change={recordingChange}
                 hint={t('Stop recording (⌘⇧R)')}
@@ -221,6 +225,7 @@ export function BottomDock({
               {settings}
               {!isImportSession && (
                 <RecordButton
+                  key="record"
                   isRecording={false}
                   change={recordingChange}
                   hint={t('Continue recording (⌘⇧R)')}
@@ -275,6 +280,7 @@ export function BottomDock({
               {settings}
 
               <RecordButton
+                key="record"
                 isRecording={isRecordingThisSession}
                 change={recordingChange}
                 hint={isRecordingThisSession ? t('Stop recording (⌘⇧R)') : t('Start recording (⌘⇧R)')}
