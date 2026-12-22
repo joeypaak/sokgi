@@ -10,9 +10,9 @@ import { App } from './App';
 import { startContextMenus } from './lib/contextMenu';
 import { trackKeyboardNav } from './lib/keyboardNav';
 import { limitLookUp } from './lib/lookUp';
-import { isWindows } from './platform';
+import { isMac, isWindows } from './platform';
 
-if (isWindows) document.documentElement.dataset.titlebar = 'windows';
+if (isWindows || isMac) document.documentElement.dataset.titlebar = isWindows ? 'windows' : 'mac';
 trackKeyboardNav();
 limitLookUp();
 startContextMenus();

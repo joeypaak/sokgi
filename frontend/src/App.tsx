@@ -158,6 +158,7 @@ export function App() {
         {isWindows && <WindowButtons />}
         <TopBar
           sidebarOpen={sidebars.left.open}
+          showModeSwitch={sidebars.left.open && sidebars.left.hasSwitchInBar}
           sidebarToggleDisabled={sidebars.compact}
           onToggleSidebar={sidebars.left.toggle}
           onSidebarToggleMouseEnter={sidebars.left.enter}
@@ -201,6 +202,7 @@ export function App() {
                 activeSessionId={session?.id ?? null}
                 recordingSessionId={recording.sessionId}
                 isFloating={sidebars.left.floating}
+                showModeSwitch={sidebars.left.floating || !sidebars.left.hasSwitchInBar}
                 isResizing={sidebars.left.resizing}
                 onMouseEnter={sidebars.left.enter}
                 onMouseLeave={sidebars.left.leave}

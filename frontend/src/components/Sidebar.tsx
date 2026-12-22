@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { isWindows, shortcut } from '../platform';
+import { shortcut } from '../platform';
 import { Collapsible } from '@base-ui/react/collapsible';
 import { Menu } from '@base-ui/react/menu';
 import clsx from 'clsx';
@@ -27,6 +27,7 @@ interface SidebarProps {
   activeSessionId: string | null;
   recordingSessionId: string | null;
   isFloating?: boolean;
+  showModeSwitch: boolean;
   isResizing?: boolean;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
@@ -97,6 +98,7 @@ export function Sidebar({
   activeSessionId,
   recordingSessionId,
   isFloating = false,
+  showModeSwitch,
   isResizing = false,
   onMouseEnter,
   onMouseLeave,
@@ -194,8 +196,8 @@ export function Sidebar({
             <span className="sidebar-shortcut">{shortcut('⌘N')}</span>
           </button>
 
-          {/* On Windows it is in the top bar, unless this floats below the bar. */}
-          {(!isWindows || isFloating) && <ModeSwitch mode={mode} onChangeMode={onChangeMode} />}
+          {/* It is in the top bar, unless this floats below the bar or is too narrow. */}
+          {showModeSwitch && <ModeSwitch mode={mode} onChangeMode={onChangeMode} />}
         </div>
 
         <button

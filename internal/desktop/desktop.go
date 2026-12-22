@@ -124,9 +124,8 @@ func Run(frontend fs.FS) error {
 		MinHeight:      560,
 		EnableFileDrop: true,
 		Mac: application.MacWindow{
-			InvisibleTitleBarHeight: 52,
-			Backdrop:                application.MacBackdropTranslucent,
-			TitleBar:                macTitleBar(settings.Layout == store.LayoutLargePaper),
+			Backdrop: application.MacBackdropTranslucent,
+			TitleBar: macTitleBar(settings.Layout == store.LayoutLargePaper),
 		},
 		BackgroundColour: application.NewRGB(20, 20, 22),
 		URL:              "/",

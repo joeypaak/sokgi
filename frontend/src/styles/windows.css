@@ -83,25 +83,7 @@
   app-region: no-drag;
 }
 
-/* ---- The mode switch, at the right end of the sidebar's part ---- */
-
-[data-titlebar='windows'] .topbar-left {
-  position: relative;
-}
-
-[data-titlebar='windows'] .topbar .mode-toggle {
-  position: absolute;
-  right: 8px; /* in line with the sidebar's rows */
-  transition: opacity 140ms ease 120ms;
-}
-
-/* The sidebar is closed, so there is no room for it. */
-[data-titlebar='windows'] .topbar .mode-toggle[inert] {
-  opacity: 0;
-  transition-delay: 0ms;
-}
-
-/* The paper layouts leave room above the switch in the sidebar (layout.css). */
+/* The paper layouts leave more room there (layout.css), for the Mac. */
 [data-titlebar='windows'] .sidebar:not(.is-floating) .sidebar-top {
   padding-top: 8px;
 }

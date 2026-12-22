@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { transcriptText, transcriptMarkdown, transcriptSrt } from '../domain/transcript';
-import { isMac, isWindows } from '../platform';
+import { isMac } from '../platform';
 import { useEffect, useState } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
@@ -29,6 +29,7 @@ import type { AppMode, ModelInfo, Session, TranscribeOptions } from '../domain/s
 
 interface TopBarProps {
   sidebarOpen: boolean;
+  showModeSwitch: boolean;
   sidebarToggleDisabled?: boolean;
   onToggleSidebar: () => void;
   onSidebarToggleMouseEnter?: () => void;
@@ -55,6 +56,7 @@ interface TopBarProps {
 
 export function TopBar({
   sidebarOpen,
+  showModeSwitch,
   sidebarToggleDisabled = false,
   onToggleSidebar,
   onSidebarToggleMouseEnter,
@@ -182,7 +184,7 @@ export function TopBar({
           </Tooltip>
         </div>
 
-        {isWindows && <ModeSwitch mode={mode} onChangeMode={onChangeMode} hidden={!sidebarOpen} />}
+        <ModeSwitch mode={mode} onChangeMode={onChangeMode} hidden={!showModeSwitch} />
       </div>
 
       <div className="topbar-main" data-tauri-drag-region="">

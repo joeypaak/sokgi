@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLinger } from '../lib/motion';
+import { isMac } from '../platform';
 import { usePeek } from './usePeek';
 
 // The top bar's left half shares the sidebar's width. The macOS window buttons,
 // the sidebar toggle and back/forward need 193px, so don't go below that.
 const MIN_WIDTH = 200;
 const DEFAULT_WIDTH = 264;
+// The mode switch is in the top bar too, if there is room. On the Mac the window
+// buttons are there as well, so in a narrow sidebar it moves down into it.
+const SWITCH_WIDTH = isMac ? 256 : 0;
 const MAX_WIDTH = 440;
 const WIDTH_KEY = 'sokgi:sidebar-width';
 
@@ -110,6 +114,7 @@ export function useSidebars() {
     compact,
     left: {
       ...width,
+      hasSwitchInBar: width.width >= SWITCH_WIDTH,
       open: leftOpen,
       fromPeek,
       /** It is there to be seen, even if it is just sliding away. */

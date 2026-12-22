@@ -145,6 +145,37 @@ textarea:focus-visible {
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
+/* The mode switch, at the right end of the sidebar's part of the bar. */
+.topbar-left {
+  position: relative;
+}
+
+.topbar .mode-toggle {
+  position: absolute;
+  right: 8px; /* in line with the sidebar's rows */
+  transition: opacity 140ms ease 120ms;
+}
+
+/* The sidebar is closed or narrow, so there is no room for it. */
+.topbar .mode-toggle[inert] {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+/* The Mac's window buttons leave less room. */
+[data-titlebar='mac'] .topbar .mode-toggle {
+  width: 64px;
+}
+
+/* The bar moves the window (Wails reads this), but its buttons don't. */
+[data-titlebar='mac'] .topbar {
+  --wails-draggable: drag;
+}
+
+[data-titlebar='mac'] .topbar :is(button, .mode-toggle) {
+  --wails-draggable: no-drag;
+}
+
 /* As wide as the sidebar only while it's open, so the title moves over to
    the buttons when the sidebar is hidden. */
 .topbar-left.sidebar-open {
