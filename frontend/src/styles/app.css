@@ -627,6 +627,27 @@ textarea:focus-visible {
   color: var(--text-tertiary);
 }
 
+/* What LiveWords.tsx needs to slide words, and to put letters that are fading
+   out exactly where they were. */
+.transcript-live-text,
+.transcript-row.is-settling .transcript-text,
+.live-words > span {
+  position: relative;
+}
+
+.live-ghosts {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.live-ghosts > span {
+  position: absolute;
+  white-space: pre;
+}
+
 /* The signature move: a committed line arrives as soft as the live draft
    it replaces, then settles into ink. */
 .transcript-row.is-settling .transcript-text {

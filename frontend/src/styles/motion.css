@@ -125,7 +125,7 @@
 
 /* New words, while recording. Slow enough to see, but done before the line
    stops settling (0.9 s, in TranscriptView.tsx). */
-[data-motion='vivid'] :is(.live-word, .live-listening) {
+[data-motion='vivid'] .live-word {
   animation: word-in 600ms ease-in-out both;
 }
 
@@ -145,12 +145,13 @@
   animation: none;
 }
 
-/* A finished line still changes color, but without the blur and the rise. */
-[data-motion='reduced'] .transcript-row.is-settling .transcript-text {
-  animation-name: settle-ink-reduced;
+/* A finished line still changes color, but without the blur and the rise. In
+   Vivid too, if its words were on screen already: those should stay still. */
+:is([data-motion='reduced'] .is-settling, .is-settling.was-live) .transcript-text {
+  animation-name: settle-ink-still;
 }
 
-@keyframes settle-ink-reduced {
+@keyframes settle-ink-still {
   from {
     color: var(--text-draft);
   }
