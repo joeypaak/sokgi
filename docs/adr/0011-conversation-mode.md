@@ -1,6 +1,6 @@
 # Conversation mode: a second model tells the speakers apart
 
-A Session has one of two Modes. Transcription mode is Sokgi as it was. Conversation mode also shows who says what. For that, Sokgi runs a second model next to the speech model: NVIDIA's Nemotron 3 Diarization (104 MB, OpenMDW-1.1), which transcribe.cpp supports. It knows voices, not words, so it works in every language and with every speech Model. It is downloaded the first time someone picks Conversation mode.
+A Session has one of two Modes. Transcription mode is Sokgi as it was. Conversation mode also shows who says what. For that, Sokgi runs a second model next to the speech model: NVIDIA's Nemotron 3 Diarization (104 MB, OpenMDW-1.1), which transcribe.cpp supports. It knows voices, not words, so it has no language setting and works with every speech Model. How accurate it is can differ between languages; NVIDIA publishes no results for Korean. It is downloaded the first time someone picks Conversation mode.
 
 The two models listen to the same audio. Where another Speaker begins, the open Segment ends, so no Segment has two Speakers. After a recording, the speaker model listens to all of it again and corrects Speakers it got wrong, but never one that the user has set by hand.
 

@@ -12,7 +12,7 @@ Sokgi has two modes. **Transcription** shows only the text, line by line. **Conv
 1. Open **Session settings** in the bar at the bottom. For a file, open **Import settings** at the top right before you choose it.
 2. Under **Mode**, click **Conversation**.
 
-The first time, Sokgi downloads a model that tells voices apart (104 MB). Like everything else, it runs on your computer, and it works in any language.
+The first time, Sokgi downloads a model that tells voices apart (104 MB). Like everything else, it runs on your computer. It listens to voices, not words, so there is no language to choose, but it can be more accurate in some languages than in others.
 
 If the session already has a recording, Sokgi finds out who said the existing lines and leaves the text alone. A line with two people in it goes to the one who talks more. To split such lines too, click **Re-transcribe audio**.
 

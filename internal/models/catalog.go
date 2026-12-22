@@ -141,7 +141,7 @@ var specs = []spec{
 	},
 	{
 		id: SpeakersID, name: "Nemotron 3 Diarization",
-		description: "Tells up to 8 speakers apart, in any language. Used in Conversation mode.",
+		description: "Tells up to 8 speakers apart. Used in Conversation mode.",
 		repo:        "Nemotron-3-Diarization-gguf", commit: "dfb4385f5adcd8a108821404b787dbf3835b4590",
 		original: "nvidia/Nemotron-3-Diarization", originalURL: "https://huggingface.co/nvidia/Nemotron-3-Diarization",
 		license: "OpenMDW-1.1", stem: "Nemotron-3-Diarization", speakers: true,

@@ -109,7 +109,7 @@ export const MOCK_MODELS: ModelInfo[] = [
   {
     id: 'nemotron-3-diarization',
     name: 'Nemotron 3 Diarization',
-    description: 'Tells up to 8 speakers apart, in any language. Used in Conversation mode.',
+    description: 'Tells up to 8 speakers apart. Used in Conversation mode.',
     filename: 'Nemotron-3-Diarization-Q8_0.gguf',
     downloadUrl: '',
     approxSizeMb: 109,
