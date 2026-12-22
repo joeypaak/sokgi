@@ -212,13 +212,4 @@ export const zhHans: Record<string, string> = {
     '可以在会话设置中用其他模型或语言重新转写此文件。',
   'your settings': '设置',
   'Your Sokgi 1 folder stays as a backup.': 'Sokgi 1 文件夹会作为备份保留。',
-  // Steno redesign
-  'Today': '今天',
-  'Yesterday': '昨天',
-  'This week': '本周',
-  'Live': '录音中',
-  '{n} lines': '{n} 行',
-  'Empty': '空',
-  'Download a model': '下载模型',
-  'Press Record': '按下录音',
 };

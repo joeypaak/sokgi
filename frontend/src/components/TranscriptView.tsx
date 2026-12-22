@@ -1,7 +1,7 @@
-import { t, getLocale } from '../i18n';
+import { t } from '../i18n';
 import { platform } from '../platform';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AudioLines, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import {
   formatTimestamp,
   type FontSize,
@@ -151,7 +151,7 @@ export function TranscriptView({
 
   return (
     <div className="transcript-scroll" ref={scrollRef}>
-      <div key={session.id} className={`transcript-column font-${fontSize}`}>
+      <div className={`transcript-column font-${fontSize}`}>
         {isEmpty ? (
           <div className="empty-session">
             {session.kind === 'import' ? (
@@ -163,13 +163,6 @@ export function TranscriptView({
               </>
             ) : !hasInstalledModel ? (
               <>
-                <span className="empty-mark" aria-hidden="true">
-                  <AudioLines size={26} strokeWidth={2} />
-                </span>
-                <ol className="empty-steps">
-                  <li>{t('Download a model')}</li>
-                  <li>{t('Press Record')}</li>
-                </ol>
                 <h2 className="empty-session-title">{t('Download a local model to begin')}</h2>
                 <p className="empty-session-desc">
                   {t('Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.', { device: platform.device })}
@@ -194,13 +187,6 @@ export function TranscriptView({
               </>
             ) : (
               <>
-                <span className="empty-mark" aria-hidden="true">
-                  <AudioLines size={26} strokeWidth={2} />
-                </span>
-                <ol className="empty-steps">
-                  <li className="is-done">{t('Download a model')}</li>
-                  <li>{t('Press Record')}</li>
-                </ol>
                 <h2 className="empty-session-title">{t('Ready to transcribe locally')}</h2>
                 <p className="empty-session-desc">
                   {t('Audio is processed directly on this device. Start recording when you are ready and spoken words will appear here in real time.')}
@@ -218,7 +204,6 @@ export function TranscriptView({
           </div>
         ) : (
           <>
-            <PageHeader session={session} isRecording={isRecording} />
             <div className="transcript-list">
               {session.segments.map((seg, idx) => {
                 const isEditing = editingId === seg.id;
@@ -306,11 +291,7 @@ export function TranscriptView({
                   </span>
                 )}
                 <p className="transcript-text transcript-live-text">
-                  {liveText ? (
-                    <LiveWords text={liveText} />
-                  ) : (
-                    <span className="live-listening">{t('Listening…')}</span>
-                  )}
+                  {liveText || <span className="live-listening">{t('Listening…')}</span>}
                   <span className="live-cursor" aria-hidden="true" />
                 </p>
               </div>
@@ -325,75 +306,5 @@ export function TranscriptView({
         )}
       </div>
     </div>
-  );
-}
-
-// PageHeader shows the session like a dated notebook page: a kicker line
-// (date · time · length, or a LIVE badge) above a large title.
-function PageHeader({ session, isRecording }: { session: Session; isRecording: boolean }) {
-  const created = new Date(session.createdAt);
-  const valid = !Number.isNaN(created.getTime());
-  const locale = getLocale();
-  const date = valid
-    ? created.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })
-    : '';
-  const time = valid ? created.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' }) : '';
-  const lines = session.segments.length;
-  // Only the parts we actually know, so separators never dangle.
-  const parts = [
-    date,
-    time,
-    session.durationSec > 0 ? formatTimestamp(session.durationSec) : '',
-    lines > 0 ? t('{n} lines', { n: lines }) : '',
-  ].filter(Boolean);
-  return (
-    <header className="page-header">
-      <div className="page-kicker">
-        {isRecording && <span className="page-live-badge">{t('Live')}</span>}
-        {parts.map((part, i) => (
-          <span key={i} className="page-kicker-part">
-            {i > 0 && <span className="page-kicker-sep" aria-hidden="true" />}
-            {part}
-          </span>
-        ))}
-      </div>
-      <h1 className="page-title">{session.title}</h1>
-    </header>
-  );
-}
-
-// LiveWords splits the live draft into words. Each word is keyed by its
-// position *and* its text, so React keeps words that did not change and
-// mounts fresh spans (which run the CSS fade-in) only for new or revised
-// words. Intl.Segmenter finds word boundaries even in Chinese and Japanese,
-// which do not put spaces between words; spaces and punctuation are glued
-// onto the word before them so line wrapping is unchanged.
-const segmenter =
-  typeof Intl !== 'undefined' && 'Segmenter' in Intl
-    ? new Intl.Segmenter(undefined, { granularity: 'word' })
-    : null;
-
-function splitWords(text: string): { word: string; text: string }[] {
-  if (!segmenter) {
-    return (text.match(/\s*\S+\s*/g) ?? [text]).map((w) => ({ word: w.trim(), text: w }));
-  }
-  const out: { word: string; text: string }[] = [];
-  for (const seg of segmenter.segment(text)) {
-    const last = out[out.length - 1];
-    if (seg.isWordLike || !last) out.push({ word: seg.segment, text: seg.segment });
-    else last.text += seg.segment; // trailing space/punctuation: no re-fade
-  }
-  return out;
-}
-
-function LiveWords({ text }: { text: string }) {
-  return (
-    <>
-      {splitWords(text).map((w, i) => (
-        <span key={`${i}:${w.word}`} className="live-word">
-          {w.text}
-        </span>
-      ))}
-    </>
   );
 }

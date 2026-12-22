@@ -216,13 +216,4 @@ export const ko: Record<string, string> = {
     '세션 설정에서 다른 모델이나 언어로 이 파일을 다시 받아쓸 수 있어요.',
   'your settings': '설정',
   'Your Sokgi 1 folder stays as a backup.': 'Sokgi 1 폴더는 백업으로 그대로 남아 있어요.',
-  // Steno redesign
-  'Today': '오늘',
-  'Yesterday': '어제',
-  'This week': '이번 주',
-  'Live': '녹음 중',
-  '{n} lines': '{n}줄',
-  'Empty': '비어 있음',
-  'Download a model': '모델 받기',
-  'Press Record': '녹음 누르기',
 };

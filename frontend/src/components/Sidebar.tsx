@@ -1,4 +1,4 @@
-import { t, getLocale } from '../i18n';
+import { t } from '../i18n';
 import { shortcut } from '../platform';
 import { Collapsible } from '@base-ui/react/collapsible';
 import { Menu } from '@base-ui/react/menu';
@@ -16,7 +16,7 @@ import {
   Trash2,
   Import,
 } from 'lucide-react';
-import { formatTimestamp, type AppMode, type Session } from '@sokgi/shared/session';
+import type { AppMode, Session } from '@sokgi/shared/session';
 import { Tooltip } from './ui/Tooltip';
 
 interface SidebarProps {
@@ -92,17 +92,7 @@ export function Sidebar({
               <span className="sidebar-wave-bar" />
             </span>
           )}
-          <span className="sidebar-item-body">
-            <span className="sidebar-item-title">{session.title}</span>
-            <span className="sidebar-item-meta">
-              <span className="sidebar-item-preview">
-                {session.segments[0]?.text ?? (isRecordingThis ? t('Listening…') : t('Empty'))}
-              </span>
-              {session.durationSec > 0 && (
-                <span className="sidebar-item-time">{formatTimestamp(session.durationSec)}</span>
-              )}
-            </span>
-          </span>
+          <span className="sidebar-item-title">{session.title}</span>
 
           <Menu.Root>
             <Menu.Trigger
@@ -211,43 +201,39 @@ export function Sidebar({
       <div className="sidebar-divider" />
 
       <div className="sidebar-scroll">
-        {pinnedSessions.length > 0 && (
         <Collapsible.Root defaultOpen className="sidebar-section">
           <Collapsible.Trigger className="sidebar-section-header">
             <span>{t('Pinned')}</span>
             <ChevronDown size={13} strokeWidth={1.7} className="collapsible-chevron" />
           </Collapsible.Trigger>
           <Collapsible.Panel className="sidebar-list">
-            {pinnedSessions.map(renderSessionRow)}
+            {pinnedSessions.length > 0 ? (
+              pinnedSessions.map(renderSessionRow)
+            ) : (
+              <div className="sidebar-empty-hint">
+                {mode === 'import' ? t('No pinned imports') : t('No pinned sessions')}
+              </div>
+            )}
           </Collapsible.Panel>
         </Collapsible.Root>
-        )}
 
-        {recentSessions.length === 0 ? (
-          <Collapsible.Root defaultOpen className="sidebar-section">
-            <Collapsible.Trigger className="sidebar-section-header">
-              <span>{t('Recents')}</span>
-              <ChevronDown size={13} strokeWidth={1.7} className="collapsible-chevron" />
-            </Collapsible.Trigger>
-            <Collapsible.Panel className="sidebar-list">
+        <div className="sidebar-divider" />
+
+        <Collapsible.Root defaultOpen className="sidebar-section">
+          <Collapsible.Trigger className="sidebar-section-header">
+            <span>{t('Recents')}</span>
+            <ChevronDown size={13} strokeWidth={1.7} className="collapsible-chevron" />
+          </Collapsible.Trigger>
+          <Collapsible.Panel className="sidebar-list">
+            {recentSessions.length > 0 ? (
+              recentSessions.map(renderSessionRow)
+            ) : (
               <div className="sidebar-empty-hint">
                 {mode === 'import' ? t('No imported files yet') : t('No recent sessions')}
               </div>
-            </Collapsible.Panel>
-          </Collapsible.Root>
-        ) : (
-          groupByDay(recentSessions).map((group) => (
-            <Collapsible.Root defaultOpen className="sidebar-section" key={group.label}>
-              <Collapsible.Trigger className="sidebar-section-header">
-                <span>{group.label}</span>
-                <ChevronDown size={13} strokeWidth={1.7} className="collapsible-chevron" />
-              </Collapsible.Trigger>
-              <Collapsible.Panel className="sidebar-list">
-                {group.sessions.map(renderSessionRow)}
-              </Collapsible.Panel>
-            </Collapsible.Root>
-          ))
-        )}
+            )}
+          </Collapsible.Panel>
+        </Collapsible.Root>
       </div>
 
       <div className="sidebar-footer">
@@ -275,26 +261,4 @@ export function Sidebar({
       )}
     </aside>
   );
-}
-
-// groupByDay buckets sessions (already newest-first) into Today, Yesterday,
-// This week and then one group per month, like a dated notebook index.
-function groupByDay(sessions: Session[]): { label: string; sessions: Session[] }[] {
-  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const today = startOfDay(new Date());
-  const day = 24 * 60 * 60 * 1000;
-  const groups: { label: string; sessions: Session[] }[] = [];
-  for (const session of sessions) {
-    const when = new Date(session.updatedAt || session.createdAt);
-    const ts = Number.isNaN(when.getTime()) ? today : startOfDay(when);
-    let label: string;
-    if (ts >= today) label = t('Today');
-    else if (ts >= today - day) label = t('Yesterday');
-    else if (ts >= today - 6 * day) label = t('This week');
-    else label = when.toLocaleDateString(getLocale(), { year: 'numeric', month: 'long' });
-    const last = groups[groups.length - 1];
-    if (last && last.label === label) last.sessions.push(session);
-    else groups.push({ label, sessions: [session] });
-  }
-  return groups;
 }

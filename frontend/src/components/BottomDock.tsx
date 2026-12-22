@@ -77,15 +77,15 @@ export function BottomDock({
 
   return (
     <div className="dock-wrap">
-      <div
-        className={clsx('dock', (isRecordingThisSession || recordingOtherSession) && 'is-live')}
-        role="region"
-        aria-label={t('Recording and playback controls')}
-      >
+      <div className="dock" role="region" aria-label={t('Recording and playback controls')}>
         {recordingOtherSession ? (
           <>
             <div className="dock-left">
-              <span className="dock-live-dot" aria-hidden="true" />
+              <span className="wave-bars" aria-hidden="true">
+                <span className="wave-bar" />
+                <span className="wave-bar" />
+                <span className="wave-bar" />
+              </span>
               <span className="dock-status dock-status--text">
                 Recording in <strong>{recordingSessionTitle}</strong>
               </span>
@@ -220,11 +220,10 @@ export function BottomDock({
 
               {isRecordingThisSession ? (
                 <div className="dock-status dock-status--recording">
-                  <span className="dock-live-dot" aria-hidden="true" />
+                  <LiveWaveform />
                   <span className="dock-timer">
                     {formatTimestamp(recordingElapsedSec)}
                   </span>
-                  <LiveWaveform />
                 </div>
               ) : hasInstalledModel ? (
                 <span className="dock-status dock-status--ready">{t('On-device ready')}</span>
