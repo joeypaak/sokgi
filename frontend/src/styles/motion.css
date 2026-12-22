@@ -123,9 +123,10 @@
   scale: 0.82;
 }
 
-/* New words of the line being spoken. */
-[data-motion='vivid'] .live-word {
-  animation: word-in 360ms ease-out both;
+/* New words, while recording. Slow enough to see, but done before the line
+   stops settling (0.9 s, in TranscriptView.tsx). */
+[data-motion='vivid'] :is(.live-word, .live-listening) {
+  animation: word-in 600ms ease-in-out both;
 }
 
 @keyframes word-in {

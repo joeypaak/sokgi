@@ -58,30 +58,39 @@ export function TranscriptView({
   // Lines committed while recording "settle": they arrive soft (like the
   // live draft) and sharpen into ink. Remember which ids existed before so
   // only new lines animate, not a whole session on first open.
+  //
+  // These are layout effects, which run before the screen is painted. With
+  // useEffect, a new line would show at full strength for a moment first.
   const seenIdsRef = useRef<Set<string> | null>(null);
-  const [settlingIds, setSettlingIds] = useState<Set<string>>(new Set());
-  useEffect(() => {
+  const draftRef = useRef('');
+  // The id of each settling line, and the live draft it took the place of.
+  const [settling, setSettling] = useState<Map<string, string>>(new Map());
+  useLayoutEffect(() => {
     seenIdsRef.current = new Set(session.segments.map((s) => s.id));
-    setSettlingIds(new Set());
+    setSettling(new Map());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.id]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const seen = seenIdsRef.current;
     if (!seen) return;
     const fresh = session.segments.filter((s) => !seen.has(s.id)).map((s) => s.id);
     if (fresh.length === 0) return;
     fresh.forEach((id) => seen.add(id));
     if (!isRecording) return;
-    setSettlingIds((prev) => new Set([...prev, ...fresh]));
-    const t = window.setTimeout(() => {
-      setSettlingIds((prev) => {
-        const next = new Set(prev);
+    const draft = draftRef.current;
+    setSettling((prev) => new Map([...prev, ...fresh.map((id) => [id, draft] as const)]));
+    window.setTimeout(() => {
+      setSettling((prev) => {
+        const next = new Map(prev);
         fresh.forEach((id) => next.delete(id));
         return next;
       });
     }, 900);
-    return () => window.clearTimeout(t);
   }, [session.segments, isRecording]);
+  // Comes after the effect above, so that one still sees the draft from before.
+  useLayoutEffect(() => {
+    draftRef.current = liveText;
+  }, [liveText]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftText, setDraftText] = useState<string>('');
 
@@ -226,7 +235,7 @@ export function TranscriptView({
                 return (
                   <div
                     key={seg.id}
-                    className={`transcript-row ${showTimestamps ? '' : 'no-timestamps'} ${isEditing ? 'is-editing' : ''} ${isCurrentPlayback ? 'is-playing' : ''} ${settlingIds.has(seg.id) ? 'is-settling' : ''}`}
+                    className={`transcript-row ${showTimestamps ? '' : 'no-timestamps'} ${isEditing ? 'is-editing' : ''} ${isCurrentPlayback ? 'is-playing' : ''} ${settling.has(seg.id) ? 'is-settling' : ''}`}
                   >
                     {showTimestamps && (
                       <button
@@ -281,7 +290,11 @@ export function TranscriptView({
                           }
                         }}
                       >
-                        {seg.text}
+                        {settling.has(seg.id) ? (
+                          <LiveWords text={seg.text} alreadyShown={settling.get(seg.id)} />
+                        ) : (
+                          seg.text
+                        )}
                       </p>
                     )}
                   </div>
