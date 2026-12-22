@@ -149,7 +149,7 @@ export function ImportAudioView({
               onClick={handleStop}
             >
               <Square size={11} fill="currentColor" strokeWidth={0} />
-              <span>{stopping ? t('Stopping...') : 'Stop'}</span>
+              <span>{stopping ? t('Stopping…') : t('Stop')}</span>
             </button>
           ) : (
             <>

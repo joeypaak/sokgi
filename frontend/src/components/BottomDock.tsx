@@ -12,8 +12,8 @@ import {
   Mic,
   Pause,
   Play,
-  Square,
 } from 'lucide-react';
+import { RecordButton, type RecordingChange } from './RecordButton';
 import { Tooltip } from './ui/Tooltip';
 import { usePopup } from '../lib/popups';
 import {
@@ -70,6 +70,8 @@ interface BottomDockProps {
   recordingSessionTitle: string | null;
   recordingElapsedSec: number;
   recordingLevel: number;
+  /** Set while the recording is starting or stopping. */
+  recordingChange: RecordingChange | null;
   audioSource: AudioSource;
   model: LocalModel;
   models: ModelInfo[];
@@ -97,6 +99,7 @@ export function BottomDock({
   recordingSessionTitle,
   recordingElapsedSec,
   recordingLevel: _recordingLevel,
+  recordingChange,
   audioSource,
   model,
   models,
@@ -148,16 +151,12 @@ export function BottomDock({
                 <span>{t('Open')}</span>
                 <ArrowUpRight size={13} strokeWidth={1.7} />
               </button>
-              <Tooltip label={t('Stop recording (⌘⇧R)')} side="top">
-                <button
-                  type="button"
-                  className="dock-record-btn is-recording"
-                  onClick={onToggleRecord}
-                >
-                  <Square size={11} fill="currentColor" strokeWidth={0} />
-                  <span>{t('Stop')}</span>
-                </button>
-              </Tooltip>
+              <RecordButton
+                isRecording
+                change={recordingChange}
+                hint={t('Stop recording (⌘⇧R)')}
+                onClick={onToggleRecord}
+              />
             </div>
           </>
         ) : !isRecordingThisSession && hasSavedAudio ? (
@@ -188,12 +187,12 @@ export function BottomDock({
                 onValueChange={(val) => {
                   const next = Array.isArray(val) ? val[0] : val;
                   onSeek(next);
+                }}
                 onValueCommitted={(_, { reason }) => {
                   // After a click or a drag, the bar would keep the keyboard, and
                   // the arrow keys would move it by 0.1 s instead of 5 s.
                   if (reason !== 'track-press' && reason !== 'drag') return;
                   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-                }}
                 }}
                 aria-label={t('Seek audio playback')}
               >
@@ -221,16 +220,12 @@ export function BottomDock({
             <div className="dock-right">
               {settings}
               {!isImportSession && (
-                <Tooltip label={t('Continue recording (⌘⇧R)')} side="top">
-                  <button
-                    type="button"
-                    className="dock-record-btn"
-                    onClick={onToggleRecord}
-                  >
-                    <span className="record-dot-static" />
-                    <span>{t('Record')}</span>
-                  </button>
-                </Tooltip>
+                <RecordButton
+                  isRecording={false}
+                  change={recordingChange}
+                  hint={t('Continue recording (⌘⇧R)')}
+                  onClick={onToggleRecord}
+                />
               )}
             </div>
           </>
@@ -279,31 +274,12 @@ export function BottomDock({
               </button>
               {settings}
 
-              <Tooltip
-                label={isRecordingThisSession ? t('Stop recording (⌘⇧R)') : t('Start recording (⌘⇧R)')}
-                side="top"
-              >
-                <button
-                  type="button"
-                  className={clsx(
-                    'dock-record-btn',
-                    isRecordingThisSession && 'is-recording',
-                  )}
-                  onClick={onToggleRecord}
-                >
-                  {isRecordingThisSession ? (
-                    <>
-                      <Square size={11} fill="currentColor" strokeWidth={0} />
-                      <span>{t('Stop')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="record-dot-static" />
-                      <span>{t('Record')}</span>
-                    </>
-                  )}
-                </button>
-              </Tooltip>
+              <RecordButton
+                isRecording={isRecordingThisSession}
+                change={recordingChange}
+                hint={isRecordingThisSession ? t('Stop recording (⌘⇧R)') : t('Start recording (⌘⇧R)')}
+                onClick={onToggleRecord}
+              />
             </div>
           </>
         )}

@@ -26,6 +26,7 @@ interface TranscriptViewProps {
   liveSpeaker: string | null;
   /** The speaker model is there, so names will show while recording. */
   canRecognizeSpeakers: boolean;
+  isStarting: boolean;
   hasInstalledModel: boolean;
   hasSavedAudio: boolean;
   currentPlaybackSec: number;
@@ -51,6 +52,7 @@ export function TranscriptView({
   liveTimestampSec,
   liveSpeaker,
   canRecognizeSpeakers,
+  isStarting,
   hasInstalledModel,
   hasSavedAudio,
   currentPlaybackSec,
@@ -328,11 +330,16 @@ export function TranscriptView({
                 </p>
                 <button
                   type="button"
-                  className="primary-btn"
+                  className={clsx('primary-btn', isStarting && 'is-changing')}
+                  aria-disabled={isStarting}
                   onClick={onStartRecording}
                 >
-                  <span className="record-dot-static" />
-                  <span>{t('Start recording')}</span>
+                  {isStarting ? (
+                    <span className="spinner" aria-hidden="true" />
+                  ) : (
+                    <span className="record-dot-static" />
+                  )}
+                  <span>{isStarting ? t('Starting…') : t('Start recording')}</span>
                 </button>
               </>
             )}

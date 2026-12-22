@@ -1120,9 +1120,11 @@ button.speaker-time:hover,
 .dock-record-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   height: 34px;
   padding: 0 14px;
+  overflow: hidden; /* while its width glides (RecordButton.tsx) */
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
@@ -1147,6 +1149,27 @@ button.speaker-time:hover,
 /* The same space on the right of the button as above and below it. */
 .dock:has(.dock-record-btn) {
   padding-right: 7px;
+}
+
+/* The recording is starting or stopping: a click would do nothing now. */
+.is-changing {
+  pointer-events: none;
+}
+
+.spinner {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.75px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .dock-record-btn.is-recording {

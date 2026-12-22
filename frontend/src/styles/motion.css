@@ -133,6 +133,17 @@
   animation: none;
 }
 
+/* It has to show that something is going on, so it breathes instead. */
+[data-motion='reduced'] .spinner {
+  animation: spinner-breathe 1.4s ease-in-out infinite;
+}
+
+@keyframes spinner-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* A finished line still changes color, but without the blur and the rise. In
    Vivid too, if its words were on screen already: those should stay still. */
 :is([data-motion='reduced'] .is-settling, .is-settling.was-live) .transcript-text {

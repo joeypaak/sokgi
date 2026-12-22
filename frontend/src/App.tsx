@@ -7,6 +7,7 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { FileAudio } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { BottomDock } from './components/BottomDock';
+import type { RecordingChange } from './components/RecordButton';
 import { pushPeaks } from './components/LiveWaveform';
 import { RightSidebar } from './components/RightSidebar';
 import { SearchModal } from './components/SearchModal';
@@ -159,6 +160,8 @@ export function App() {
 
   // Recording state (can run in background on any session)
   const [recordingSessionId, setRecordingSessionId] = useState<string | null>(null);
+  const [recordingChange, setRecordingChange] = useState<RecordingChange | null>(null);
+  const recordingChangeRef = useRef<RecordingChange | null>(null);
   const [liveDraft, setLiveDraft] = useState<LiveDraft | null>(null);
   const [recordingElapsedSec, setRecordingElapsedSec] = useState<number>(0);
   const [recordingLevel, setRecordingLevel] = useState<number>(0);
@@ -739,11 +742,19 @@ export function App() {
     setRecordingSessionId(target.id);
   }, [activeLiveSession, handleCreateSession, native, showError]);
 
-  const toggleRecording = useCallback(() => {
-    if (recordingSessionId) {
-      void stopRecording();
-    } else {
-      void startRecording();
+  // Every way to start or stop goes through here: the buttons, the shortcuts,
+  // the search window and the menu bar. The ref knows about the first click at
+  // once, so a second one before React has redrawn the button does nothing.
+  const toggleRecording = useCallback(async () => {
+    if (recordingChangeRef.current) return;
+    const change = recordingSessionId ? 'stopping' : 'starting';
+    recordingChangeRef.current = change;
+    setRecordingChange(change);
+    try {
+      await (change === 'stopping' ? stopRecording() : startRecording());
+    } finally {
+      recordingChangeRef.current = null;
+      setRecordingChange(null);
     }
   }, [recordingSessionId, startRecording, stopRecording]);
 
@@ -756,7 +767,7 @@ export function App() {
     native,
     // Wait for saved settings so an opted-out user never triggers a check.
     enabled: settingsLoaded && settings.autoCheckUpdates,
-    busy: Boolean(recordingSessionId) || isImporting || isRetranscribing,
+    busy: Boolean(recordingSessionId || recordingChange) || isImporting || isRetranscribing,
   });
   const checkForUpdatesRef = useRef(updater.checkForUpdates);
   checkForUpdatesRef.current = updater.checkForUpdates;
@@ -876,7 +887,7 @@ export function App() {
       );
       await register(
         backend.onTrayToggleRecording(() => {
-          toggleRecordingRef.current();
+          void toggleRecordingRef.current();
         }),
       );
       await register(
@@ -1220,6 +1231,10 @@ export function App() {
       );
     };
 
+    // The progress bar is an <input> too, but Space does nothing in it.
+    const isSlider = (target: EventTarget | null) =>
+      target instanceof HTMLInputElement && target.type === 'range';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
@@ -1231,10 +1246,6 @@ export function App() {
 
       if (mod && key === 'k') {
         e.preventDefault();
-    // The progress bar is an <input> too, but Space does nothing in it.
-    const isSlider = (target: EventTarget | null) =>
-      target instanceof HTMLInputElement && target.type === 'range';
-
         togglePopup('search');
         return;
       }
@@ -1281,7 +1292,7 @@ export function App() {
       }
       if (mod && e.shiftKey && key === 'r') {
         e.preventDefault();
-        toggleRecording();
+        void toggleRecording();
         return;
       }
       if (mod && !e.shiftKey && key === 'e') {
@@ -1513,7 +1524,8 @@ export function App() {
                 hasSavedAudio={Boolean(audioUrl)}
                 currentPlaybackSec={currentTime}
                 isPlaying={isPlaying}
-                onStartRecording={() => void startRecording()}
+                isStarting={recordingChange === 'starting'}
+                onStartRecording={() => void toggleRecording()}
                 onDownloadStarterModel={() => {
                   setSettingsTab('models');
                   setSettingsOpen(true);
@@ -1539,6 +1551,7 @@ export function App() {
                   recordingSessionTitle={recordingSession?.title ?? null}
                   recordingElapsedSec={recordingElapsedSec}
                   recordingLevel={recordingLevel}
+                  recordingChange={recordingChange}
                   audioSource={activeSession.audioSource}
                   model={activeSession.model}
                   models={models}
@@ -1576,7 +1589,7 @@ export function App() {
                   onJumpToRecordingSession={() => {
                     if (recordingSessionId) selectSession(recordingSessionId, 'live');
                   }}
-                  onToggleRecord={toggleRecording}
+                  onToggleRecord={() => void toggleRecording()}
                 />
               )}
             </>
@@ -1673,7 +1686,7 @@ export function App() {
         isRecording={Boolean(recordingSessionId)}
         onSelectSession={selectSession}
         onCreateSession={() => void handleCreateSession()}
-        onToggleRecording={toggleRecording}
+        onToggleRecording={() => void toggleRecording()}
         onOpenSettings={() => {
           setSettingsTab('general');
           setSettingsOpen(true);
