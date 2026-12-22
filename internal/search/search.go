@@ -121,7 +121,11 @@ func (m *matcher) match(text *util.Chars, t term, isTitle bool) (score int, mark
 		return 0, nil
 	}
 	if isTitle {
-		return m.fuzzy(text, t, minPercentTitle)
+		score, marks = m.fuzzy(text, t, minPercentTitle)
+		if s, places := m.korean(text, t); s > score {
+			score, marks = s, places
+		}
+		return score, marks
 	}
 	// Most lines don't have the letters at all, so ask that first.
 	if r, _ := algo.FuzzyMatchV2(false, true, true, text, t.letters, false, m.slab); r.Start < 0 {

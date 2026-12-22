@@ -97,3 +97,55 @@ func TestFindIsFast(t *testing.T) {
 		}
 	}
 }
+
+// While a word is typed, its session must never leave the list.
+func TestTypingKorean(t *testing.T) {
+	for title, steps := range map[string]string{
+		"녹음 시작":  "ㄴ 노 녹 녹ㅇ 녹으 녹음",
+		"하나둘셋":   "ㅎ 하 한 하나 하낟 하나두 하나둘",
+		"보건복지부":  "ㅂ 보 복 보거 보건 보건ㅂ 보건보 보건복 보건복ㅈ 보건복지 보건복집 보건복지부",
+		"오늘 과제":  "ㄱ 고 과 괒 과제",
+		"의사 면담":  "ㅇ 으 의 읫 의사",
+		"닭발 조리":  "ㄷ 다 달 닭 닭ㅂ 닭바 닭발",
+		"간호학개론":  "ㄱ 가 간 간ㄱ 간개 간개ㄹ 간개로 간개론",
+		"보건 복지":  "ㅂ 보 봅 보보 보복",
+		"수업 1주차": "ㅅ 수 숭 수어 수업 수업1",
+	} {
+		x := NewIndex([]Item{{ID: "yes", Title: title}, {ID: "content", Title: "x", Lines: []string{title}}, {ID: "no", Title: "English only"}})
+		for _, typed := range strings.Fields(steps) {
+			hits := x.Find(typed)
+			if len(hits) == 0 || hits[0].ID != "yes" || ids(hits) == "yes no" {
+				t.Errorf("%q for %q found %q", typed, title, ids(hits))
+			}
+		}
+	}
+}
+
+func TestKoreanOnlyInTitles(t *testing.T) {
+	x := NewIndex([]Item{
+		{ID: "title", Title: "녹음 시작"},
+		{ID: "content", Title: "x", Lines: []string{"녹음 시작"}},
+		{ID: "other", Title: "나무 의자"},
+	})
+	for query, want := range map[string]string{
+		"노":     "title",
+		"녹으":    "title",
+		"녹음":    "title content",
+		"ㄴㅇ":    "title other", // 녹음, and 나무 의자 with one in between.
+		"ㄴㅇㅅㅈ":  "title",       // The space may be left out.
+		"ㄴㅇ ㅅㅈ": "title",
+		"ㅏ":     "",
+		"늑":     "",
+	} {
+		if got := ids(x.Find(query)); got != want {
+			t.Errorf("%q found %q, want %q", query, got, want)
+		}
+	}
+	hit := x.Find("녹으")[0]
+	if fmt.Sprint(hit.TitleMarks) != "[0 1]" {
+		t.Error(hit.TitleMarks)
+	}
+	if got := x.Find("ㄱㅅ"); len(got) != len(x.Find("ㄳ")) {
+		t.Error("ㄳ is not ㄱㅅ")
+	}
+}

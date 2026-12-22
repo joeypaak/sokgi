@@ -10,6 +10,8 @@ Three rules differ from the fzf command, because a transcript is prose and not a
 - In lines, the letters have to be in one word. In titles and commands they may be spread out.
 - Two letters have to be together, except in Korean: "보복" finds "보건복지부". With 2,525 two-syllable searches in real sessions, this added 0.13 sessions to a search on average.
 
+To fzf a Korean syllable is one letter, so a half-typed word ("녹으" for "녹음") would find nothing, and first consonants ("ㄴㅇ") neither. `korean.go` adds both, but only for names: titles of Sessions and commands. In a transcript they would match nearly anything.
+
 ## Considered Options
 
 - **Only exact text**: simple and fast, but "stngs" finds nothing.
