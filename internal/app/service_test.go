@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -225,25 +224,5 @@ func TestConversationWithRealVoices(t *testing.T) {
 	}
 	if sess, err = svc.RetranscribeSession(plain.ID); err != nil || len(sess.Segments) == 0 {
 		t.Error("transcribing must work without the speaker model:", err)
-	}
-}
-
-func TestLargePaperNeedsATallBar(t *testing.T) {
-	var got []bool
-	svc, err := New(paths.Dirs{Data: t.TempDir(), Models: t.TempDir()}, Platform{
-		SetTallBar: func(tall bool) { got = append(got, tall) },
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	set, _ := svc.GetSettings()
-	for _, layout := range []string{"large-paper", "paper", "standard"} {
-		set.Layout = layout
-		if err := svc.UpdateSettings(set); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if want := []bool{true, false, false}; !slices.Equal(got, want) {
-		t.Errorf("tall bar: got %v, want %v", got, want)
 	}
 }

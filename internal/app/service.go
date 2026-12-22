@@ -39,7 +39,6 @@ type Platform struct {
 	PickFiles   func(title string, filterName string, patterns []string, multiple bool) ([]string, error)
 	SetShortcut func(accelerator string) error // "" removes it.
 	SystemAudio func() (recorder.Source, error)
-	SetTallBar  func(tall bool) // Makes room for a taller top bar.
 	Updates     Updates
 }
 
@@ -249,9 +248,6 @@ func (s *Service) GetSettings() (store.Settings, error) {
 
 func (s *Service) UpdateSettings(v store.Settings) error {
 	v.AudioFormat = string(audio.ParseFormat(v.AudioFormat))
-	if s.platform.SetTallBar != nil {
-		s.platform.SetTallBar(v.Layout == store.LayoutLargePaper)
-	}
 	return s.store.SaveSettings(v)
 }
 
