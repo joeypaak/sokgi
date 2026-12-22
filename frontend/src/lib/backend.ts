@@ -102,6 +102,11 @@ export const backend = {
   setGlobalShortcut: (shortcut: string | null) => cast<void>(Service.SetGlobalShortcut(shortcut)),
   getAppInfo: () => cast<AppInfo>(Service.GetAppInfo()),
 
+  /** The version of a newer Sokgi, or "" if there is none. */
+  checkForUpdate: () => cast<string>(Service.CheckForUpdate()),
+  installUpdate: () => cast<void>(Service.InstallUpdate()),
+  restartToUpdate: () => cast<void>(Service.RestartToUpdate()),
+
   listModels: () => cast<ModelInfo[]>(Service.ListModels()),
   downloadModel: (modelId: string, quant?: string) =>
     cast<ModelInfo>(Service.DownloadModel(modelId, quant ?? '')),
@@ -152,6 +157,8 @@ export const backend = {
       durationSec: number;
     }) => void,
   ) => listen('recording-stopped', cb),
+  onUpdateProgress: (cb: (p: { written: number; total: number }) => void) =>
+    listen('wails:updater:download-progress', cb),
   onModelDownloadProgress: (cb: (p: DownloadProgress) => void) => listen('model-download-progress', cb),
   onImportProgress: (cb: (p: { filename: string; percent: number; stage: string }) => void) =>
     listen('import-progress', cb),

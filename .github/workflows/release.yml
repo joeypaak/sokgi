@@ -1,0 +1,55 @@
+name: Release
+
+# Pushing a v* tag builds Sokgi into a DRAFT release. Publishing the draft is
+# the approval step: only then do installed copies see the update, and does the
+# Homebrew cask move (publish.yml).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app
+
+jobs:
+  macos-arm64:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag is the app's version
+        run: |
+          version=$(sed -n 's/^var Version = "\(.*\)"$/\1/p' internal/app/service.go)
+          test "v$version" = "$GITHUB_REF_NAME"
+          test "$(plutil -extract CFBundleShortVersionString raw build/darwin/Info.plist)" = "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup
+      - run: wails3 task darwin:package:dmg
+
+      - name: Collect the files
+        run: |
+          mkdir release
+          mv bin/Sokgi.dmg "release/Sokgi_${VERSION}_aarch64.dmg"
+          # The updater's copy. COPYFILE_DISABLE keeps macOS's hidden "._" files out.
+          COPYFILE_DISABLE=1 tar -czf "release/Sokgi_${VERSION}_aarch64.app.tar.gz" -C bin Sokgi.app
+          cd release && shasum -a 256 *.dmg *.tar.gz | tee SHA256SUMS
+
+      # Sokgi 1 only accepts updates signed with its own key.
+      - name: Write the update file for Sokgi 1
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          file="Sokgi_${VERSION}_aarch64.app.tar.gz"
+          bunx @tauri-apps/cli@2.13.0 signer sign "release/$file" > /dev/null
+          bun scripts/release/sokgi-1-update.ts "$VERSION" "release/$file.sig" > release/latest.json
+          rm "release/$file.sig"
+
+      - name: Make a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Sokgi $GITHUB_REF_NAME" \
+            --notes-file scripts/release/notes.md release/*

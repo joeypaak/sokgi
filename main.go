@@ -5,12 +5,15 @@
 package main
 
 import (
+	"context"
 	"embed"
+	"errors"
 	"log"
 	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/updater"
 
 	"github.com/joeypaak/sokgi/internal/app"
 	"github.com/joeypaak/sokgi/internal/paths"
@@ -52,6 +55,20 @@ func main() {
 				return nil, err
 			}
 			return []string{one}, err
+		},
+		Updates: app.Updates{
+			Check: func(ctx context.Context) (string, error) {
+				release, err := wails.Updater.Check(ctx)
+				if errors.Is(err, updater.ErrNotConfigured) {
+					return "", errors.New("updates only work in the released app")
+				}
+				if err != nil || release == nil {
+					return "", err
+				}
+				return release.Version, nil
+			},
+			Install: func(ctx context.Context) error { return wails.Updater.DownloadAndInstall(ctx) },
+			Restart: func(ctx context.Context) error { return wails.Updater.Restart(ctx) },
 		},
 	}
 	setupPlatform(&platform)
@@ -111,6 +128,9 @@ func main() {
 	})
 
 	setupTray(wails, win)
+	if err := setupUpdater(wails); err != nil {
+		log.Printf("updates are off: %v", err)
+	}
 
 	if err := wails.Run(); err != nil {
 		log.Fatal(err)

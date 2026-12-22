@@ -39,6 +39,7 @@ type Platform struct {
 	PickFiles   func(title string, filterName string, patterns []string, multiple bool) ([]string, error)
 	SetShortcut func(accelerator string) error // "" removes it.
 	SystemAudio func() (recorder.Source, error)
+	Updates     Updates
 }
 
 // Service holds everything the app needs while running.
@@ -72,6 +73,13 @@ func New(dirs paths.Dirs, platform Platform) (*Service, error) {
 	}
 	if platform.Emit == nil {
 		platform.Emit = func(string, any) {}
+	}
+	if platform.Updates.Check == nil {
+		platform.Updates = Updates{
+			Check:   func(context.Context) (string, error) { return "", nil },
+			Install: func(context.Context) error { return errors.New("this copy of Sokgi can't update itself") },
+			Restart: func(context.Context) error { return errors.New("no update is installed") },
+		}
 	}
 	s := &Service{dirs: dirs, store: st, models: mm, engine: asr.NewEngine(), platform: platform}
 	s.recorder = recorder.New(st, platform.Emit)

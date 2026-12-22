@@ -333,7 +333,7 @@ export function SettingsModal({
                     <div className="setting-label">{t('Software update')}</div>
                     <div className="setting-hint">
                       {appVersion ? `Sokgi ${appVersion}` : 'Sokgi'}
-                      {updateStatus === 'ready' && ' · update ready, restart to finish'}
+                      {updateStatus === 'ready' && ` · ${t('Restart Sokgi to finish the update.')}`}
                     </div>
                   </div>
                   <button

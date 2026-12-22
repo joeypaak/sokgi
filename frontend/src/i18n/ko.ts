@@ -47,6 +47,7 @@ export const ko: Record<string, string> = {
   'Copy line with timestamp': '타임스탬프와 함께 이 줄 복사',
   'Copy plain text': '텍스트만 복사',
   'Copy with timestamps': '타임스탬프와 함께 복사',
+  "Couldn't check for updates": '업데이트를 확인하지 못했어요',
   'Create a session to start local live transcription on your {device}.':
     '세션을 만들면 이 {device}에서 바로 실시간 받아쓰기를 시작할 수 있어요.',
   'Currently recording': '녹음 중',
@@ -65,6 +66,7 @@ export const ko: Record<string, string> = {
   'Download a local model to begin': '시작하려면 로컬 모델을 내려받으세요',
   'Download Cohere Transcribe 2 Nano': 'Cohere Transcribe 2 Nano 내려받기',
   'Download model': '모델 내려받기',
+  'Downloading Sokgi {version} · {percent}%': 'Sokgi {version} 내려받는 중 · {percent}%',
   'Downloading…': '내려받는 중…',
   'Drop audio files to transcribe': '받아쓸 오디오 파일을 놓으세요',
   Duration: '길이',
@@ -74,6 +76,7 @@ export const ko: Record<string, string> = {
   'Export transcript': '받아쓰기 내보내기',
   'Export transcript (⌘E)': '받아쓰기 내보내기 (⌘E)',
   'Exported {name}': '{name} 파일로 내보냈어요',
+  'Finish recording or transcribing first': '녹음이나 받아쓰기를 먼저 마쳐 주세요',
   Flat: '평면',
   'Follow new words while recording': '녹음하는 동안 새 문장을 따라가요',
   'Follow the system, or always use dark or light': '시스템 설정을 따르거나 항상 다크·라이트로 보여요',
@@ -97,6 +100,7 @@ export const ko: Record<string, string> = {
   Language: '언어',
   'Language of menus and buttons. Transcription language is set per session.':
     '메뉴와 버튼의 언어예요. 받아쓰기 언어는 세션마다 정해요.',
+  Later: '나중에',
   Light: '라이트',
   'Listening…': '듣는 중…',
   'Listening...': '듣는 중…',
@@ -145,6 +149,8 @@ export const ko: Record<string, string> = {
   'Recording and playback controls': '녹음 및 재생 컨트롤',
   'Replace current transcript?': '지금 받아쓰기를 바꿀까요?',
   'Resize sidebar': '사이드바 크기 조절',
+  Restart: '다시 시작',
+  'Restart Sokgi to finish the update.': 'Sokgi를 다시 시작하면 업데이트가 끝나요.',
   'Restart to Update': '다시 시작해서 업데이트',
   'Same as system': '시스템과 같게',
   'Saved audio': '저장된 오디오',
@@ -168,6 +174,11 @@ export const ko: Record<string, string> = {
   'Soft 3D adds gentle shadows and a light that follows the mouse':
     '입체는 은은한 그림자와 마우스를 따라오는 빛을 더해요',
   'Animations': '애니메이션',
+  'Sokgi is up to date': '최신 버전이에요',
+  'Sokgi {version} is available': 'Sokgi {version} 버전이 나왔어요',
+  'Sokgi {version} is ready': 'Sokgi {version} 준비 완료',
+  'The update failed': '업데이트하지 못했어요',
+  Update: '업데이트',
   'Vivid': '생생하게',
   'Reduced': '최소화',
   "Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.":

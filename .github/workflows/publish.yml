@@ -1,0 +1,35 @@
+name: Publish
+
+# Runs when a draft release is published: point the Homebrew cask at it.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v2.0.0"
+        required: true
+
+jobs:
+  homebrew:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the cask in joeypaak/homebrew-tap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          version="${TAG#v}"
+          gh release download "$TAG" --pattern "Sokgi_${version}_aarch64.dmg"
+          sha=$(sha256sum "Sokgi_${version}_aarch64.dmg" | cut -d' ' -f1)
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/joeypaak/homebrew-tap.git" tap
+          sed -e "s/{{version}}/$version/" -e "s/{{sha256}}/$sha/" scripts/release/homebrew-cask.rb > tap/Casks/sokgi.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/sokgi.rb
+          git diff --cached --quiet && { echo "Cask already up to date"; exit 0; }
+          git commit -m "sokgi $version"
+          git push

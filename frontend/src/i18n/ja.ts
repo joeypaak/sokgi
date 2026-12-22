@@ -45,6 +45,7 @@ export const ja: Record<string, string> = {
   'Copy line with timestamp': 'タイムスタンプ付きでこの行をコピー',
   'Copy plain text': 'テキストのみコピー',
   'Copy with timestamps': 'タイムスタンプ付きでコピー',
+  "Couldn't check for updates": 'アップデートを確認できませんでした',
   'Create a session to start local live transcription on your {device}.':
     'セッションを作成すると、この {device} でライブ文字起こしを始められます。',
   'Currently recording': '録音中',
@@ -63,6 +64,7 @@ export const ja: Record<string, string> = {
   'Download a local model to begin': 'ローカルモデルをダウンロードして始めましょう',
   'Download Cohere Transcribe 2 Nano': 'Cohere Transcribe 2 Nano をダウンロード',
   'Download model': 'モデルをダウンロード',
+  'Downloading Sokgi {version} · {percent}%': 'Sokgi {version} をダウンロード中 · {percent}%',
   'Downloading…': 'ダウンロード中…',
   'Drop audio files to transcribe': '文字起こしするオーディオファイルをドロップ',
   Duration: '長さ',
@@ -72,6 +74,7 @@ export const ja: Record<string, string> = {
   'Export transcript': '文字起こしを書き出す',
   'Export transcript (⌘E)': '文字起こしを書き出す (⌘E)',
   'Exported {name}': '{name} を書き出しました',
+  'Finish recording or transcribing first': '先に録音または文字起こしを終えてください',
   Flat: 'フラット',
   'Follow new words while recording': '録音中は新しい言葉を追いかけます',
   'Follow the system, or always use dark or light': 'システムに合わせるか、常にダーク/ライトを使用',
@@ -95,6 +98,7 @@ export const ja: Record<string, string> = {
   Language: '言語',
   'Language of menus and buttons. Transcription language is set per session.':
     'メニューとボタンの言語です。文字起こしの言語はセッションごとに設定します。',
+  Later: '後で',
   Light: 'ライト',
   'Listening…': '聞き取り中…',
   'Listening...': '聞き取り中…',
@@ -143,6 +147,8 @@ export const ja: Record<string, string> = {
   'Recording and playback controls': '録音と再生のコントロール',
   'Replace current transcript?': '現在の文字起こしを置き換えますか?',
   'Resize sidebar': 'サイドバーのサイズを変更',
+  Restart: '再起動',
+  'Restart Sokgi to finish the update.': 'Sokgi を再起動するとアップデートが完了します。',
   'Restart to Update': '再起動してアップデート',
   'Same as system': 'システムと同じ',
   'Saved audio': '保存した音声',
@@ -166,6 +172,11 @@ export const ja: Record<string, string> = {
   'Soft 3D adds gentle shadows and a light that follows the mouse':
     '立体は、やわらかな影とマウスを追う光を加えます',
   'Animations': 'アニメーション',
+  'Sokgi is up to date': '最新バージョンです',
+  'Sokgi {version} is available': 'Sokgi {version} が利用できます',
+  'Sokgi {version} is ready': 'Sokgi {version} の準備ができました',
+  'The update failed': 'アップデートできませんでした',
+  Update: 'アップデート',
   'Vivid': 'いきいき',
   'Reduced': '控えめ',
   "Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.":
