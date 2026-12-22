@@ -15,7 +15,6 @@ const LIT = [
   '.sliding-pill',
   '.primary-btn',
   '.ui-select-trigger',
-  '.setting-select',
   '.dock-record-btn',
   '.sidebar-item.is-selected',
 ].join(',');

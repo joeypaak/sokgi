@@ -80,11 +80,6 @@
   box-shadow: var(--look-raised);
 }
 
-/* WebKit ignores box-shadow on a native <select>, but does draw a filter. */
-[data-design='soft'] .setting-select {
-  filter: drop-shadow(0 1px 1px var(--shade));
-}
-
 /* The Record button has a strong color, on which the usual edge and shadow
    hardly show. So it is rounded like a real key: lit from above, with a bright
    upper edge, a dark lower edge and more shadow. (With `.dock`, because the
@@ -153,7 +148,6 @@
     .sliding-pill,
     .primary-btn,
     .ui-select-trigger,
-    .setting-select,
     .dock-record-btn,
     .sidebar-item.is-selected
   ) {
@@ -173,14 +167,14 @@
 
 /* White can't get any brighter, so on white the light shows as a warm tint. */
 [data-design='soft'][data-theme='light']
-  :is(.sliding-pill, .primary-btn, .ui-select-trigger, .setting-select, .sidebar-item.is-selected) {
+  :is(.sliding-pill, .primary-btn, .ui-select-trigger, .sidebar-item.is-selected) {
   --glow: 255 218 150;
   --glow-strength: 0.16;
 }
 
 /* These turn gray under the pointer. A tint looks muddy on gray, and gray can
    get brighter, so here the light is white again. */
-[data-design='soft'][data-theme='light'] :is(.primary-btn, .ui-select-trigger, .setting-select):hover {
+[data-design='soft'][data-theme='light'] :is(.primary-btn, .ui-select-trigger):hover {
   --glow: 255 252 244;
   --glow-strength: 0.85;
 }

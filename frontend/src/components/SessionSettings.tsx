@@ -200,7 +200,7 @@ function DropdownField<T extends string>({ label, ...dropdown }: DropdownFieldPr
   return (
     <div className="popover-field">
       <span className="popover-label">{label}</span>
-      <Dropdown {...dropdown} />
+      <Dropdown label={label} {...dropdown} />
     </div>
   );
 }

@@ -10,10 +10,14 @@ export interface DropdownProps<T extends string> {
   onChange: (value: T) => void;
   /** In px. Without it, the button is as wide as what it is in. */
   width?: number;
+  /** What a screen reader calls it. */
+  label?: string;
+  /** Shown while the mouse rests on the button. */
+  title?: string;
 }
 
 /** A button that opens a list to choose from. */
-export function Dropdown<T extends string>({ value, valueText, choices, onChange, width }: DropdownProps<T>) {
+export function Dropdown<T extends string>({ value, valueText, choices, onChange, width, label, title }: DropdownProps<T>) {
   const [open, setOpen] = usePopup({ layer: 'list' });
 
   return (
@@ -23,10 +27,15 @@ export function Dropdown<T extends string>({ value, valueText, choices, onChange
       modal={false}
       value={value}
       onValueChange={(next) => {
-        if (next) onChange(next as T);
+        if (next !== null) onChange(next as T);
       }}
     >
-      <Select.Trigger className="ui-select-trigger" style={width ? { width, flexShrink: 0 } : undefined}>
+      <Select.Trigger
+        className="ui-select-trigger"
+        style={width ? { width, flexShrink: 0 } : undefined}
+        aria-label={label && `${label}: ${valueText}`}
+        title={title}
+      >
         <Select.Value>{valueText}</Select.Value>
         <Select.Icon>
           <ChevronDown size={width ? 14 : 13} strokeWidth={1.7} />

@@ -116,6 +116,22 @@ export function SettingsModal({
   const chosenFolder =
     settings.downloadLocation === 'ask' ? undefined : settings.downloadLocation || undefined;
 
+  const languages = [
+    { value: 'system', text: t('Same as system') },
+    ...LOCALES.map((l) => ({
+      value: l.id as string,
+      text: l.machine ? `${l.label} (${t('machine-translated')})` : l.label,
+    })),
+  ];
+  const folders = [
+    { value: '', text: t('Downloads') },
+    ...(chosenFolder
+      ? [{ value: chosenFolder, text: chosenFolder.split(/[\\/]/).filter(Boolean).pop() ?? chosenFolder }]
+      : []),
+    { value: 'ask', text: t('Ask every time') },
+    { value: 'choose', text: t('Choose a folder…') },
+  ];
+
   const asrModels = models.filter(transcribes);
   const listedModels = models.filter((m) => !m.isVad);
   const vadModel = models.find((m) => m.isVad);
@@ -161,19 +177,14 @@ export function SettingsModal({
                         : t('Language of menus and buttons. Transcription language is set per session.')}
                     </div>
                   </div>
-                  <select
-                    className="setting-select"
+                  <Dropdown
+                    label={t('Language')}
+                    width={224}
                     value={settings.uiLanguage || 'system'}
-                    onChange={(e) => onUpdateSettings({ uiLanguage: e.target.value })}
-                    aria-label={t('Language')}
-                  >
-                    <option value="system">{t('Same as system')}</option>
-                    {LOCALES.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {l.machine ? `${l.label} (${t('machine-translated')})` : l.label}
-                      </option>
-                    ))}
-                  </select>
+                    valueText={languages.find((l) => l.value === (settings.uiLanguage || 'system'))?.text ?? ''}
+                    choices={languages}
+                    onChange={(uiLanguage) => onUpdateSettings({ uiLanguage })}
+                  />
                 </div>
 
                 <div className="setting-row">
@@ -412,25 +423,18 @@ export function SettingsModal({
                       {t('Where exported transcripts and audio are saved')}
                     </div>
                   </div>
-                  <select
-                    className="setting-select"
-                    value={settings.downloadLocation}
-                    onChange={(e) => {
-                      if (e.target.value === 'choose') onPickDownloadFolder();
-                      else onUpdateSettings({ downloadLocation: e.target.value });
-                    }}
+                  <Dropdown
+                    label={t('Download location')}
                     title={chosenFolder}
-                    aria-label={t('Download location')}
-                  >
-                    <option value="">{t('Downloads')}</option>
-                    {chosenFolder && (
-                      <option value={chosenFolder}>
-                        {chosenFolder.split(/[\\/]/).filter(Boolean).pop() ?? chosenFolder}
-                      </option>
-                    )}
-                    <option value="ask">{t('Ask every time')}</option>
-                    <option value="choose">{t('Choose a folder…')}</option>
-                  </select>
+                    width={224}
+                    value={settings.downloadLocation}
+                    valueText={folders.find((f) => f.value === settings.downloadLocation)?.text ?? ''}
+                    choices={folders}
+                    onChange={(downloadLocation) => {
+                      if (downloadLocation === 'choose') onPickDownloadFolder();
+                      else onUpdateSettings({ downloadLocation });
+                    }}
+                  />
                 </div>
 
                 <div className="setting-row">
