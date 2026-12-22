@@ -27,7 +27,6 @@ interface SidebarProps {
   activeSessionId: string | null;
   recordingSessionId: string | null;
   isFloating?: boolean;
-  showModeSwitch: boolean;
   isResizing?: boolean;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
@@ -98,7 +97,6 @@ export function Sidebar({
   activeSessionId,
   recordingSessionId,
   isFloating = false,
-  showModeSwitch,
   isResizing = false,
   onMouseEnter,
   onMouseLeave,
@@ -196,8 +194,8 @@ export function Sidebar({
             <span className="sidebar-shortcut">{shortcut('⌘N')}</span>
           </button>
 
-          {/* It is in the top bar, unless this floats below the bar or is too narrow. */}
-          {showModeSwitch && <ModeSwitch mode={mode} onChangeMode={onChangeMode} />}
+          {/* It is in the top bar, unless this floats below the bar. */}
+          {isFloating && <ModeSwitch mode={mode} onChangeMode={onChangeMode} />}
         </div>
 
         <button

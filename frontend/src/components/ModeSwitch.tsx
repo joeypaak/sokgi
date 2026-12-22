@@ -12,8 +12,8 @@ interface ModeSwitchProps {
 }
 
 /**
- * Live transcribe | Import audio. It is in the top bar, or in the sidebar next
- * to "New Session".
+ * Live transcribe | Import audio. It is in the top bar, or next to "New Session"
+ * while the sidebar floats.
  */
 export function ModeSwitch({ mode, onChangeMode, hidden }: ModeSwitchProps) {
   const option = (value: AppMode, label: string, Icon: typeof AudioLines) => (

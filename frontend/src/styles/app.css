@@ -156,15 +156,10 @@ textarea:focus-visible {
   transition: opacity 140ms ease 120ms;
 }
 
-/* The sidebar is closed or narrow, so there is no room for it. */
+/* The sidebar is closed, so there is no room for it. */
 .topbar .mode-toggle[inert] {
   opacity: 0;
   transition-delay: 0ms;
-}
-
-/* The Mac's window buttons leave less room. */
-[data-titlebar='mac'] .topbar .mode-toggle {
-  width: 64px;
 }
 
 /* The bar moves the window (Wails reads this), but its buttons don't. */
@@ -208,13 +203,6 @@ textarea:focus-visible {
 
 .traffic-dot--max {
   background-color: #28c840;
-}
-
-.topbar-nav-group {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
 }
 
 .sidebar-toggle {
@@ -395,7 +383,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  width: 72px;
+  width: 68px;
   height: 28px;
   padding: 2px;
   border-radius: 7px;

@@ -7,8 +7,6 @@ import { Popover } from '@base-ui/react/popover';
 import clsx from 'clsx';
 import {
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Copy,
   Download,
   PanelLeft,
@@ -29,7 +27,6 @@ import type { AppMode, ModelInfo, Session, TranscribeOptions } from '../domain/s
 
 interface TopBarProps {
   sidebarOpen: boolean;
-  showModeSwitch: boolean;
   sidebarToggleDisabled?: boolean;
   onToggleSidebar: () => void;
   onSidebarToggleMouseEnter?: () => void;
@@ -38,10 +35,6 @@ interface TopBarProps {
   onToggleRightSidebar: () => void;
   onRightSidebarToggleMouseEnter?: () => void;
   onRightSidebarToggleMouseLeave?: () => void;
-  canGoBack: boolean;
-  canGoForward: boolean;
-  onGoBack: () => void;
-  onGoForward: () => void;
   mode: AppMode;
   onChangeMode: (mode: AppMode) => void;
   session: Session | null;
@@ -56,7 +49,6 @@ interface TopBarProps {
 
 export function TopBar({
   sidebarOpen,
-  showModeSwitch,
   sidebarToggleDisabled = false,
   onToggleSidebar,
   onSidebarToggleMouseEnter,
@@ -65,10 +57,6 @@ export function TopBar({
   onToggleRightSidebar,
   onRightSidebarToggleMouseEnter,
   onRightSidebarToggleMouseLeave,
-  canGoBack,
-  canGoForward,
-  onGoBack,
-  onGoForward,
   mode,
   onChangeMode,
   session,
@@ -159,32 +147,7 @@ export function TopBar({
           </Tooltip>
         </span>
 
-        <div className="topbar-nav-group">
-          <Tooltip label={t('Back (⌘[)')}>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={onGoBack}
-              disabled={!canGoBack}
-              aria-label={t('Previous session')}
-            >
-              <ChevronLeft size={16} strokeWidth={1.65} />
-            </button>
-          </Tooltip>
-          <Tooltip label={t('Forward (⌘])')}>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={onGoForward}
-              disabled={!canGoForward}
-              aria-label={t('Next session')}
-            >
-              <ChevronRight size={16} strokeWidth={1.65} />
-            </button>
-          </Tooltip>
-        </div>
-
-        <ModeSwitch mode={mode} onChangeMode={onChangeMode} hidden={!showModeSwitch} />
+        <ModeSwitch mode={mode} onChangeMode={onChangeMode} hidden={!sidebarOpen} />
       </div>
 
       <div className="topbar-main" data-tauri-drag-region="">

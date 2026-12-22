@@ -65,8 +65,6 @@ export function useNavigation(sessions: Session[]) {
     liveSession,
     /** The session on the page; null on the Import screen. */
     session: mode === 'import' ? importSession : liveSession,
-    canGoBack: history.index > 0,
-    canGoForward: history.index < history.pages.length - 1,
     goBack: () => step(-1),
     goForward: () => step(1),
     show,
