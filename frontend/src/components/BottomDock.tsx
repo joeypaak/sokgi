@@ -3,6 +3,7 @@ import { LiveWaveform } from './LiveWaveform';
 import { platform } from '../platform';
 import { Menu } from '@base-ui/react/menu';
 import { Slider } from '@base-ui/react/slider';
+import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import {
   ArrowUpRight,
@@ -32,6 +33,8 @@ interface BottomDockProps {
   audioSource: AudioSource;
   model: LocalModel;
   models: ModelInfo[];
+  /** The gear button with the session's settings. */
+  settings: ReactNode;
   hasInstalledModel: boolean;
   hasSavedAudio: boolean;
   isPlaying: boolean;
@@ -57,6 +60,7 @@ export function BottomDock({
   audioSource,
   model,
   models,
+  settings,
   hasInstalledModel,
   hasSavedAudio,
   isPlaying,
@@ -94,6 +98,7 @@ export function BottomDock({
               </span>
             </div>
             <div className="dock-right">
+              {settings}
               <button
                 type="button"
                 className="dock-pill-btn dock-action-btn"
@@ -166,8 +171,9 @@ export function BottomDock({
               </button>
             </div>
 
-            {!isImportSession && (
-              <div className="dock-right">
+            <div className="dock-right">
+              {settings}
+              {!isImportSession && (
                 <Tooltip label={t('Continue recording (⌘⇧R)')} side="top">
                   <button
                     type="button"
@@ -178,8 +184,8 @@ export function BottomDock({
                     <span>{t('Record')}</span>
                   </button>
                 </Tooltip>
-              </div>
-            )}
+              )}
+            </div>
           </>
         ) : (
           <>
@@ -248,6 +254,7 @@ export function BottomDock({
               >
                 <span>{getModelLabel(model, models)}</span>
               </button>
+              {settings}
 
               <Tooltip
                 label={isRecordingThisSession ? t('Stop recording (⌘⇧R)') : t('Start recording (⌘⇧R)')}

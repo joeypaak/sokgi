@@ -11,6 +11,7 @@ import { RightSidebar } from './components/RightSidebar';
 import { SearchModal } from './components/SearchModal';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
+import { SessionSettings } from './components/SessionSettings';
 import { TopBar } from './components/TopBar';
 import { TranscriptView } from './components/TranscriptView';
 import { ImportAudioView } from './components/ImportAudioView';
@@ -1260,12 +1261,9 @@ export function App() {
           }
         }}
         models={models}
-        isRetranscribing={isRetranscribing}
         onRenameSession={handleRenameSession}
         onTogglePinSession={handleTogglePinSession}
         onDeleteSession={handleDeleteSession}
-        onUpdateSessionMeta={handleUpdateSessionMeta}
-        onRetranscribeSession={(id) => void handleRetranscribe(id)}
         openPopover={openPopover}
         onSetOpenPopover={setOpenPopover}
       />
@@ -1388,6 +1386,20 @@ export function App() {
                   audioSource={activeSession.audioSource}
                   model={activeSession.model}
                   models={models}
+                  settings={
+                    <SessionSettings
+                      key={activeSession.id}
+                      side="top"
+                      options={activeSession}
+                      onChange={(patch) => handleUpdateSessionMeta(activeSession.id, patch)}
+                      session={activeSession}
+                      models={models}
+                      isRetranscribing={isRetranscribing}
+                      onRetranscribe={() => void handleRetranscribe(activeSession.id)}
+                      open={openPopover === 'sessionSettings'}
+                      onOpenChange={(open) => setOpenPopover(open ? 'sessionSettings' : null)}
+                    />
+                  }
                   hasInstalledModel={hasInstalledModel}
                   hasSavedAudio={Boolean(audioUrl)}
                   isPlaying={isPlaying}

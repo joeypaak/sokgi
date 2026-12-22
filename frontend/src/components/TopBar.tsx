@@ -1,13 +1,11 @@
 import { t } from '../i18n';
 import { transcriptText, transcriptMarkdown, transcriptSrt } from '@sokgi/shared/transcript';
-import { isMac, platform } from '../platform';
+import { isMac } from '../platform';
 import { useEffect, useState } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
-import { Select } from '@base-ui/react/select';
 import clsx from 'clsx';
 import {
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -17,27 +15,14 @@ import {
   PanelRight,
   Pin,
   PinOff,
-  RotateCcw,
-  Settings,
   Share,
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { SlidingPill } from './ui/SlidingPill';
+import { SessionSettings, type TranscribeOptions } from './SessionSettings';
 import { Tooltip } from './ui/Tooltip';
 import { isNative } from '../lib/backend';
-import {
-  AUDIO_SOURCE_LABELS,
-  LANGUAGE_OPTIONS,
-  getModelLabel,
-  supportsCleanMode,
-  type AppMode,
-  type AudioSource,
-  type LocalModel,
-  type ModelInfo,
-  type Session,
-  type TranscriptMode,
-} from '@sokgi/shared/session';
+import type { AppMode, ModelInfo, Session } from '@sokgi/shared/session';
 
 interface TopBarProps {
   sidebarOpen: boolean;
@@ -53,30 +38,12 @@ interface TopBarProps {
   onGoForward: () => void;
   mode: AppMode;
   session: Session | null;
-  importOptions: {
-    model: LocalModel;
-    language: string;
-    transcriptMode: TranscriptMode;
-  };
-  onUpdateImportOptions: (
-    patch: Partial<{
-      model: LocalModel;
-      language: string;
-      transcriptMode: TranscriptMode;
-    }>,
-  ) => void;
+  importOptions: TranscribeOptions;
+  onUpdateImportOptions: (patch: Partial<TranscribeOptions>) => void;
   models: ModelInfo[];
-  isRetranscribing: boolean;
   onRenameSession: (id: string, title: string) => void;
   onTogglePinSession: (id: string) => void;
   onDeleteSession: (id: string) => void;
-  onUpdateSessionMeta: (
-    id: string,
-    patch: Partial<
-      Pick<Session, 'model' | 'language' | 'transcriptMode' | 'audioSource'>
-    >,
-  ) => void;
-  onRetranscribeSession: (id: string) => void;
   openPopover: 'title' | 'sessionSettings' | 'export' | null;
   onSetOpenPopover: (popover: 'title' | 'sessionSettings' | 'export' | null) => void;
 }
@@ -98,23 +65,17 @@ export function TopBar({
   importOptions,
   onUpdateImportOptions,
   models,
-  isRetranscribing,
   onRenameSession,
   onTogglePinSession,
   onDeleteSession,
-  onUpdateSessionMeta,
-  onRetranscribeSession,
   openPopover,
   onSetOpenPopover,
 }: TopBarProps) {
   const [titleDraft, setTitleDraft] = useState(session?.title ?? '');
-  const [confirmRetranscribe, setConfirmRetranscribe] = useState(false);
   const nativeMac = isNative() && isMac;
-  const asrModels = models.filter((m) => !m.isVad);
 
   useEffect(() => {
     setTitleDraft(session?.title ?? '');
-    setConfirmRetranscribe(false);
   }, [session?.id, session?.title]);
 
   const commitTitleRename = () => {
@@ -305,267 +266,17 @@ export function TopBar({
         </div>
 
         <div className="topbar-actions">
-          {(session || mode === 'import') && (() => {
-            const effectiveModel = session ? session.model : importOptions.model;
-            const effectiveLanguage = session ? session.language : importOptions.language;
-            const effectiveTranscriptMode = session
-              ? session.transcriptMode
-              : importOptions.transcriptMode;
-            const updateMeta = (
-              patch: Partial<{
-                model: LocalModel;
-                language: string;
-                transcriptMode: TranscriptMode;
-              }>,
-            ) => {
-              if (session) {
-                onUpdateSessionMeta(session.id, patch);
-              } else {
-                onUpdateImportOptions(patch);
-              }
-            };
-
-            return (
-              <Popover.Root
-                open={openPopover === 'sessionSettings'}
-                onOpenChange={(open) => {
-                  setConfirmRetranscribe(false);
-                  onSetOpenPopover(open ? 'sessionSettings' : null);
-                }}
-              >
-                <Tooltip label={session ? t('Session settings') : t('Import settings')}>
-                  <Popover.Trigger
-                    className={clsx(
-                      'icon-btn',
-                      openPopover === 'sessionSettings' && 'is-active',
-                    )}
-                    aria-label={session ? t('Session settings') : t('Import settings')}
-                  >
-                    <Settings size={15} strokeWidth={1.65} />
-                  </Popover.Trigger>
-                </Tooltip>
-                <Popover.Portal>
-                  <Popover.Positioner align="end" sideOffset={6} className="ui-positioner">
-                    <Popover.Popup className="ui-popup" style={{ minWidth: 264 }}>
-                      <div className="popover-field">
-                        <span className="popover-label">{t('Local model')}</span>
-                        <Select.Root
-                          value={effectiveModel}
-                          onValueChange={(val) => {
-                            if (val) updateMeta({ model: val });
-                          }}
-                        >
-                          <Select.Trigger className="ui-select-trigger">
-                            <Select.Value>
-                              {getModelLabel(effectiveModel, models)}
-                            </Select.Value>
-                            <Select.Icon>
-                              <ChevronDown size={13} strokeWidth={1.7} />
-                            </Select.Icon>
-                          </Select.Trigger>
-                          <Select.Portal>
-                            <Select.Positioner
-                              alignItemWithTrigger={false}
-                              sideOffset={4}
-                              className="ui-positioner"
-                            >
-                              <Select.Popup className="ui-popup ui-select-popup">
-                                {asrModels.map((m) => (
-                                  <Select.Item
-                                    key={m.id}
-                                    value={m.id}
-                                    className="ui-menu-item"
-                                  >
-                                    <Select.ItemText>
-                                      {m.name}
-                                      {m.installed ? '' : ' (not downloaded)'}
-                                    </Select.ItemText>
-                                    <Select.ItemIndicator className="ui-check">
-                                      <Check size={13} strokeWidth={1.9} />
-                                    </Select.ItemIndicator>
-                                  </Select.Item>
-                                ))}
-                              </Select.Popup>
-                            </Select.Positioner>
-                          </Select.Portal>
-                        </Select.Root>
-                      </div>
-
-                      <div className="popover-field">
-                        <span className="popover-label">{t('Language')}</span>
-                        <Select.Root
-                          value={effectiveLanguage}
-                          onValueChange={(val) => {
-                            if (val) updateMeta({ language: val });
-                          }}
-                        >
-                          <Select.Trigger className="ui-select-trigger">
-                            <Select.Value>{effectiveLanguage}</Select.Value>
-                            <Select.Icon>
-                              <ChevronDown size={13} strokeWidth={1.7} />
-                            </Select.Icon>
-                          </Select.Trigger>
-                          <Select.Portal>
-                            <Select.Positioner
-                              alignItemWithTrigger={false}
-                              sideOffset={4}
-                              className="ui-positioner"
-                            >
-                              <Select.Popup className="ui-popup ui-select-popup">
-                                {LANGUAGE_OPTIONS.map((lang) => (
-                                  <Select.Item
-                                    key={lang}
-                                    value={lang}
-                                    className="ui-menu-item"
-                                  >
-                                    <Select.ItemText>{t(lang)}</Select.ItemText>
-                                    <Select.ItemIndicator className="ui-check">
-                                      <Check size={13} strokeWidth={1.9} />
-                                    </Select.ItemIndicator>
-                                  </Select.Item>
-                                ))}
-                              </Select.Popup>
-                            </Select.Positioner>
-                          </Select.Portal>
-                        </Select.Root>
-                      </div>
-
-                      {supportsCleanMode(effectiveModel, models) && (
-                        <div className="popover-field">
-                          <span className="popover-label">{t('Transcript style')}</span>
-                          <div className="segmented-control" style={{ width: '100%' }}>
-                            <SlidingPill />
-                            {(['clean', 'verbatim'] as TranscriptMode[]).map((style) => (
-                              <button
-                                key={style}
-                                type="button"
-                                style={{ flex: 1 }}
-                                className={clsx(
-                                  'segmented-option',
-                                  effectiveTranscriptMode === style && 'is-active',
-                                )}
-                                onClick={() => updateMeta({ transcriptMode: style })}
-                              >
-                                {t(style === 'clean' ? 'Clean' : 'Verbatim')}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {session && session.kind !== 'import' && (
-                        <div className="popover-field">
-                          <span className="popover-label">{t('Audio input')}</span>
-                          <Select.Root
-                            value={session.audioSource}
-                            onValueChange={(val) => {
-                              if (val) {
-                                onUpdateSessionMeta(session.id, {
-                                  audioSource: val as AudioSource,
-                                });
-                              }
-                            }}
-                          >
-                            <Select.Trigger className="ui-select-trigger">
-                              <Select.Value>
-                                {t(AUDIO_SOURCE_LABELS[session.audioSource])}
-                              </Select.Value>
-                              <Select.Icon>
-                                <ChevronDown size={13} strokeWidth={1.7} />
-                              </Select.Icon>
-                            </Select.Trigger>
-                            <Select.Portal>
-                              <Select.Positioner
-                                alignItemWithTrigger={false}
-                                sideOffset={4}
-                                className="ui-positioner"
-                              >
-                                <Select.Popup className="ui-popup ui-select-popup">
-                                  {platform.audioSources.map(
-                                    (key) => (
-                                      <Select.Item
-                                        key={key}
-                                        value={key}
-                                        className="ui-menu-item"
-                                      >
-                                        <Select.ItemText>
-                                          {t(AUDIO_SOURCE_LABELS[key])}
-                                        </Select.ItemText>
-                                        <Select.ItemIndicator className="ui-check">
-                                          <Check size={13} strokeWidth={1.9} />
-                                        </Select.ItemIndicator>
-                                      </Select.Item>
-                                    ),
-                                  )}
-                                </Select.Popup>
-                              </Select.Positioner>
-                            </Select.Portal>
-                          </Select.Root>
-                        </div>
-                      )}
-
-                      {session?.audioPath && (
-                        <>
-                          <div className="popover-sep" />
-                          {confirmRetranscribe ? (
-                            <div className="popover-field">
-                              <span className="popover-label">
-                                {t('Replace current transcript?')}
-                              </span>
-                              <div style={{ display: 'flex', gap: 6 }}>
-                                <button
-                                  type="button"
-                                  className="primary-btn"
-                                  style={{ height: 28, fontSize: 12, flex: 1, justifyContent: 'center' }}
-                                  disabled={isRetranscribing}
-                                  onClick={() => {
-                                    onRetranscribeSession(session.id);
-                                    setConfirmRetranscribe(false);
-                                    onSetOpenPopover(null);
-                                  }}
-                                >
-                                  {t('Confirm')}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="dock-pill-btn"
-                                  style={{ height: 28 }}
-                                  onClick={() => setConfirmRetranscribe(false)}
-                                >
-                                  {t('Cancel')}
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              className="ui-menu-item"
-                              disabled={isRetranscribing}
-                              onClick={() => {
-                                if (session.segments.length > 0) {
-                                  setConfirmRetranscribe(true);
-                                } else {
-                                  onRetranscribeSession(session.id);
-                                  onSetOpenPopover(null);
-                                }
-                              }}
-                            >
-                              <RotateCcw size={14} strokeWidth={1.65} />
-                              <span>
-                                {isRetranscribing
-                                  ? t('Re-transcribing...')
-                                  : t('Re-transcribe audio')}
-                              </span>
-                            </button>
-                          )}
-                        </>
-                      )}
-                    </Popover.Popup>
-                  </Popover.Positioner>
-                </Popover.Portal>
-              </Popover.Root>
-            );
-          })()}
+          {/* A session has these in the bottom dock. The Import screen has no dock. */}
+          {!session && mode === 'import' && (
+            <SessionSettings
+              options={importOptions}
+              onChange={onUpdateImportOptions}
+              session={null}
+              models={models}
+              open={openPopover === 'sessionSettings'}
+              onOpenChange={(open) => onSetOpenPopover(open ? 'sessionSettings' : null)}
+            />
+          )}
 
           {session && (
             <Menu.Root
