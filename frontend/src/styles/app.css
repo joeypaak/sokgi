@@ -515,13 +515,13 @@ textarea:focus-visible {
   min-height: 0;
   overflow-y: auto;
   padding: 36px 32px 136px;
-  caret-color: var(--accent-record);
+  caret-color: var(--text-primary);
 }
 
-/* Everything that is highlighted in the transcript is red, like the Stop
-   button: selected text, the line that is playing, and its time. */
+/* Highlights in the transcript are shades of the page and the text: a color
+   there looks like an error. */
 .transcript-scroll ::selection {
-  background-color: color-mix(in srgb, var(--accent-record) 22%, transparent);
+  background-color: color-mix(in srgb, var(--text-primary) 16%, transparent);
 }
 
 /* --transcript-size is the text size from the settings, in px but without a
@@ -580,11 +580,11 @@ textarea:focus-visible {
 }
 
 .transcript-ts:hover {
-  color: var(--accent-record);
+  color: var(--text-primary);
 }
 
 .transcript-ts.is-copied {
-  color: var(--accent-record);
+  color: var(--text-primary);
 }
 
 .transcript-text {
@@ -706,7 +706,7 @@ button.speaker-who:hover .speaker-name {
 
 button.speaker-time:hover,
 .speaker-time.is-copied {
-  color: var(--accent-record);
+  color: var(--text-primary);
 }
 
 /* A person's lines follow each other like normal text. Each one's own time
@@ -1748,7 +1748,7 @@ button.speaker-time:hover,
 }
 
 .transcript-row.is-playing {
-  background-color: var(--accent-record-soft);
+  background-color: var(--bg-playing);
 }
 
 /* Inspector & Settings Extras */

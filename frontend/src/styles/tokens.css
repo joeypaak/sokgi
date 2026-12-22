@@ -56,6 +56,7 @@
      lighter than the page in dark mode and would swallow --bg-hover. */
   --bg-hover-raised: #3b3936;
   --bg-active: #383633;
+  --bg-playing: #383633; /* the line that is playing */
   --bg-popover: #2d2c29;
   --bg-scrim: rgba(12, 11, 10, 0.56);
 
@@ -100,6 +101,7 @@
   --bg-hover: #ebe8e1;
   --bg-hover-raised: #ebe8e1;
   --bg-active: #e3dfd6;
+  --bg-playing: #ebe8e1;
   --bg-popover: #ffffff;
   --bg-scrim: rgba(40, 36, 30, 0.24);
 
