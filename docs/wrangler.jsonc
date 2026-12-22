@@ -1,0 +1,10 @@
+{
+  "name": "sokgi-docs",
+  "compatibility_date": "2025-04-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  // Lets Workers Builds deploy a preview for each pull request branch.
+  "previews": {}
+}

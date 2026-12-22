@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Sokgi macOS App Icon (Apple HIG Padded)</title>
+  <defs>
+    <clipPath id="sokgi-macos-clip">
+      <rect x="0" y="0" width="256" height="256" rx="56"/>
+    </clipPath>
+    <pattern id="sokgi-macos-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 16 0 V 32 M 0 16 H 32" fill="none" stroke="#252F3D" stroke-opacity="0.06" stroke-width="1"/>
+      <path d="M 0 0 V 32 M 0 0 H 32" fill="none" stroke="#252F3D" stroke-opacity="0.12" stroke-width="1"/>
+      <path d="M 0 0 H 4.5 M 27.5 0 H 32 M 0 0 V 4.5 M 0 27.5 V 32" fill="none" stroke="#252F3D" stroke-opacity="0.24" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+  <!-- 824x824 squircle inside 1024x1024 canvas (Apple macOS HIG safe padding) -->
+  <g transform="translate(25 25) scale(0.8046875)">
+    <g clip-path="url(#sokgi-macos-clip)">
+      <rect x="0" y="0" width="256" height="256" fill="#EBE7E4"/>
+      <rect x="0" y="0" width="256" height="256" fill="url(#sokgi-macos-grid)"/>
+    </g>
+    <rect x="0.75" y="0.75" width="254.5" height="254.5" rx="55.25" fill="none" stroke="#252F3D" stroke-opacity="0.14" stroke-width="1.5"/>
+    <path d="M 60 68 H 164 V 100 H 92 V 140 H 60 Z" fill="#8F3B2E"/>
+    <path d="M 164 68 H 196 V 140 H 164 Z" fill="#C98A42"/>
+    <path d="M 82.75 166.75 A 64 64 0 0 1 173.25 166.75 L 150.63 189.37 A 32 32 0 0 0 105.37 189.37 Z" fill="#5B4B5E"/>
+  </g>
+</svg>

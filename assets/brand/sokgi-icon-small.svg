@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Sokgi App Icon (Small Size Cut)</title>
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#EBE7E4"/>
+  <path d="M 52 60 H 168 V 96 H 88 V 142 H 52 Z" fill="#8F3B2E"/>
+  <path d="M 168 60 H 204 V 142 H 168 Z" fill="#C98A42"/>
+  <path d="M 78.50 170.50 A 70 70 0 0 1 177.50 170.50 L 152.04 195.96 A 34 34 0 0 0 103.96 195.96 Z" fill="#5B4B5E"/>
+</svg>

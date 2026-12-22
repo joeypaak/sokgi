@@ -17,3 +17,9 @@ native/
 .claude/skills/
 agent/
 skills-lock.json
+
+# The website in docs/
+docs/node_modules/
+docs/dist/
+docs/.rspress/
+docs/.wrangler/

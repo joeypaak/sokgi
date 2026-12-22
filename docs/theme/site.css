@@ -1,0 +1,229 @@
+:root {
+  --rp-font-family-base: 'Inter Variable', sans-serif;
+  --rp-c-brand: #5547e7;
+  --rp-c-brand-dark: #493ad1;
+  --rp-c-brand-light: #a69bff;
+  --rp-c-brand-tint: #7663f51a;
+  --rp-c-text-1: #141528;
+  --rp-c-text-2: #575c72;
+  --rp-c-divider-light: #e4e5ef;
+  --rp-nav-height: 72px;
+  --mist: #f3f4ff;
+}
+
+:root.rp-dark {
+  --rp-c-bg: #11121c;
+  --rp-c-text-1: #f6f5ff;
+  --rp-c-text-2: #bebfd3;
+  --rp-c-divider-light: #333446;
+  --mist: #1d1d37;
+}
+
+body {
+  font-family: var(--rp-font-family-base);
+}
+
+.rp-nav .rp-nav__title__link {
+  font-size: 23px;
+  letter-spacing: -.055em;
+  font-weight: 720;
+  gap: 5px;
+}
+
+.rp-nav .rspress-logo {
+  width: 32px;
+  height: 32px;
+}
+
+.landing {
+  color: var(--rp-c-text-1);
+  font-family: var(--rp-font-family-base);
+}
+
+.intro {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding: 79px 22px 0;
+  min-height: clamp(490px, 37vw, 570px);
+  background: linear-gradient(var(--rp-c-bg), var(--mist) 69%, var(--rp-c-bg));
+}
+
+.signal {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: linear-gradient(black 78%, transparent 100%);
+  width: 100%;
+  height: 100%;
+}
+
+.intro h1 {
+  width: clamp(96px, 8.5vw, 132px);
+  margin: 0 auto;
+}
+
+.intro h1 img {
+  width: 100%;
+  height: auto;
+}
+
+.hero-mark-dark,
+.rp-dark .hero-mark-light {
+  display: none;
+}
+
+.rp-dark .hero-mark-dark {
+  display: block;
+}
+
+.intro p {
+  margin: 20px auto 30px;
+  font-size: clamp(19px, 1.5vw, 23px);
+  letter-spacing: -.028em;
+  line-height: 1.5;
+  color: var(--rp-c-text-2);
+}
+
+.actions, .actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.actions a {
+  gap: 9px;
+  padding: 0 21px;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 580;
+  letter-spacing: -.02em;
+  border: 1px solid var(--rp-c-divider-light);
+  border-radius: 12px;
+  background: var(--rp-c-bg);
+  box-shadow: 0 2px 4px #15153808;
+}
+
+.actions a:first-child {
+  color: var(--rp-c-bg);
+  background: var(--rp-c-text-1);
+  border-color: transparent;
+}
+
+.actions a:hover {
+  box-shadow: 0 3px 14px #6354ee35;
+}
+
+.library {
+  width: min(1100px, 88%);
+  margin: 0 auto;
+  padding: 22px 0 90px;
+}
+
+.library h2 {
+  font-size: 27px;
+  line-height: 1.25;
+  font-weight: 645;
+  letter-spacing: -.045em;
+  margin-bottom: 22px;
+}
+
+.guides, .resources {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.guides {
+  margin-bottom: 60px;
+}
+
+.guides a {
+  position: relative;
+  padding: 25px 26px 28px;
+  border-radius: 16px;
+  border: 1px solid var(--rp-c-divider-light);
+}
+
+.guides span {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  width: 42px;
+  color: var(--rp-c-link);
+  background: var(--rp-c-brand-tint);
+  border-radius: 12px;
+}
+
+.corner {
+  position: absolute;
+  right: 24px;
+  top: 26px;
+  color: var(--rp-c-text-2);
+}
+
+.guides h3 {
+  margin: 19px 0 7px;
+  font-size: 19px;
+  font-weight: 640;
+  letter-spacing: -.035em;
+}
+
+.guides p {
+  color: var(--rp-c-text-2);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -.012em;
+}
+
+.resources {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 38px 48px;
+}
+
+.resources a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 0;
+  border-top: 1px solid var(--rp-c-divider-light);
+  font-size: 16px;
+  letter-spacing: -.02em;
+}
+
+.library a:hover {
+  color: var(--rp-c-link);
+  border-color: var(--rp-c-link);
+}
+
+.landing a:focus-visible {
+  outline: 3px solid var(--rp-c-link);
+  outline-offset: 4px;
+}
+
+@media (max-width: 960px) {
+  .signal { height: 72%; top: 28%; }
+  .intro { padding-top: 60px; min-height: 455px; }
+  .guides { gap: 12px; }
+  .guides a { padding: 20px; }
+}
+
+@media (max-width: 740px) {
+  .guides, .resources { grid-template-columns: 1fr; }
+  .guides { margin-bottom: 38px; }
+  .signal { height: 39%; top: 61%; }
+  .wide { display: none; }
+  .intro { padding: 48px 15px 160px; min-height: auto; }
+  .intro h1 { width: 84px; }
+  .intro p { font-size: 18px; max-width: 365px; margin: 16px auto 24px; }
+  .actions { gap: 8px; flex-wrap: wrap; }
+  .actions a { padding: 0 13px; font-size: 14px; gap: 6px; height: 44px; }
+  .library h2 { font-size: 24px; margin-bottom: 16px; }
+  .library { padding-top: 8px; }
+}
+
+:lang(ko) :is(.landing, .rp-doc) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
