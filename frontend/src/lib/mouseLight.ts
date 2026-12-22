@@ -7,12 +7,15 @@
  * involved, so moving the mouse never re-renders the app.
  */
 const LIT = [
-  '.dock-record-btn',
-  '.primary-btn',
-  '.ui-select-trigger',
   '.mode-toggle',
   '.segmented-control',
+  '.toggle-switch',
   '.sliding-pill',
+  '.primary-btn',
+  '.ui-select-trigger',
+  '.setting-select',
+  '.dock-record-btn',
+  '.sidebar-item.is-selected',
 ].join(',');
 
 const NEAR = 70; // px from the element's edge; further away there is no light

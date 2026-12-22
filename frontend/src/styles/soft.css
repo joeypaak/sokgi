@@ -3,6 +3,12 @@
  * It sits on top of app.css and only applies while <html data-design="soft">
  * is set. The "Flat" design is app.css alone, so nothing here can change it.
  *
+ * The rules, so new components fit in:
+ *   Sunken    holds something: switches, text fields, tracks, trays
+ *   Raised    something you press, or the thing you have chosen
+ *   Floating  lies above the window: the dock, menus, dialogs
+ *   Flat      everything you read: the transcript, lists, labels
+ *
  * Shadows always fall straight down. Only the light moves: when the mouse is
  * near, lib/mouseLight.ts sets these on the element:
  *   --light-x, --light-y   where the pointer is, measured from the element
@@ -11,17 +17,22 @@
 [data-design='soft'] {
   --groove: rgba(0, 0, 0, 0.28);
   --raised: #3d3b37;
+  --knob: #ece7de;
   --edge-light: rgba(255, 250, 240, 0.08);
   --shade: rgba(0, 0, 0, 0.32);
   --shade-groove: rgba(0, 0, 0, 0.28);
   /* The light's color (red green blue) and strength. */
   --glow: 255 244 224;
   --glow-strength: 0.16;
+
+  --look-raised: inset 0 1px 0 var(--edge-light), 0 1px 2px var(--shade);
+  --look-sunken: inset 0 1px 2px var(--shade-groove);
 }
 
 [data-design='soft'][data-theme='light'] {
   --groove: #ebe8e1;
   --raised: #ffffff;
+  --knob: #ffffff;
   --edge-light: rgba(255, 255, 255, 0.8);
   --shade: rgba(70, 58, 38, 0.16);
   --shade-groove: rgba(70, 58, 38, 0.1);
@@ -29,14 +40,72 @@
   --glow-strength: 0.85;
 }
 
-/* Switches and tabs: a shallow groove... */
+/* ---- Sunken ---- */
+
 [data-design='soft'] :is(.mode-toggle, .segmented-control) {
   background-color: var(--groove);
   border-color: transparent;
-  box-shadow: inset 0 1px 2px var(--shade-groove);
+  box-shadow: var(--look-sunken);
 }
 
-/* ...with a raised pill that slides behind the chosen option
+/* Text fields and trays keep their own colors. */
+[data-design='soft'] :is(.popover-input, .inspector-notes, .model-row, .setting-note, .import-card) {
+  box-shadow: var(--look-sunken);
+}
+
+[data-design='soft'] :is(.ui-slider-track, .import-progress-bar) {
+  box-shadow: inset 0 1px 1px var(--shade-groove);
+}
+
+[data-design='soft'] .toggle-switch {
+  border-color: transparent;
+  box-shadow: inset 0 1px 2px var(--shade);
+}
+
+/* On dark panels their usual gray would hardly show without an outline. */
+[data-design='soft'][data-theme='dark'] :is(.toggle-switch:not([data-checked]), .ui-slider-track) {
+  background-color: var(--groove);
+}
+
+/* A panel button that is switched on stays pressed in. */
+[data-design='soft'] .icon-btn.is-active {
+  background-color: var(--groove);
+  box-shadow: var(--look-sunken);
+}
+
+/* ---- Raised ---- */
+
+[data-design='soft']
+  :is(.sliding-pill, .primary-btn, .ui-select-trigger, .dock-record-btn, .kbd, .sidebar-item.is-selected) {
+  box-shadow: var(--look-raised);
+}
+
+/* WebKit ignores box-shadow on a native <select>, but does draw a filter. */
+[data-design='soft'] .setting-select {
+  filter: drop-shadow(0 1px 1px var(--shade));
+}
+
+/* Pressing pushes a button in. */
+[data-design='soft'] :is(.primary-btn, .ui-select-trigger, .dock-record-btn):active:not(:disabled) {
+  box-shadow: var(--look-sunken);
+}
+
+[data-design='soft'] .sidebar-item.is-selected {
+  background-color: var(--raised);
+}
+
+/* The same fill as the other buttons. */
+[data-design='soft'] .ui-select-trigger {
+  background-color: var(--bg-elevated);
+}
+
+[data-design='soft'] :is(.toggle-knob, .ui-slider-thumb) {
+  background-color: var(--knob);
+  border: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* In a switch, one raised pill slides behind the chosen option
    (components/ui/SlidingPill.tsx sets its left and width). */
 [data-design='soft'] .sliding-pill:not([hidden]) {
   display: block;
@@ -57,20 +126,32 @@
   background-color: transparent;
 }
 
-[data-design='soft'] :is(.sliding-pill, .primary-btn, .ui-select-trigger, .dock-record-btn) {
-  box-shadow: inset 0 1px 0 var(--edge-light), 0 1px 2px var(--shade);
+/* ---- Floating: a lit top edge, plus the shadow they have in Flat ---- */
+
+[data-design='soft'] .dock {
+  box-shadow: inset 0 1px 0 var(--edge-light), var(--shadow-dock);
 }
 
-/* White can't get any brighter, so on white the light shows as a warm tint. */
-[data-design='soft'][data-theme='light']
-  :is(.sliding-pill, .primary-btn, .ui-select-trigger) {
-  --glow: 255 218 150;
-  --glow-strength: 0.16;
-}
-
-/* The pool of light under the pointer. */
 [data-design='soft']
-  :is(.mode-toggle, .segmented-control, .sliding-pill, .primary-btn, .ui-select-trigger, .dock-record-btn) {
+  :is(.ui-popup, .popover, .modal-panel, .ui-tooltip, .import-drop-overlay-box, .sidebar.is-floating) {
+  box-shadow: inset 0 1px 0 var(--edge-light), var(--shadow-popover);
+}
+
+/* ---- The pool of light under the pointer ---- */
+
+/* The same elements as LIT in lib/mouseLight.ts. */
+[data-design='soft']
+  :is(
+    .mode-toggle,
+    .segmented-control,
+    .toggle-switch,
+    .sliding-pill,
+    .primary-btn,
+    .ui-select-trigger,
+    .setting-select,
+    .dock-record-btn,
+    .sidebar-item.is-selected
+  ) {
   /* Dark until mouseLight.ts says otherwise. Without this line, a pill would
      inherit the light of the switch around it, and show it in the wrong spot. */
   --light: 0;
@@ -79,4 +160,16 @@
     rgb(var(--glow) / calc(var(--light) * var(--glow-strength))),
     transparent
   );
+}
+
+/* White can't get any brighter, so on white the light shows as a warm tint. */
+[data-design='soft'][data-theme='light']
+  :is(.sliding-pill, .primary-btn, .ui-select-trigger, .setting-select, .sidebar-item.is-selected) {
+  --glow: 255 218 150;
+  --glow-strength: 0.16;
+}
+
+/* On blue and red, a strong light would hide the white on top of it. */
+[data-design='soft'] :is(.toggle-switch[data-checked], .dock-record-btn.is-recording) {
+  --glow-strength: 0.2;
 }
