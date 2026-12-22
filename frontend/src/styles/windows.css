@@ -6,7 +6,7 @@
 [data-titlebar='windows'] {
   /* Must match windowButtonsWidth and windowButtonsHeight in titlebar_windows.go. */
   --window-buttons-width: calc(3 * 46px);
-  --window-buttons-height: 40px;
+  --window-buttons-height: 48px; /* Windows calls this a tall title bar. */
   --window-button-hover: rgba(255, 255, 255, 0.07);
   --window-button-pressed: rgba(255, 255, 255, 0.04);
 }
@@ -14,6 +14,21 @@
 [data-titlebar='windows'][data-theme='light'] {
   --window-button-hover: rgba(0, 0, 0, 0.05);
   --window-button-pressed: rgba(0, 0, 0, 0.03);
+}
+
+/* The bar is as high as they are. The standard layout has a line under it. */
+[data-titlebar='windows'][data-layout='standard'] {
+  --topbar-height: calc(var(--window-buttons-height) + 1px);
+}
+
+[data-titlebar='windows'][data-layout$='paper'] {
+  --topbar-height: var(--window-buttons-height);
+}
+
+/* The sidebar button's icon is 16px from the top and from the left, right above
+   the icons in the sidebar. */
+[data-titlebar='windows'] .topbar-left {
+  padding-left: 10px;
 }
 
 /* Above everything, so a dialog can't cover them. */
@@ -117,7 +132,7 @@
 
 [data-titlebar='windows'][data-layout='large-paper'] .topbar-left:not(.sidebar-open) {
   padding-right: 0;
-  margin-right: -14px; /* its left padding */
+  margin-right: -10px; /* its left padding */
 }
 
 [data-titlebar='windows'][data-layout='large-paper'] .topbar-main {

@@ -25,7 +25,7 @@ import (
 // --window-buttons-width and --window-buttons-height in windows.css.
 const (
 	windowButtonsWidth  = 3 * 46
-	windowButtonsHeight = 40
+	windowButtonsHeight = 48
 	resizeEdge          = 4 // The part at the top that resizes the window.
 )
 
