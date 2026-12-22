@@ -26,9 +26,9 @@ import (
 	"github.com/joeypaak/sokgi/internal/store"
 )
 
-// Version is the app version, set at build time with
-// -ldflags "-X github.com/joeypaak/sokgi/internal/app.Version=2.0.0".
-var Version = "2.0.0-dev"
+// Version is the app version shown in Settings. When it changes, change it in
+// build/config.yml, frontend/package.json and the files under build/ too.
+var Version = "2.0.0"
 
 // Platform hooks that main.go fills in, so this package does not depend on
 // Wails directly (and its tests run without a window).
