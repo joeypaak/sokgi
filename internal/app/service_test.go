@@ -238,6 +238,7 @@ func TestLargePaperNeedsATallBar(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(svc.close)
 	set, _ := svc.GetSettings()
 	for _, layout := range []string{"large-paper", "paper", "standard"} {
 		set.Layout = layout
