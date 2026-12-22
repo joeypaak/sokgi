@@ -127,6 +127,9 @@ textarea:focus-visible {
   height: 100%;
   padding: 0 12px 0 14px;
   flex-shrink: 0;
+  /* As narrow as its buttons allow. */
+  width: 0;
+  min-width: max-content;
   border-right: 1px solid transparent;
   transition: background-color 140ms ease, border-color 140ms ease;
 }
@@ -257,6 +260,40 @@ textarea:focus-visible {
 
 .topbar-action-wrap {
   position: relative;
+}
+
+/* The space a side panel takes. The panel inside keeps its full width and is
+   attached to the slot's inner edge, so it slides when the slot changes. */
+.panel-slot {
+  display: flex;
+  flex-shrink: 0;
+  width: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.panel-slot.is-open {
+  visibility: visible;
+}
+
+.panel-slot--left {
+  justify-content: flex-end;
+}
+
+.panel-slot--left.is-open {
+  width: var(--sidebar-width);
+}
+
+.panel-slot--right.is-open {
+  width: var(--inspector-width);
+}
+
+/* Opened while it was already peeking out: the sidebar stays put, and the
+   rest of the window moves aside from under it. */
+.panel-slot--left.is-open.from-peek {
+  justify-content: flex-start;
+  overflow: visible;
+  z-index: 5;
 }
 
 /* Left Sidebar */
@@ -643,23 +680,6 @@ textarea:focus-visible {
   height: 18px;
   color: var(--accent-record);
   flex-shrink: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .transcript-row.is-settling .transcript-text {
-    animation-name: settle-ink-reduced;
-  }
-  @keyframes settle-ink-reduced {
-    from {
-      color: var(--text-draft);
-    }
-    to {
-      color: var(--text-primary);
-    }
-  }
-  .live-cursor {
-    animation: none;
-  }
 }
 
 .live-cursor {
@@ -1227,6 +1247,11 @@ textarea:focus-visible {
   margin-top: 2px;
 }
 
+/* Korean wraps between words, not inside them. */
+.setting-hint:lang(ko) {
+  word-break: keep-all;
+}
+
 .segmented-control {
   display: inline-flex;
   padding: 2px;
@@ -1236,6 +1261,7 @@ textarea:focus-visible {
 }
 
 .segmented-option {
+  white-space: nowrap;
   padding: 4px 10px;
   border-radius: 5px;
   font-size: 12.5px;
@@ -1359,16 +1385,6 @@ textarea:focus-visible {
   }
   50% {
     height: 13px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-cursor,
-  .wave-bar {
-    animation: none;
-  }
-  * {
-    transition: none !important;
   }
 }
 
@@ -1975,6 +1991,7 @@ body.is-resizing-sidebar {
   left: 8px;
   bottom: 8px;
   z-index: 45;
+  visibility: visible;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-popover);
@@ -1989,12 +2006,6 @@ body.is-resizing-sidebar {
   to {
     opacity: 1;
     transform: translateX(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sidebar.is-floating {
-    animation: none;
   }
 }
 

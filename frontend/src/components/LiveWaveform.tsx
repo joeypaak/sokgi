@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { reducedMotion } from '../lib/motion';
 
 // A tiny pub/sub "bus" for microphone peaks. Go sends ~12 level events a
 // second; pushing them through React state would re-render the whole app,
@@ -26,7 +27,6 @@ export function LiveWaveform({ className }: { className?: string }) {
     const bars: number[] = new Array(BAR_COUNT).fill(0);
     let dirty = true;
     let frame = 0;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const onPeaks: Listener = (peaks) => {
       for (const p of peaks) {
@@ -55,8 +55,9 @@ export function LiveWaveform({ className }: { className?: string }) {
       ctx.fillStyle = getComputedStyle(canvas).color;
       const gap = 2;
       const bw = (w - gap * (BAR_COUNT - 1)) / BAR_COUNT;
+      const still = reducedMotion();
       bars.forEach((v, i) => {
-        const level = reduceMotion ? Math.max(...bars.slice(-4)) : v;
+        const level = still ? Math.max(...bars.slice(-4)) : v;
         const bh = Math.max(2, level * h);
         // Older bars fade out toward the left, like ink drying.
         ctx.globalAlpha = 0.28 + 0.72 * (i / (BAR_COUNT - 1));

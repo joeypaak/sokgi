@@ -163,6 +163,11 @@ export const ja: Record<string, string> = {
   'Soft 3D': '立体',
   'Soft 3D adds gentle shadows and a light that follows the mouse':
     '立体は、やわらかな影とマウスを追う光を加えます',
+  'Animations': 'アニメーション',
+  'Vivid': 'いきいき',
+  'Reduced': '控えめ',
+  "Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.":
+    '「控えめ」では動きとマウスの光がオフになります。システムの「視差効果を減らす」設定には常に従います',
   'Software update': 'ソフトウェアアップデート',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi はこの {device} 上で音声を認識します。Cohere Transcribe 2 Nano(約 500 MB)をダウンロードすると、韓国語と英語のライブ文字起こしを始められます。',

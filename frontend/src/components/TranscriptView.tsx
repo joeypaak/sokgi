@@ -2,6 +2,8 @@ import { t } from '../i18n';
 import { platform } from '../platform';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
+import { reducedMotion } from '../lib/motion';
+import { LiveWords } from './LiveWords';
 import {
   formatTimestamp,
   type FontSize,
@@ -93,7 +95,7 @@ export function TranscriptView({
     if (!isRecording || !autoScroll || !scrollRef.current) return;
     scrollRef.current.scrollTo({
       top: scrollRef.current.scrollHeight,
-      behavior: 'smooth',
+      behavior: reducedMotion() ? 'auto' : 'smooth',
     });
   }, [session.segments.length, liveText, autoScroll, isRecording]);
 
@@ -295,7 +297,11 @@ export function TranscriptView({
                   </span>
                 )}
                 <p className="transcript-text transcript-live-text">
-                  {liveText || <span className="live-listening">{t('Listening…')}</span>}
+                  {liveText ? (
+                    <LiveWords text={liveText} />
+                  ) : (
+                    <span className="live-listening">{t('Listening…')}</span>
+                  )}
                   <span className="live-cursor" aria-hidden="true" />
                 </p>
               </div>

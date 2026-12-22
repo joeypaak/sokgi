@@ -24,6 +24,7 @@ import {
   type AppSettings,
   type AudioFormat,
   type DownloadProgress,
+  type Animations,
   type Design,
   type FontSize,
   type ModelInfo,
@@ -211,6 +212,31 @@ export function SettingsModal({
                         onClick={() => onUpdateSettings({ design })}
                       >
                         {design === 'soft' ? t('Soft 3D') : t('Flat')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="setting-row">
+                  <div>
+                    <div className="setting-label">{t('Animations')}</div>
+                    <div className="setting-hint">
+                      {t("Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.")}
+                    </div>
+                  </div>
+                  <div className="segmented-control">
+                    <SlidingPill />
+                    {(['vivid', 'reduced'] as Animations[]).map((animations) => (
+                      <button
+                        key={animations}
+                        type="button"
+                        className={clsx(
+                          'segmented-option',
+                          settings.animations === animations && 'is-active',
+                        )}
+                        onClick={() => onUpdateSettings({ animations })}
+                      >
+                        {animations === 'vivid' ? t('Vivid') : t('Reduced')}
                       </button>
                     ))}
                   </div>

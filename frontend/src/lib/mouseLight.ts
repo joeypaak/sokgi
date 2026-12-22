@@ -1,3 +1,5 @@
+import { reducedMotion } from './motion';
+
 /**
  * The moving light of the "Soft 3D" design.
  *
@@ -22,7 +24,6 @@ const NEAR = 70; // px from the element's edge; further away there is no light
 
 /** Starts following the mouse. Call the returned function to stop. */
 export function startMouseLight(): () => void {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = { x: 0, y: 0 };
   let lit: HTMLElement[] = []; // the elements that have light on them now
   let frame = 0; // id of the scheduled update; 0 = none
@@ -62,7 +63,8 @@ export function startMouseLight(): () => void {
   };
 
   const onMove = (e: PointerEvent) => {
-    if (e.pointerType === 'touch' || reduceMotion.matches) return;
+    if (e.pointerType === 'touch') return;
+    if (reducedMotion()) return stop();
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     // The mouse can report many moves per frame; one update is enough.

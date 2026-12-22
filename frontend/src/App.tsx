@@ -2,6 +2,7 @@ import { resolveLocale, setLocale, t, useT } from './i18n';
 import { platform } from './platform';
 import { isSupportedAudioPath } from '@sokgi/shared/audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import clsx from 'clsx';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { FileAudio } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
@@ -23,6 +24,7 @@ import {
   MOCK_MODELS,
 } from './data/mockSessions';
 import { backend, isNative } from './lib/backend';
+import { applyMotion, useLinger } from './lib/motion';
 import { startMouseLight } from './lib/mouseLight';
 import { useUpdater } from './lib/useUpdater';
 import type {
@@ -88,6 +90,7 @@ export function App() {
     () => typeof window === 'undefined' || window.innerWidth > COMPACT_SIDEBAR_BREAKPOINT,
   );
   const [sidebarPeek, setSidebarPeek] = useState<boolean>(false);
+  const [openedFromPeek, setOpenedFromPeek] = useState<boolean>(false);
   const [sidebarWidth, setSidebarWidth] = useState<number>(loadSavedSidebarWidth);
   const [isResizingSidebar, setIsResizingSidebar] = useState<boolean>(false);
   const peekTimerRef = useRef<number | null>(null);
@@ -95,6 +98,9 @@ export function App() {
   const sidebarOpenRef = useRef<boolean>(sidebarOpen);
   sidebarOpenRef.current = sidebarOpen;
   const [rightSidebarOpen, setRightSidebarOpen] = useState<boolean>(false);
+  // Closed panels stay a moment longer, so you can see them slide away.
+  const showSidebar = useLinger(sidebarOpen || sidebarPeek);
+  const showRightSidebar = useLinger(rightSidebarOpen);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
   const [models, setModels] = useState<ModelInfo[]>(native ? [] : MOCK_MODELS);
@@ -238,13 +244,7 @@ export function App() {
     if (settings.design === 'soft') return startMouseLight();
   }, [settings.design]);
 
-  // Sync sidebar width CSS variable so topbar-left and sidebar resize in lockstep
-  useEffect(() => {
-    document.documentElement.style.setProperty(
-      '--sidebar-width',
-      `${sidebarWidth}px`,
-    );
-  }, [sidebarWidth]);
+  useEffect(() => applyMotion(settings.animations), [settings.animations]);
 
   // Auto-collapse sidebar below compact breakpoint and restore if it was auto-collapsed
   useEffect(() => {
@@ -276,10 +276,11 @@ export function App() {
   const handleToggleSidebar = useCallback(() => {
     if (isCompactWindow) return;
     clearPeekTimer();
+    setOpenedFromPeek(sidebarPeek);
     setSidebarPeek(false);
     sidebarAutoCollapsedRef.current = false;
     setSidebarOpen((v) => !v);
-  }, [clearPeekTimer, isCompactWindow]);
+  }, [clearPeekTimer, isCompactWindow, sidebarPeek]);
 
   const handlePeekEnter = useCallback(() => {
     clearPeekTimer();
@@ -1233,7 +1234,11 @@ export function App() {
 
   return (
     <BaseTooltip.Provider delay={300}>
-    <div className="app-shell">
+    <div
+      className="app-shell"
+      // The sidebar and the left part of the top bar share this width.
+      style={{ '--sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
+    >
       <TopBar
         sidebarOpen={sidebarOpen}
         sidebarToggleDisabled={isCompactWindow}
@@ -1269,31 +1274,39 @@ export function App() {
       />
 
       <div className="app-body">
-        {(sidebarOpen || sidebarPeek) && (
-          <Sidebar
-            mode={mode}
-            onChangeMode={setMode}
-            sessions={visibleSessions}
-            activeSessionId={activeSession?.id ?? null}
-            recordingSessionId={recordingSessionId}
-            isFloating={!sidebarOpen && sidebarPeek}
-            isResizing={isResizingSidebar}
-            onMouseEnter={handlePeekEnter}
-            onMouseLeave={handlePeekLeave}
-            onStartResize={handleStartSidebarResize}
-            onResetWidth={handleResetSidebarWidth}
-            onSelectSession={(id) => selectSession(id, mode)}
-            onCreateSession={() => void handleCreateSession()}
-            onNewImport={handleOpenNewImport}
-            onOpenSearch={() => setSearchOpen(true)}
-            onOpenSettings={() => {
-              setSettingsTab('general');
-              setSettingsOpen(true);
-            }}
-            onTogglePinSession={handleTogglePinSession}
-            onDeleteSession={handleDeleteSession}
-          />
-        )}
+        <div
+          className={clsx(
+            'panel-slot panel-slot--left',
+            sidebarOpen && 'is-open',
+            openedFromPeek && 'from-peek',
+          )}
+        >
+          {showSidebar && (
+            <Sidebar
+              mode={mode}
+              onChangeMode={setMode}
+              sessions={visibleSessions}
+              activeSessionId={activeSession?.id ?? null}
+              recordingSessionId={recordingSessionId}
+              isFloating={!sidebarOpen && sidebarPeek}
+              isResizing={isResizingSidebar}
+              onMouseEnter={handlePeekEnter}
+              onMouseLeave={handlePeekLeave}
+              onStartResize={handleStartSidebarResize}
+              onResetWidth={handleResetSidebarWidth}
+              onSelectSession={(id) => selectSession(id, mode)}
+              onCreateSession={() => void handleCreateSession()}
+              onNewImport={handleOpenNewImport}
+              onOpenSearch={() => setSearchOpen(true)}
+              onOpenSettings={() => {
+                setSettingsTab('general');
+                setSettingsOpen(true);
+              }}
+              onTogglePinSession={handleTogglePinSession}
+              onDeleteSession={handleDeleteSession}
+            />
+          )}
+        </div>
 
         <main className="main-workspace">
           {mode === 'import' && activeImportSession && isDraggingImport && (
@@ -1441,16 +1454,18 @@ export function App() {
           )}
         </main>
 
-        {rightSidebarOpen && (
-          <RightSidebar
-            session={activeSession}
-            models={models}
-            isRetranscribing={isRetranscribing}
-            onUpdateNotes={handleUpdateNotes}
-            onDeleteAudio={(id) => void handleDeleteAudio(id)}
-            onRetranscribe={(id) => void handleRetranscribe(id)}
-          />
-        )}
+        <div className={clsx('panel-slot panel-slot--right', rightSidebarOpen && 'is-open')}>
+          {showRightSidebar && (
+            <RightSidebar
+              session={activeSession}
+              models={models}
+              isRetranscribing={isRetranscribing}
+              onUpdateNotes={handleUpdateNotes}
+              onDeleteAudio={(id) => void handleDeleteAudio(id)}
+              onRetranscribe={(id) => void handleRetranscribe(id)}
+            />
+          )}
+        </div>
       </div>
 
       {audioUrl && (

@@ -161,6 +161,11 @@ export const zhHans: Record<string, string> = {
   'Soft 3D': '立体',
   'Soft 3D adds gentle shadows and a light that follows the mouse':
     '立体会加入柔和的阴影和跟随鼠标的光',
+  'Animations': '动画',
+  'Vivid': '生动',
+  'Reduced': '减弱',
+  "Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.":
+    '“减弱”会关闭移动效果和跟随鼠标的光。始终遵循系统的“减弱动态效果”设置',
   'Software update': '软件更新',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi 直接在这台 {device} 上识别语音。下载 Cohere Transcribe 2 Nano(约 500 MB)即可开始实时转写韩语和英语。',

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { reducedMotion } from '../../lib/motion';
 
 /** How each kind of switch marks its chosen option. */
 const CHOSEN = ".is-active, [aria-selected='true']";
@@ -28,15 +29,28 @@ export function SlidingPill() {
     const changed = lastChosen.current !== null && lastChosen.current !== chosen;
     lastChosen.current = chosen;
     if (!changed || before.width === 0) return; // width 0 = hidden by Flat
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion()) return;
     pill.getAnimations().forEach((animation) => animation.cancel());
     const after = pill.getBoundingClientRect();
+
+    // The front edge leaves first and the back edge catches up, so the pill
+    // stretches on the way. It never sticks out of the switch.
+    const forward = after.left > before.left;
+    const part = (from: number, to: number, isFront: boolean) =>
+      from + (to - from) * (isFront ? 0.85 : 0.35);
+    const midLeft = part(before.left, after.left, !forward);
+    const midRight = part(before.right, after.right, forward);
+    const at = (left: number, width: number) => ({
+      transform: `translateX(${left - after.left}px)`,
+      width: `${width}px`,
+    });
     pill.animate(
       [
-        { transform: `translateX(${before.left - after.left}px)`, width: `${before.width}px` },
-        { transform: 'none', width: `${after.width}px` },
+        { ...at(before.left, before.width), easing: 'ease-out' },
+        { ...at(midLeft, midRight - midLeft), offset: 0.35, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+        at(after.left, after.width),
       ],
-      { duration: 260, easing: 'cubic-bezier(0.3, 0.9, 0.3, 1)' },
+      { duration: 320 },
     );
   }, []);
 

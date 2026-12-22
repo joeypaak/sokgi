@@ -1,0 +1,159 @@
+/* The Animations setting (Settings > General > Animations).
+ *
+ * lib/motion.ts sets <html data-motion="...">:
+ *   vivid     things move: menus grow out of their button, panels slide
+ *   reduced   nothing moves; things that open or close only fade quickly
+ *
+ * It works the same in both designs (Soft 3D and Flat).
+ */
+:root {
+  --ease-glide: cubic-bezier(0.3, 0.9, 0.3, 1);
+  /* Goes slightly past the end and comes back. */
+  --ease-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+/* ---- Both: things that open and close fade ---- */
+
+/* Base UI adds data-starting-style for the first moment after opening and
+   data-ending-style while closing, and waits for the transition to finish. */
+:is(.ui-popup, .ui-tooltip, .modal-panel, .modal-scrim) {
+  transition: opacity 110ms ease;
+}
+
+:is(.ui-popup, .ui-tooltip, .modal-panel, .modal-scrim):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+/* Going from one tooltip straight to the next. */
+.ui-tooltip[data-instant] {
+  transition: none;
+}
+
+/* ---- Vivid ---- */
+
+/* Menus and tooltips grow out of the button they belong to. */
+[data-motion='vivid'] :is(.ui-popup, .ui-tooltip:not([data-instant])) {
+  transform-origin: var(--transform-origin);
+  transition: opacity 120ms ease, scale 240ms var(--ease-spring);
+}
+
+[data-motion='vivid'] :is(.ui-popup, .ui-tooltip)[data-starting-style] {
+  scale: 0.92;
+}
+
+/* Dialogs rise a little. */
+[data-motion='vivid'] .modal-scrim {
+  transition: opacity 200ms ease;
+}
+
+[data-motion='vivid'] .modal-panel {
+  transition: opacity 160ms ease, scale 280ms var(--ease-glide), translate 280ms var(--ease-glide);
+}
+
+[data-motion='vivid'] .modal-panel[data-starting-style] {
+  scale: 0.96;
+  translate: 0 14px;
+}
+
+/* Closing is quicker than opening: by then you are done with it. */
+[data-motion='vivid'] :is(.ui-popup, .ui-tooltip, .modal-panel)[data-ending-style] {
+  scale: 0.97;
+  transition: opacity 110ms ease, scale 110ms ease;
+}
+
+/* Side panels slide, and the session's title moves along with the left one.
+   Not while dragging the sidebar's edge: it has to stay under the pointer. */
+[data-motion='vivid'] body:not(.is-resizing-sidebar) .panel-slot {
+  transition: width 280ms var(--ease-glide), visibility 0s 280ms;
+}
+
+[data-motion='vivid'] body:not(.is-resizing-sidebar) .panel-slot.is-open {
+  transition: width 280ms var(--ease-glide);
+}
+
+[data-motion='vivid'] body:not(.is-resizing-sidebar) .topbar-left {
+  transition:
+    width 280ms var(--ease-glide),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+/* The sections in the sidebar fold. clip-path instead of overflow: hidden,
+   because that would cut off the shadow around the selected session. */
+[data-motion='vivid'] .sidebar-list {
+  height: var(--collapsible-panel-height);
+  clip-path: inset(-4px -12px);
+  transition: height 240ms var(--ease-glide), opacity 160ms ease;
+}
+
+[data-motion='vivid'] .sidebar-list:is([data-starting-style], [data-ending-style]) {
+  height: 0;
+  opacity: 0;
+}
+
+/* The knob of an on/off switch lands softly. */
+[data-motion='vivid'] .toggle-knob {
+  transition: transform 260ms var(--ease-spring);
+}
+
+/* Buttons give a little when pressed. An icon button keeps its size and only
+   its icon shrinks, because menus measure the button to place themselves. */
+[data-motion='vivid'] :is(.primary-btn, .dock-record-btn) {
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    scale 260ms var(--ease-spring);
+}
+
+[data-motion='vivid'] :is(.primary-btn, .dock-record-btn):active:not(:disabled) {
+  scale: 0.96;
+}
+
+[data-motion='vivid'] .icon-btn > svg {
+  transition: scale 260ms var(--ease-spring);
+}
+
+[data-motion='vivid'] .icon-btn:active:not(:disabled) > svg {
+  scale: 0.82;
+}
+
+/* New words of the line being spoken. */
+[data-motion='vivid'] .live-word {
+  animation: word-in 360ms ease-out both;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Reduced ---- */
+
+[data-motion='reduced'] :is(.toggle-knob, .collapsible-chevron, .import-progress-fill) {
+  transition: none;
+}
+
+[data-motion='reduced'] :is(.live-cursor, .wave-bar, .sidebar-wave-bar, .sidebar.is-floating) {
+  animation: none;
+}
+
+/* A finished line still changes color, but without the blur and the rise. */
+[data-motion='reduced'] .transcript-row.is-settling .transcript-text {
+  animation-name: settle-ink-reduced;
+}
+
+@keyframes settle-ink-reduced {
+  from {
+    color: var(--text-draft);
+  }
+  to {
+    color: var(--text-primary);
+  }
+}
+
+/* The toast library brings its own movement. */
+[data-motion='reduced'] [data-sonner-toast] {
+  transition: opacity 110ms ease !important;
+}

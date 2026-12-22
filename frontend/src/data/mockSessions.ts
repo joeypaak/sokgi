@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showTimestamps: true,
   autoScroll: true,
   design: 'soft',
+  animations: 'vivid',
   fontSize: 'default',
   defaultModel: 'cohere-transcribe-2-nano',
   defaultLanguage: 'Auto-detect',
