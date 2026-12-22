@@ -394,7 +394,7 @@ export function SettingsModal({
                 </p>
               </Tabs.Panel>
 
-              <Tabs.Panel value="models" className="settings-tab-panel">
+              <Tabs.Panel value="models" className="settings-tab-panel models-panel">
                 <div className="setting-row">
                   <div>
                     <div className="setting-label">{t('Default model')}</div>
@@ -447,47 +447,22 @@ export function SettingsModal({
                     const picked =
                       pickedQuant[m.id] ?? m.installedQuant ?? m.quants[0]?.quant;
                     const pickedInfo = m.quants.find((q) => q.quant === picked);
-                    const installedInfo = m.quants.find(
-                      (q) => q.quant === m.installedQuant,
-                    );
                     const switching =
                       m.installed && !!m.installedQuant && picked !== m.installedQuant;
                     return (
                       <div className="model-row" key={m.id}>
-                        <div className="model-row-main">
-                          <div className="setting-label">
+                        <div>
+                          <div className="model-name">
                             {m.name}
                             {m.recommended && (
                               <span className="model-badge">{t('Recommended')}</span>
                             )}
                           </div>
-                          <div className="setting-hint">{m.description}</div>
-                          {m.source && (
-                            <div className="setting-hint model-source">
-                              <span>
-                                Based on {m.source.originalModel} · {m.source.license}
-                              </span>
-                              <button
-                                type="button"
-                                className="model-source-link"
-                                title={m.source.originalUrl}
-                                onClick={() => onOpenModelPage(m.id, 'original')}
-                              >
-                                {t('Model card')}
-                                <ExternalLink size={11} strokeWidth={1.8} />
-                              </button>
-                              <button
-                                type="button"
-                                className="model-source-link"
-                                title={m.source.ggufUrl}
-                                onClick={() => onOpenModelPage(m.id, 'gguf')}
-                              >
-                                {t('GGUF files')}
-                                <ExternalLink size={11} strokeWidth={1.8} />
-                              </button>
-                            </div>
-                          )}
-                          {m.quants.length > 1 && (
+                          <div className="model-description">{m.description}</div>
+                        </div>
+
+                        <div className="model-controls">
+                          {m.quants.length > 1 ? (
                             <div
                               className="segmented-control model-quant-picker"
                               role="radiogroup"
@@ -513,76 +488,109 @@ export function SettingsModal({
                                 </button>
                               ))}
                             </div>
+                          ) : (
+                            <span className="model-status">
+                              {m.installedSizeBytes
+                                ? formatBytes(m.installedSizeBytes)
+                                : pickedInfo
+                                  ? formatBytes(pickedInfo.sizeBytes)
+                                  : `~${m.approxSizeMb} MB`}
+                            </span>
                           )}
-                          <div className="setting-hint">
-                            {m.installed && m.installedSizeBytes
-                              ? `Installed${
-                                  installedInfo && m.quants.length > 1
-                                    ? ` · ${t(QUANT_TIER_LABELS[installedInfo.tier])}`
-                                    : ''
-                                } (${installedInfo ? `${installedInfo.quant}, ` : ''}${formatBytes(m.installedSizeBytes)})`
-                              : pickedInfo
-                                ? `${pickedInfo.quant} · ${formatBytes(pickedInfo.sizeBytes)}`
-                                : `~${m.approxSizeMb} MB`}
+
+                          <div className="model-row-actions">
+                            {isDownloading ? (
+                              <button
+                                type="button"
+                                className="dock-pill-btn"
+                                onClick={() => onCancelDownload(m.id)}
+                              >
+                                Cancel ({Math.round(dl.percent)}%)
+                              </button>
+                            ) : switching && pickedInfo ? (
+                              <button
+                                type="button"
+                                className="primary-btn"
+                                style={{ height: 30, fontSize: 12.5 }}
+                                title={t('Download {tier}, then remove the installed file', { tier: t(QUANT_TIER_LABELS[pickedInfo.tier]) })}
+                                onClick={() => onDownloadModel(m.id, pickedInfo.quant)}
+                              >
+                                <Download size={13} strokeWidth={1.7} />
+                                <span>{t('Switch to {tier}', { tier: t(QUANT_TIER_LABELS[pickedInfo.tier]) })}</span>
+                              </button>
+                            ) : m.installed ? (
+                              <>
+                                <span className="model-status">
+                                  <Check size={13} strokeWidth={1.9} />
+                                  {t('Installed')}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="icon-btn popover-item--danger"
+                                  title={t('Delete model')}
+                                  aria-label={t('Delete model')}
+                                  onClick={() => onDeleteModel(m.id)}
+                                >
+                                  <Trash2 size={15} strokeWidth={1.65} />
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                className="primary-btn"
+                                style={{ height: 30, fontSize: 12.5 }}
+                                onClick={() => onDownloadModel(m.id, picked)}
+                              >
+                                <Download size={13} strokeWidth={1.7} />
+                                <span>{t('Download')}</span>
+                              </button>
+                            )}
                           </div>
-                          {isDownloading && (
-                            <div className="import-progress-bar" style={{ marginTop: 6 }}>
-                              <div
-                                className="import-progress-fill"
-                                style={{ width: `${Math.round(dl.percent)}%` }}
-                              />
-                            </div>
-                          )}
                         </div>
 
-                        <div className="model-row-actions">
-                          {isDownloading ? (
-                            <button
-                              type="button"
-                              className="dock-pill-btn"
-                              onClick={() => onCancelDownload(m.id)}
-                            >
-                              Cancel ({Math.round(dl.percent)}%)
-                            </button>
-                          ) : switching && pickedInfo ? (
-                            <button
-                              type="button"
-                              className="primary-btn"
-                              style={{ height: 30, fontSize: 12.5 }}
-                              title={t('Download {tier}, then remove the installed file', { tier: t(QUANT_TIER_LABELS[pickedInfo.tier]) })}
-                              onClick={() => onDownloadModel(m.id, pickedInfo.quant)}
-                            >
-                              <Download size={13} strokeWidth={1.7} />
-                              <span>{t('Switch to {tier}', { tier: t(QUANT_TIER_LABELS[pickedInfo.tier]) })}</span>
-                            </button>
-                          ) : m.installed ? (
-                            <button
-                              type="button"
-                              className="icon-btn popover-item--danger"
-                              title={t('Delete model')}
-                              onClick={() => onDeleteModel(m.id)}
-                            >
-                              <Trash2 size={15} strokeWidth={1.65} />
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              className="primary-btn"
-                              style={{ height: 30, fontSize: 12.5 }}
-                              onClick={() => onDownloadModel(m.id, picked)}
-                            >
-                              <Download size={13} strokeWidth={1.7} />
-                              <span>{t('Download')}</span>
-                            </button>
-                          )}
-                        </div>
+                        {isDownloading && (
+                          <div className="import-progress-bar model-progress">
+                            <div
+                              className="import-progress-fill"
+                              style={{ width: `${Math.round(dl.percent)}%` }}
+                            />
+                          </div>
+                        )}
+
+                        {m.source && (
+                          <div className="model-source">
+                            <span className="model-source-name">
+                              {m.source.originalModel} · {m.source.license}
+                            </span>
+                            <span className="model-source-links">
+                              <button
+                                type="button"
+                                className="model-source-link"
+                                title={m.source.originalUrl}
+                                onClick={() => onOpenModelPage(m.id, 'original')}
+                              >
+                                {t('Model card')}
+                                <ExternalLink size={11} strokeWidth={1.8} />
+                              </button>
+                              <button
+                                type="button"
+                                className="model-source-link"
+                                title={m.source.ggufUrl}
+                                onClick={() => onOpenModelPage(m.id, 'gguf')}
+                              >
+                                {t('GGUF files')}
+                                <ExternalLink size={11} strokeWidth={1.8} />
+                              </button>
+                            </span>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
                 </div>
 
                 {vadModel && (
-                  <div className="setting-row" style={{ paddingTop: 4 }}>
+                  <div className="setting-row">
                     <div>
                       <div className="setting-label">{vadModel.name}</div>
                       <div className="setting-hint">

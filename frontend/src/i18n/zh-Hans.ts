@@ -83,6 +83,7 @@ export const zhHans: Record<string, string> = {
   'Imported audio sessions': '导入的音频会话',
   'Imported file': '导入的文件',
   Input: '输入',
+  Installed: '已安装',
   'Installed — powers pause detection during live recording': '已安装 — 用于在实时录音中检测停顿',
   'Jump audio playback to this timestamp': '从此时间点播放',
   'Keyboard Shortcuts': '键盘快捷键',

@@ -1470,45 +1470,100 @@ textarea:focus-visible {
   color: var(--text-secondary);
 }
 
+/* Models tab: roomier than the other tabs, since each card holds three
+   groups (what it is, which version, where it comes from). */
+.settings-tab-panel.models-panel {
+  gap: 20px;
+  padding: 4px 0;
+}
+
 .models-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .model-row {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-md);
   background-color: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
 }
 
-.model-row-main {
-  flex: 1;
-  min-width: 0;
+.model-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.model-description {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-wrap: pretty; /* No single word left alone on the last line. */
+  color: var(--text-secondary);
+}
+
+.model-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
 }
 
 .model-row-actions {
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  gap: 6px;
+}
+
+/* Line the trash icon itself, not its larger hover area, up with the edge. */
+.model-row-actions .icon-btn {
+  margin-right: -6px;
+}
+
+.model-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.model-progress {
+  margin-top: 0;
 }
 
 .model-source {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+/* The two links stay together, on the right, even if they wrap. */
+.model-source-links {
+  display: inline-flex;
+  gap: 14px;
+  margin-left: auto;
 }
 
 .model-source-link {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   padding: 0;
   color: var(--accent-frost);
   font: inherit;
@@ -1518,18 +1573,13 @@ textarea:focus-visible {
   text-decoration: underline;
 }
 
-.model-quant-picker {
-  margin-top: 6px;
-}
-
 .model-quant-picker .segmented-option:disabled {
   opacity: 0.55;
   cursor: default;
 }
 
 .model-badge {
-  margin-left: 8px;
-  padding: 1px 6px;
+  padding: 1px 7px;
   border-radius: 999px;
   background-color: var(--accent-frost-soft);
   color: var(--accent-frost);

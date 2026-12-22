@@ -86,6 +86,7 @@ export const ko: Record<string, string> = {
   'Imported audio sessions': '가져온 오디오 세션',
   'Imported file': '가져온 파일',
   Input: '입력',
+  Installed: '설치됨',
   'Installed — powers pause detection during live recording': '설치됨 — 실시간 녹음 중 말이 멈춘 지점을 찾아요',
   'Jump audio playback to this timestamp': '이 시점으로 재생 위치 이동',
   'Keyboard Shortcuts': '키보드 단축키',

@@ -84,6 +84,7 @@ export const ja: Record<string, string> = {
   'Imported audio sessions': '読み込んだ音声のセッション',
   'Imported file': '読み込んだファイル',
   Input: '入力',
+  Installed: 'インストール済み',
   'Installed — powers pause detection during live recording': 'インストール済み — ライブ録音中の間(ま)を検出します',
   'Jump audio playback to this timestamp': 'この位置から再生',
   'Keyboard Shortcuts': 'キーボードショートカット',
