@@ -137,7 +137,7 @@ export function TopBar({
           <Tooltip label={t('Toggle sidebar (⌘B)')}>
             <button
               type="button"
-              className={clsx('icon-btn', sidebarOpen && 'is-active')}
+              className="icon-btn"
               onClick={onToggleSidebar}
               disabled={sidebarToggleDisabled}
               aria-label={t('Toggle sidebar')}
