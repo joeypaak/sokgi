@@ -1131,6 +1131,10 @@ export function App() {
     }
   }, []);
 
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = playbackRate;
+  }, [playbackRate]);
+
   const handleTogglePlay = useCallback(() => {
     const el = audioRef.current;
     if (!el) return;
@@ -1285,9 +1289,6 @@ export function App() {
     const idx = PLAYBACK_RATES.indexOf(playbackRate as (typeof PLAYBACK_RATES)[number]);
     const next = PLAYBACK_RATES[(idx + 1) % PLAYBACK_RATES.length];
     setPlaybackRate(next);
-    if (audioRef.current) {
-      audioRef.current.playbackRate = next;
-    }
   };
 
   const handleChangeAudioSource = (source: AudioSource) => {
@@ -1563,6 +1564,8 @@ export function App() {
           onLoadedMetadata={(e) => {
             const dur = e.currentTarget.duration;
             if (Number.isFinite(dur) && dur > 0) setAudioDuration(dur);
+            // A new file always starts at the default speed, 1x.
+            e.currentTarget.playbackRate = playbackRate;
           }}
           onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         />
