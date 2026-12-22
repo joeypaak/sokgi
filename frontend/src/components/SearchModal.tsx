@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { shortcut } from '../platform';
 import { Dialog } from '@base-ui/react/dialog';
-import { Command } from 'cmdk';
+import { Command, defaultFilter } from 'cmdk';
 import {
   FileAudio,
   FileText,
@@ -25,6 +25,21 @@ interface SearchModalProps {
   onToggleTheme: () => void;
 }
 
+/**
+ * How well an item matches, from 0 (hidden) to 1. Commands have only a name.
+ * Sessions have their title and all of their text as keywords.
+ *
+ * cmdk's own matching accepts letters with others in between ("stngs" finds
+ * "Settings"). That is for short names: on a long transcript it took seconds
+ * for each typed letter, and matched nearly anything. So the text has to
+ * contain the words themselves.
+ */
+function matchScore(value: string, query: string, [title = value, text = '']: string[] = []): number {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const inText = words.length > 0 && words.every((word) => text.includes(word));
+  return Math.max(defaultFilter(title, query), inText ? 0.5 : 0);
+}
+
 export function SearchModal({
   open,
   onOpenChange,
@@ -44,7 +59,7 @@ export function SearchModal({
         <Dialog.Backdrop className="modal-scrim" />
         <Dialog.Popup className="modal-panel cmdk-dialog-popup" aria-label={t('Search sessions and commands')}>
           <Dialog.Title className="sr-only">{t('Search sessions and commands')}</Dialog.Title>
-          <Command className="cmdk-root" loop>
+          <Command className="cmdk-root" filter={matchScore} loop>
             <div className="search-input-row">
               <Search
                 size={16}
@@ -67,11 +82,11 @@ export function SearchModal({
                 {sessions.map((session) => {
                   const snippet =
                     session.segments[0]?.text ?? t('Empty session');
-                  const searchableValue = sessionSearchText(session);
                   return (
                     <Command.Item
                       key={session.id}
-                      value={searchableValue}
+                      value={session.id}
+                      keywords={[session.title, sessionSearchText(session).toLowerCase()]}
                       className="search-result-item"
                       onSelect={() => {
                         onSelectSession(session.id);
