@@ -29,6 +29,7 @@ import {
   type ModelInfo,
 } from '@sokgi/shared/session';
 import type { UpdateStatus } from '../lib/useUpdater';
+import { SlidingPill } from './ui/SlidingPill';
 
 export type SettingsTab = 'general' | 'audio' | 'models' | 'shortcuts';
 
@@ -116,6 +117,7 @@ export function SettingsModal({
           >
             <div className="modal-header">
               <Tabs.List className="segmented-control">
+                <SlidingPill />
                 {(['general', 'audio', 'models', 'shortcuts'] as SettingsTab[]).map(
                   (tab) => (
                     <Tabs.Tab
@@ -167,6 +169,7 @@ export function SettingsModal({
                     </div>
                   </div>
                   <div className="segmented-control">
+                    <SlidingPill />
                     <button
                       type="button"
                       className={clsx('segmented-option', settings.theme === 'system' && 'is-active')}
@@ -199,6 +202,7 @@ export function SettingsModal({
                     </div>
                   </div>
                   <div className="segmented-control">
+                    <SlidingPill />
                     {(['soft', 'flat'] as Design[]).map((design) => (
                       <button
                         key={design}
@@ -218,6 +222,7 @@ export function SettingsModal({
                     <div className="setting-hint">{t('Adjust reading comfort')}</div>
                   </div>
                   <div className="segmented-control">
+                    <SlidingPill />
                     {(['compact', 'default', 'large'] as FontSize[]).map((size) => (
                       <button
                         key={size}
@@ -490,6 +495,7 @@ export function SettingsModal({
                               role="radiogroup"
                               aria-label={`${m.name} quality`}
                             >
+                              <SlidingPill />
                               {m.quants.map((q) => (
                                 <button
                                   key={q.quant}

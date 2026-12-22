@@ -1790,6 +1790,17 @@ textarea:focus-visible {
   gap: 14px;
 }
 
+/* Only the Soft 3D design shows the pill (see soft.css). Its position is
+   measured from the switch in both designs, so it is right when you change. */
+.mode-toggle,
+.segmented-control {
+  position: relative;
+}
+
+.sliding-pill {
+  display: none;
+}
+
 /* Base UI Tabs & Switch states */
 .segmented-option[data-active],
 .segmented-option[aria-selected='true'] {

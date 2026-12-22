@@ -36,29 +36,41 @@
   box-shadow: inset 0 1px 2px var(--shade-groove);
 }
 
-/* ...with the chosen option slightly raised. */
-[data-design='soft'] .mode-toggle-btn.is-active,
-[data-design='soft'] .segmented-option:is(.is-active, [data-active], [aria-selected='true']) {
+/* ...with a raised pill that slides behind the chosen option
+   (components/ui/SlidingPill.tsx sets its left and width). */
+[data-design='soft'] .sliding-pill:not([hidden]) {
+  display: block;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 5px;
   background-color: var(--raised);
 }
 
+/* The options sit on top of the pill, so they need no background. */
+[data-design='soft'] :is(.mode-toggle-btn, .segmented-option) {
+  position: relative;
+}
+
 [data-design='soft'] .mode-toggle-btn.is-active,
-[data-design='soft'] .segmented-option:is(.is-active, [data-active], [aria-selected='true']),
-[data-design='soft'] :is(.primary-btn, .ui-select-trigger, .dock-record-btn) {
+[data-design='soft'] .segmented-option:is(.is-active, [data-active], [aria-selected='true']) {
+  background-color: transparent;
+}
+
+[data-design='soft'] :is(.sliding-pill, .primary-btn, .ui-select-trigger, .dock-record-btn) {
   box-shadow: inset 0 1px 0 var(--edge-light), 0 1px 2px var(--shade);
 }
 
 /* White can't get any brighter, so on white the light shows as a warm tint. */
 [data-design='soft'][data-theme='light']
-  :is(.mode-toggle-btn, .segmented-option, .primary-btn, .ui-select-trigger) {
+  :is(.sliding-pill, .primary-btn, .ui-select-trigger) {
   --glow: 255 205 120;
   --glow-strength: 0.24;
 }
 
 /* The pool of light under the pointer. */
 [data-design='soft']
-  :is(.mode-toggle, .segmented-control, .mode-toggle-btn.is-active, .primary-btn, .ui-select-trigger, .dock-record-btn),
-[data-design='soft'] .segmented-option:is(.is-active, [data-active], [aria-selected='true']) {
+  :is(.mode-toggle, .segmented-control, .sliding-pill, .primary-btn, .ui-select-trigger, .dock-record-btn) {
   background-image: radial-gradient(
     circle 80px at var(--light-x, 0) var(--light-y, 0),
     rgb(var(--glow) / calc(var(--light, 0) * var(--glow-strength))),

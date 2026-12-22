@@ -17,6 +17,7 @@ import {
   Import,
 } from 'lucide-react';
 import type { AppMode, Session } from '@sokgi/shared/session';
+import { SlidingPill } from './ui/SlidingPill';
 import { Tooltip } from './ui/Tooltip';
 
 interface SidebarProps {
@@ -141,6 +142,7 @@ export function Sidebar({
     >
       <div className="sidebar-top">
         <div className="mode-toggle" role="tablist" aria-label={t('Transcription mode')}>
+          <SlidingPill />
           <Tooltip label={t('Live transcribe (⌘1)')}>
             <button
               type="button"

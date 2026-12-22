@@ -23,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { SlidingPill } from './ui/SlidingPill';
 import { Tooltip } from './ui/Tooltip';
 import { isNative } from '../lib/backend';
 import {
@@ -425,6 +426,7 @@ export function TopBar({
                         <div className="popover-field">
                           <span className="popover-label">{t('Transcript style')}</span>
                           <div className="segmented-control" style={{ width: '100%' }}>
+                            <SlidingPill />
                             {(['clean', 'verbatim'] as TranscriptMode[]).map((style) => (
                               <button
                                 key={style}

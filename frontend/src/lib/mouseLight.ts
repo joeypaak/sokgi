@@ -11,9 +11,8 @@ const LIT = [
   '.primary-btn',
   '.ui-select-trigger',
   '.mode-toggle',
-  '.mode-toggle-btn',
   '.segmented-control',
-  '.segmented-option',
+  '.sliding-pill',
 ].join(',');
 
 const NEAR = 70; // px from the element's edge; further away there is no light
