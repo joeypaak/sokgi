@@ -43,9 +43,10 @@ type harness struct {
 	sessID string
 	mu     sync.Mutex
 	events []event
+	onStop func()
 }
 
-func start(t *testing.T) *harness {
+func start(t *testing.T, change ...func(*Params)) *harness {
 	t.Helper()
 	st, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
 	if err != nil {
@@ -58,9 +59,16 @@ func start(t *testing.T) *harness {
 		h.mu.Lock()
 		h.events = append(h.events, event{name, data})
 		h.mu.Unlock()
+		if name == EventStopped && h.onStop != nil {
+			h.onStop()
+		}
 	})
-	_, err = h.rec.Start(Params{SessionID: sess.ID, Sources: []Source{h.src}, Engine: fakeEngine{},
-		Format: audio.WAV, AudioDir: t.TempDir()})
+	p := Params{SessionID: sess.ID, Sources: []Source{h.src}, Engine: fakeEngine{},
+		Format: audio.WAV, AudioDir: t.TempDir()}
+	for _, f := range change {
+		f(&p)
+	}
+	_, err = h.rec.Start(p)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,5 +213,96 @@ func TestOnlyOneRecordingAtATime(t *testing.T) {
 	_, err := h.rec.Start(Params{SessionID: "other", Sources: []Source{&fakeSource{}}, Engine: fakeEngine{}})
 	if err == nil {
 		t.Fatal("second Start should fail")
+	}
+}
+
+// fakeSpeakers hears speaker 1 for the first 2 s and then speaker 2. When it
+// hears everything again, it says what is in again.
+type fakeSpeakers struct {
+	heard int
+	again []asr.Turn
+}
+
+func (f *fakeSpeakers) Begin() error { return nil }
+func (f *fakeSpeakers) End()         {}
+func (f *fakeSpeakers) Feed(pcm []float32) ([]asr.Turn, float64, error) {
+	f.heard += len(pcm)
+	now := float64(f.heard) / audio.SampleRate
+	turns := []asr.Turn{{StartSec: 0, EndSec: min(now, 2), Speaker: 1}}
+	if now > 2 {
+		turns = append(turns, asr.Turn{StartSec: 2, EndSec: now, Speaker: 2})
+	}
+	return turns, now, nil
+}
+func (f *fakeSpeakers) Turns(context.Context, []float32) ([]asr.Turn, error) { return f.again, nil }
+
+func turn(start, end float64, speaker int) asr.Turn {
+	return asr.Turn{StartSec: start, EndSec: end, Speaker: speaker}
+}
+
+func TestConversation(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		again  []asr.Turn
+		meddle func(h *harness, second store.Segment) // What the user does meanwhile.
+		want   string
+	}{
+		{"nothing to correct", []asr.Turn{turn(0, 2, 1), turn(2, 3, 2)}, nil, "1 2"},
+		{"it was one person", []asr.Turn{turn(0, 3, 1)}, nil, "1 1"},
+		{"but the user knows better", []asr.Turn{turn(0, 3, 1)}, func(h *harness, s store.Segment) {
+			h.st.SetSpeakers(h.sessID, map[string]string{s.ID: "4"})
+		}, "1 4"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			h := start(t, func(p *Params) { p.Speakers = &fakeSpeakers{again: tt.again} })
+			h.feed(true, 3000)
+
+			h.mu.Lock()
+			var drafts []string
+			for _, e := range h.events {
+				var d DraftEvent
+				switch data := e.data.(type) {
+				case DraftEvent:
+					d = data
+				case CommittedEvent:
+					d = data.Draft
+				}
+				if d.Text == "" {
+					continue
+				}
+				if d.Speaker == nil {
+					t.Error("words without a speaker on screen")
+				} else if n := len(drafts); n == 0 || drafts[n-1] != *d.Speaker {
+					drafts = append(drafts, *d.Speaker)
+				}
+			}
+			h.mu.Unlock()
+			if fmt.Sprint(drafts) != "[1 2]" {
+				t.Errorf("speakers on screen: %v", drafts)
+			}
+
+			if tt.meddle != nil {
+				// The second line is saved when the recording stops. The user
+				// can only change it after that, so do it from the event.
+				h.onStop = func() {
+					sess, _ := h.st.GetSession(h.sessID)
+					tt.meddle(h, sess.Segments[len(sess.Segments)-1])
+				}
+			}
+			h.rec.Stop()
+			time.Sleep(200 * time.Millisecond) // The correction comes after Stop.
+			sess, _ := h.st.GetSession(h.sessID)
+			var got []string
+			for _, s := range sess.Segments {
+				got = append(got, *s.Speaker)
+			}
+			if len(got) != 2 || got[0]+" "+got[1] != tt.want {
+				t.Errorf("speakers %v, want %s", got, tt.want)
+			}
+			if first := sess.Segments[0]; *first.EndSec < 1.6 || *first.EndSec > 2.4 {
+				t.Errorf("the first line ends at %.2f, want 2", *first.EndSec)
+			}
+		})
 	}
 }

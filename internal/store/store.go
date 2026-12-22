@@ -89,6 +89,11 @@ func (s *Store) migrate() error {
 			return err
 		}
 	}
+	for _, sql := range additions {
+		if _, err := s.db.Exec(sql); err != nil {
+			return fmt.Errorf("add table: %w", err)
+		}
+	}
 	return nil
 }
 

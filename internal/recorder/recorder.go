@@ -14,12 +14,14 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 
 	"github.com/joeypaak/sokgi/internal/asr"
 	"github.com/joeypaak/sokgi/internal/audio"
 	"github.com/joeypaak/sokgi/internal/segmenter"
+	"github.com/joeypaak/sokgi/internal/speakers"
 	"github.com/joeypaak/sokgi/internal/store"
 )
 
@@ -29,6 +31,7 @@ const (
 	EventCommitted = "transcript-committed"
 	EventLevel     = "recording-level"
 	EventStopped   = "recording-stopped"
+	EventSpeakers  = "speakers-corrected"
 )
 
 // DraftEvent carries the Live draft. Empty Text clears it.
@@ -36,6 +39,7 @@ type DraftEvent struct {
 	SessionID    string  `json:"sessionId"`
 	TimestampSec float64 `json:"timestampSec"`
 	Text         string  `json:"text"`
+	Speaker      *string `json:"speaker"` // nil when not known (yet).
 }
 
 // CommittedEvent carries Segments that were just saved, and the Live draft
@@ -64,6 +68,14 @@ type StoppedEvent struct {
 	DurationSec float64 `json:"durationSec"`
 }
 
+// SpeakersEvent comes shortly after a recording, once the speaker model has
+// listened to all of it again. Speakers goes from Segment id to speaker, for
+// the Segments of which the speaker was wrong.
+type SpeakersEvent struct {
+	SessionID string            `json:"sessionId"`
+	Speakers  map[string]string `json:"speakers"`
+}
+
 // Status answers "is anything recording?"
 type Status struct {
 	IsRecording bool    `json:"isRecording"`
@@ -83,6 +95,8 @@ type Source interface {
 type Store interface {
 	AppendSegments(sessionID string, segs []store.Segment, durationSec float64) error
 	SetAudio(id string, path, format *string, durationSec float64) error
+	SetSpeakers(sessionID string, speakers map[string]string) error
+	GetSession(id string) (store.Session, error)
 }
 
 // Params describe one recording.
@@ -96,6 +110,11 @@ type Params struct {
 	AudioDir        string
 	ExistingAudio   string  // Audio already saved for this Session, to continue it.
 	InitialDuration float64 // Seconds already recorded in this Session.
+
+	// Speakers tells voices apart. nil means: don't recognize speakers.
+	Speakers speakers.Model
+	// Earlier are the lines this Session already has, with their speakers.
+	Earlier []speakers.Line
 }
 
 // Tunables, named so the timeline above can be read in code.
@@ -103,6 +122,7 @@ const (
 	tick       = 40 * time.Millisecond
 	levelEvery = 85 * time.Millisecond
 	draftEvery = 900 * time.Millisecond
+	hearWho    = 1.5 // Seconds to wait for the speaker before showing words.
 )
 
 // Recorder runs at most one recording at a time.
@@ -172,11 +192,15 @@ func (r *Recorder) Start(p Params) (Status, error) {
 
 	// `go` starts the worker as a goroutine: a function that runs at the
 	// same time as the rest of the program. It closes rec.done when it ends.
+	w := &worker{r: r, p: p, inputs: inputs, draftEvery: draftEvery,
+		lines: segmenter.New(p.Engine, p.VAD, p.Req, p.InitialDuration)}
 	go func() {
 		defer close(rec.done)
-		w := worker{r: r, p: p, inputs: inputs, draftEvery: draftEvery,
-			lines: segmenter.New(p.Engine, p.VAD, p.Req, p.InitialDuration)}
 		w.run(ctx)
+	}()
+	go func() {
+		<-rec.done
+		w.correctSpeakers()
 	}()
 
 	id := p.SessionID
@@ -208,13 +232,16 @@ type worker struct {
 	inputs []chan []float32
 
 	lines      *segmenter.Segmenter
-	full       []float32 // Earlier audio plus everything recorded now, for the saved file.
-	newSamples int       // Samples recorded in this run.
-	shown      string    // The Live draft on screen.
+	full       []float32  // Earlier audio plus everything recorded now, for the saved file.
+	newSamples int        // Samples recorded in this run.
+	shown      DraftEvent // The Live draft on screen.
 	lastDraft  time.Time
 	draftEvery time.Duration // Longer than the constant when the model is slow.
 	lastLevel  time.Time
 	peaks      []float32
+
+	voices *speakers.Live  // nil when speakers are not recognized.
+	saved  []store.Segment // The Segments of this run.
 }
 
 // now is the Session time in seconds: what was recorded before plus this run.
@@ -228,6 +255,9 @@ func (w *worker) run(ctx context.Context) {
 		if pcm, err := audio.DecodeAll(w.p.ExistingAudio); err == nil {
 			w.full = pcm
 		}
+	}
+	if w.p.Speakers != nil {
+		w.voices = speakers.Listen(w.p.Speakers, w.full, w.p.Earlier, w.p.InitialDuration)
 	}
 	ticker := time.NewTicker(tick)
 	defer ticker.Stop()
@@ -278,6 +308,18 @@ func (w *worker) process(chunk []float32) {
 		w.peaks = nil
 	}
 
+	// Speakers first, so that a new voice ends the line before it is finished.
+	if w.voices != nil {
+		// A recording is still useful without speakers, so an error only turns
+		// them off.
+		if err := w.voices.Feed(chunk); err != nil {
+			w.voices.Close()
+			w.voices = nil
+		} else {
+			w.lines.Voices(w.voices.Turns())
+			w.endLines()
+		}
+	}
 	// Errors are not shown: the audio is safe, and can be transcribed later.
 	finished, _ := w.lines.Push(context.Background(), chunk)
 	w.commit(finished)
@@ -292,15 +334,46 @@ func (w *worker) process(chunk []float32) {
 	w.showDraft()
 }
 
+// endLines ends the open line where someone else began to speak.
+func (w *worker) endLines() {
+	for w.voices != nil {
+		at, ok := w.voices.NextChange()
+		if !ok {
+			return
+		}
+		finished, ok, _ := w.lines.Break(context.Background(), at)
+		w.commit(finished)
+		if !ok {
+			return // Heard only just now. Try again with the next audio.
+		}
+		w.voices.ChangeHandled(at)
+	}
+}
+
+// speaker returns who spoke between two moments, or nil if that is not known.
+func (w *worker) speaker(startSec, endSec float64) *string {
+	if w.voices == nil {
+		return nil
+	}
+	return speakers.Label(speakers.At(w.voices.Turns(), startSec, endSec))
+}
+
 // draft is what the Live draft should be now.
 func (w *worker) draft() DraftEvent {
 	text, at := w.lines.Open()
-	return DraftEvent{SessionID: w.p.SessionID, TimestampSec: at, Text: text}
+	d := DraftEvent{SessionID: w.p.SessionID, TimestampSec: at, Text: text, Speaker: w.speaker(at, w.now())}
+	if w.voices != nil && d.Speaker == nil && w.now()-at < hearWho {
+		// Wait with the first words until it is clear who says them. Otherwise
+		// they would show under the wrong name first, and then jump.
+		d.Text = ""
+	}
+	return d
 }
 
 func (w *worker) showDraft() {
-	if d := w.draft(); d.Text != w.shown {
-		w.shown = d.Text
+	d := w.draft()
+	if d.Text != w.shown.Text || speakers.Number(d.Speaker) != speakers.Number(w.shown.Speaker) && d.Text != "" {
+		w.shown = d
 		w.r.emit(EventDraft, d)
 	}
 }
@@ -312,14 +385,16 @@ func (w *worker) commit(lines []asr.Chunk) {
 	}
 	segs := make([]store.Segment, len(lines))
 	for i, l := range lines {
-		segs[i] = store.Segment{ID: store.NewID(), TimestampSec: l.StartSec, EndSec: &l.EndSec, Text: l.Text}
+		segs[i] = store.Segment{ID: store.NewID(), TimestampSec: l.StartSec, EndSec: &l.EndSec,
+			Speaker: w.speaker(l.StartSec, l.EndSec), Text: l.Text}
 	}
 	now := w.now()
 	if err := w.r.store.AppendSegments(w.p.SessionID, segs, now); err != nil {
 		return
 	}
+	w.saved = append(w.saved, segs...)
 	d := w.draft()
-	w.shown = d.Text
+	w.shown = d
 	w.r.emit(EventCommitted, CommittedEvent{SessionID: w.p.SessionID, Segments: segs, DurationSec: now, Draft: d})
 }
 
@@ -339,4 +414,57 @@ func (w *worker) finish() {
 		}
 	}
 	w.r.emit(EventStopped, ev)
+	if w.voices != nil {
+		w.voices.Close()
+	}
+}
+
+// correctSpeakers listens to the whole recording once more. While recording,
+// the model has to decide within a second who is speaking. Now it can hear
+// everything, and is more often right.
+func (w *worker) correctSpeakers() {
+	if w.voices == nil || len(w.saved) == 0 {
+		return
+	}
+	turns, err := w.p.Speakers.Turns(context.Background(), w.full)
+	if err != nil {
+		return // The speakers from the recording stay.
+	}
+	sess, err := w.r.store.GetSession(w.p.SessionID)
+	if err != nil {
+		return
+	}
+	current := map[string]int{} // Who is behind each Segment now.
+	for _, s := range sess.Segments {
+		current[s.ID] = speakers.Number(s.Speaker)
+	}
+	byHand := map[string]bool{} // Segments of which the user changed the speaker.
+	for _, s := range w.saved {
+		if current[s.ID] != speakers.Number(s.Speaker) {
+			byHand[s.ID] = true
+		}
+	}
+	// Speakers from before keep their number, and so do those with a name. The
+	// others are counted again, unless the user has already sorted them.
+	known := append([]speakers.Line(nil), w.p.Earlier...)
+	for _, s := range w.saved {
+		who := current[s.ID]
+		if who != 0 && (len(byHand) > 0 || sess.SpeakerNames[strconv.Itoa(who)] != "") {
+			known = append(known, speakers.Line{StartSec: s.TimestampSec, EndSec: *s.EndSec, Speaker: who})
+		}
+	}
+	turns = speakers.Match(turns, known)
+	wrong := map[string]string{}
+	for _, s := range w.saved {
+		who := speakers.At(turns, s.TimestampSec, *s.EndSec)
+		if who != 0 && who != current[s.ID] && !byHand[s.ID] {
+			wrong[s.ID] = *speakers.Label(who)
+		}
+	}
+	if len(wrong) == 0 {
+		return
+	}
+	if err := w.r.store.SetSpeakers(w.p.SessionID, wrong); err == nil {
+		w.r.emit(EventSpeakers, SpeakersEvent{SessionID: w.p.SessionID, Speakers: wrong})
+	}
 }

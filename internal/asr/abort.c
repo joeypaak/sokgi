@@ -17,3 +17,7 @@ static bool sokgi_should_abort(void *f) { return atomic_load((atomic_bool *)f); 
 void sokgi_set_abort(struct transcribe_session *s, atomic_bool *f) {
 	transcribe_set_abort_callback(s, sokgi_should_abort, f);
 }
+
+void sokgi_set_diarize_abort(struct transcribe_diarize_session *s, atomic_bool *f) {
+	transcribe_diarize_set_abort_callback(s, sokgi_should_abort, f);
+}

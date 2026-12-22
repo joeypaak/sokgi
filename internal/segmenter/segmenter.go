@@ -15,6 +15,7 @@ package segmenter
 
 import (
 	"context"
+	"sort"
 	"strings"
 
 	"github.com/joeypaak/sokgi/internal/asr"
@@ -34,6 +35,8 @@ const (
 	longLine   = second * 10     // From here on, short pauses count too.
 	maxOpen    = second * 30     // Models take about this much audio at once.
 	minCut     = second * 10     // A line that has to be cut keeps at least this.
+	near       = second * 3 / 10 // How exact the moment of a speaker change is.
+	remember   = second * 2      // Silence that is kept, in case it was speech after all.
 )
 
 // Segmenter collects speech until it is sure where a sentence ended. It is not
@@ -44,9 +47,11 @@ type Segmenter struct {
 	req    asr.Request
 	offset float64 // The time of the first sample, in seconds.
 
+	voices []span // When someone speaks, according to the speaker model.
+
 	heard int       // Samples received so far.
 	rest  []float32 // Less than a frame, waiting for more.
-	quiet []float32 // The last bit of silence before a line begins.
+	quiet []float32 // The silence before a line begins.
 
 	// The open line. All positions below count from the start of open.
 	open     []float32
@@ -54,10 +59,14 @@ type Segmenter struct {
 	speechAt int  // Where its first word begins, counted the same way.
 	speaking bool // False during a pause.
 	silence  int  // Samples since the last speech.
+	dip      int  // The same, but only according to the speech detector.
 	spoken   int  // Samples since the speaker went on after the last pause.
 	pauses   []pausePoint
 	text     string // What the model made of open the last time.
 }
+
+// span is a stretch of samples, counted from the first one.
+type span struct{ from, to int }
 
 // pausePoint is a pause inside the open line.
 type pausePoint struct {
@@ -87,7 +96,8 @@ func (s *Segmenter) Push(ctx context.Context, pcm []float32) ([]asr.Chunk, error
 }
 
 func (s *Segmenter) step(ctx context.Context, pcm []float32) ([]asr.Chunk, error) {
-	speech := s.isSpeech(pcm)
+	detected := s.isSpeech(pcm)
+	speech := detected || s.voiceAt(s.heard+len(pcm)/2)
 	s.heard += len(pcm)
 	switch {
 	case len(s.open) > 0:
@@ -101,14 +111,14 @@ func (s *Segmenter) step(ctx context.Context, pcm []float32) ([]asr.Chunk, error
 		}
 		s.open = append(s.open, pcm...)
 	case speech: // A new line begins.
-		s.open = append(append([]float32(nil), s.quiet...), pcm...)
+		s.open = append(append([]float32(nil), s.quiet[max(0, len(s.quiet)-lead):]...), pcm...)
 		s.openAt = s.heard - len(s.open)
 		s.speechAt = s.heard - len(pcm)
 		s.speaking, s.spoken = true, 0
 		s.quiet = nil
 	default:
 		s.quiet = append(s.quiet, pcm...)
-		s.quiet = s.quiet[max(0, len(s.quiet)-lead):]
+		s.quiet = s.quiet[max(0, len(s.quiet)-remember):]
 		return nil, nil
 	}
 
@@ -118,24 +128,22 @@ func (s *Segmenter) step(ctx context.Context, pcm []float32) ([]asr.Chunk, error
 	} else {
 		s.silence += len(pcm)
 	}
+	if s.dip += len(pcm); detected {
+		s.dip = 0
+	}
 	switch {
-	case s.speaking && s.silence >= s.pauseNeeded():
-		return s.paused(ctx)
+	case s.speaking && s.silence >= pause:
+		return s.paused(ctx, s.silence)
+	// People who talk fast hardly stop between sentences, so a long line looks
+	// closer. The speaker model doesn't notice pauses that are this short.
+	case s.speaking && len(s.open) >= longLine && (s.silence >= shortPause || s.dip == shortPause):
+		return s.paused(ctx, s.dip)
 	case !s.speaking && s.silence >= longPause:
 		return s.Finish(ctx)
 	case s.speaking && len(s.open) >= maxOpen:
 		return s.cut(ctx)
 	}
 	return nil, nil
-}
-
-// pauseNeeded is how long a silence must be to count as a pause. People who
-// talk fast hardly stop between sentences, so a long line looks closer.
-func (s *Segmenter) pauseNeeded() int {
-	if len(s.open) >= longLine {
-		return shortPause
-	}
-	return pause
 }
 
 func (s *Segmenter) isSpeech(pcm []float32) bool {
@@ -145,12 +153,14 @@ func (s *Segmenter) isSpeech(pcm []float32) bool {
 	return asr.RMS(pcm) >= 0.012
 }
 
-// paused runs when the speaker stops for a moment.
-func (s *Segmenter) paused(ctx context.Context) ([]asr.Chunk, error) {
+// paused runs when the speaker has stopped for a moment.
+func (s *Segmenter) paused(ctx context.Context, silence int) ([]asr.Chunk, error) {
 	s.speaking = false
 	if s.spoken < minSpeech {
 		if len(s.pauses) == 0 {
+			quiet := s.open[max(0, len(s.open)-remember):]
 			s.reset()
+			s.quiet = quiet
 		}
 		return nil, nil
 	}
@@ -162,9 +172,61 @@ func (s *Segmenter) paused(ctx context.Context) ([]asr.Chunk, error) {
 		s.reset() // Speech for the detector, but not for the model.
 		return lines, nil
 	}
-	from := len(s.open) - s.silence
+	from := len(s.open) - silence
 	s.pauses = append(s.pauses, pausePoint{from: from, to: len(s.open), text: s.text})
 	return lines, nil
+}
+
+// Voices tells when someone speaks, according to the speaker model. The speech
+// detector often misses quiet voices, so two ears are better than one. While
+// recording, the speaker model is a little late. Then this corrects what the
+// Segmenter took for silence.
+func (s *Segmenter) Voices(turns []asr.Turn) {
+	s.voices = s.voices[:0]
+	for _, t := range turns {
+		v := span{int((t.StartSec - s.offset) * second), int((t.EndSec - s.offset) * second)}
+		// Join Turns that overlap: here it doesn't matter who speaks.
+		if n := len(s.voices); n > 0 && v.from <= s.voices[n-1].to {
+			s.voices[n-1].to = max(s.voices[n-1].to, v.to)
+		} else {
+			s.voices = append(s.voices, v)
+		}
+	}
+
+	// The last voice that has been heard.
+	i := sort.Search(len(s.voices), func(i int) bool { return s.voices[i].from >= s.heard }) - 1
+	if i < 0 {
+		return
+	}
+	v := span{s.voices[i].from, min(s.voices[i].to, s.heard)}
+	if len(s.open) == 0 {
+		start := max(v.from, s.heard-len(s.quiet))
+		if v.to-start >= minSpeech {
+			s.begin(s.quiet[max(0, len(s.quiet)-(s.heard-start)-near):], start)
+			s.silence = s.heard - v.to
+		}
+		return
+	}
+	if v.to <= s.heard-s.silence+near {
+		return // That is what the speech detector said too.
+	}
+	s.silence = s.heard - v.to
+	if s.speaking {
+		return
+	}
+	s.speaking, s.spoken = true, minSpeech
+	if n := len(s.pauses); n > 0 {
+		if start := v.from - s.openAt; start > s.pauses[n-1].from+near {
+			s.pauses[n-1].to = start // It was a pause, but a shorter one.
+		} else {
+			s.pauses = s.pauses[:n-1] // It wasn't a pause.
+		}
+	}
+}
+
+func (s *Segmenter) voiceAt(sample int) bool {
+	i := sort.Search(len(s.voices), func(i int) bool { return s.voices[i].to > sample })
+	return i < len(s.voices) && s.voices[i].from <= sample
 }
 
 // Draft transcribes the open line while someone is speaking. That can also
@@ -204,6 +266,106 @@ func (s *Segmenter) Finish(ctx context.Context) ([]asr.Chunk, error) {
 	}
 	s.reset()
 	return lines, nil
+}
+
+// Break ends the open line at a moment where someone else begins to speak, so
+// that no line has two speakers. What came after that moment stays open. It
+// returns false when it is too early: then call it again with more audio.
+//
+// The speech detector often misses a quiet voice. But a speaker change means
+// that someone does speak, so from there on the line is open in any case.
+func (s *Segmenter) Break(ctx context.Context, sec float64) (lines []asr.Chunk, ok bool, err error) {
+	at := int((sec - s.offset) * second)
+	if at+near > s.heard {
+		return nil, false, nil
+	}
+	if len(s.open) == 0 {
+		if at >= s.heard-len(s.quiet) { // Otherwise it was in a line that is finished.
+			s.begin(s.quiet[max(0, len(s.quiet)-(s.heard-at)-near):], at)
+		}
+		return nil, true, nil
+	}
+	at -= s.openAt
+	if at < minSpeech {
+		s.spoken = max(s.spoken, minSpeech)
+		return nil, true, nil
+	}
+
+	// Where the first part ends, where the rest starts, and where its first
+	// word is. before counts the pauses in the first part, head is its text.
+	from, to, next, before, head := at, at, at, 0, ""
+	silent := s.silence > 0 && at+near >= len(s.open)-s.silence
+	if silent { // The first speaker is done. The next one is only beginning.
+		from = len(s.open) - s.silence
+		to, next, before = max(from, at-near), max(from, at), len(s.pauses)
+	} else {
+		// People mostly take turns at a pause. If there is one, it is more exact.
+		for i, p := range s.pauses {
+			if p.from-near <= at && at <= p.to+near {
+				from, to, next, before, head = p.from, max(p.from, p.to-lead), p.to, i+1, p.text
+				break
+			}
+			if p.to <= at {
+				before = i + 1
+			}
+		}
+		if from == at { // No pause. Take the quietest moment close by.
+			low, high := max(0, at-near), min(len(s.open), at+near)
+			from = quietest(s.open[:high], low)
+			to, next = from, from
+		}
+	}
+	cough := silent && before == 0 && s.spoken < minSpeech
+	if head == "" && !cough {
+		if head, err = s.textOf(ctx, s.open[:to]); err != nil {
+			return nil, true, err
+		}
+	}
+	if head == "" { // No words so far, so the line belongs to the next speaker.
+		s.spoken = max(s.spoken, minSpeech)
+		return nil, true, nil
+	}
+
+	// Finish the first part like a recording that ends here. The pauses after
+	// it belong to the rest, and get their text from the rest alone.
+	rest, tail := s.pauses[before:], s.text
+	inside := s.openAt // Finishing earlier sentences moves openAt forward.
+	s.pauses, s.text = s.pauses[:before:before], head
+	if before > 0 && s.pauses[before-1].from == from {
+		s.pauses = s.pauses[:before-1]
+	}
+	lines = s.settle(len(s.pauses))
+	moved := s.openAt - inside
+	if s.text != "" {
+		lines = append(lines, s.line(from-moved, s.text))
+	}
+	if silent {
+		s.begin(s.open[to-moved:], s.openAt+next-moved)
+		return lines, true, nil
+	}
+	s.drop(to-moved, next-moved, len(s.pauses), "")
+	s.pauses = nil
+	for _, p := range rest {
+		text, err := s.textOf(ctx, s.open[:p.from-to])
+		if err != nil {
+			return lines, true, err
+		}
+		s.pauses = append(s.pauses, pausePoint{from: p.from - to, to: p.to - to, text: text})
+	}
+	if s.text = ""; tail != "" {
+		err = s.transcribe(ctx)
+	}
+	return lines, true, err
+}
+
+// begin opens a line with audio in which someone speaks, even if the speech
+// detector didn't notice. speechAt is where the first word begins.
+func (s *Segmenter) begin(pcm []float32, speechAt int) {
+	s.reset()
+	s.open = append([]float32(nil), pcm...)
+	s.openAt, s.speechAt = s.heard-len(pcm), speechAt
+	s.speaking, s.spoken = true, minSpeech
+	s.quiet = nil
 }
 
 // Open returns the text of the open line so far and when it began. Its last
@@ -330,7 +492,7 @@ func (s *Segmenter) drop(to, next, pauses int, text string) {
 
 func (s *Segmenter) reset() {
 	s.open, s.pauses, s.text = nil, nil, ""
-	s.speaking, s.silence, s.spoken = false, 0, 0
+	s.speaking, s.silence, s.dip, s.spoken = false, 0, 0, 0
 }
 
 func (s *Segmenter) seconds(samples int) float64 {

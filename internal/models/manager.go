@@ -187,7 +187,7 @@ func (m *Manager) Download(ctx context.Context, id, quant string, report func(Pr
 		return Info{}, fmt.Errorf("model %s has no quant %q", id, quant)
 	}
 
-	if !model.IsVAD && m.VADPath() == "" {
+	if model.Transcribes() && m.VADPath() == "" {
 		for _, item := range Catalog() {
 			if item.ID == SileroVADID {
 				// Best effort: transcription still works without VAD.

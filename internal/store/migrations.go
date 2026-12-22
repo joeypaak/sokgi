@@ -7,6 +7,7 @@ package store
 // migration after that number runs, in order, inside one transaction.
 //
 // Rules: never edit a migration that has shipped; add a new one instead.
+// An older Sokgi refuses to open a database with more migrations than it knows.
 // Each entry is plain SQL so you can read the whole schema history here.
 var migrations = []string{
 	// 1: the first Sokgi 2 schema.
@@ -78,4 +79,17 @@ var migrations = []string{
 		value TEXT NOT NULL      -- JSON
 	);
 	`,
+}
+
+// additions are tables that an older Sokgi can safely ignore, so they are not
+// counted as migrations: 2.0 still opens a database that 2.1 has used.
+// They run on every start, which is why each one says IF NOT EXISTS.
+var additions = []string{
+	// Added in 2.1. Which voice said a Segment is in segments.speaker, as a
+	// number; names holds what the user calls them: {"1": "Dr. Kim"}.
+	`CREATE TABLE IF NOT EXISTS session_speakers (
+		session_id   TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
+		conversation INTEGER NOT NULL DEFAULT 0,           -- 0 or 1: the Mode
+		names        TEXT NOT NULL DEFAULT '{}'            -- JSON
+	)`,
 }

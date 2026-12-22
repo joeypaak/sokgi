@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -17,27 +18,31 @@ type Segment struct {
 	ID           string   `json:"id"`
 	TimestampSec float64  `json:"timestampSec"`
 	EndSec       *float64 `json:"endSec"`
-	Speaker      *string  `json:"speaker"`
+	Speaker      *string  `json:"speaker"` // "1", "2", ... or nil when not known.
 	Text         string   `json:"text"`
 }
 
 // Session is one transcript, with its saved audio and notes.
 type Session struct {
-	ID             string    `json:"id"`
-	Kind           string    `json:"kind"`
-	Title          string    `json:"title"`
-	Pinned         bool      `json:"pinned"`
-	CreatedAt      string    `json:"createdAt"`
-	UpdatedAt      string    `json:"updatedAt"`
-	DurationSec    float64   `json:"durationSec"`
-	Language       string    `json:"language"`
-	Model          string    `json:"model"`
-	TranscriptMode string    `json:"transcriptMode"`
-	AudioSource    string    `json:"audioSource"`
-	AudioPath      *string   `json:"audioPath"`
-	AudioFormat    *string   `json:"audioFormat"`
-	Notes          string    `json:"notes"`
-	Segments       []Segment `json:"segments"`
+	ID             string  `json:"id"`
+	Kind           string  `json:"kind"`
+	Title          string  `json:"title"`
+	Pinned         bool    `json:"pinned"`
+	CreatedAt      string  `json:"createdAt"`
+	UpdatedAt      string  `json:"updatedAt"`
+	DurationSec    float64 `json:"durationSec"`
+	Language       string  `json:"language"`
+	Model          string  `json:"model"`
+	TranscriptMode string  `json:"transcriptMode"`
+	AudioSource    string  `json:"audioSource"`
+	AudioPath      *string `json:"audioPath"`
+	AudioFormat    *string `json:"audioFormat"`
+	Notes          string  `json:"notes"`
+	// Conversation is the Mode: true shows who says what, false only the text.
+	Conversation bool `json:"conversation"`
+	// SpeakerNames holds the names the user gave, such as {"1": "Dr. Kim"}.
+	SpeakerNames map[string]string `json:"speakerNames"`
+	Segments     []Segment         `json:"segments"`
 }
 
 // NewSession holds what is needed to create a Session.
@@ -48,10 +53,13 @@ type NewSession struct {
 	Model          string
 	TranscriptMode string
 	AudioSource    string
+	Conversation   bool
 }
 
 const sessionColumns = `id, kind, title, pinned, created_at, updated_at, duration_sec,
-	language, model, transcript_mode, audio_source, audio_path, audio_format, notes`
+	language, model, transcript_mode, audio_source, audio_path, audio_format, notes,
+	COALESCE((SELECT conversation FROM session_speakers WHERE session_id = sessions.id), 0),
+	COALESCE((SELECT names FROM session_speakers WHERE session_id = sessions.id), '{}')`
 
 // scanner is anything with a Scan method: both *sql.Row and *sql.Rows.
 // Go note: interfaces are satisfied implicitly. Any type with these methods
@@ -62,9 +70,12 @@ type scanner interface {
 
 func scanSession(row scanner) (Session, error) {
 	var s Session
+	var names string
 	err := row.Scan(&s.ID, &s.Kind, &s.Title, &s.Pinned, &s.CreatedAt, &s.UpdatedAt,
 		&s.DurationSec, &s.Language, &s.Model, &s.TranscriptMode, &s.AudioSource,
-		&s.AudioPath, &s.AudioFormat, &s.Notes)
+		&s.AudioPath, &s.AudioFormat, &s.Notes, &s.Conversation, &names)
+	s.SpeakerNames = map[string]string{}
+	_ = json.Unmarshal([]byte(names), &s.SpeakerNames)
 	s.Segments = []Segment{} // Empty list, not null, in JSON.
 	return s, err
 }
@@ -163,6 +174,9 @@ func (s *Store) CreateSession(n NewSession) (Session, error) {
 		(id, kind, title, created_at, updated_at, language, model, transcript_mode, audio_source)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		id, n.Kind, n.Title, t, t, n.Language, n.Model, n.TranscriptMode, n.AudioSource)
+	if err == nil && n.Conversation {
+		err = s.SetConversation(id, true)
+	}
 	if err != nil {
 		return Session{}, err
 	}
@@ -204,10 +218,16 @@ type MetaPatch struct {
 	Model          *string `json:"model"`
 	TranscriptMode *string `json:"transcriptMode"`
 	AudioSource    *string `json:"audioSource"`
+	Conversation   *bool   `json:"conversation"`
 }
 
 // UpdateMeta applies a MetaPatch.
 func (s *Store) UpdateMeta(id string, p MetaPatch) error {
+	if p.Conversation != nil {
+		if err := s.SetConversation(id, *p.Conversation); err != nil {
+			return err
+		}
+	}
 	// COALESCE(?, column) keeps the column's value when the argument is NULL.
 	return s.execSession(id, `UPDATE sessions SET
 		language = COALESCE(?, language),

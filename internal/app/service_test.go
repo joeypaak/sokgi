@@ -10,8 +10,10 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/joeypaak/sokgi/internal/audio"
 	"github.com/joeypaak/sokgi/internal/models"
 	"github.com/joeypaak/sokgi/internal/paths"
+	"github.com/joeypaak/sokgi/internal/store"
 )
 
 // newTestService builds a Service in a temp folder whose models folder
@@ -36,8 +38,11 @@ func newTestService(t *testing.T) (*Service, *[]string) {
 	root := t.TempDir()
 	dirs := paths.Dirs{Data: root, Models: filepath.Join(root, "models")}
 	os.MkdirAll(dirs.Models, 0o755)
-	for _, f := range []string{"cohere-transcribe-2.0-nano-Q8_0.gguf", "silero-vad-v6.2-F32.gguf"} {
-		os.Symlink(filepath.Join(src, f), filepath.Join(dirs.Models, f))
+	for _, f := range []string{"cohere-transcribe-2.0-nano-Q8_0.gguf", "silero-vad-v6.2-F32.gguf",
+		"Nemotron-3-Diarization-Q8_0.gguf"} {
+		if _, err := os.Stat(filepath.Join(src, f)); err == nil {
+			os.Symlink(filepath.Join(src, f), filepath.Join(dirs.Models, f))
+		}
 	}
 	var mu sync.Mutex
 	var events []string
@@ -123,5 +128,101 @@ func TestImportSearchRetranscribeAndServeAudio(t *testing.T) {
 	}
 	if _, err := os.Stat(*sess.AudioPath); !os.IsNotExist(err) {
 		t.Fatal("audio file should be deleted with the session")
+	}
+}
+
+func TestConversationWithRealVoices(t *testing.T) {
+	if testing.Short() {
+		t.Skip("slow")
+	}
+	svc, _ := newTestService(t)
+	if _, err := svc.models.Path(models.SpeakersID); err != nil {
+		t.Skip("speaker model not found; set SOKGI_MODELS_DIR")
+	}
+	// A nurse and a patient take turns.
+	var pcm []float32
+	for i, text := range []string{
+		"Good morning. How did you sleep last night?",
+		"Not very well. My leg hurt until about three o'clock.",
+		"I am sorry to hear that. I will bring you something for the pain.",
+		"Thank you, that is very kind of you.",
+	} {
+		file := filepath.Join(t.TempDir(), "voice.aiff")
+		if out, err := exec.Command("say", "-v", []string{"Samantha", "Daniel"}[i%2], "-o", file, text).CombinedOutput(); err != nil {
+			t.Skipf("say: %v %s", err, out)
+		}
+		voice, err := audio.DecodeAll(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pcm = append(append(pcm, voice...), make([]float32, audio.SampleRate/4)...)
+	}
+	file := filepath.Join(t.TempDir(), "Round.wav")
+	if err := audio.Encode(pcm, audio.WAV, file); err != nil {
+		t.Fatal(err)
+	}
+	speakers := func(sess store.Session) string {
+		out := ""
+		for _, s := range sess.Segments {
+			who := "?"
+			if s.Speaker != nil {
+				who = *s.Speaker
+			}
+			t.Logf("%s  %5.1f  %s", who, s.TimestampSec, s.Text)
+			if !strings.HasSuffix(out, who) {
+				out += who
+			}
+		}
+		return out
+	}
+
+	yes, no := true, false
+	sess, err := svc.TranscribeAudioFile(file, ImportOptions{Language: "English", Conversation: &yes})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := speakers(sess); got != "1212" || !sess.Conversation {
+		t.Errorf("speakers %s, want 1212", got)
+	}
+	// Transcribing again keeps who is who, and so the names stay right.
+	if err := svc.SetSpeaker(sess.ID, []string{sess.Segments[0].ID}, "5"); err != nil {
+		t.Fatal(err)
+	}
+	svc.RenameSpeaker(sess.ID, "2", "Mr. Lee")
+	sess, err = svc.RetranscribeSession(sess.ID)
+	if err != nil || sess.SpeakerNames["2"] != "Mr. Lee" {
+		t.Fatal(err, sess.SpeakerNames)
+	}
+	if got := speakers(sess); len(got) != 4 || got[1] != '2' || got[3] != '2' || got[0] != got[2] {
+		t.Errorf("speakers %s after transcribing again, want x2x2", got)
+	}
+
+	// A Session from transcription mode can become a conversation later.
+	plain, err := svc.TranscribeAudioFile(file, ImportOptions{Language: "English", Conversation: &no})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := speakers(plain); got != "?" {
+		t.Errorf("speakers %s in transcription mode", got)
+	}
+	later, err := svc.RecognizeSpeakers(plain.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := speakers(later); strings.Contains(got, "?") || !strings.Contains(got, "2") {
+		t.Errorf("speakers %s afterwards", got)
+	}
+	for i, s := range later.Segments {
+		if s.Text != plain.Segments[i].Text {
+			t.Error("finding the speakers changed the text")
+		}
+	}
+
+	// The model can go away while it is loaded.
+	if err := svc.DeleteModel(models.SpeakersID); err != nil {
+		t.Fatal(err)
+	}
+	if sess, err = svc.RetranscribeSession(plain.ID); err != nil || len(sess.Segments) == 0 {
+		t.Error("transcribing must work without the speaker model:", err)
 	}
 }

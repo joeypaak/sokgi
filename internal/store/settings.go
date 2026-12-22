@@ -21,6 +21,7 @@ type Settings struct {
 	AudioFormat           string  `json:"audioFormat"`
 	GlobalShortcut        *string `json:"globalShortcut"`
 	AutoCheckUpdates      bool    `json:"autoCheckUpdates"`
+	DefaultConversation   bool    `json:"defaultConversation"` // For new Sessions.
 }
 
 // DefaultSettings are used until the user changes something.

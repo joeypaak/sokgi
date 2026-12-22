@@ -9,6 +9,7 @@ import (
 	"github.com/joeypaak/sokgi/internal/asr"
 	"github.com/joeypaak/sokgi/internal/audio"
 	"github.com/joeypaak/sokgi/internal/recorder"
+	"github.com/joeypaak/sokgi/internal/speakers"
 	"github.com/joeypaak/sokgi/internal/store"
 	"github.com/joeypaak/sokgi/internal/transcribe"
 )
@@ -43,7 +44,7 @@ func (s *Service) StartRecording(sessionID string) (recorder.Status, error) {
 	if sess.AudioPath != nil {
 		existing = *sess.AudioPath
 	}
-	return s.recorder.Start(recorder.Params{
+	params := recorder.Params{
 		SessionID:       sess.ID,
 		Sources:         sources,
 		Engine:          s.engine,
@@ -53,7 +54,69 @@ func (s *Service) StartRecording(sessionID string) (recorder.Status, error) {
 		AudioDir:        s.dirs.Audio(),
 		ExistingAudio:   existing,
 		InitialDuration: sess.DurationSec,
-	})
+		Earlier:         speakerLines(sess),
+	}
+	if d := s.speakerModel(sess.Conversation); d != nil {
+		params.Speakers = d
+	}
+	return s.recorder.Start(params)
+}
+
+// RecognizeSpeakers finds out who said the lines a Session already has. The
+// text stays as it is, and so do speakers that are known already. It returns
+// the Session unchanged when there is no audio or no speaker model.
+func (s *Service) RecognizeSpeakers(sessionID string) (store.Session, error) {
+	sess, err := s.store.GetSession(sessionID)
+	if err != nil {
+		return store.Session{}, err
+	}
+	d := s.speakerModel(true)
+	if d == nil || sess.AudioPath == nil {
+		return sess, nil
+	}
+	if st := s.recorder.Status(); st.SessionID != nil && *st.SessionID == sessionID {
+		return sess, nil // Its audio isn't saved yet.
+	}
+	pcm, err := audio.DecodeAll(*sess.AudioPath)
+	if err != nil {
+		return store.Session{}, err
+	}
+	turns, err := d.Turns(context.Background(), pcm)
+	if err != nil {
+		return store.Session{}, err
+	}
+	turns = speakers.Match(turns, speakerLines(sess))
+	found := map[string]string{}
+	for i, seg := range sess.Segments {
+		if seg.Speaker != nil {
+			continue
+		}
+		// Sokgi 1 and old versions didn't save where a line ends.
+		end := sess.DurationSec
+		if seg.EndSec != nil {
+			end = *seg.EndSec
+		} else if i+1 < len(sess.Segments) {
+			end = sess.Segments[i+1].TimestampSec
+		}
+		if label := speakers.Label(speakers.At(turns, seg.TimestampSec, end)); label != nil {
+			found[seg.ID] = *label
+		}
+	}
+	if err := s.store.SetSpeakers(sessionID, found); err != nil {
+		return store.Session{}, err
+	}
+	return s.store.GetSession(sessionID)
+}
+
+// speakerLines lists who said what in a Session so far.
+func speakerLines(sess store.Session) []speakers.Line {
+	var out []speakers.Line
+	for _, seg := range sess.Segments {
+		if seg.EndSec != nil {
+			out = append(out, speakers.Line{StartSec: seg.TimestampSec, EndSec: *seg.EndSec, Speaker: speakers.Number(seg.Speaker)})
+		}
+	}
+	return out
 }
 
 // sources maps an Audio source setting to capture sources.
@@ -119,6 +182,8 @@ type ImportOptions struct {
 	Model          string `json:"model"`
 	Language       string `json:"language"`
 	TranscriptMode string `json:"transcriptMode"`
+	// nil means: as in the settings.
+	Conversation *bool `json:"conversation"`
 }
 
 // ImportProgress is sent as "import-progress".
@@ -137,6 +202,10 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	model := or(opts.Model, set.DefaultModel)
 	lang := or(opts.Language, set.DefaultLanguage)
 	mode := or(opts.TranscriptMode, set.DefaultTranscriptMode)
+	conversation := set.DefaultConversation
+	if opts.Conversation != nil {
+		conversation = *opts.Conversation
+	}
 	name := filepath.Base(filePath)
 
 	progress := func(percent int, stage string) {
@@ -167,6 +236,9 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	total, _ := audio.Duration(filePath) // 0 when unknown; progress then stays coarse.
 	f := &transcribe.File{Engine: s.engine, VAD: vad, KeepPCM: true,
 		Req: asr.Request{Language: lang, Clean: mode != "verbatim"}}
+	if d := s.speakerModel(conversation); d != nil {
+		f.Speakers = d
+	}
 	res, err := f.Run(ctx, filePath, func(sec float64) {
 		pct := 45
 		if total > 0 {
@@ -184,11 +256,11 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 
 	progress(92, "saving")
 	sess, err := s.store.CreateSession(store.NewSession{Title: transcribe.TitleFromPath(filePath), Kind: "import",
-		Language: lang, Model: model, TranscriptMode: mode, AudioSource: "mic"})
+		Language: lang, Model: model, TranscriptMode: mode, AudioSource: "mic", Conversation: conversation})
 	if err != nil {
 		return store.Session{}, err
 	}
-	if err := s.store.AppendSegments(sess.ID, transcribe.Segments(res.Chunks), res.DurationSec); err != nil {
+	if err := s.store.AppendSegments(sess.ID, res.Segments(), res.DurationSec); err != nil {
 		return store.Session{}, err
 	}
 	format := audio.ParseFormat(set.AudioFormat)
@@ -230,11 +302,14 @@ func (s *Service) RetranscribeSession(sessionID string) (store.Session, error) {
 	}
 	f := &transcribe.File{Engine: s.engine, VAD: vad,
 		Req: asr.Request{Language: sess.Language, Clean: sess.TranscriptMode != "verbatim"}}
+	if d := s.speakerModel(sess.Conversation); d != nil {
+		f.Speakers, f.Earlier = d, speakerLines(sess)
+	}
 	res, err := f.Run(context.Background(), *sess.AudioPath, nil)
 	if err != nil {
 		return store.Session{}, err
 	}
-	if err := s.store.ReplaceSegments(sessionID, transcribe.Segments(res.Chunks), res.DurationSec); err != nil {
+	if err := s.store.ReplaceSegments(sessionID, res.Segments(), res.DurationSec); err != nil {
 		return store.Session{}, err
 	}
 	return s.store.GetSession(sessionID)

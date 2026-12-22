@@ -41,6 +41,7 @@ type Info struct {
 	LocalPath          *string `json:"localPath"`
 	SupportsCleanMode  bool    `json:"supportsCleanMode"`
 	IsVAD              bool    `json:"isVad"`
+	IsSpeakers         bool    `json:"isSpeakers"` // Tells voices apart; writes no text.
 	IsCustom           bool    `json:"isCustom"`
 	Recommended        bool    `json:"recommended"`
 	Quants             []Quant `json:"quants"` // Standard first; empty for imported models.
@@ -55,6 +56,7 @@ const (
 	Qwen06BID   = "qwen3-asr-0.6b"
 	Qwen17BID   = "qwen3-asr-1.7b"
 	SileroVADID = "silero-vad-v6.2"
+	SpeakersID  = "nemotron-3-diarization"
 )
 
 const (
@@ -75,6 +77,7 @@ type spec struct {
 	license                     string
 	stem                        string // Files are named {stem}-{quant}.gguf.
 	cleanMode, vad, recommended bool
+	speakers                    bool
 	quants                      []quantSpec
 }
 
@@ -136,6 +139,16 @@ var specs = []spec{
 			{Standard, "F32", 1241056, "0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6"},
 		},
 	},
+	{
+		id: SpeakersID, name: "Nemotron 3 Diarization",
+		description: "Tells up to 8 speakers apart, in any language. Used in Conversation mode.",
+		repo:        "Nemotron-3-Diarization-gguf", commit: "dfb4385f5adcd8a108821404b787dbf3835b4590",
+		original: "nvidia/Nemotron-3-Diarization", originalURL: "https://huggingface.co/nvidia/Nemotron-3-Diarization",
+		license: "OpenMDW-1.1", stem: "Nemotron-3-Diarization", speakers: true,
+		quants: []quantSpec{
+			{Standard, "Q8_0", 108664384, "8bb6dbb3de10c94f2b413e83e0219f6a7c4a86e3a9be3074e2b46e17b9770028"},
+		},
+	},
 }
 
 // Catalog returns a fresh copy of the curated Models, none marked installed.
@@ -153,7 +166,7 @@ func Catalog() []Info {
 		}
 		info := Info{
 			ID: sp.id, Name: sp.name, Description: sp.description,
-			SupportsCleanMode: sp.cleanMode, IsVAD: sp.vad, Recommended: sp.recommended,
+			SupportsCleanMode: sp.cleanMode, IsVAD: sp.vad, IsSpeakers: sp.speakers, Recommended: sp.recommended,
 			Quants: quants,
 			Source: &Source{
 				OriginalModel: sp.original, OriginalURL: sp.originalURL,
@@ -166,6 +179,10 @@ func Catalog() []Info {
 	}
 	return out
 }
+
+// Transcribes reports whether the Model turns speech into text. The others
+// only help it.
+func (m Info) Transcribes() bool { return !m.IsVAD && !m.IsSpeakers }
 
 // pointAt makes the top-level filename, URL and size describe one Quant.
 func (m *Info) pointAt(q Quant) {

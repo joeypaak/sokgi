@@ -11,7 +11,8 @@ import (
 
 // scripted is a fake speech model that behaves like a real one: it ends
 // everything it hears with a period, unless it hears that the speaker goes on.
-// The "audio" of word 3 is just the number 0.103, over and over.
+// The "audio" of word 3 is just the number 0.103, over and over. If someone says
+// it quietly it is 0.00103, which the speech detector doesn't notice.
 type scripted struct {
 	words []string // A word ending in "." really ends a sentence.
 	runs  int
@@ -26,6 +27,9 @@ func (m *scripted) Transcribe(_ context.Context, pcm []float32, _ asr.Request) (
 	var heard []string
 	last := -1
 	for _, v := range pcm {
+		if v < 0.01 {
+			v *= 100
+		}
 		if i := int(v*1000+0.5) - 100; v > 0 && i != last {
 			heard = append(heard, m.words[i])
 			last = i
@@ -39,16 +43,25 @@ func (m *scripted) Transcribe(_ context.Context, pcm []float32, _ asr.Request) (
 }
 
 // say feeds a script to a Segmenter. Every word takes 0.5 s. A number in the
-// script is a silence of that many seconds.
+// script is a silence of that many seconds, and ~word is said quietly.
 func say(t *testing.T, script string) (lines []asr.Chunk, s *Segmenter, m *scripted) {
 	t.Helper()
 	m = &scripted{}
 	s = New(m, nil, asr.Request{}, 100)
+	return sayMore(t, s, m, script), s, m
+}
+
+func sayMore(t *testing.T, s *Segmenter, m *scripted, script string) (lines []asr.Chunk) {
+	t.Helper()
 	for _, part := range strings.Fields(script) {
 		var secs, level float64 = 0.5, 0
 		if _, err := fmt.Sscanf(part, "%f", &secs); err != nil {
 			level = 0.1 + float64(len(m.words))/1000
-			m.words = append(m.words, part)
+			word, quietly := strings.CutPrefix(part, "~")
+			if quietly {
+				level /= 100
+			}
+			m.words = append(m.words, word)
 		}
 		pcm := make([]float32, int(secs*second))
 		for i := range pcm {
@@ -60,7 +73,7 @@ func say(t *testing.T, script string) (lines []asr.Chunk, s *Segmenter, m *scrip
 		}
 		lines = append(lines, got...)
 	}
-	return lines, s, m
+	return lines
 }
 
 func texts(lines []asr.Chunk) string {
@@ -207,5 +220,93 @@ func TestSentenceEnd(t *testing.T) {
 		if got := tt.whole[:end]; ok != (tt.want != "") || ok && got != tt.want {
 			t.Errorf("%q in %q: got %q, %v", tt.before, tt.whole, got, ok)
 		}
+	}
+}
+
+func TestBreakWhereTheSpeakerChanges(t *testing.T) {
+	// Every word takes 0.5 s, and the audio begins at 100 s.
+	tests := []struct {
+		name, script string
+		at           float64
+		finished     string
+		open         string
+		startOpen    float64
+	}{
+		{"hardly a pause", "How are you today 0.1 I am fine", 102.2, "How are you today.", "I am fine", 102},
+		{"at a pause", "How are you today 1 I am fine", 102.9, "How are you today.", "I am fine", 103},
+		{"a sentence before it", "Hello there. 1 How are you today 1 I am fine", 105, "Hello there. | How are you today.", "I am fine", 105},
+		{"a pause after it", "How are you 0.1 I am fine and 1 you are too", 101.4, "How are you.", "I am fine and you are too", 101.5},
+		{"before the open line", "How are you", 99, "", "", 100},
+		{"in the silence at the end", "How are you today 0.8", 102.4, "How are you today.", "", 0},
+		{"a quiet answer", "How are you today 0.2 ~Fine ~thank 0.2", 102.4, "How are you today.", "Fine thank", 102.2},
+		{"a quiet voice after silence", "How are you today. 4 ~Fine ~thank", 106.2, "How are you today.", "Fine thank", 106},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lines, s, _ := say(t, tt.script)
+			if _, err := s.Draft(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			more, ok, err := s.Break(context.Background(), tt.at)
+			if err != nil || !ok {
+				t.Fatal(ok, err)
+			}
+			if got := texts(append(lines, more...)); got != tt.finished {
+				t.Errorf("finished %q, want %q", got, tt.finished)
+			}
+			if tt.open == "" {
+				return
+			}
+			if _, err := s.Draft(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			text, start := s.Open()
+			if text != tt.open || start < tt.startOpen-0.31 || start > tt.startOpen+0.31 {
+				t.Errorf("open line %q at %.2f, want %q at %.2f", text, start, tt.open, tt.startOpen)
+			}
+		})
+	}
+	_, s, _ := say(t, "How are you")
+	if _, ok, _ := s.Break(context.Background(), 101.4); ok {
+		t.Error("Break should ask to wait when the change was only just heard")
+	}
+}
+
+func TestTheSpeakerModelHearsQuietVoices(t *testing.T) {
+	const script = "She slept well. 1 ~Thank ~you ~so ~much. 4 Good night. 4"
+	turns := []asr.Turn{{StartSec: 100, EndSec: 101.5, Speaker: 1}, {StartSec: 102.5, EndSec: 104.5, Speaker: 2},
+		{StartSec: 108.5, EndSec: 109.5, Speaker: 1}}
+	const all = "She slept well. | Thank you so much. | Good night."
+
+	lines, _, _ := say(t, script)
+	if got := texts(lines); got != "She slept well. | Good night." {
+		t.Errorf("only the speech detector: got %s", got)
+	}
+
+	m := &scripted{}
+	s := New(m, nil, asr.Request{}, 100)
+	s.Voices(turns)
+	if got := texts(sayMore(t, s, m, script)); got != all {
+		t.Errorf("in a file, where the speakers are known first: got %s", got)
+	}
+
+	// While recording, the speaker model is 0.7 s behind.
+	m = &scripted{}
+	s = New(m, nil, asr.Request{}, 100)
+	var got []asr.Chunk
+	for _, part := range strings.Fields(strings.ReplaceAll(script, "4", "0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5")) {
+		var known []asr.Turn
+		until := 100 + float64(s.heard)/second - 0.7
+		for _, turn := range turns {
+			if turn.StartSec < until {
+				turn.EndSec = min(turn.EndSec, until)
+				known = append(known, turn)
+			}
+		}
+		s.Voices(known)
+		got = append(got, sayMore(t, s, m, part)...)
+	}
+	if texts(got) != all {
+		t.Errorf("while recording: got %s", texts(got))
 	}
 }

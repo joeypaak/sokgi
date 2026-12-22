@@ -54,6 +54,7 @@ type Service struct {
 	mu           sync.Mutex
 	importCancel context.CancelFunc
 	vad          *asr.VAD
+	diarizer     *asr.Diarizer // Loaded when it is first needed.
 	vadPath      string
 }
 
@@ -108,6 +109,7 @@ func (s *Service) ServiceShutdown() error {
 func (s *Service) close() {
 	s.recorder.Stop()
 	s.engine.Unload("")
+	s.closeDiarizer()
 	s.store.Close()
 }
 
@@ -160,6 +162,8 @@ func (s *Service) CreateSession(in CreateSessionInput) (store.Session, error) {
 		Model:          or(in.Model, set.DefaultModel),
 		TranscriptMode: or(in.TranscriptMode, set.DefaultTranscriptMode),
 		AudioSource:    or(in.AudioSource, "mic"),
+
+		Conversation: set.DefaultConversation,
 	})
 }
 
@@ -207,6 +211,21 @@ func (s *Service) UpdateSessionNotes(id, notes string) error { return s.store.Up
 
 func (s *Service) UpdateSegment(sessionID, segmentID, text string) error {
 	return s.store.UpdateSegment(sessionID, segmentID, text)
+}
+
+// RenameSpeaker gives a speaker ("1", "2", ...) a name in one Session. Two
+// speakers with the same name are shown as one person.
+func (s *Service) RenameSpeaker(sessionID, speaker, name string) error {
+	return s.store.RenameSpeaker(sessionID, speaker, name)
+}
+
+// SetSpeaker says that someone else spoke these Segments.
+func (s *Service) SetSpeaker(sessionID string, segmentIDs []string, speaker string) error {
+	changes := map[string]string{}
+	for _, id := range segmentIDs {
+		changes[id] = speaker
+	}
+	return s.store.SetSpeakers(sessionID, changes)
 }
 
 func (s *Service) DeleteSegment(sessionID, segmentID string) error {
@@ -282,7 +301,7 @@ func (s *Service) DownloadModel(modelID string, quant string) (models.Info, erro
 		s.platform.Emit("model-download-progress", p)
 	})
 	// The first Model someone downloads becomes the default.
-	if err == nil && modelID != models.SileroVADID {
+	if err == nil && info.Transcribes() {
 		if set, serr := s.store.Settings(); serr == nil && set.DefaultModel == "" {
 			set.DefaultModel = modelID
 			_ = s.store.SaveSettings(set)
@@ -302,6 +321,9 @@ func (s *Service) DeleteModel(modelID string) error {
 			s.vad, s.vadPath = nil, ""
 		}
 		s.mu.Unlock()
+	}
+	if modelID == models.SpeakersID {
+		s.closeDiarizer()
 	}
 	return s.models.Delete(modelID)
 }
@@ -367,7 +389,7 @@ func (s *Service) resolveModel(want string) string {
 	}
 	installed := func(id string) bool {
 		for _, m := range list {
-			if m.ID == id && m.Installed && m.ID != models.SileroVADID {
+			if m.ID == id && m.Installed && m.Transcribes() {
 				return true
 			}
 		}
@@ -402,4 +424,34 @@ func (s *Service) sharedVAD() *asr.VAD {
 		s.vad, s.vadPath = asr.LoadVAD(path), path
 	}
 	return s.vad
+}
+
+// speakerModel returns the model that tells voices apart, or nil when it is
+// not wanted or not installed. Transcribing works without it.
+func (s *Service) speakerModel(wanted bool) *asr.Diarizer {
+	if !wanted {
+		return nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.diarizer == nil {
+		path, err := s.models.Path(models.SpeakersID)
+		if err != nil {
+			return nil
+		}
+		if s.diarizer, err = asr.LoadDiarizer(path); err != nil {
+			log.Printf("speakers: %v", err)
+			return nil
+		}
+	}
+	return s.diarizer
+}
+
+func (s *Service) closeDiarizer() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.diarizer != nil {
+		s.diarizer.Close()
+		s.diarizer = nil
+	}
 }

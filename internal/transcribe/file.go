@@ -11,6 +11,7 @@ import (
 	"github.com/joeypaak/sokgi/internal/asr"
 	"github.com/joeypaak/sokgi/internal/audio"
 	"github.com/joeypaak/sokgi/internal/segmenter"
+	"github.com/joeypaak/sokgi/internal/speakers"
 	"github.com/joeypaak/sokgi/internal/store"
 )
 
@@ -24,11 +25,17 @@ type File struct {
 	// can save a copy of it.
 	KeepPCM bool
 	PCM     []float32
+	// Speakers tells voices apart. nil means: don't recognize speakers.
+	Speakers speakers.Model
+	// Earlier are the lines from the last time this audio was transcribed, so
+	// that everyone keeps their number, and with it their name.
+	Earlier []speakers.Line
 }
 
 // Result is what File.Run produces.
 type Result struct {
 	Chunks      []asr.Chunk // Times are from the start of the file.
+	Turns       []asr.Turn  // Who spoke when. Empty when speakers are off.
 	DurationSec float64
 }
 
@@ -38,6 +45,23 @@ func (f *File) Run(ctx context.Context, path string, progress func(sec float64))
 	var res Result
 	lines := segmenter.New(f.Engine, f.VAD, f.Req, 0)
 	samples, reported := 0, 0
+
+	// The speaker model wants to hear the whole file first.
+	var changes []float64
+	if f.Speakers != nil {
+		pcm, err := audio.DecodeAll(path)
+		if err != nil {
+			return res, err
+		}
+		turns, err := f.Speakers.Turns(ctx, pcm)
+		if err != nil {
+			return res, err
+		}
+		res.Turns = speakers.Match(turns, f.Earlier)
+		changes = speakers.Changes(res.Turns)
+		lines.Voices(res.Turns)
+	}
+
 	err := audio.Decode(path, func(pcm []float32) error {
 		if err := ctx.Err(); err != nil {
 			return asr.ErrCancelled
@@ -45,9 +69,29 @@ func (f *File) Run(ctx context.Context, path string, progress func(sec float64))
 		if f.KeepPCM {
 			f.PCM = append(f.PCM, pcm...)
 		}
+		samples += len(pcm)
+		// Go from one change of speaker to the next, and end a line at each.
+		for len(changes) > 0 {
+			// Break needs to hear a little of the new voice.
+			until := len(pcm) - (samples - int((changes[0]+0.4)*audio.SampleRate))
+			if until > len(pcm) {
+				break
+			}
+			finished, err := lines.Push(ctx, pcm[:max(until, 0)])
+			res.Chunks = append(res.Chunks, finished...)
+			if err != nil {
+				return err
+			}
+			pcm = pcm[max(until, 0):]
+			finished, _, err = lines.Break(ctx, changes[0])
+			res.Chunks = append(res.Chunks, finished...)
+			if err != nil {
+				return err
+			}
+			changes = changes[1:]
+		}
 		finished, err := lines.Push(ctx, pcm)
 		res.Chunks = append(res.Chunks, finished...)
-		samples += len(pcm)
 		if sec := samples / audio.SampleRate; progress != nil && sec > reported {
 			reported = sec
 			progress(float64(sec))
@@ -66,12 +110,13 @@ func (f *File) Run(ctx context.Context, path string, progress func(sec float64))
 	return res, nil
 }
 
-// Segments turns Chunks into Segments with fresh ids.
-func Segments(chunks []asr.Chunk) []store.Segment {
-	out := make([]store.Segment, 0, len(chunks))
-	for _, c := range chunks {
+// Segments turns the result into Segments with fresh ids.
+func (r Result) Segments() []store.Segment {
+	out := make([]store.Segment, 0, len(r.Chunks))
+	for _, c := range r.Chunks {
 		end := c.EndSec
-		out = append(out, store.Segment{ID: store.NewID(), TimestampSec: c.StartSec, EndSec: &end, Text: c.Text})
+		out = append(out, store.Segment{ID: store.NewID(), TimestampSec: c.StartSec, EndSec: &end,
+			Speaker: speakers.Label(speakers.At(r.Turns, c.StartSec, c.EndSec)), Text: c.Text})
 	}
 	return out
 }
