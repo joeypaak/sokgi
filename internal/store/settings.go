@@ -25,6 +25,9 @@ type Settings struct {
 	DefaultConversation   bool    `json:"defaultConversation"` // For new Sessions.
 }
 
+// LayoutLargePaper is the Layout whose sheet includes the top bar.
+const LayoutLargePaper = "large-paper"
+
 // DefaultSettings are used until the user changes something.
 // DefaultModel is empty on purpose: there is no Default model until the
 // user picks one during Model onboarding (see GLOSSARY.md).

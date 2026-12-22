@@ -46,7 +46,7 @@ import { person, SPEAKER_MODEL_ID } from '@sokgi/shared/speakers';
 
 const PLAYBACK_RATES = [1, 1.5, 2] as const;
 // The top bar's left half shares this width. The macOS window buttons, the
-// sidebar toggle and back/forward need 200px, so don't go below that.
+// sidebar toggle and back/forward need 193px, so don't go below that.
 const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_DEFAULT_WIDTH = 264;
 const SIDEBAR_MAX_WIDTH = 440;
