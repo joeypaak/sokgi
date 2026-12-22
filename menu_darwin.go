@@ -14,6 +14,19 @@ package main
 - (void)pick:(NSMenuItem *)item { self.picked = item.tag; }
 @end
 
+static NSEvent *rightButton(NSWindow *w, NSEventType type, int x, int y) {
+	return [NSEvent mouseEventWithType:type
+	                          // macOS measures y from the bottom, web pages from the top.
+	                          location:NSMakePoint(x, w.contentView.bounds.size.height - y)
+	                     modifierFlags:0
+	                         timestamp:NSProcessInfo.processInfo.systemUptime
+	                      windowNumber:w.windowNumber
+	                           context:nil
+	                       eventNumber:0
+	                        clickCount:1
+	                          pressure:type == NSEventTypeRightMouseDown];
+}
+
 // Returns when the menu closes: the chosen line of labels, or -1.
 static int openMenu(void *window, const char *labels, int x, int y) {
 	@autoreleasepool {
@@ -33,17 +46,12 @@ static int openMenu(void *window, const char *labels, int x, int y) {
 			item.tag = i;
 		}
 
-		// macOS measures y from the bottom of the window, web pages from the top.
-		NSEvent *click = [NSEvent mouseEventWithType:NSEventTypeRightMouseDown
-		                                    location:NSMakePoint(x, w.contentView.bounds.size.height - y)
-		                               modifierFlags:0
-		                                   timestamp:NSProcessInfo.processInfo.systemUptime
-		                                windowNumber:w.windowNumber
-		                                     context:nil
-		                                 eventNumber:0
-		                                  clickCount:1
-		                                    pressure:1];
-		[NSMenu popUpContextMenu:menu withEvent:click forView:w.contentView];
+		[NSMenu popUpContextMenu:menu withEvent:rightButton(w, NSEventTypeRightMouseDown, x, y) forView:w.contentView];
+
+		// The menu keeps the release of the button for itself. Without this, the
+		// page thinks the button is still down, and takes the next click for two:
+		// a menu of our own would open and close again.
+		[w sendEvent:rightButton(w, NSEventTypeRightMouseUp, x, y)];
 		return (int)target.picked;
 	}
 }
