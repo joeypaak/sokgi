@@ -90,12 +90,20 @@
 /* ---- Large paper: the sheet goes up behind the top bar ---- */
 
 [data-layout='large-paper'] {
+  /* Part of the bar is above the sheet, so it needs more height. Our buttons
+     line up with the macOS ones, which move too (see macTitleBar in main.go):
+     6px down, and 7px to the right. */
+  --topbar-height: 55px;
   --sheet-rise: calc(var(--topbar-height) - var(--desk-gap));
 }
 
 [data-layout='large-paper'] .topbar {
   position: relative;
   z-index: 2;
+}
+
+[data-layout='large-paper'] :is(.traffic-lights, .traffic-lights-spacer) {
+  margin-left: 7px;
 }
 
 [data-layout='large-paper'] .main-workspace {

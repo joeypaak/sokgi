@@ -17,6 +17,7 @@ import (
 
 	"github.com/joeypaak/sokgi/internal/app"
 	"github.com/joeypaak/sokgi/internal/paths"
+	"github.com/joeypaak/sokgi/internal/store"
 )
 
 // The built frontend (frontend/dist) is embedded into the program file, so
@@ -71,6 +72,12 @@ func main() {
 			Restart: func(ctx context.Context) error { return wails.Updater.Restart(ctx) },
 		},
 	}
+	var win *application.WebviewWindow
+	platform.SetTallBar = func(tall bool) {
+		if win != nil {
+			setTallTitleBar(win.NativeWindow(), tall)
+		}
+	}
 	setupPlatform(&platform)
 	setupShortcut(&wails, &platform)
 
@@ -94,7 +101,9 @@ func main() {
 		},
 	})
 
-	win := wails.Window.NewWithOptions(application.WebviewWindowOptions{
+	// If the settings can't be read, these are the default ones.
+	settings, _ := svc.GetSettings()
+	win = wails.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:           "main",
 		Title:          "Sokgi",
 		Width:          1280,
@@ -105,7 +114,7 @@ func main() {
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 52,
 			Backdrop:                application.MacBackdropTranslucent,
-			TitleBar:                macTitleBar(),
+			TitleBar:                macTitleBar(settings.Layout == store.LayoutLargePaper),
 		},
 		BackgroundColour: application.NewRGB(20, 20, 22),
 		URL:              "/",
@@ -137,11 +146,14 @@ func main() {
 	}
 }
 
-// macTitleBar hides the title bar but keeps the window buttons, in macOS's
-// compact style. That puts their center 20px from the top, and
-// --topbar-height in tokens.css is chosen so our own buttons line up with it.
-func macTitleBar() application.MacTitleBar {
+// macTitleBar hides the title bar but keeps the window buttons. macOS has two
+// styles for them. The compact one puts their center 20px from the top, the
+// tall one 26px. --topbar-height in tokens.css (compact) and layout.css (tall)
+// is chosen so our own buttons line up with them.
+func macTitleBar(tall bool) application.MacTitleBar {
 	bar := application.MacTitleBarHiddenInsetUnified // A copy: structs are values in Go.
-	bar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
+	if !tall {
+		bar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
+	}
 	return bar
 }
