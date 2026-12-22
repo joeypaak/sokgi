@@ -14,6 +14,8 @@ import (
 	"unsafe"
 )
 
+var nativeExtensions = []string{"mp3", "m4a", "aac", "flac", "aif", "aiff", "caf", "mp4", "mov"}
+
 // decodeNative uses macOS's own decoders: MP3, AAC/M4A, FLAC, WAV, AIFF, CAF...
 func decodeNative(path string, consume func([]float32) error) error {
 	cpath := C.CString(path)

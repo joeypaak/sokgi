@@ -8,10 +8,10 @@
 			"FileVersion": "2.0.0",
 			"ProductVersion": "2.0.0",
 			"CompanyName": "Sokgi",
-			"FileDescription": "A sokgi application",
-			"LegalCopyright": "© 2026, My Company",
+			"FileDescription": "Sokgi",
+			"LegalCopyright": "(c) 2026, Sokgi",
 			"ProductName": "Sokgi",
-			"Comments": "This is a comment"
+			"Comments": "Local-first live transcription"
 		}
 	}
 }

@@ -1,13 +1,6 @@
 package desktop
 
-import (
-	_ "embed"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
-)
-
-//go:embed tray.png
-var trayIcon []byte
+import "github.com/wailsapp/wails/v3/pkg/application"
 
 // setupTray adds the menu-bar (tray) icon with Sokgi's few global actions.
 func setupTray(wails *application.App, win *application.WebviewWindow) {
@@ -24,7 +17,7 @@ func setupTray(wails *application.App, win *application.WebviewWindow) {
 	menu.Add("Quit Sokgi").OnClick(func(*application.Context) { wails.Quit() })
 
 	tray := wails.SystemTray.New()
-	tray.SetTemplateIcon(trayIcon)
+	setTrayIcon(tray)
 	tray.SetTooltip("Sokgi — local live transcription")
 	tray.SetMenu(menu)
 	tray.OnClick(show)

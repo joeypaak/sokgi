@@ -47,7 +47,8 @@ func setupUpdater(wails *application.App) error {
 // updateFile picks the file of a release that fits this computer.
 func updateFile(_ updater.CheckRequest, files []github.ReleaseAsset) int {
 	suffix, ok := map[string]string{
-		"darwin/arm64": "_aarch64.app.tar.gz",
+		"darwin/arm64":  "_aarch64.app.tar.gz",
+		"windows/amd64": "_x64-setup.exe",
 	}[runtime.GOOS+"/"+runtime.GOARCH]
 	if !ok {
 		return -1

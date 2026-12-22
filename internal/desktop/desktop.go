@@ -2,8 +2,8 @@
 // icon, the right-click menus, the global shortcut and updates. It connects the
 // Go Service (internal/app) to the web frontend through Wails.
 //
-// Go note: files that end in _darwin.go are only built for macOS. The _other.go
-// files stand in for them on Windows and Linux.
+// Go note: files that end in _darwin.go are only built for macOS, and those in
+// _windows.go for Windows. The _other.go files stand in for them elsewhere.
 package desktop
 
 import (
@@ -68,7 +68,7 @@ func Run(frontend fs.FS) error {
 				return release.Version, nil
 			},
 			Install: func(ctx context.Context) error { return wails.Updater.DownloadAndInstall(ctx) },
-			Restart: func(ctx context.Context) error { return wails.Updater.Restart(ctx) },
+			Restart: func(ctx context.Context) error { return restartIntoUpdate(ctx, wails) },
 		},
 	}
 	var win *application.WebviewWindow
@@ -91,7 +91,7 @@ func Run(frontend fs.FS) error {
 		return err
 	}
 
-	wails = application.New(application.Options{
+	options := application.Options{
 		Name:        "Sokgi",
 		Description: "Local-first live transcription",
 		Services:    []application.Service{application.NewService(svc)},
@@ -104,7 +104,14 @@ func Run(frontend fs.FS) error {
 			// until you quit from the menu or tray.
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
+	}
+	setupOptions(&options, dirs, func() {
+		if win != nil {
+			win.Show()
+			win.Focus()
+		}
 	})
+	wails = application.New(options)
 
 	// If the settings can't be read, these are the default ones.
 	settings, _ := svc.GetSettings()

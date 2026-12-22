@@ -36,8 +36,9 @@ func ParseFormat(s string) Format {
 	return M4A
 }
 
-// SupportedImportExtensions are the file types Import accepts.
-var SupportedImportExtensions = []string{"wav", "mp3", "m4a", "aac", "flac", "ogg", "aif", "aiff", "caf", "mp4", "mov"}
+// SupportedImportExtensions are the file types Import accepts. Sokgi reads the
+// first two itself; the system reads the others.
+var SupportedImportExtensions = append([]string{"wav", "ogg"}, nativeExtensions...)
 
 // ErrUnsupported is returned for files we cannot decode.
 var ErrUnsupported = errors.New("unsupported audio format")
