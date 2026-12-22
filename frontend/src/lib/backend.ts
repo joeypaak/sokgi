@@ -46,6 +46,13 @@ export interface AppInfo {
   dataDir: string;
 }
 
+/** The text that is still changing while someone speaks. */
+export interface LiveDraft {
+  sessionId: string;
+  timestampSec: number;
+  text: string;
+}
+
 export const backend = {
   listSessions: () => cast<Session[]>(Service.ListSessions()),
   getSession: (id: string) => cast<Session>(Service.GetSession(id)),
@@ -125,10 +132,14 @@ export const backend = {
   pickAudioFiles: async (): Promise<string[]> => (await Service.PickAudioFiles()) ?? [],
 
 
-  onTranscriptDraft: (cb: (p: { sessionId: string; timestampSec: number; text: string }) => void) =>
-    listen('transcript-draft', cb),
+  onTranscriptDraft: (cb: (p: LiveDraft) => void) => listen('transcript-draft', cb),
   onTranscriptCommitted: (
-    cb: (p: { sessionId: string; segments: TranscriptSegment[]; durationSec: number }) => void,
+    cb: (p: {
+      sessionId: string;
+      segments: TranscriptSegment[];
+      durationSec: number;
+      draft: LiveDraft;
+    }) => void,
   ) => listen('transcript-committed', cb),
   onRecordingLevel: (
     cb: (p: { sessionId: string; level: number; peaks: number[] | null; elapsedSec: number }) => void,

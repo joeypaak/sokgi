@@ -10,22 +10,15 @@ import (
 
 	"github.com/joeypaak/sokgi/internal/asr"
 	"github.com/joeypaak/sokgi/internal/audio"
+	"github.com/joeypaak/sokgi/internal/segmenter"
 	"github.com/joeypaak/sokgi/internal/store"
 )
 
-// Window limits how much audio goes to the model at once. Speech models
-// have a maximum input length, and shorter pieces keep memory small.
-// We cut at a pause when possible: after MinWindow seconds, at the first
-// silent second; and always by MaxWindow seconds.
-const (
-	MinWindow = 15
-	MaxWindow = 30
-)
-
-// File transcribes one audio file in windows.
+// File transcribes one audio file. Package segmenter cuts it into lines, the
+// same way as while recording.
 type File struct {
 	Engine asr.Transcriber
-	VAD    *asr.VAD // May be nil: then every window is transcribed whole.
+	VAD    *asr.VAD
 	Req    asr.Request
 	// KeepPCM, when true, collects the decoded audio in PCM so the caller
 	// can save a copy of it.
@@ -43,41 +36,8 @@ type Result struct {
 // of seconds processed so far.
 func (f *File) Run(ctx context.Context, path string, progress func(sec float64)) (Result, error) {
 	var res Result
-	var window []float32
-	start := 0.0 // Where the current window begins, in seconds.
-
-	flush := func() error {
-		if len(window) == 0 {
-			return nil
-		}
-		end := start + float64(len(window))/audio.SampleRate
-		lo, hi, speech := 0, len(window), true
-		if f.VAD != nil {
-			lo, hi, speech = f.VAD.SpeechRange(window)
-		}
-		if speech {
-			chunks, err := f.Engine.Transcribe(ctx, window[lo:hi], f.Req)
-			if err != nil {
-				return err
-			}
-			offset := start + float64(lo)/audio.SampleRate
-			limit := start + float64(hi)/audio.SampleRate
-			for _, c := range chunks {
-				res.Chunks = append(res.Chunks, asr.Chunk{
-					StartSec: min(offset+c.StartSec, limit),
-					EndSec:   min(offset+c.EndSec, limit),
-					Text:     c.Text,
-				})
-			}
-		}
-		start = end
-		window = window[:0]
-		if progress != nil {
-			progress(end)
-		}
-		return nil
-	}
-
+	lines := segmenter.New(f.Engine, f.VAD, f.Req, 0)
+	samples, reported := 0, 0
 	err := audio.Decode(path, func(pcm []float32) error {
 		if err := ctx.Err(); err != nil {
 			return asr.ErrCancelled
@@ -85,21 +45,24 @@ func (f *File) Run(ctx context.Context, path string, progress func(sec float64))
 		if f.KeepPCM {
 			f.PCM = append(f.PCM, pcm...)
 		}
-		window = append(window, pcm...)
-		secs := len(window) / audio.SampleRate
-		pause := f.VAD != nil && !f.VAD.IsSpeech(pcm)
-		if secs >= MaxWindow || (secs >= MinWindow && (f.VAD == nil || pause)) {
-			return flush()
+		finished, err := lines.Push(ctx, pcm)
+		res.Chunks = append(res.Chunks, finished...)
+		samples += len(pcm)
+		if sec := samples / audio.SampleRate; progress != nil && sec > reported {
+			reported = sec
+			progress(float64(sec))
 		}
-		return nil
+		return err
 	})
 	if err != nil {
 		return res, err
 	}
-	if err := flush(); err != nil {
+	finished, err := lines.Finish(ctx)
+	if err != nil {
 		return res, err
 	}
-	res.DurationSec = start
+	res.Chunks = append(res.Chunks, finished...)
+	res.DurationSec = float64(samples) / audio.SampleRate
 	return res, nil
 }
 

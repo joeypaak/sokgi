@@ -1,10 +1,11 @@
 // Package recorder runs live transcription: it listens to audio sources,
-// shows a Live draft while someone speaks, and commits Segments at pauses.
+// shows a Live draft while someone speaks, and commits Segments when their
+// sentence is finished. Package segmenter decides when that is.
 //
 // The shape of a recording, as a timeline:
 //
-//	speech starts ──► every ~0.9 s: transcribe the utterance so far ──► "transcript-draft"
-//	pause ≥ 0.7 s ──► transcribe the whole utterance once more ──► save ──► "transcript-committed"
+//	speech ──► every ~0.9 s: transcribe the open line ──► "transcript-draft"
+//	a sentence turns out to be finished ──► save ──► "transcript-committed"
 //	stop ──► commit what is left ──► save the audio file ──► "recording-stopped"
 package recorder
 
@@ -13,12 +14,12 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/joeypaak/sokgi/internal/asr"
 	"github.com/joeypaak/sokgi/internal/audio"
+	"github.com/joeypaak/sokgi/internal/segmenter"
 	"github.com/joeypaak/sokgi/internal/store"
 )
 
@@ -37,11 +38,13 @@ type DraftEvent struct {
 	Text         string  `json:"text"`
 }
 
-// CommittedEvent carries Segments that were just saved.
+// CommittedEvent carries Segments that were just saved, and the Live draft
+// that is left. One event for both, so the screen changes only once.
 type CommittedEvent struct {
 	SessionID   string          `json:"sessionId"`
 	Segments    []store.Segment `json:"segments"`
 	DurationSec float64         `json:"durationSec"`
+	Draft       DraftEvent      `json:"draft"`
 }
 
 // LevelEvent reports input loudness (0..1) about every 85 ms, plus a few
@@ -97,13 +100,9 @@ type Params struct {
 
 // Tunables, named so the timeline above can be read in code.
 const (
-	tick          = 40 * time.Millisecond
-	levelEvery    = 85 * time.Millisecond
-	draftEvery    = 900 * time.Millisecond
-	pauseToCommit = 700 * time.Millisecond
-	minDraft      = audio.SampleRate / 2      // 0.5 s of speech before the first draft.
-	minCommit     = audio.SampleRate * 3 / 10 // Ignore blips under 0.3 s.
-	maxUtterance  = audio.SampleRate * 18     // Commit long monologues every 18 s.
+	tick       = 40 * time.Millisecond
+	levelEvery = 85 * time.Millisecond
+	draftEvery = 900 * time.Millisecond
 )
 
 // Recorder runs at most one recording at a time.
@@ -175,7 +174,8 @@ func (r *Recorder) Start(p Params) (Status, error) {
 	// same time as the rest of the program. It closes rec.done when it ends.
 	go func() {
 		defer close(rec.done)
-		w := worker{r: r, p: p, inputs: inputs}
+		w := worker{r: r, p: p, inputs: inputs, draftEvery: draftEvery,
+			lines: segmenter.New(p.Engine, p.VAD, p.Req, p.InitialDuration)}
 		w.run(ctx)
 	}()
 
@@ -207,15 +207,14 @@ type worker struct {
 	p      Params
 	inputs []chan []float32
 
-	full         []float32 // Earlier audio plus everything recorded now, for the saved file.
-	newSamples   int       // Samples recorded in this run.
-	utterance    []float32 // The speech since the last commit.
-	utteranceAt  float64   // When the utterance started, in Session seconds.
-	inSpeech     bool
-	silenceSince time.Time
-	lastDraft    time.Time
-	lastLevel    time.Time
-	peaks        []float32
+	lines      *segmenter.Segmenter
+	full       []float32 // Earlier audio plus everything recorded now, for the saved file.
+	newSamples int       // Samples recorded in this run.
+	shown      string    // The Live draft on screen.
+	lastDraft  time.Time
+	draftEvery time.Duration // Longer than the constant when the model is slow.
+	lastLevel  time.Time
+	peaks      []float32
 }
 
 // now is the Session time in seconds: what was recorded before plus this run.
@@ -267,7 +266,6 @@ func (w *worker) process(chunk []float32) {
 	if len(chunk) == 0 {
 		return
 	}
-	chunkStart := w.now()
 	w.full = append(w.full, chunk...)
 	w.newSamples += len(chunk)
 	now := w.now()
@@ -280,80 +278,56 @@ func (w *worker) process(chunk []float32) {
 		w.peaks = nil
 	}
 
-	speech := w.vadSpeech(chunk)
-	switch {
-	case speech:
-		if !w.inSpeech {
-			w.inSpeech = true
-			w.utteranceAt = chunkStart
-		}
-		w.silenceSince = time.Time{}
-		w.utterance = append(w.utterance, chunk...)
-	case w.inSpeech:
-		w.utterance = append(w.utterance, chunk...)
-		if w.silenceSince.IsZero() {
-			w.silenceSince = time.Now()
-		}
-		if time.Since(w.silenceSince) >= pauseToCommit {
-			w.commit(now)
-			w.inSpeech = false
-			w.silenceSince = time.Time{}
-			w.r.emit(EventDraft, DraftEvent{SessionID: w.p.SessionID, TimestampSec: now})
-		}
+	// Errors are not shown: the audio is safe, and can be transcribed later.
+	finished, _ := w.lines.Push(context.Background(), chunk)
+	w.commit(finished)
+	if w.lines.Speaking() && time.Since(w.lastDraft) >= w.draftEvery {
+		started := time.Now()
+		finished, _ := w.lines.Draft(context.Background())
+		// A slow model gets pauses, so it doesn't fall behind the speaker.
+		w.draftEvery = max(draftEvery, time.Since(started)*2)
+		w.lastDraft = started
+		w.commit(finished)
 	}
+	w.showDraft()
+}
 
-	if !w.inSpeech || len(w.utterance) < minDraft {
-		return
-	}
-	if len(w.utterance) >= maxUtterance {
-		w.commit(now)
-		w.utteranceAt = now
-		return
-	}
-	if time.Since(w.lastDraft) >= draftEvery {
-		w.lastDraft = time.Now()
-		chunks, err := w.p.Engine.Transcribe(context.Background(), w.utterance, w.p.Req)
-		if err == nil {
-			if text := joinText(chunks); text != "" {
-				w.r.emit(EventDraft, DraftEvent{SessionID: w.p.SessionID, TimestampSec: w.utteranceAt, Text: text})
-			}
-		}
+// draft is what the Live draft should be now.
+func (w *worker) draft() DraftEvent {
+	text, at := w.lines.Open()
+	return DraftEvent{SessionID: w.p.SessionID, TimestampSec: at, Text: text}
+}
+
+func (w *worker) showDraft() {
+	if d := w.draft(); d.Text != w.shown {
+		w.shown = d.Text
+		w.r.emit(EventDraft, d)
 	}
 }
 
-func (w *worker) vadSpeech(chunk []float32) bool {
-	if w.p.VAD != nil {
-		return w.p.VAD.IsSpeech(chunk)
-	}
-	return asr.RMS(chunk) >= 0.012
-}
-
-// commit transcribes the utterance in full and saves it as Segments.
-func (w *worker) commit(now float64) {
-	defer func() { w.utterance = w.utterance[:0] }()
-	if len(w.utterance) < minCommit {
+// commit saves finished lines as Segments.
+func (w *worker) commit(lines []asr.Chunk) {
+	if len(lines) == 0 {
 		return
 	}
-	chunks, err := w.p.Engine.Transcribe(context.Background(), w.utterance, w.p.Req)
-	if err != nil || len(chunks) == 0 {
-		return
+	segs := make([]store.Segment, len(lines))
+	for i, l := range lines {
+		segs[i] = store.Segment{ID: store.NewID(), TimestampSec: l.StartSec, EndSec: &l.EndSec, Text: l.Text}
 	}
-	segs := make([]store.Segment, 0, len(chunks))
-	for _, c := range chunks {
-		end := w.utteranceAt + c.EndSec
-		segs = append(segs, store.Segment{ID: store.NewID(), TimestampSec: w.utteranceAt + c.StartSec, EndSec: &end, Text: c.Text})
-	}
+	now := w.now()
 	if err := w.r.store.AppendSegments(w.p.SessionID, segs, now); err != nil {
 		return
 	}
-	w.r.emit(EventCommitted, CommittedEvent{SessionID: w.p.SessionID, Segments: segs, DurationSec: now})
+	d := w.draft()
+	w.shown = d.Text
+	w.r.emit(EventCommitted, CommittedEvent{SessionID: w.p.SessionID, Segments: segs, DurationSec: now, Draft: d})
 }
 
 func (w *worker) finish() {
 	total := w.now()
-	if len(w.utterance) > 0 {
-		w.commit(total)
-	}
+	finished, _ := w.lines.Finish(context.Background())
+	w.commit(finished)
+	w.showDraft()
 	ev := StoppedEvent{SessionID: w.p.SessionID, DurationSec: total}
 	if len(w.full) > 0 {
 		format := string(w.p.Format)
@@ -365,12 +339,4 @@ func (w *worker) finish() {
 		}
 	}
 	w.r.emit(EventStopped, ev)
-}
-
-func joinText(chunks []asr.Chunk) string {
-	parts := make([]string, 0, len(chunks))
-	for _, c := range chunks {
-		parts = append(parts, c.Text)
-	}
-	return strings.TrimSpace(strings.Join(parts, " "))
 }

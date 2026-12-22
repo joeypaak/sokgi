@@ -23,7 +23,7 @@ import {
   INITIAL_SESSIONS,
   MOCK_MODELS,
 } from './data/mockSessions';
-import { backend, isNative } from './lib/backend';
+import { backend, isNative, type LiveDraft } from './lib/backend';
 import { applyMotion, useLinger } from './lib/motion';
 import { startMouseLight } from './lib/mouseLight';
 import { switchTheme } from './lib/theme';
@@ -144,11 +144,7 @@ export function App() {
 
   // Recording state (can run in background on any session)
   const [recordingSessionId, setRecordingSessionId] = useState<string | null>(null);
-  const [liveDraft, setLiveDraft] = useState<{
-    sessionId: string;
-    timestampSec: number;
-    text: string;
-  } | null>(null);
+  const [liveDraft, setLiveDraft] = useState<LiveDraft | null>(null);
   const [recordingElapsedSec, setRecordingElapsedSec] = useState<number>(0);
   const [recordingLevel, setRecordingLevel] = useState<number>(0);
   const [audioVersion, setAudioVersion] = useState<number>(0);
@@ -716,15 +712,7 @@ export function App() {
     const setup = async () => {
       await register(
         backend.onTranscriptDraft((ev) => {
-          setLiveDraft(
-            ev.text
-              ? {
-                  sessionId: ev.sessionId,
-                  timestampSec: ev.timestampSec,
-                  text: ev.text,
-                }
-              : null,
-          );
+          setLiveDraft(ev.text ? ev : null);
         }),
       );
       await register(
@@ -742,9 +730,8 @@ export function App() {
               };
             }),
           );
-          setLiveDraft((curr) =>
-            curr?.sessionId === ev.sessionId ? null : curr,
-          );
+          // What was said after the finished sentence stays live.
+          setLiveDraft(ev.draft.text ? ev.draft : null);
         }),
       );
       await register(

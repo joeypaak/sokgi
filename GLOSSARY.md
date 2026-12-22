@@ -65,7 +65,7 @@ A transcript style that keeps every spoken word, including fillers and repetitio
 The provisional text shown during live transcription, replaced each time the recent audio is transcribed again, until it is committed.
 
 **Commit**:
-Turning the **Live draft** into permanent **Segments**, after a pause in speech or 18 seconds of continuous speech.
+Turning finished sentences of the **Live draft** into permanent **Segments**. A sentence is finished when the model still ends it at a pause after hearing what comes next, or after 3 seconds of silence. A sentence longer than 30 seconds is cut.
 
 **Settle**:
 The short animation in which a just-committed **Segment** changes from draft gray into ink.

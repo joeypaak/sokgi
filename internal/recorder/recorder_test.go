@@ -101,30 +101,20 @@ func (h *harness) names() []string {
 	return out
 }
 
-func TestPauseCommitsThenStopSavesAudio(t *testing.T) {
+func TestShortPauseKeepsTheLineOpenAndStopSavesIt(t *testing.T) {
 	h := start(t)
 	h.feed(true, 1500)
 	h.feed(false, 1200)
+	for _, n := range h.names() {
+		if n != EventDraft {
+			t.Fatalf("only drafts may come before the sentence is finished: %v", h.names())
+		}
+	}
 	h.rec.Stop()
 
 	names := h.names()
-	commit := -1
-	for i, n := range names {
-		if n == EventCommitted {
-			commit = i
-			break
-		}
-	}
-	if commit < 1 {
-		t.Fatalf("want drafts then a commit, got %v", names)
-	}
-	for _, n := range names[:commit] {
-		if n != EventDraft {
-			t.Fatalf("only drafts may come before the commit: %v", names)
-		}
-	}
-	tail := names[commit:]
-	want := []string{EventCommitted, "cleared", EventStopped}
+	tail := names[max(0, len(names)-3):]
+	want := []string{EventDraft, EventCommitted, EventStopped}
 	if fmt.Sprint(tail) != fmt.Sprint(want) {
 		t.Fatalf("tail %v, want %v", tail, want)
 	}
@@ -160,23 +150,48 @@ func TestStopMidSpeechCommitsBeforeStopped(t *testing.T) {
 	}
 }
 
-func TestLongSpeechCommitsAtCap(t *testing.T) {
-	h := start(t)
-	h.src.out <- make([]float32, 0) // no-op
-	long := make([]float32, audio.SampleRate*19)
-	for i := range long {
-		long[i] = float32(0.2 * math.Sin(float64(i)/5))
+// tone makes audio that counts as speech.
+func tone(seconds int) []float32 {
+	pcm := make([]float32, audio.SampleRate*seconds)
+	for i := range pcm {
+		pcm[i] = float32(0.2 * math.Sin(float64(i)/5))
 	}
-	h.src.out <- long
+	return pcm
+}
+
+// committed waits a moment and returns the last commit.
+func (h *harness) committed() (CommittedEvent, bool) {
 	time.Sleep(400 * time.Millisecond)
-	found := false
-	for _, n := range h.names() {
-		if n == EventCommitted {
-			found = true
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for i := len(h.events) - 1; i >= 0; i-- {
+		if c, ok := h.events[i].data.(CommittedEvent); ok {
+			return c, true
 		}
 	}
-	if !found {
-		t.Fatal("expected a commit at the 18 s cap without a pause")
+	return CommittedEvent{}, false
+}
+
+func TestLongSilenceCommits(t *testing.T) {
+	h := start(t)
+	defer h.rec.Stop()
+	h.src.out <- tone(2)
+	h.src.out <- make([]float32, audio.SampleRate*2)
+	if c, ok := h.committed(); ok {
+		t.Fatalf("committed after only 2 s of silence: %+v", c)
+	}
+	h.src.out <- make([]float32, audio.SampleRate*3/2)
+	c, ok := h.committed()
+	if !ok || len(c.Segments) != 1 || c.Draft.Text != "" {
+		t.Fatalf("got %+v, %v", c, ok)
+	}
+}
+
+func TestLongSpeechCommitsAtCap(t *testing.T) {
+	h := start(t)
+	h.src.out <- tone(31)
+	if _, ok := h.committed(); !ok {
+		t.Fatal("expected a commit at the 30 s cap without a pause")
 	}
 	h.rec.Stop()
 	if st := h.rec.Status(); st.IsRecording {
