@@ -43,6 +43,7 @@ type Platform struct {
 	SetShortcut func(accelerator string) error         // "" removes it.
 	SystemAudio func() (recorder.Source, error)
 	SetTallBar  func(tall bool) // Makes room for a taller top bar.
+	ShowMenu    func(labels []string, x, y int, picked func(item int))
 	Updates     Updates
 }
 
@@ -257,6 +258,22 @@ func (s *Service) UpdateSettings(v store.Settings) error {
 		s.platform.SetTallBar(v.Layout == store.LayoutLargePaper)
 	}
 	return s.store.SaveSettings(v)
+}
+
+// MenuPick is sent as "menu-picked" when someone chooses from a right-click menu.
+type MenuPick struct {
+	Menu int `json:"menu"` // The number that ShowMenu was called with.
+	Item int `json:"item"`
+}
+
+// ShowMenu opens the system's right-click menu at a place in the window. An
+// empty label is a line between items. The choice comes as "menu-picked".
+func (s *Service) ShowMenu(menu int, labels []string, x, y int) {
+	if s.platform.ShowMenu != nil {
+		s.platform.ShowMenu(labels, x, y, func(item int) {
+			s.platform.Emit("menu-picked", MenuPick{Menu: menu, Item: item})
+		})
+	}
 }
 
 func (s *Service) OpenDataFolder() error {

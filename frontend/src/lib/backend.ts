@@ -4,7 +4,7 @@
 // bindings Wails generates (frontend/bindings, run `wails3 generate bindings`).
 // Events flow the other way: Go calls `Event.Emit(name, data)` and we
 // subscribe with `Events.On(name, ...)`.
-import { Events } from '@wailsio/runtime';
+import { Clipboard, Events } from '@wailsio/runtime';
 import * as Service from '../../bindings/github.com/joeypaak/sokgi/internal/app/service';
 import type {
   AppSettings,
@@ -114,6 +114,12 @@ export const backend = {
   getSettings: () => cast<AppSettings>(Service.GetSettings()),
   updateSettings: (settings: AppSettings) => cast<void>(Service.UpdateSettings(settings as never)),
   openDataFolder: () => cast<void>(Service.OpenDataFolder()),
+  /** Opens the system's right-click menu. Resolves when it closes. */
+  showMenu: (menu: number, labels: string[], x: number, y: number) =>
+    cast<void>(Service.ShowMenu(menu, labels, x, y)),
+  onMenuPicked: (cb: (pick: { menu: number; item: number }) => void) => listen('menu-picked', cb),
+  /** Unlike navigator.clipboard, this also works outside a click in the page. */
+  copyText: (text: string) => Clipboard.SetText(text),
   /** Asks for the folder that exports go to. "" if the user cancelled. */
   pickDownloadFolder: () => cast<string>(Service.PickDownloadFolder()),
   // Both return the path of the new file, or "" if the user cancelled.

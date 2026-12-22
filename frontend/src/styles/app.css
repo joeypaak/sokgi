@@ -456,7 +456,7 @@ textarea:focus-visible {
   transition: background-color 100ms ease, color 100ms ease;
 }
 
-.sidebar-item:hover {
+.sidebar-item:is(:hover, [data-menu-open]) {
   background-color: var(--bg-hover);
   color: var(--text-primary);
 }
@@ -565,7 +565,7 @@ textarea:focus-visible {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.transcript-row:hover {
+.transcript-row:is(:hover, [data-menu-open]) {
   background-color: color-mix(in srgb, var(--bg-hover) 55%, transparent);
 }
 

@@ -6,11 +6,13 @@ import './styles/soft.css';
 import './styles/layout.css';
 import './styles/motion.css';
 import { App } from './App';
+import { startContextMenus } from './lib/contextMenu';
 import { trackKeyboardNav } from './lib/keyboardNav';
 import { limitLookUp } from './lib/lookUp';
 
 trackKeyboardNav();
 limitLookUp();
+startContextMenus();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

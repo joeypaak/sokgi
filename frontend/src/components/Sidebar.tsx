@@ -19,6 +19,7 @@ import {
 import type { AppMode, Session } from '@sokgi/shared/session';
 import { SlidingPill } from './ui/SlidingPill';
 import { Tooltip } from './ui/Tooltip';
+import { openContextMenu } from '../lib/contextMenu';
 import { usePopup } from '../lib/popups';
 
 interface SidebarProps {
@@ -75,7 +76,7 @@ function SessionMenu({
               ) : (
                 <Pin size={14} strokeWidth={1.65} />
               )}
-              <span>{session.pinned ? 'Unpin' : 'Pin'}</span>
+              <span>{session.pinned ? t('Unpin session') : t('Pin session')}</span>
             </Menu.Item>
             <Menu.Item
               className="ui-menu-item popover-item--danger"
@@ -125,6 +126,16 @@ export function Sidebar({
           tabIndex={0}
           className={clsx('sidebar-item', isSelected && 'is-selected')}
           onClick={() => onSelectSession(session.id)}
+          onContextMenu={(e) =>
+            openContextMenu(e, [
+              {
+                label: session.pinned ? t('Unpin session') : t('Pin session'),
+                onClick: () => onTogglePinSession(session.id),
+              },
+              'line',
+              { label: t('Delete'), onClick: () => onDeleteSession(session.id) },
+            ])
+          }
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();

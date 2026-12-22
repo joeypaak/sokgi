@@ -67,6 +67,7 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `ShowExport(path)` | `void` | 내보낸 파일을 Finder에서 보여 줍니다. |
 | `PickDownloadFolder()` | `string` | 내보낸 파일을 저장할 폴더를 묻습니다. |
 | `OpenDataFolder()` | `void` | Finder에서 데이터 폴더를 엽니다. |
+| `ShowMenu(menu, labels, x, y)` | `void` | 운영체제의 오른쪽 클릭 메뉴를 엽니다. 빈 라벨은 구분선입니다. |
 | `GetAppInfo()` | `AppInfo` | 버전, 운영체제, 데이터 폴더를 반환합니다. |
 | `CheckForUpdate()` | `string` | 새 버전 번호를 반환합니다. 없으면 `""`입니다. |
 | `InstallUpdate()` | `void` | 새 버전을 내려받고 SHA-256을 확인합니다. |
@@ -88,3 +89,4 @@ Go가 필요할 때마다 보냅니다. 필드 이름은 Go와 TypeScript에서 
 | `files-dropped` | `string[]` | 창에 파일을 끌어다 놓았습니다. |
 | `tray-toggle-recording` | — | 메뉴 막대에서 녹음을 선택했거나 전역 단축키를 눌렀습니다. |
 | `data-changed` | — | 다른 프로세스가 데이터베이스를 바꿔 화면이 다시 불러옵니다. |
+| `menu-picked` | `menu, item` | 그 메뉴에서 항목을 골랐습니다. |

@@ -247,3 +247,24 @@ func TestLargePaperNeedsATallBar(t *testing.T) {
 		t.Errorf("tall bar: got %v, want %v", got, want)
 	}
 }
+
+func TestMenuPickSaysWhichMenu(t *testing.T) {
+	var got []any
+	svc, err := New(paths.Dirs{Data: t.TempDir(), Models: t.TempDir()}, Platform{
+		Emit: func(name string, data any) { got = append(got, name, data) },
+		ShowMenu: func(labels []string, x, y int, picked func(int)) {
+			if !slices.Equal(labels, []string{"Copy", "", "Edit"}) || x != 10 || y != 20 {
+				t.Errorf("menu: %q at %d, %d", labels, x, y)
+			}
+			picked(2)
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(svc.close)
+	svc.ShowMenu(7, []string{"Copy", "", "Edit"}, 10, 20)
+	if want := []any{"menu-picked", MenuPick{Menu: 7, Item: 2}}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}

@@ -67,6 +67,7 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `ShowExport(path)` | `void` | Shows an exported file in Finder. |
 | `PickDownloadFolder()` | `string` | Asks for the folder that exports go to. |
 | `OpenDataFolder()` | `void` | Opens the data folder in Finder. |
+| `ShowMenu(menu, labels, x, y)` | `void` | Opens the system’s right-click menu. An empty label is a line. |
 | `GetAppInfo()` | `AppInfo` | Version, platform, and data folder. |
 | `CheckForUpdate()` | `string` | The version of a newer Sokgi, or `""`. |
 | `InstallUpdate()` | `void` | Downloads that version and checks its SHA-256. |
@@ -88,3 +89,4 @@ Go sends these at any time. Field names are the same in Go and TypeScript.
 | `files-dropped` | `string[]` | Files were dropped onto the window. |
 | `tray-toggle-recording` | — | Someone chose record in the menu bar, or pressed the global shortcut. |
 | `data-changed` | — | Another process wrote to the database, so the screen reloads. |
+| `menu-picked` | `menu, item` | Someone chose an item from that menu. |

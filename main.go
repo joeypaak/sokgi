@@ -87,6 +87,12 @@ func main() {
 			setTallTitleBar(win.NativeWindow(), tall)
 		}
 	}
+	var menu contextMenu
+	platform.ShowMenu = func(labels []string, x, y int, picked func(int)) {
+		if win != nil {
+			menu.show(wails, win, labels, x, y, picked)
+		}
+	}
 	setupPlatform(&platform)
 	setupShortcut(&wails, &platform)
 

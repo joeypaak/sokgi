@@ -3,6 +3,9 @@ import { platform } from '../platform';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Download } from 'lucide-react';
+import { toast } from 'sonner';
+import { backend } from '../lib/backend';
+import { clickedSelection, openContextMenu } from '../lib/contextMenu';
 import { useFollowEnd } from '../lib/followEnd';
 import { hasKorean } from '../lib/korean';
 import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
@@ -139,17 +142,18 @@ export function TranscriptView({
     el.style.height = `${lines * lineHeight}px`;
   }, [editingId, draftText, fontSize]);
 
+  // Put the cursor at the end of the line as soon as its text box is there.
+  useLayoutEffect(() => {
+    const el = editorRef.current;
+    if (!editingId || !el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [editingId]);
+
   const startEditing = (seg: TranscriptSegment) => {
     finishedRef.current = false;
     setEditingId(seg.id);
     setDraftText(seg.text);
-    requestAnimationFrame(() => {
-      const el = editorRef.current;
-      if (el) {
-        el.focus();
-        el.setSelectionRange(el.value.length, el.value.length);
-      }
-    });
   };
 
   const commitEdit = (seg: TranscriptSegment) => {
@@ -180,6 +184,23 @@ export function TranscriptView({
       .catch(() => {});
     setCopiedId(seg.id);
     setTimeout(() => setCopiedId((curr) => (curr === seg.id ? null : curr)), 1200);
+  };
+
+  const openLineMenu = (e: React.MouseEvent<HTMLElement>, seg: TranscriptSegment) => {
+    const copy = (text: string) => {
+      backend
+        .copyText(text)
+        .then(() => toast.success(t('Copied')))
+        .catch((err) => toast.error(String(err)));
+    };
+    const selected = clickedSelection(e);
+    openContextMenu(e, [
+      selected !== '' && { label: t('Copy selection'), onClick: () => copy(selected) },
+      { label: t('Copy line'), onClick: () => copy(seg.text) },
+      'line',
+      hasSavedAudio && { label: t('Play from here'), onClick: () => onSeekAudio(seg.timestampSec) },
+      { label: t('Edit'), onClick: () => startEditing(seg) },
+    ]);
   };
 
   const isEmpty = session.segments.length === 0 && !isRecording && !liveText;
@@ -230,6 +251,7 @@ export function TranscriptView({
       <div
         key={seg.id}
         className={`transcript-row ${showTimestamps ? '' : 'no-timestamps'} ${isEditing ? 'is-editing' : ''} ${isCurrentPlayback ? 'is-playing' : ''} ${settling.has(seg.id) ? 'is-settling' : ''} ${settling.get(seg.id)?.words.length ? 'was-live' : ''}`}
+        onContextMenu={(e) => openLineMenu(e, seg)}
       >
         {showTimestamps && timeButton(seg, 'transcript-ts', isCurrentPlayback)}
 
