@@ -177,30 +177,26 @@ export function Sidebar({
       onMouseLeave={isFloating ? onMouseLeave : undefined}
     >
       <div className="sidebar-top">
-        {/* On Windows it is in the top bar, unless this floats below the bar. */}
-        {(!isWindows || isFloating) && <ModeSwitch mode={mode} onChangeMode={onChangeMode} />}
+        <div className="sidebar-first-row">
+          <button
+            type="button"
+            className="sidebar-action-btn"
+            onClick={mode === 'import' ? onNewImport : onCreateSession}
+          >
+            {mode === 'import' ? (
+              <Import size={15} strokeWidth={1.75} className="sidebar-action-icon" />
+            ) : (
+              <Plus size={15} strokeWidth={1.75} className="sidebar-action-icon" />
+            )}
+            <span className="sidebar-action-label">
+              {mode === 'import' ? t('Import Audio') : t('New Session')}
+            </span>
+            <span className="sidebar-shortcut">{shortcut('⌘N')}</span>
+          </button>
 
-        {mode === 'import' ? (
-          <button
-            type="button"
-            className="sidebar-action-btn"
-            onClick={onNewImport}
-          >
-            <Import size={15} strokeWidth={1.75} className="sidebar-action-icon" />
-            <span>{t('Import Audio')}</span>
-            <span className="sidebar-shortcut">{shortcut('⌘N')}</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="sidebar-action-btn"
-            onClick={onCreateSession}
-          >
-            <Plus size={15} strokeWidth={1.75} className="sidebar-action-icon" />
-            <span>{t('New Session')}</span>
-            <span className="sidebar-shortcut">{shortcut('⌘N')}</span>
-          </button>
-        )}
+          {/* On Windows it is in the top bar, unless this floats below the bar. */}
+          {(!isWindows || isFloating) && <ModeSwitch mode={mode} onChangeMode={onChangeMode} />}
+        </div>
 
         <button
           type="button"

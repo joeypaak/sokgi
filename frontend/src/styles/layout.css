@@ -51,7 +51,7 @@
   border-bottom-width: 0;
 }
 
-/* The switch starts 52px from the top of the window in both paper layouts, so
+/* The first row starts 52px from the top of the window in both paper layouts, so
    the sidebar stays where it is when you change between them. */
 [data-layout$='paper'] .sidebar:not(.is-floating) .sidebar-top {
   padding-top: calc(52px - var(--topbar-height));

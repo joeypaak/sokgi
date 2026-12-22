@@ -182,7 +182,7 @@ export function TopBar({
           </Tooltip>
         </div>
 
-        {isWindows && <ModeSwitch small mode={mode} onChangeMode={onChangeMode} hidden={!sidebarOpen} />}
+        {isWindows && <ModeSwitch mode={mode} onChangeMode={onChangeMode} hidden={!sidebarOpen} />}
       </div>
 
       <div className="topbar-main" data-tauri-drag-region="">

@@ -325,16 +325,50 @@ textarea:focus-visible {
   gap: 2px;
 }
 
-/* Segmented Mode Toggle (Live transcribe | Import audio) */
+/* "New Session", with the mode switch (Live transcribe | Import audio) */
+.sidebar-first-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  container-type: inline-size;
+}
+
+.sidebar-first-row .sidebar-action-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-action-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A narrow sidebar: the whole label, instead of some air around it. */
+@container (width < 205px) {
+  .sidebar-action-btn:not(:only-child) {
+    gap: 6px;
+    margin-right: -3px;
+    padding-right: 0;
+  }
+}
+
+/* No room for the shortcut next to the switch. */
+@container (width < 240px) {
+  .sidebar-action-btn:not(:only-child) .sidebar-shortcut {
+    display: none;
+  }
+}
+
 .mode-toggle {
-  margin-bottom: 6px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   flex-shrink: 0;
+  width: 72px;
+  height: 28px;
   padding: 2px;
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
   background-color: var(--bg-hover);
-  border: 1px solid var(--border-subtle);
 }
 
 .mode-toggle-btn {
@@ -342,20 +376,35 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   flex: 1;
-  gap: 6px;
-  font-size: 13px;
-  height: 28px;
+  height: 24px;
   border-radius: 5px;
   color: var(--text-secondary);
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: color 120ms ease;
 }
 
-.mode-toggle-btn:hover {
+.mode-toggle-btn:is(:hover, .is-active) {
   color: var(--text-primary);
 }
 
-.mode-toggle-btn.is-active {
-  color: var(--accent-frost);
+/* Flat: the chosen half is filled up to the edge. Soft 3D (soft.css) has a
+   raised pill in a sunken tray. */
+[data-design='flat'] .mode-toggle {
+  --tray: rgba(255, 255, 255, 0.07);
+  --chosen: rgba(255, 255, 255, 0.2);
+  padding: 0;
+  background-color: var(--tray);
+}
+
+[data-design='flat'][data-theme='light'] .mode-toggle {
+  --tray: rgba(0, 0, 0, 0.05);
+  --chosen: rgba(0, 0, 0, 0.12);
+}
+
+[data-design='flat'] .mode-toggle .sliding-pill {
+  top: 0;
+  bottom: 0;
+  border-radius: 7px;
+  background-color: var(--chosen);
 }
 
 .sidebar-action-btn {

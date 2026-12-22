@@ -8,13 +8,14 @@ import { Tooltip } from './ui/Tooltip';
 interface ModeSwitchProps {
   mode: AppMode;
   onChangeMode: (mode: AppMode) => void;
-  /** The small one in the top bar, on Windows. */
-  small?: boolean;
   hidden?: boolean;
 }
 
-/** Live transcribe | Import audio */
-export function ModeSwitch({ mode, onChangeMode, small, hidden }: ModeSwitchProps) {
+/**
+ * Live transcribe | Import audio. It is in the sidebar, next to "New Session",
+ * and on Windows in the top bar.
+ */
+export function ModeSwitch({ mode, onChangeMode, hidden }: ModeSwitchProps) {
   const option = (value: AppMode, label: string, Icon: typeof AudioLines) => (
     <Tooltip label={label}>
       <button
@@ -24,14 +25,14 @@ export function ModeSwitch({ mode, onChangeMode, small, hidden }: ModeSwitchProp
         className={clsx('mode-toggle-btn', mode === value && 'is-active')}
         onClick={() => onChangeMode(value)}
       >
-        <Icon size={small ? 16 : 14} strokeWidth={small ? 1.65 : 1.75} />
+        <Icon size={16} strokeWidth={1.65} />
       </button>
     </Tooltip>
   );
 
   return (
     <div
-      className={clsx('mode-toggle', small && 'mode-toggle--small')}
+      className="mode-toggle"
       role="tablist"
       aria-label={t('Transcription mode')}
       inert={hidden}
