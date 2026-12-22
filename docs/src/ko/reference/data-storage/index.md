@@ -69,7 +69,7 @@ Sokgi 1은 `~/Library/Application Support/com.sokgi.app/`을 사용했습니다.
 
 ### `search_index`
 
-제목, 메모, 받아쓴 내용을 검색하는 전체 텍스트 인덱스(FTS5)입니다. 트리거가 항상 최신 상태로 유지합니다. 세 글자씩 잘라 색인하는 `trigram` 방식을 쓰므로 한국어에서도 단어의 일부만으로 검색할 수 있습니다.
+제목, 메모, 받아쓴 내용을 검색하는 전체 텍스트 인덱스(FTS5)입니다. 트리거가 항상 최신 상태로 유지합니다. 세 글자씩 잘라 색인하는 `trigram` 방식을 쓰므로 한국어에서도 단어의 일부만으로 검색할 수 있습니다. 검색 창은 이제 이 인덱스를 쓰지 않습니다. [결정 기록 0012(영어)](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0012-search-like-fzf.md)를 참고하세요.
 
 ```sql
 CREATE VIRTUAL TABLE search_index USING fts5(

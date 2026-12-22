@@ -69,7 +69,7 @@ The mode of a session and its speakers' names. A session that never left transcr
 
 ### `search_index`
 
-A full-text index (FTS5) over titles, notes, and segments. Triggers keep it up to date. It uses the `trigram` tokenizer, which indexes every three characters, so searching for part of a word works in Korean and other languages too.
+A full-text index (FTS5) over titles, notes, and segments. Triggers keep it up to date. It uses the `trigram` tokenizer, which indexes every three characters, so searching for part of a word works in Korean and other languages too. The search window no longer uses it: see [decision 0012](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0012-search-like-fzf.md).
 
 ```sql
 CREATE VIRTUAL TABLE search_index USING fts5(

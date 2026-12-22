@@ -28,7 +28,8 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `RenameSpeaker(sessionId, speaker, name)` | `void` | Names a speaker (`"1"`, `"2"`, …). An empty name removes it. |
 | `SetSpeaker(sessionId, segmentIds, speaker)` | `void` | Says that these lines were spoken by someone else. |
 | `RecognizeSpeakers(sessionId)` | `Session` | Finds out who said the lines that have no speaker yet. Keeps the text. |
-| `SearchSessions(query)` | `SearchHit[]` | Searches titles, notes, and transcripts. An empty query lists every session. |
+| `OpenSearch()` | `void` | Loads all text into memory for `Search`. Called when the search window opens. |
+| `Search(query, commands)` | `SearchResults` | Finds sessions and commands like fzf, best first, with the letters to highlight. |
 
 ### Recording, files, and playback
 

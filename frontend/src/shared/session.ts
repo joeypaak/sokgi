@@ -144,10 +144,26 @@ export interface RecordingStatus {
   elapsedSec: number;
 }
 
-export interface SearchHit {
-  sessionId: string;
+/** Something to find, such as a command. The lines are other names for it. */
+export interface SearchItem {
+  id: string;
   title: string;
+  lines: string[];
+}
+
+/** The marks are the places of the letters that match. */
+export interface SearchHit {
+  id: string;
+  title: string;
+  titleMarks: number[];
   snippet: string;
+  snippetMarks: number[];
+  score: number;
+}
+
+export interface SearchResults {
+  sessions: SearchHit[];
+  commands: SearchHit[];
 }
 
 export const MODEL_LABELS: Record<string, string> = {
@@ -213,6 +229,3 @@ export function formatBytes(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
 }
 
-export function sessionSearchText(session: Pick<Session, 'title' | 'notes' | 'segments'>): string {
-  return [session.title, session.notes, ...session.segments.map(segment => segment.text)].join(' ');
-}

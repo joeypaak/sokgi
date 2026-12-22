@@ -1,0 +1,23 @@
+# Search works like fzf, in memory
+
+The search window (⌘K) gave every whole transcript to cmdk, whose fuzzy matching is made for short names. Typing "Settings" with 41 sessions froze the app for up to 2.7 seconds per letter, and found 15 sessions of which one had the word. Now Go searches, with the matching code of [fzf](https://github.com/junegunn/fzf) (MIT), and the window only shows the results. The code is in `internal/search`.
+
+When the window opens, all titles, lines and notes are read into memory (2 ms for 41 sessions). Each line is matched on its own, on all processor cores: 100 sessions of one hour take less than 30 ms per letter.
+
+Three rules differ from the fzf command, because a transcript is prose and not a list of file names:
+
+- The word itself always ranks above its letters with others in between.
+- In lines, the letters have to be in one word. In titles and commands they may be spread out.
+- One or two letters have to be together. Most Korean words have two.
+
+## Considered Options
+
+- **Only exact text**: simple and fast, but "stngs" finds nothing.
+- **The full-text index in SQLite** (`search_index`): fast too, but it can't leave out letters or rank matches.
+- **A JavaScript version of fzf**: no call to Go, but it would run on one core, in the thread that draws the window.
+
+## Consequences
+
+- Text that is added while the window is open is found the next time it opens.
+- Letters may be missing, but not swapped: "recroding" doesn't find "recording".
+- Nothing uses `search_index` any more. It stays for now, since removing it changes the database.

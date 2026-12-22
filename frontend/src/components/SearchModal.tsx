@@ -1,7 +1,8 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { shortcut } from '../platform';
 import { Dialog } from '@base-ui/react/dialog';
-import { Command, defaultFilter } from 'cmdk';
+import { Command } from 'cmdk';
 import {
   FileAudio,
   FileText,
@@ -10,8 +11,12 @@ import {
   Search,
   Settings,
   SunMoon,
+  type LucideIcon,
 } from 'lucide-react';
-import { sessionSearchText, type Session } from '@sokgi/shared/session';
+import { toast } from 'sonner';
+import type { SearchHit, SearchItem, SearchResults, Session } from '@sokgi/shared/session';
+import { backend, isNative } from '../lib/backend';
+import { find } from '../lib/search';
 
 interface SearchModalProps {
   open: boolean;
@@ -25,23 +30,39 @@ interface SearchModalProps {
   onToggleTheme: () => void;
 }
 
-/**
- * How well an item matches, from 0 (hidden) to 1. Commands have only a name.
- * Sessions have their title and all of their text as keywords.
- *
- * cmdk's own matching accepts letters with others in between ("stngs" finds
- * "Settings"). That is for short names: on a long transcript it took seconds
- * for each typed letter, and matched nearly anything. So the text has to
- * contain the words themselves.
- */
-function matchScore(value: string, query: string, [title = value, text = '']: string[] = []): number {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const inText = words.length > 0 && words.every((word) => text.includes(word));
-  return Math.max(defaultFilter(title, query), inText ? 0.5 : 0);
+export function SearchModal(props: SearchModalProps) {
+  return (
+    <Dialog.Root open={props.open} onOpenChange={props.onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="modal-scrim" />
+        <Dialog.Popup className="modal-panel cmdk-dialog-popup" aria-label={t('Search sessions and commands')}>
+          <Dialog.Title className="sr-only">{t('Search sessions and commands')}</Dialog.Title>
+          <SearchBody {...props} />
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
 }
 
-export function SearchModal({
-  open,
+/** lines are more words that find the command, also in English. */
+interface AppCommand extends SearchItem {
+  Icon: LucideIcon;
+  keys?: string;
+  run: () => void;
+}
+
+/** Everything, for when nothing is typed yet. */
+const hit = (id: string, title: string, snippet = ''): SearchHit => ({
+  id,
+  title,
+  titleMarks: [],
+  snippet,
+  snippetMarks: [],
+  score: 0,
+});
+
+/** This is made anew each time the window opens, so it always starts empty. */
+function SearchBody({
   onOpenChange,
   sessions,
   isRecording,
@@ -51,130 +72,177 @@ export function SearchModal({
   onOpenSettings,
   onToggleTheme,
 }: SearchModalProps) {
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState<SearchResults | null>(null);
+  const [chosen, setChosen] = useState('');
+  const lastSearch = useRef(0);
+
+  useEffect(() => {
+    if (isNative()) backend.openSearch().catch((err) => toast.error(String(err)));
+  }, []);
+
+  const commands: AppCommand[] = [
+    {
+      id: 'new',
+      title: t('New Session'),
+      lines: ['New Session create'],
+      Icon: Plus,
+      keys: '⌘N',
+      run: onCreateSession,
+    },
+    {
+      id: 'record',
+      title: isRecording ? t('Stop Recording') : t('Start Recording'),
+      lines: ['Start Stop Recording toggle microphone'],
+      Icon: Mic,
+      keys: '⌘⇧R',
+      run: onToggleRecording,
+    },
+    {
+      id: 'theme',
+      title: t('Toggle Dark / Light Theme'),
+      lines: ['Toggle Theme Dark Light'],
+      Icon: SunMoon,
+      run: onToggleTheme,
+    },
+    {
+      id: 'settings',
+      title: t('Open Settings'),
+      lines: ['Open Settings preferences models'],
+      Icon: Settings,
+      keys: '⌘,',
+      run: onOpenSettings,
+    },
+  ];
+
+  const changeQuery = async (text: string) => {
+    setQuery(text);
+    const search = ++lastSearch.current;
+    let results: SearchResults | null = null;
+    if (text.trim()) {
+      try {
+        results = await find(text, sessions, commands.map(({ id, title, lines }) => ({ id, title, lines })));
+      } catch (err) {
+        toast.error(String(err));
+        return;
+      }
+    }
+    if (search !== lastSearch.current) return; // More was typed in the meantime.
+    setFound(results);
+    const [first] = results ? inOrder(results) : [];
+    setChosen(first?.hits[0] ? `${first.kind}:${first.hits[0].id}` : '');
+  };
+
+  const groups = inOrder(
+    found ?? {
+      sessions: sessions.map((s) => hit(s.id, s.title, s.segments[0]?.text)),
+      commands: commands.map((c) => hit(c.id, c.title)),
+    },
+  );
   const close = () => onOpenChange(false);
 
+  const sessionRow = (result: SearchHit) => {
+    const session = sessions.find((s) => s.id === result.id);
+    if (!session) return null; // Deleted since the window opened.
+    const Icon = session.kind === 'import' ? FileAudio : FileText;
+    return (
+      <Command.Item
+        key={result.id}
+        value={`sessions:${result.id}`}
+        className="search-result-item"
+        onSelect={() => {
+          onSelectSession(result.id);
+          close();
+        }}
+      >
+        <div className="cmdk-item-row">
+          <Icon size={14} strokeWidth={1.65} className="cmdk-item-icon" />
+          <div className="cmdk-item-text">
+            <span className="search-result-title">{marked(result.title, result.titleMarks)}</span>
+            <span className="search-result-snippet">
+              {result.snippet ? marked(result.snippet, result.snippetMarks) : t('Empty session')}
+            </span>
+          </div>
+        </div>
+      </Command.Item>
+    );
+  };
+
+  const commandRow = (result: SearchHit) => {
+    const command = commands.find((c) => c.id === result.id);
+    if (!command) return null;
+    const { Icon, keys, run } = command;
+    return (
+      <Command.Item
+        key={result.id}
+        value={`commands:${result.id}`}
+        className="search-result-item"
+        onSelect={() => {
+          close();
+          run();
+        }}
+      >
+        <div className="cmdk-item-row">
+          <Icon size={14} strokeWidth={1.7} className="cmdk-item-icon" />
+          <span className="search-result-title">{marked(result.title, result.titleMarks)}</span>
+          {keys && <kbd className="kbd cmdk-kbd">{shortcut(keys)}</kbd>}
+        </div>
+      </Command.Item>
+    );
+  };
+
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="modal-scrim" />
-        <Dialog.Popup className="modal-panel cmdk-dialog-popup" aria-label={t('Search sessions and commands')}>
-          <Dialog.Title className="sr-only">{t('Search sessions and commands')}</Dialog.Title>
-          <Command className="cmdk-root" filter={matchScore} loop>
-            <div className="search-input-row">
-              <Search
-                size={16}
-                strokeWidth={1.7}
-                style={{ color: 'var(--text-secondary)', flexShrink: 0 }}
-              />
-              <Command.Input
-                className="search-input"
-                placeholder={t('Search sessions, transcripts, or commands...')}
-                autoFocus
-              />
-            </div>
+    <Command className="cmdk-root" loop shouldFilter={false} value={chosen} onValueChange={setChosen}>
+      <div className="search-input-row">
+        <Search
+          size={16}
+          strokeWidth={1.7}
+          style={{ color: 'var(--text-secondary)', flexShrink: 0 }}
+        />
+        <Command.Input
+          className="search-input"
+          placeholder={t('Search sessions, transcripts, or commands...')}
+          autoFocus
+          value={query}
+          onValueChange={(text) => void changeQuery(text)}
+        />
+      </div>
 
-            <Command.List className="search-results">
-              <Command.Empty className="cmdk-empty">
-                {t('No matching sessions or commands.')}
-              </Command.Empty>
-
-              <Command.Group heading="Sessions" className="cmdk-group">
-                {sessions.map((session) => {
-                  const snippet =
-                    session.segments[0]?.text ?? t('Empty session');
-                  return (
-                    <Command.Item
-                      key={session.id}
-                      value={session.id}
-                      keywords={[session.title, sessionSearchText(session).toLowerCase()]}
-                      className="search-result-item"
-                      onSelect={() => {
-                        onSelectSession(session.id);
-                        close();
-                      }}
-                    >
-                      <div className="cmdk-item-row">
-                        {session.kind === 'import' ? (
-                          <FileAudio size={14} strokeWidth={1.65} className="cmdk-item-icon" />
-                        ) : (
-                          <FileText size={14} strokeWidth={1.65} className="cmdk-item-icon" />
-                        )}
-                        <div className="cmdk-item-text">
-                          <span className="search-result-title">{session.title}</span>
-                          <span className="search-result-snippet">{snippet}</span>
-                        </div>
-                      </div>
-                    </Command.Item>
-                  );
-                })}
-              </Command.Group>
-
-              <Command.Group heading="Actions" className="cmdk-group">
-                <Command.Item
-                  value="New Session create"
-                  className="search-result-item"
-                  onSelect={() => {
-                    onCreateSession();
-                    close();
-                  }}
-                >
-                  <div className="cmdk-item-row">
-                    <Plus size={14} strokeWidth={1.7} className="cmdk-item-icon" />
-                    <span className="search-result-title">{t('New Session')}</span>
-                    <kbd className="kbd cmdk-kbd">{shortcut('⌘N')}</kbd>
-                  </div>
-                </Command.Item>
-
-                <Command.Item
-                  value="Start Stop Recording toggle microphone"
-                  className="search-result-item"
-                  onSelect={() => {
-                    onToggleRecording();
-                    close();
-                  }}
-                >
-                  <div className="cmdk-item-row">
-                    <Mic size={14} strokeWidth={1.7} className="cmdk-item-icon" />
-                    <span className="search-result-title">
-                      {isRecording ? t('Stop Recording') : t('Start Recording')}
-                    </span>
-                    <kbd className="kbd cmdk-kbd">{shortcut('⌘⇧R')}</kbd>
-                  </div>
-                </Command.Item>
-
-                <Command.Item
-                  value="Toggle Theme Dark Light Nord"
-                  className="search-result-item"
-                  onSelect={() => {
-                    onToggleTheme();
-                    close();
-                  }}
-                >
-                  <div className="cmdk-item-row">
-                    <SunMoon size={14} strokeWidth={1.7} className="cmdk-item-icon" />
-                    <span className="search-result-title">{t('Toggle Dark / Light Theme')}</span>
-                  </div>
-                </Command.Item>
-
-                <Command.Item
-                  value="Open Settings preferences models"
-                  className="search-result-item"
-                  onSelect={() => {
-                    close();
-                    onOpenSettings();
-                  }}
-                >
-                  <div className="cmdk-item-row">
-                    <Settings size={14} strokeWidth={1.7} className="cmdk-item-icon" />
-                    <span className="search-result-title">{t('Open Settings')}</span>
-                    <kbd className="kbd cmdk-kbd">{shortcut('⌘,')}</kbd>
-                  </div>
-                </Command.Item>
-              </Command.Group>
-            </Command.List>
-          </Command>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+      <Command.List className="search-results">
+        <Command.Empty className="cmdk-empty">
+          {t('No matching sessions or commands.')}
+        </Command.Empty>
+        {groups.map(({ kind, hits }) => (
+          <Command.Group key={kind} heading={kind === 'sessions' ? 'Sessions' : 'Actions'} className="cmdk-group">
+            {hits.map(kind === 'sessions' ? sessionRow : commandRow)}
+          </Command.Group>
+        ))}
+      </Command.List>
+    </Command>
   );
+}
+
+/** The groups that have anything. The one with the best match comes first. */
+function inOrder({ sessions, commands }: SearchResults) {
+  const groups = [
+    { kind: 'sessions' as const, hits: sessions },
+    { kind: 'commands' as const, hits: commands },
+  ].filter((group) => group.hits.length > 0);
+  // With the same score, a command is more likely meant than a session.
+  if (groups.length === 2 && commands[0].score > 0 && commands[0].score >= sessions[0].score) groups.reverse();
+  return groups;
+}
+
+/** The text with the letters at these places set off from the others. */
+function marked(text: string, places: number[]): ReactNode {
+  if (places.length === 0) return text;
+  const on = new Set(places);
+  const parts: { text: string; on: boolean }[] = [];
+  // Array.from splits a text into the same letters as Go, also with emoji.
+  Array.from(text).forEach((letter, i) => {
+    const last = parts.at(-1);
+    if (last?.on === on.has(i)) last.text += letter;
+    else parts.push({ text: letter, on: on.has(i) });
+  });
+  return parts.map((part, i) => (part.on ? <mark key={i}>{part.text}</mark> : part.text));
 }

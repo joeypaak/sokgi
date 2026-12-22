@@ -1659,6 +1659,13 @@ button.speaker-time:hover,
   white-space: nowrap;
 }
 
+/* The letters that match what is typed. */
+.search-result-item mark {
+  background: none;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
 /* Animations */
 @keyframes cursor-blink {
   0%,

@@ -3,7 +3,10 @@ package store
 import (
 	"errors"
 	"path/filepath"
+	"reflect"
 	"testing"
+
+	"github.com/joeypaak/sokgi/internal/search"
 )
 
 // Go note: any function named TestXxx(t *testing.T) in a _test.go file is a
@@ -89,48 +92,26 @@ func TestSessionLifecycle(t *testing.T) {
 	}
 }
 
-func TestSearchFindsKoreanAndEnglish(t *testing.T) {
+func TestSearchItems(t *testing.T) {
 	s := openTemp(t)
 	a := newSession(t, s, "Morning lecture")
 	b := newSession(t, s, "회의록")
-	_ = s.AppendSegments(a.ID, []Segment{{ID: NewID(), Text: "Measure the pulse for sixty seconds."}}, 3)
-	_ = s.AppendSegments(b.ID, []Segment{{ID: NewID(), Text: "다음 주 실습 일정을 정했습니다."}}, 3)
-	_ = s.UpdateNotes(a.ID, "Bring a stethoscope (50% off at the store)")
-
-	cases := []struct {
-		query string
-		want  string // session id, or "" for no hits
-	}{
-		{"pulse", a.ID},
-		{"PULSE", a.ID},       // case-insensitive
-		{"실습 일정", b.ID},       // Korean, 3+ characters: served by the trigram index
-		{"실습", b.ID},          // Korean, 2 characters: still found
-		{"회의록", b.ID},         // title
-		{"stethoscope", a.ID}, // notes
-		{"50%", a.ID},         // % is literal, not a wildcard
-		{"5_%", ""},
-		{"nothing like this", ""},
-	}
-	for _, c := range cases {
-		hits, err := s.Search(c.query)
-		if err != nil {
-			t.Fatalf("%q: %v", c.query, err)
-		}
-		if c.want == "" {
-			if len(hits) != 0 {
-				t.Errorf("%q: want no hits, got %+v", c.query, hits)
-			}
-			continue
-		}
-		if len(hits) != 1 || hits[0].SessionID != c.want {
-			t.Errorf("%q: want %s, got %+v", c.query, c.want, hits)
-		}
+	_ = s.AppendSegments(a.ID, []Segment{{ID: NewID(), Text: "Measure the pulse."}, {ID: NewID(), Text: "For sixty seconds."}}, 3)
+	_ = s.UpdateNotes(a.ID, "Bring a stethoscope\n\nand a pen")
+	if _, err := s.TogglePin(b.ID); err != nil {
+		t.Fatal(err)
 	}
 
-	// Deleting a session removes it from the index through the triggers.
-	_, _ = s.DeleteSession(b.ID)
-	if hits, _ := s.Search("실습"); len(hits) != 0 {
-		t.Errorf("deleted session still found: %+v", hits)
+	items, err := s.SearchItems()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []search.Item{
+		{ID: b.ID, Title: "회의록"}, // Pinned, so it comes first.
+		{ID: a.ID, Title: "Morning lecture", Lines: []string{"Measure the pulse.", "For sixty seconds.", "Bring a stethoscope", "and a pen"}},
+	}
+	if !reflect.DeepEqual(items, want) {
+		t.Errorf("got %+v, want %+v", items, want)
 	}
 }
 

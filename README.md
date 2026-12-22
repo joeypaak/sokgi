@@ -39,7 +39,8 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 | `main.go`, `platform*.go` | Starts Wails: window, tray, global shortcut, system audio hook |
 | `updater.go` | Finds and installs new versions from GitHub releases |
 | `internal/app` | The `Service` the UI calls (one Go method → one TS function) |
-| `internal/store` | SQLite: Sessions, Segments, search (FTS5 trigram), settings, migrations |
+| `internal/store` | SQLite: Sessions, Segments, settings, migrations |
+| `internal/search` | The search window: finds Sessions and commands with fzf's matching |
 | `internal/models` | Model catalog, downloads with SHA-256 checks |
 | `internal/asr` | cgo bridge to transcribe.cpp, Silero VAD, speaker model |
 | `internal/audio` | Decode/encode (AudioToolbox on macOS, pure-Go WAV/Ogg), mic (miniaudio), system audio (ScreenCaptureKit) |
@@ -56,4 +57,4 @@ Words used in code and UI are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## License
 
-Sokgi has no license file yet (to be decided). Pretendard is under the SIL Open Font License 1.1.
+Sokgi has no license file yet (to be decided). Pretendard is under the SIL Open Font License 1.1. The matching code of fzf is under the MIT License, Copyright (c) 2013-2026 Junegunn Choi.

@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -23,6 +24,7 @@ import (
 	"github.com/joeypaak/sokgi/internal/models"
 	"github.com/joeypaak/sokgi/internal/paths"
 	"github.com/joeypaak/sokgi/internal/recorder"
+	"github.com/joeypaak/sokgi/internal/search"
 	"github.com/joeypaak/sokgi/internal/store"
 )
 
@@ -49,12 +51,13 @@ type Platform struct {
 
 // Service holds everything the app needs while running.
 type Service struct {
-	dirs     paths.Dirs
-	store    *store.Store
-	models   *models.Manager
-	engine   *asr.Engine
-	recorder *recorder.Recorder
-	platform Platform
+	searchIndex atomic.Pointer[search.Index] // What Search looks through; see OpenSearch.
+	dirs        paths.Dirs
+	store       *store.Store
+	models      *models.Manager
+	engine      *asr.Engine
+	recorder    *recorder.Recorder
+	platform    Platform
 
 	mu           sync.Mutex
 	importCancel context.CancelFunc
@@ -238,8 +241,35 @@ func (s *Service) DeleteSegment(sessionID, segmentID string) error {
 	return s.store.DeleteSegment(sessionID, segmentID)
 }
 
-func (s *Service) SearchSessions(query string) ([]store.SearchHit, error) {
-	return s.store.Search(query)
+// SearchResults are what the search window shows.
+type SearchResults struct {
+	Sessions []search.Hit `json:"sessions"`
+	Commands []search.Hit `json:"commands"`
+}
+
+// OpenSearch loads all text into memory, so that Search is fast for every
+// letter typed. The frontend calls it when the search window opens.
+func (s *Service) OpenSearch() error {
+	items, err := s.store.SearchItems()
+	if err != nil {
+		return err
+	}
+	s.searchIndex.Store(search.NewIndex(items))
+	return nil
+}
+
+// Search finds Sessions and commands the way fzf does. The frontend sends the
+// commands, because their names are in the language of the app.
+func (s *Service) Search(query string, commands []search.Item) (SearchResults, error) {
+	if s.searchIndex.Load() == nil {
+		if err := s.OpenSearch(); err != nil {
+			return SearchResults{}, err
+		}
+	}
+	return SearchResults{
+		Sessions: s.searchIndex.Load().Find(query),
+		Commands: search.NewIndex(commands).Find(query),
+	}, nil
 }
 
 // ---------------------------------------------------------------- Settings

@@ -11,7 +11,8 @@ import type {
   DownloadProgress,
   ModelInfo,
   RecordingStatus,
-  SearchHit,
+  SearchItem,
+  SearchResults,
   Session,
   SessionKind,
   TranscriptSegment,
@@ -109,7 +110,10 @@ export const backend = {
     cast<void>(Service.RenameSpeaker(sessionId, speaker, name)),
   setSpeaker: (sessionId: string, segmentIds: string[], speaker: string) =>
     cast<void>(Service.SetSpeaker(sessionId, segmentIds, speaker)),
-  searchSessions: (query: string) => cast<SearchHit[]>(Service.SearchSessions(query)),
+  /** Loads the text of all sessions, so that search answers at once. */
+  openSearch: () => cast<void>(Service.OpenSearch()),
+  search: (query: string, commands: SearchItem[]) =>
+    cast<SearchResults>(Service.Search(query, commands)),
 
   getSettings: () => cast<AppSettings>(Service.GetSettings()),
   updateSettings: (settings: AppSettings) => cast<void>(Service.UpdateSettings(settings as never)),

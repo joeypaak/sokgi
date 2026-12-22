@@ -14,6 +14,7 @@ import (
 	"github.com/joeypaak/sokgi/internal/audio"
 	"github.com/joeypaak/sokgi/internal/models"
 	"github.com/joeypaak/sokgi/internal/paths"
+	"github.com/joeypaak/sokgi/internal/search"
 	"github.com/joeypaak/sokgi/internal/store"
 )
 
@@ -101,9 +102,10 @@ func TestImportSearchRetranscribeAndServeAudio(t *testing.T) {
 		t.Fatalf("events: %v", *events)
 	}
 
-	hits, _ := svc.SearchSessions("호흡")
-	if len(hits) != 1 {
-		t.Fatalf("search: %+v", hits)
+	_ = svc.OpenSearch()
+	found, err := svc.Search("호흡", []search.Item{{ID: "help", Title: "호흡 도움말"}, {ID: "other", Title: "설정"}})
+	if err != nil || len(found.Sessions) != 1 || found.Sessions[0].ID != sess.ID || len(found.Commands) != 1 || found.Commands[0].ID != "help" {
+		t.Fatalf("search: %v %+v", err, found)
 	}
 
 	again, err := svc.RetranscribeSession(sess.ID)

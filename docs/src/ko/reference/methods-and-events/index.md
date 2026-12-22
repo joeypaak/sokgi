@@ -28,7 +28,8 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `RenameSpeaker(sessionId, speaker, name)` | `void` | 화자(`"1"`, `"2"` 등)에게 이름을 붙입니다. 이름이 비어 있으면 지웁니다. |
 | `SetSpeaker(sessionId, segmentIds, speaker)` | `void` | 이 줄들을 말한 사람을 바꿉니다. |
 | `RecognizeSpeakers(sessionId)` | `Session` | 아직 화자가 없는 줄을 누가 말했는지 찾습니다. 텍스트는 그대로 둡니다. |
-| `SearchSessions(query)` | `SearchHit[]` | 제목, 메모, 받아쓴 내용을 검색합니다. 검색어가 비어 있으면 모든 세션을 반환합니다. |
+| `OpenSearch()` | `void` | `Search`에 쓸 모든 텍스트를 메모리로 읽습니다. 검색 창이 열릴 때 호출합니다. |
+| `Search(query, commands)` | `SearchResults` | fzf처럼 세션과 명령을 찾아 가장 잘 맞는 것부터, 강조할 글자 위치와 함께 반환합니다. |
 
 ### 녹음, 파일, 재생
 
