@@ -51,10 +51,10 @@
   border-bottom-width: 0;
 }
 
-/* The switch starts right under the bar: in Paper at the same height as the
-   sheet, in Large paper 12px under the buttons, which are 12px from the top. */
+/* The switch starts 52px from the top of the window in both paper layouts, so
+   the sidebar stays where it is when you change between them. */
 [data-layout$='paper'] .sidebar:not(.is-floating) .sidebar-top {
-  padding-top: 0;
+  padding-top: calc(52px - var(--topbar-height));
 }
 
 [data-layout$='paper'] .sidebar:not(.is-floating) {
