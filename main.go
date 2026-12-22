@@ -88,7 +88,7 @@ func main() {
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 52,
 			Backdrop:                application.MacBackdropTranslucent,
-			TitleBar:                application.MacTitleBarHiddenInsetUnified,
+			TitleBar:                macTitleBar(),
 		},
 		BackgroundColour: application.NewRGB(20, 20, 22),
 		URL:              "/",
@@ -115,4 +115,13 @@ func main() {
 	if err := wails.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// macTitleBar hides the title bar but keeps the window buttons, in macOS's
+// compact style. That puts their center 20px from the top, and
+// --topbar-height in tokens.css is chosen so our own buttons line up with it.
+func macTitleBar() application.MacTitleBar {
+	bar := application.MacTitleBarHiddenInsetUnified // A copy: structs are values in Go.
+	bar.ToolbarStyle = application.MacToolbarStyleUnifiedCompact
+	return bar
 }
