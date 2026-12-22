@@ -301,13 +301,16 @@ export function TopBar({
                       <span>{t('Export as Subtitles (.srt)')}</span>
                     </Menu.Item>
                     {audioFormat && (
-                      <Menu.Item
-                        className="ui-menu-item"
-                        onClick={() => void exportAudio(session)}
-                      >
-                        <Download size={14} strokeWidth={1.65} />
-                        <span>{t('Export audio ({format})', { format: audioFormat })}</span>
-                      </Menu.Item>
+                      <>
+                        <Menu.Separator className="popover-sep" />
+                        <Menu.Item
+                          className="ui-menu-item"
+                          onClick={() => void exportAudio(session)}
+                        >
+                          <Download size={14} strokeWidth={1.65} />
+                          <span>{t('Export audio ({format})', { format: audioFormat })}</span>
+                        </Menu.Item>
+                      </>
                     )}
                   </Menu.Popup>
                 </Menu.Positioner>
