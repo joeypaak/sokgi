@@ -37,7 +37,6 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 | `internal/audio` | Decode/encode (AudioToolbox on macOS, pure-Go WAV/Ogg), mic (miniaudio), system audio (ScreenCaptureKit) |
 | `internal/recorder` | Live pipeline: drafts, commits at pauses, saves audio |
 | `internal/transcribe` | Whole-file transcription in pause-aligned windows |
-| `internal/legacy` | One-time **Bring over** from Sokgi 1 |
 | `frontend/` | React 19 + Vite UI; `frontend/bindings` is generated |
 | `docs/adr/` | Why things are the way they are |
 

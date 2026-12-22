@@ -20,15 +20,8 @@ export const ko: Record<string, string> = {
   Clean: '깔끔하게',
   Verbatim: '그대로',
 
-  '{n} models': '모델 {n}개',
-  '{n} sessions': '세션 {n}개',
-  ' and ': ', ',
-  '{sessions} sessions and {models} models in your Sokgi 1 folder.':
-    'Sokgi 1 폴더에 세션 {sessions}개와 모델 {models}개가 있어요.',
   'Add notes, key terms, or follow-ups for this session...': '이 세션의 메모, 핵심 용어, 할 일을 적어 두세요…',
   'Adjust reading comfort': '읽기 편한 크기로 조절해요',
-  'Already brought over. Running it again adds anything new and skips duplicates.':
-    '이미 가져왔어요. 다시 실행하면 새 항목만 추가하고 중복은 건너뛰어요.',
   Appearance: '화면 모드',
   'Audio input': '오디오 입력',
   'Audio is processed directly on this device. Start recording when you are ready and spoken words will appear here in real time.':
@@ -36,11 +29,6 @@ export const ko: Record<string, string> = {
   'Auto-downloads (~1.2 MB) with your first ASR model': '첫 음성 인식 모델과 함께 자동으로 내려받아요 (약 1.2 MB)',
   'Auto-scroll live transcript': '실시간 받아쓰기 자동 스크롤',
   'Back (⌘[)': '뒤로 (⌘[)',
-  'Bring over': '가져오기',
-  'Bring over Sokgi 1': 'Sokgi 1 가져오기',
-  'Bring over Sokgi 1?': 'Sokgi 1 데이터를 가져올까요?',
-  'Bringing over…': '가져오는 중…',
-  'Brought over {sessions} sessions and {models} models.': '세션 {sessions}개와 모델 {models}개를 가져왔어요.',
   'Browse models': '모델 둘러보기',
   Cancel: '취소',
   'Change local model': '로컬 모델 바꾸기',
@@ -59,7 +47,6 @@ export const ko: Record<string, string> = {
   'Copy line with timestamp': '타임스탬프와 함께 이 줄 복사',
   'Copy plain text': '텍스트만 복사',
   'Copy with timestamps': '타임스탬프와 함께 복사',
-  'Could not bring over Sokgi 1': 'Sokgi 1 데이터를 가져오지 못했어요',
   'Create a session to start local live transcription on your {device}.':
     '세션을 만들면 이 {device}에서 바로 실시간 받아쓰기를 시작할 수 있어요.',
   'Currently recording': '녹음 중',
@@ -89,8 +76,6 @@ export const ko: Record<string, string> = {
   'Follow the system, or always use dark or light': '시스템 설정을 따르거나 항상 다크·라이트로 보여요',
   'Format used when saving session audio to disk': '세션 오디오를 디스크에 저장할 때 쓰는 형식',
   'Forward (⌘])': '앞으로 (⌘])',
-  'Found {what}. Sessions and audio are copied; models are moved so they don’t take space twice.':
-    '{what}를 찾았어요. 세션과 오디오는 복사하고, 모델은 공간을 두 번 차지하지 않도록 옮겨요.',
   'GGUF files': 'GGUF 파일',
   'Global recording shortcut': '전역 녹음 단축키',
   'Import Audio': '오디오 가져오기',
@@ -130,8 +115,6 @@ export const ko: Record<string, string> = {
   'No recent sessions': '최근 세션이 없어요',
   'No session selected': '선택한 세션이 없어요',
   'No speech detected in this file': '이 파일에서 말소리를 찾지 못했어요',
-  'Not now': '나중에',
-  'Not now (you can do this later from Settings)': '나중에 (설정에서 언제든 할 수 있어요)',
   Off: '끔',
   'On-device': '기기 내 처리',
   'On-device ready': '기기에서 바로 사용 가능',
@@ -176,7 +159,6 @@ export const ko: Record<string, string> = {
   'Settings (⌘,)': '설정 (⌘,)',
   'Show timestamps': '타임스탬프 보기',
   'Skipped {n} unsupported files.': '지원하지 않는 파일 {n}개를 건너뛰었어요.',
-  'Skipped: {list}': '건너뜀: {list}',
   'Software update': '소프트웨어 업데이트',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi는 이 {device} 안에서 바로 음성을 인식해요. Cohere Transcribe 2 Nano(약 500 MB)를 내려받으면 한국어와 영어를 실시간으로 받아쓸 수 있어요.',
@@ -212,6 +194,4 @@ export const ko: Record<string, string> = {
   Words: '단어 수',
   'You can re-transcribe this audio file with a different model or language from session settings.':
     '세션 설정에서 다른 모델이나 언어로 이 파일을 다시 받아쓸 수 있어요.',
-  'your settings': '설정',
-  'Your Sokgi 1 folder stays as a backup.': 'Sokgi 1 폴더는 백업으로 그대로 남아 있어요.',
 };

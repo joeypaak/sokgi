@@ -8,12 +8,8 @@ Sokgi turns speech from the microphone, system audio, or audio files into text o
 The windowed app for macOS, Linux and Windows. Version 2 is written in Go with Wails.
 
 **Sokgi 1**:
-The earlier Tauri + Rust app (identifier `com.sokgi.app`). Its data can be brought over once with **Bring over**.
+The earlier Tauri + Rust app (identifier `com.sokgi.app`). Sokgi does not read its data.
 _Avoid_: legacy app, old app (in user-facing text)
-
-**Bring over**:
-The one-time import of **Sokgi 1**'s Sessions, audio, settings and Models. Sessions and audio are copied, Models are moved, and the old folder stays as a backup.
-_Avoid_: migrate, sync
 
 ## Sessions
 

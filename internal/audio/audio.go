@@ -24,8 +24,8 @@ const (
 	WAV  Format = "wav"  // Uncompressed.
 )
 
-// ParseFormat reads a setting value. Sokgi 1's "mp3" and "ogg" map to M4A,
-// since Sokgi 2 no longer writes those (docs/adr/0008-audio-formats.md).
+// ParseFormat reads a setting value. Anything Sokgi does not write, such as
+// "mp3", becomes M4A (docs/adr/0008-audio-formats.md).
 func ParseFormat(s string) Format {
 	switch Format(strings.ToLower(s)) {
 	case FLAC:

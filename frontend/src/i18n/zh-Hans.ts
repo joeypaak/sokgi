@@ -18,15 +18,8 @@ export const zhHans: Record<string, string> = {
   Japanese: '日语',
   Clean: '整洁',
   Verbatim: '逐字',
-  '{n} models': '{n} 个模型',
-  '{n} sessions': '{n} 个会话',
-  ' and ': '和',
-  '{sessions} sessions and {models} models in your Sokgi 1 folder.':
-    'Sokgi 1 文件夹中有 {sessions} 个会话和 {models} 个模型。',
   'Add notes, key terms, or follow-ups for this session...': '为此会话添加笔记、关键词或待办事项…',
   'Adjust reading comfort': '调整为舒适的阅读大小',
-  'Already brought over. Running it again adds anything new and skips duplicates.':
-    '已导入。再次运行只会添加新内容并跳过重复项。',
   Appearance: '外观',
   'Audio input': '音频输入',
   'Audio is processed directly on this device. Start recording when you are ready and spoken words will appear here in real time.':
@@ -34,11 +27,6 @@ export const zhHans: Record<string, string> = {
   'Auto-downloads (~1.2 MB) with your first ASR model': '随第一个语音识别模型自动下载(约 1.2 MB)',
   'Auto-scroll live transcript': '实时转写自动滚动',
   'Back (⌘[)': '后退 (⌘[)',
-  'Bring over': '导入',
-  'Bring over Sokgi 1': '导入 Sokgi 1',
-  'Bring over Sokgi 1?': '要导入 Sokgi 1 的数据吗?',
-  'Bringing over…': '正在导入…',
-  'Brought over {sessions} sessions and {models} models.': '已导入 {sessions} 个会话和 {models} 个模型。',
   'Browse models': '浏览模型',
   Cancel: '取消',
   'Change local model': '更换本地模型',
@@ -57,7 +45,6 @@ export const zhHans: Record<string, string> = {
   'Copy line with timestamp': '连同时间戳复制此行',
   'Copy plain text': '复制纯文本',
   'Copy with timestamps': '连同时间戳复制',
-  'Could not bring over Sokgi 1': '无法导入 Sokgi 1',
   'Create a session to start local live transcription on your {device}.': '创建会话即可在这台 {device} 上开始实时转写。',
   'Currently recording': '正在录音',
   Dark: '深色',
@@ -86,8 +73,6 @@ export const zhHans: Record<string, string> = {
   'Follow the system, or always use dark or light': '跟随系统,或始终使用深色或浅色',
   'Format used when saving session audio to disk': '保存会话音频时使用的格式',
   'Forward (⌘])': '前进 (⌘])',
-  'Found {what}. Sessions and audio are copied; models are moved so they don’t take space twice.':
-    '找到{what}。会话和音频会被复制;模型会被移动,以免占用两倍空间。',
   'GGUF files': 'GGUF 文件',
   'Global recording shortcut': '全局录音快捷键',
   'Import Audio': '导入音频',
@@ -126,8 +111,6 @@ export const zhHans: Record<string, string> = {
   'No recent sessions': '没有最近的会话',
   'No session selected': '未选择会话',
   'No speech detected in this file': '此文件中未检测到语音',
-  'Not now': '以后再说',
-  'Not now (you can do this later from Settings)': '以后再说(之后可在设置中进行)',
   Off: '关闭',
   'On-device': '设备端',
   'On-device ready': '设备端已就绪',
@@ -172,7 +155,6 @@ export const zhHans: Record<string, string> = {
   'Settings (⌘,)': '设置 (⌘,)',
   'Show timestamps': '显示时间戳',
   'Skipped {n} unsupported files.': '已跳过 {n} 个不支持的文件。',
-  'Skipped: {list}': '已跳过:{list}',
   'Software update': '软件更新',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi 直接在这台 {device} 上识别语音。下载 Cohere Transcribe 2 Nano(约 500 MB)即可开始实时转写韩语和英语。',
@@ -208,6 +190,4 @@ export const zhHans: Record<string, string> = {
   Words: '字数',
   'You can re-transcribe this audio file with a different model or language from session settings.':
     '可以在会话设置中用其他模型或语言重新转写此文件。',
-  'your settings': '设置',
-  'Your Sokgi 1 folder stays as a backup.': 'Sokgi 1 文件夹会作为备份保留。',
 };

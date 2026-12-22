@@ -331,28 +331,3 @@ func (s *Store) DeleteSegment(sessionID, segmentID string) error {
 	_, err = s.db.Exec(`UPDATE sessions SET updated_at = ? WHERE id = ?`, now(), sessionID)
 	return err
 }
-
-// InsertSession stores a complete Session, keeping its id, times and
-// Segments. The Sokgi 1 import uses it. A Session whose id already exists
-// is skipped, so running the import twice does not duplicate anything.
-func (s *Store) InsertSession(sess Session) (inserted bool, err error) {
-	tx, err := s.db.Begin()
-	if err != nil {
-		return false, err
-	}
-	defer tx.Rollback()
-	res, err := tx.Exec(`INSERT OR IGNORE INTO sessions (`+sessionColumns+`)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		sess.ID, sess.Kind, sess.Title, sess.Pinned, sess.CreatedAt, sess.UpdatedAt, sess.DurationSec,
-		sess.Language, sess.Model, sess.TranscriptMode, sess.AudioSource, sess.AudioPath, sess.AudioFormat, sess.Notes)
-	if err != nil {
-		return false, err
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return false, nil
-	}
-	if err := appendSegments(tx, sess.ID, sess.Segments); err != nil {
-		return false, err
-	}
-	return true, tx.Commit()
-}

@@ -54,7 +54,7 @@ func audioHandler(s *Service, next http.Handler) http.Handler {
 }
 
 // playablePath returns a file the webview can play for a Session. Ogg
-// Vorbis from Sokgi 1 is converted once to M4A in the cache folder.
+// Vorbis is converted once to M4A in the cache folder.
 func (s *Service) playablePath(sessionID string) (string, error) {
 	sess, err := s.store.GetSession(sessionID)
 	if err != nil || sess.AudioPath == nil {

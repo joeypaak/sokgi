@@ -8,8 +8,8 @@ import (
 	"github.com/jfreymuth/oggvorbis"
 )
 
-// decodeOgg reads Ogg Vorbis files (Sokgi 1 could save these) with a
-// pure-Go decoder, since macOS cannot open them natively.
+// decodeOgg reads Ogg Vorbis files with a pure-Go decoder, since macOS
+// cannot open them natively.
 func decodeOgg(path string, consume func([]float32) error) error {
 	f, err := os.Open(path)
 	if err != nil {

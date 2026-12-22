@@ -40,21 +40,6 @@ function listen<T>(name: string, cb: (data: T) => void): Promise<UnlistenFn> {
 // types; `as unknown as` tells TypeScript they line up.
 const cast = <T,>(p: Promise<unknown>) => p as unknown as Promise<T>;
 
-export interface LegacyStatus {
-  available: boolean;
-  found: boolean;
-  done: boolean;
-  sessions: number;
-  models: number;
-  folder: string;
-}
-
-export interface LegacyResult {
-  sessions: number;
-  models: number;
-  skipped: string[] | null;
-}
-
 export interface AppInfo {
   version: string;
   platform: 'darwin' | 'windows' | 'linux';
@@ -139,9 +124,6 @@ export const backend = {
   cancelImportTranscription: () => cast<void>(Service.CancelImportTranscription()),
   pickAudioFiles: async (): Promise<string[]> => (await Service.PickAudioFiles()) ?? [],
 
-  legacyImportStatus: () => cast<LegacyStatus>(Service.LegacyImportStatus()),
-  runLegacyImport: () => cast<LegacyResult>(Service.RunLegacyImport()),
-  dismissLegacyImport: () => cast<void>(Service.DismissLegacyImport()),
 
   onTranscriptDraft: (cb: (p: { sessionId: string; timestampSec: number; text: string }) => void) =>
     listen('transcript-draft', cb),
@@ -162,7 +144,7 @@ export const backend = {
   onModelDownloadProgress: (cb: (p: DownloadProgress) => void) => listen('model-download-progress', cb),
   onImportProgress: (cb: (p: { filename: string; percent: number; stage: string }) => void) =>
     listen('import-progress', cb),
-  /** Another process changed the data, or a Sokgi 1 import finished. */
+  /** Another process changed the data. */
   onDataChanged: (cb: () => void) => listen('data-changed', () => cb()),
   onTrayToggleRecording: (cb: () => void) => listen('tray-toggle-recording', () => cb()),
   onTrayCheckUpdates: (cb: () => void) => listen('tray-check-updates', () => cb()),

@@ -18,15 +18,8 @@ export const ja: Record<string, string> = {
   Japanese: '日本語',
   Clean: 'クリーン',
   Verbatim: '逐語',
-  '{n} models': '{n} 個のモデル',
-  '{n} sessions': '{n} 件のセッション',
-  ' and ': '、',
-  '{sessions} sessions and {models} models in your Sokgi 1 folder.':
-    'Sokgi 1 フォルダーに {sessions} 件のセッションと {models} 個のモデルがあります。',
   'Add notes, key terms, or follow-ups for this session...': 'このセッションのメモ、キーワード、ToDo…',
   'Adjust reading comfort': '読みやすさを調整',
-  'Already brought over. Running it again adds anything new and skips duplicates.':
-    '取り込み済みです。もう一度実行すると新しい項目だけを追加します。',
   Appearance: '外観',
   'Audio input': 'オーディオ入力',
   'Audio is processed directly on this device. Start recording when you are ready and spoken words will appear here in real time.':
@@ -34,11 +27,6 @@ export const ja: Record<string, string> = {
   'Auto-downloads (~1.2 MB) with your first ASR model': '最初の音声認識モデルと一緒に自動ダウンロード(約 1.2 MB)',
   'Auto-scroll live transcript': 'ライブ文字起こしを自動スクロール',
   'Back (⌘[)': '戻る (⌘[)',
-  'Bring over': '取り込む',
-  'Bring over Sokgi 1': 'Sokgi 1 を取り込む',
-  'Bring over Sokgi 1?': 'Sokgi 1 のデータを取り込みますか?',
-  'Bringing over…': '取り込み中…',
-  'Brought over {sessions} sessions and {models} models.': '{sessions} 件のセッションと {models} 個のモデルを取り込みました。',
   'Browse models': 'モデルを見る',
   Cancel: 'キャンセル',
   'Change local model': 'ローカルモデルを変更',
@@ -57,7 +45,6 @@ export const ja: Record<string, string> = {
   'Copy line with timestamp': 'タイムスタンプ付きでこの行をコピー',
   'Copy plain text': 'テキストのみコピー',
   'Copy with timestamps': 'タイムスタンプ付きでコピー',
-  'Could not bring over Sokgi 1': 'Sokgi 1 を取り込めませんでした',
   'Create a session to start local live transcription on your {device}.':
     'セッションを作成すると、この {device} でライブ文字起こしを始められます。',
   'Currently recording': '録音中',
@@ -87,8 +74,6 @@ export const ja: Record<string, string> = {
   'Follow the system, or always use dark or light': 'システムに合わせるか、常にダーク/ライトを使用',
   'Format used when saving session audio to disk': 'セッションの音声を保存する形式',
   'Forward (⌘])': '進む (⌘])',
-  'Found {what}. Sessions and audio are copied; models are moved so they don’t take space twice.':
-    '{what}が見つかりました。セッションと音声はコピーし、モデルは容量を二重に使わないよう移動します。',
   'GGUF files': 'GGUF ファイル',
   'Global recording shortcut': 'グローバル録音ショートカット',
   'Import Audio': '音声を読み込む',
@@ -128,8 +113,6 @@ export const ja: Record<string, string> = {
   'No recent sessions': '最近のセッションはありません',
   'No session selected': 'セッションが選択されていません',
   'No speech detected in this file': 'このファイルから音声が検出されませんでした',
-  'Not now': '後で',
-  'Not now (you can do this later from Settings)': '後で(設定からいつでも実行できます)',
   Off: 'オフ',
   'On-device': 'デバイス上',
   'On-device ready': 'デバイス上で準備完了',
@@ -174,7 +157,6 @@ export const ja: Record<string, string> = {
   'Settings (⌘,)': '設定 (⌘,)',
   'Show timestamps': 'タイムスタンプを表示',
   'Skipped {n} unsupported files.': '未対応のファイル {n} 件をスキップしました。',
-  'Skipped: {list}': 'スキップ: {list}',
   'Software update': 'ソフトウェアアップデート',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi はこの {device} 上で音声を認識します。Cohere Transcribe 2 Nano(約 500 MB)をダウンロードすると、韓国語と英語のライブ文字起こしを始められます。',
@@ -210,6 +192,4 @@ export const ja: Record<string, string> = {
   Words: '単語数',
   'You can re-transcribe this audio file with a different model or language from session settings.':
     'セッション設定から、別のモデルや言語でこのファイルを再度文字起こしできます。',
-  'your settings': '設定',
-  'Your Sokgi 1 folder stays as a backup.': 'Sokgi 1 のフォルダーはバックアップとして残ります。',
 };

@@ -2,8 +2,8 @@
 //
 // Go note: a "package" is a folder of .go files that share one name. Other
 // code imports it by its path ("github.com/joeypaak/sokgi/internal/paths")
-// and uses only the names that start with a capital letter: here Dirs,
-// ForCurrentUser and LegacyDirs. Lower-case names are private to the package.
+// and uses only the names that start with a capital letter: here Dirs and
+// ForCurrentUser. Lower-case names are private to the package.
 // The "internal" folder adds one more rule: only code inside this module may
 // import it.
 package paths
@@ -17,9 +17,6 @@ import (
 // Identifier is Sokgi 2's reverse-DNS app id. It names the data folder.
 // See docs/adr/0005-app-identifier.md for why it is not "com.sokgi.app".
 const Identifier = "sh.paak.sokgi"
-
-// LegacyIdentifier is the id Sokgi 1 (the Tauri app) used.
-const LegacyIdentifier = "com.sokgi.app"
 
 // Dirs groups the folders Sokgi uses. A struct is Go's version of a
 // TypeScript interface with fields, or a Python dataclass.
@@ -36,15 +33,6 @@ type Dirs struct {
 // Go note: functions can return several values. By convention the last one
 // is an error, and callers check it with `if err != nil`.
 func ForCurrentUser() (Dirs, error) {
-	return under(Identifier)
-}
-
-// LegacyDirs returns where Sokgi 1 kept its data, for the one-time import.
-func LegacyDirs() (Dirs, error) {
-	return under(LegacyIdentifier)
-}
-
-func under(id string) (Dirs, error) {
 	// os.UserConfigDir is ~/Library/Application Support on macOS,
 	// %AppData% (Roaming) on Windows and ~/.config on Linux. Tauri used
 	// ~/.local/share on Linux, so we follow that there.
@@ -52,11 +40,11 @@ func under(id string) (Dirs, error) {
 	if err != nil {
 		return Dirs{}, err
 	}
-	data := filepath.Join(dataRoot, id)
+	data := filepath.Join(dataRoot, Identifier)
 	models := filepath.Join(data, "models")
 	if runtime.GOOS == "windows" {
 		if local := os.Getenv("LOCALAPPDATA"); local != "" {
-			models = filepath.Join(local, id, "models")
+			models = filepath.Join(local, Identifier, "models")
 		}
 	}
 	return Dirs{Data: data, Models: models}, nil

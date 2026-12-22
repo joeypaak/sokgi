@@ -6,7 +6,6 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { FileAudio } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { BottomDock } from './components/BottomDock';
-import { LegacyImportBanner } from './components/LegacyImportBanner';
 import { pushPeaks } from './components/LiveWaveform';
 import { RightSidebar } from './components/RightSidebar';
 import { SearchModal } from './components/SearchModal';
@@ -774,7 +773,7 @@ export function App() {
       );
       await register(
         backend.onDataChanged(() => {
-          // Another process (or the Sokgi 1 import) changed the data.
+          // Another process changed the data.
           Promise.all([
             backend.listSessions(),
             backend.getSettings(),
@@ -1288,7 +1287,6 @@ export function App() {
         )}
 
         <main className="main-workspace">
-          <LegacyImportBanner native={native} />
           {mode === 'import' && activeImportSession && isDraggingImport && (
             <div className="import-drop-overlay" aria-hidden="true">
               <div className="import-drop-overlay-box">
