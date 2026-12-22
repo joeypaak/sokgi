@@ -40,7 +40,6 @@
   --radius-lg: 16px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-settle: 620ms;
 }

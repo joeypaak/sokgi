@@ -7,7 +7,6 @@ import { ja } from './ja';
 import { zhHans } from './zh-Hans';
 
 export type Locale = 'en' | 'ko' | 'ja' | 'zh-Hans';
-export type LocalePreference = 'system' | Locale;
 
 export const LOCALES: { id: Locale; label: string; machine: boolean }[] = [
   { id: 'ko', label: '한국어', machine: false },
@@ -39,10 +38,6 @@ export function setLocale(locale: Locale) {
   current = locale;
   document.documentElement.lang = locale;
   listeners.forEach((l) => l());
-}
-
-export function getLocale(): Locale {
-  return current;
 }
 
 /** Translate outside React (toasts, helpers). */

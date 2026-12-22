@@ -2,12 +2,10 @@ import { LOCALES, resolveLocale, t } from '../i18n';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import { Select } from '@base-ui/react/select';
 import { Tabs } from '@base-ui/react/tabs';
 import clsx from 'clsx';
 import {
   Check,
-  ChevronDown,
   Download,
   ExternalLink,
   FolderOpen,
@@ -30,11 +28,11 @@ import {
   type ModelInfo,
 } from '@sokgi/shared/session';
 import type { UpdateStatus } from '../lib/useUpdater';
+import { Dropdown } from './ui/Dropdown';
 import { NumberInput } from './ui/NumberInput';
 import { ModePicker } from './ModePicker';
 import { SlidingPill } from './ui/SlidingPill';
 import { Toggle } from './ui/Toggle';
-import { usePopup } from '../lib/popups';
 
 const LAYOUT_LABELS: Record<Layout, string> = {
   standard: 'Standard',
@@ -100,8 +98,6 @@ export function SettingsModal({
   onCheckForUpdates,
 }: SettingsModalProps) {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
-  const [formatListOpen, setFormatListOpen] = usePopup({ layer: 'list' });
-  const [modelListOpen, setModelListOpen] = usePopup({ layer: 'list' });
   const [shortcutDraft, setShortcutDraft] = useState(
     settings.globalShortcut ?? '',
   );
@@ -464,50 +460,16 @@ export function SettingsModal({
                       {t('Format used when saving session audio to disk')}
                     </div>
                   </div>
-                  <Select.Root
-                    open={formatListOpen}
-                    onOpenChange={(next) => setFormatListOpen(next)}
-                    modal={false}
+                  <Dropdown
+                    width={224}
                     value={settings.audioFormat}
-                    onValueChange={(val) => {
-                      if (val) onUpdateSettings({ audioFormat: val as AudioFormat });
-                    }}
-                  >
-                    <Select.Trigger className="ui-select-trigger" style={{ width: 224, flexShrink: 0 }}>
-                      <Select.Value>
-                        {t(AUDIO_FORMAT_LABELS[settings.audioFormat])}
-                      </Select.Value>
-                      <Select.Icon>
-                        <ChevronDown size={14} strokeWidth={1.7} />
-                      </Select.Icon>
-                    </Select.Trigger>
-                    <Select.Portal>
-                      <Select.Positioner
-                        alignItemWithTrigger={false}
-                        sideOffset={4}
-                        className="ui-positioner"
-                      >
-                        <Select.Popup className="ui-popup ui-select-popup">
-                          {(Object.keys(AUDIO_FORMAT_LABELS) as AudioFormat[]).map(
-                            (fmt) => (
-                              <Select.Item
-                                key={fmt}
-                                value={fmt}
-                                className="ui-menu-item"
-                              >
-                                <Select.ItemText>
-                                  {t(AUDIO_FORMAT_LABELS[fmt])}
-                                </Select.ItemText>
-                                <Select.ItemIndicator className="ui-check">
-                                  <Check size={13} strokeWidth={1.9} />
-                                </Select.ItemIndicator>
-                              </Select.Item>
-                            ),
-                          )}
-                        </Select.Popup>
-                      </Select.Positioner>
-                    </Select.Portal>
-                  </Select.Root>
+                    valueText={t(AUDIO_FORMAT_LABELS[settings.audioFormat])}
+                    choices={(Object.keys(AUDIO_FORMAT_LABELS) as AudioFormat[]).map((format) => ({
+                      value: format,
+                      text: t(AUDIO_FORMAT_LABELS[format]),
+                    }))}
+                    onChange={(audioFormat) => onUpdateSettings({ audioFormat })}
+                  />
                 </div>
                 <p className="setting-note">
                   <strong>M4A</strong> is small and opens in any audio player.
@@ -523,50 +485,16 @@ export function SettingsModal({
                       {t('Used for new live sessions and imported files')}
                     </div>
                   </div>
-                  <Select.Root
-                    open={modelListOpen}
-                    onOpenChange={(next) => setModelListOpen(next)}
-                    modal={false}
+                  <Dropdown
+                    width={252}
                     value={settings.defaultModel}
-                    onValueChange={(val) => {
-                      if (val) onUpdateSettings({ defaultModel: val });
-                    }}
-                  >
-                    <Select.Trigger className="ui-select-trigger" style={{ width: 252, flexShrink: 0 }}>
-                      <Select.Value>
-                        {getModelLabel(settings.defaultModel, models)}
-                      </Select.Value>
-                      <Select.Icon>
-                        <ChevronDown size={14} strokeWidth={1.7} />
-                      </Select.Icon>
-                    </Select.Trigger>
-                    <Select.Portal>
-                      <Select.Positioner
-                        alignItemWithTrigger={false}
-                        sideOffset={4}
-                        className="ui-positioner"
-                      >
-                        <Select.Popup className="ui-popup ui-select-popup">
-                          {asrModels.map((m) => (
-                            <Select.Item
-                              key={m.id}
-                              value={m.id}
-                              className="ui-menu-item"
-                            >
-                              <Select.ItemText>
-                                {m.installed
-                                  ? m.name
-                                  : t('{name} (not downloaded)', { name: m.name })}
-                              </Select.ItemText>
-                              <Select.ItemIndicator className="ui-check">
-                                <Check size={13} strokeWidth={1.9} />
-                              </Select.ItemIndicator>
-                            </Select.Item>
-                          ))}
-                        </Select.Popup>
-                      </Select.Positioner>
-                    </Select.Portal>
-                  </Select.Root>
+                    valueText={getModelLabel(settings.defaultModel, models)}
+                    choices={asrModels.map((m) => ({
+                      value: m.id,
+                      text: m.installed ? m.name : t('{name} (not downloaded)', { name: m.name }),
+                    }))}
+                    onChange={(defaultModel) => onUpdateSettings({ defaultModel })}
+                  />
                 </div>
 
                 <div className="models-list">

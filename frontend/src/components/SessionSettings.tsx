@@ -2,9 +2,9 @@ import { t } from '../i18n';
 import { platform } from '../platform';
 import { useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
-import { Select } from '@base-ui/react/select';
 import clsx from 'clsx';
-import { Check, ChevronDown, RotateCcw, Settings } from 'lucide-react';
+import { RotateCcw, Settings } from 'lucide-react';
+import { Dropdown, type DropdownProps } from './ui/Dropdown';
 import { SlidingPill } from './ui/SlidingPill';
 import { ModePicker } from './ModePicker';
 import { Tooltip } from './ui/Tooltip';
@@ -201,61 +201,14 @@ export function SessionSettings({
   );
 }
 
-interface DropdownFieldProps<T extends string> {
-  label: string;
-  value: T;
-  valueText: string;
-  choices: { value: T; text: string }[];
-  onChange: (value: T) => void;
-}
+type DropdownFieldProps<T extends string> = DropdownProps<T> & { label: string };
 
 /** A label with a dropdown under it. */
-function DropdownField<T extends string>({
-  label,
-  value,
-  valueText,
-  choices,
-  onChange,
-}: DropdownFieldProps<T>) {
-  const [open, setOpen] = usePopup({ layer: 'list' });
-
+function DropdownField<T extends string>({ label, ...dropdown }: DropdownFieldProps<T>) {
   return (
     <div className="popover-field">
       <span className="popover-label">{label}</span>
-      <Select.Root
-        open={open}
-        onOpenChange={(next) => setOpen(next)}
-        modal={false}
-        value={value}
-        onValueChange={(next) => {
-          if (next) onChange(next as T);
-        }}
-      >
-        <Select.Trigger className="ui-select-trigger">
-          <Select.Value>{valueText}</Select.Value>
-          <Select.Icon>
-            <ChevronDown size={13} strokeWidth={1.7} />
-          </Select.Icon>
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Positioner
-            alignItemWithTrigger={false}
-            sideOffset={4}
-            className="ui-positioner"
-          >
-            <Select.Popup className="ui-popup ui-select-popup">
-              {choices.map((choice) => (
-                <Select.Item key={choice.value} value={choice.value} className="ui-menu-item">
-                  <Select.ItemText>{choice.text}</Select.ItemText>
-                  <Select.ItemIndicator className="ui-check">
-                    <Check size={13} strokeWidth={1.9} />
-                  </Select.ItemIndicator>
-                </Select.Item>
-              ))}
-            </Select.Popup>
-          </Select.Positioner>
-        </Select.Portal>
-      </Select.Root>
+      <Dropdown {...dropdown} />
     </div>
   );
 }

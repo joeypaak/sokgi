@@ -1,0 +1,51 @@
+import { Select } from '@base-ui/react/select';
+import { Check, ChevronDown } from 'lucide-react';
+import { usePopup } from '../../lib/popups';
+
+export interface DropdownProps<T extends string> {
+  value: T;
+  /** What the button says. */
+  valueText: string;
+  choices: { value: T; text: string }[];
+  onChange: (value: T) => void;
+  /** In px. Without it, the button is as wide as what it is in. */
+  width?: number;
+}
+
+/** A button that opens a list to choose from. */
+export function Dropdown<T extends string>({ value, valueText, choices, onChange, width }: DropdownProps<T>) {
+  const [open, setOpen] = usePopup({ layer: 'list' });
+
+  return (
+    <Select.Root
+      open={open}
+      onOpenChange={(next) => setOpen(next)}
+      modal={false}
+      value={value}
+      onValueChange={(next) => {
+        if (next) onChange(next as T);
+      }}
+    >
+      <Select.Trigger className="ui-select-trigger" style={width ? { width, flexShrink: 0 } : undefined}>
+        <Select.Value>{valueText}</Select.Value>
+        <Select.Icon>
+          <ChevronDown size={width ? 14 : 13} strokeWidth={1.7} />
+        </Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner alignItemWithTrigger={false} sideOffset={4} className="ui-positioner">
+          <Select.Popup className="ui-popup ui-select-popup">
+            {choices.map((choice) => (
+              <Select.Item key={choice.value} value={choice.value} className="ui-menu-item">
+                <Select.ItemText>{choice.text}</Select.ItemText>
+                <Select.ItemIndicator className="ui-check">
+                  <Check size={13} strokeWidth={1.9} />
+                </Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  );
+}

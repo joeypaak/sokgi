@@ -78,6 +78,27 @@ export function App() {
   const [sessions, setSessions] = useState<Session[]>(
     native ? [] : INITIAL_SESSIONS,
   );
+  /** Changes one session: `change` has the new values, or makes them from the old. */
+  const updateSession = useCallback(
+    (id: string, change: Partial<Session> | ((session: Session) => Partial<Session>)) => {
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === id ? { ...s, ...(typeof change === 'function' ? change(s) : change) } : s,
+        ),
+      );
+    },
+    [],
+  );
+  /** Adds a finished line to the pretend recording of the browser preview. */
+  const addDemoLine = useCallback(
+    (id: string, timestampSec: number, text: string) => {
+      updateSession(id, (s) => ({
+        durationSec: Math.max(s.durationSec, timestampSec + 2),
+        segments: [...s.segments, { id: `seg-${Date.now()}`, timestampSec, text }],
+      }));
+    },
+    [updateSession],
+  );
   const [activeLiveSessionId, setActiveLiveSessionId] = useState<string>(
     native ? '' : 'harry-potter',
   );
@@ -249,23 +270,13 @@ export function App() {
       .recognizeSpeakers(id)
       .then(({ segments }) => {
         const found = new Map(segments.map((s) => [s.id, s.speaker]));
-        setSessions((prev) =>
-          prev.map((s) =>
-            s.id === id
-              ? {
-                  ...s,
-                  segments: s.segments.map((seg) => ({
-                    ...seg,
-                    speaker: seg.speaker ?? found.get(seg.id),
-                  })),
-                }
-              : s,
-          ),
-        );
+        updateSession(id, (s) => ({
+          segments: s.segments.map((seg) => ({ ...seg, speaker: seg.speaker ?? found.get(seg.id) })),
+        }));
       })
       .catch(showError)
       .finally(() => setFindingSpeakers((now) => (now === id ? null : now)));
-  }, [needsSpeakers, showError]);
+  }, [needsSpeakers, showError, updateSession]);
 
   const speakerStatus = (sessionId: string | null, on: boolean): string | null => {
     if (!on || !native) return null;
@@ -692,25 +703,12 @@ export function App() {
     if (recordingSessionId && liveTextRef.current.trim()) {
       const text = liveTextRef.current.trim();
       const ts = liveTimestampRef.current;
-      setSessions((prev) =>
-        prev.map((s) =>
-          s.id === recordingSessionId
-            ? {
-                ...s,
-                durationSec: Math.max(s.durationSec, ts + 2),
-                segments: [
-                  ...s.segments,
-                  { id: `seg-${Date.now()}`, timestampSec: ts, text },
-                ],
-              }
-            : s,
-        ),
-      );
+      addDemoLine(recordingSessionId, ts, text);
     }
     liveTextRef.current = '';
     setLiveDraft(null);
     setRecordingSessionId(null);
-  }, [native, recordingSessionId, showError]);
+  }, [addDemoLine, native, recordingSessionId, showError]);
 
   const startRecording = useCallback(async () => {
     const target = activeLiveSession ?? (await handleCreateSession());
@@ -814,18 +812,11 @@ export function App() {
       );
       await register(
         backend.onSpeakersCorrected((ev) => {
-          setSessions((prev) =>
-            prev.map((s) =>
-              s.id === ev.sessionId
-                ? {
-                    ...s,
-                    segments: s.segments.map((seg) =>
-                      ev.speakers[seg.id] ? { ...seg, speaker: ev.speakers[seg.id] } : seg,
-                    ),
-                  }
-                : s,
+          updateSession(ev.sessionId, (s) => ({
+            segments: s.segments.map((seg) =>
+              ev.speakers[seg.id] ? { ...seg, speaker: ev.speakers[seg.id] } : seg,
             ),
-          );
+          }));
         }),
       );
       await register(
@@ -841,19 +832,11 @@ export function App() {
           setLiveDraft(null);
           setRecordingLevel(0);
           setAudioVersion((v) => v + 1);
-          setSessions((prev) =>
-            prev.map((s) =>
-              s.id === ev.sessionId
-                ? {
-                    ...s,
-                    audioPath: ev.audioPath ?? s.audioPath,
-                    audioFormat:
-                      (ev.audioFormat as Session['audioFormat']) ?? s.audioFormat,
-                    durationSec: Math.max(s.durationSec, ev.durationSec),
-                  }
-                : s,
-            ),
-          );
+          updateSession(ev.sessionId, (s) => ({
+            audioPath: ev.audioPath ?? s.audioPath,
+            audioFormat: (ev.audioFormat as Session['audioFormat']) ?? s.audioFormat,
+            durationSec: Math.max(s.durationSec, ev.durationSec),
+          }));
         }),
       );
       await register(
@@ -902,7 +885,7 @@ export function App() {
       disposed = true;
       unlisteners.forEach((fn) => fn());
     };
-  }, [native]);
+  }, [native, updateSession]);
 
   // Browser-only mock live streaming simulation
   useEffect(() => {
@@ -933,20 +916,7 @@ export function App() {
       } else {
         const ts = liveTimestampRef.current;
         const text = liveTextRef.current;
-        setSessions((prev) =>
-          prev.map((s) =>
-            s.id === recordingSessionId
-              ? {
-                  ...s,
-                  durationSec: Math.max(s.durationSec, ts + 2),
-                  segments: [
-                    ...s.segments,
-                    { id: `seg-${Date.now()}`, timestampSec: ts, text },
-                  ],
-                }
-              : s,
-          ),
-        );
+        addDemoLine(recordingSessionId, ts, text);
         liveTextRef.current = '';
         const nextTs = ts + 3;
         liveTimestampRef.current = nextTs;
@@ -965,49 +935,34 @@ export function App() {
       window.clearInterval(timerInterval);
       window.clearInterval(wordInterval);
     };
-  }, [native, recordingSessionId]);
+  }, [addDemoLine, native, recordingSessionId]);
 
-  const handleGoBack = useCallback(() => {
+  /** Goes back (-1) or forward (1) through the pages that were open. */
+  const navigate = useCallback((step: -1 | 1) => {
     closePagePopups();
     setNavHistory((prev) => {
-      if (prev.index <= 0) return prev;
-      const nextIdx = prev.index - 1;
-      const entry = prev.entries[nextIdx];
+      const index = prev.index + step;
+      const entry = prev.entries[index];
+      if (!entry) return prev;
       setMode(entry.mode);
       if (entry.mode === 'import') {
         setActiveImportSessionId(entry.sessionId);
       } else if (entry.sessionId) {
         setActiveLiveSessionId(entry.sessionId);
       }
-      return { ...prev, index: nextIdx };
+      return { ...prev, index };
     });
   }, []);
-
-  const handleGoForward = useCallback(() => {
-    closePagePopups();
-    setNavHistory((prev) => {
-      if (prev.index >= prev.entries.length - 1) return prev;
-      const nextIdx = prev.index + 1;
-      const entry = prev.entries[nextIdx];
-      setMode(entry.mode);
-      if (entry.mode === 'import') {
-        setActiveImportSessionId(entry.sessionId);
-      } else if (entry.sessionId) {
-        setActiveLiveSessionId(entry.sessionId);
-      }
-      return { ...prev, index: nextIdx };
-    });
-  }, []);
+  const handleGoBack = useCallback(() => navigate(-1), [navigate]);
+  const handleGoForward = useCallback(() => navigate(1), [navigate]);
 
   const handleRenameSession = (id: string, title: string) => {
-    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, title } : s)));
+    updateSession(id, { title });
     if (native) void backend.renameSession(id, title).catch(showError);
   };
 
   const handleTogglePinSession = (id: string) => {
-    setSessions((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, pinned: !s.pinned } : s)),
-    );
+    updateSession(id, (s) => ({ pinned: !s.pinned }));
     if (native) void backend.togglePinSession(id).catch(showError);
   };
 
@@ -1033,9 +988,7 @@ export function App() {
       Pick<Session, 'model' | 'language' | 'transcriptMode' | 'audioSource' | 'conversation'>
     >,
   ) => {
-    setSessions((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, ...patch } : s)),
-    );
+    updateSession(id, patch);
     if (native) void backend.updateSessionMeta(id, patch).catch(showError);
     if (patch.conversation) downloadSpeakerModel();
     if (patch.conversation === false) triedSpeakersRef.current.delete(id);
@@ -1062,7 +1015,7 @@ export function App() {
       else delete speakerNames[n];
       if (native) void backend.renameSpeaker(sessionId, n, name).catch(showError);
     }
-    setSessions((prev) => prev.map((s) => (s.id === sessionId ? { ...s, speakerNames } : s)));
+    updateSession(sessionId, { speakerNames });
   };
 
   const handleSetSpeaker = (sessionId: string, segmentIds: string[], speaker: string | null) => {
@@ -1074,21 +1027,14 @@ export function App() {
     ];
     const to = speaker ?? String(Math.max(0, ...taken) + 1);
     const ids = new Set(segmentIds);
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === sessionId
-          ? {
-              ...s,
-              segments: s.segments.map((seg) => (ids.has(seg.id) ? { ...seg, speaker: to } : seg)),
-            }
-          : s,
-      ),
-    );
+    updateSession(sessionId, (s) => ({
+      segments: s.segments.map((seg) => (ids.has(seg.id) ? { ...seg, speaker: to } : seg)),
+    }));
     if (native) void backend.setSpeaker(sessionId, segmentIds, to).catch(showError);
   };
 
   const handleUpdateNotes = (id: string, notes: string) => {
-    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, notes } : s)));
+    updateSession(id, { notes });
     if (native) void backend.updateSessionNotes(id, notes).catch(showError);
   };
 
@@ -1097,18 +1043,9 @@ export function App() {
     segmentId: string,
     text: string,
   ) => {
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === sessionId
-          ? {
-              ...s,
-              segments: s.segments.map((seg) =>
-                seg.id === segmentId ? { ...seg, text } : seg,
-              ),
-            }
-          : s,
-      ),
-    );
+    updateSession(sessionId, (s) => ({
+      segments: s.segments.map((seg) => (seg.id === segmentId ? { ...seg, text } : seg)),
+    }));
     if (native) {
       void backend
         .updateSegment(sessionId, segmentId, text)
@@ -1117,16 +1054,7 @@ export function App() {
   };
 
   const handleDeleteSegment = (sessionId: string, segmentId: string) => {
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === sessionId
-          ? {
-              ...s,
-              segments: s.segments.filter((seg) => seg.id !== segmentId),
-            }
-          : s,
-      ),
-    );
+    updateSession(sessionId, (s) => ({ segments: s.segments.filter((seg) => seg.id !== segmentId) }));
     if (native) {
       void backend
         .deleteSegment(sessionId, segmentId)
@@ -1167,11 +1095,7 @@ export function App() {
   };
 
   const handleDeleteAudio = async (sessionId: string) => {
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === sessionId ? { ...s, audioPath: null, audioFormat: null } : s,
-      ),
-    );
+    updateSession(sessionId, { audioPath: null, audioFormat: null });
     setAudioUrl(null);
     setIsPlaying(false);
     if (native) {
@@ -1187,7 +1111,7 @@ export function App() {
     try {
       setIsRetranscribing(true);
       const updated = await backend.retranscribeSession(sessionId);
-      setSessions((prev) => prev.map((s) => (s.id === sessionId ? updated : s)));
+      updateSession(sessionId, updated);
       toast.success(t('Re-transcription complete'));
     } catch (err) {
       showError(err);
