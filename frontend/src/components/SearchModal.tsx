@@ -47,7 +47,7 @@ export function SearchModal({
           <Command className="cmdk-root" loop>
             <div className="search-input-row">
               <Search
-                size={15}
+                size={16}
                 strokeWidth={1.7}
                 style={{ color: 'var(--text-secondary)', flexShrink: 0 }}
               />
