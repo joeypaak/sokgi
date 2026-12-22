@@ -1679,8 +1679,9 @@ button.speaker-time:hover,
 
 .playing-mark {
   position: absolute;
-  top: 0;
-  left: 0;
+  /* Browsers scroll the page to keep something in it at the same place on
+     screen. That must not be this box, because it moves. */
+  overflow-anchor: none;
   z-index: -1;
   border-radius: var(--radius-xs);
   background-color: var(--bg-playing);

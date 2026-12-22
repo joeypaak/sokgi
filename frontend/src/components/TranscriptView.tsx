@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { backend } from '../lib/backend';
 import { clickedSelection, openContextMenu } from '../lib/contextMenu';
 import { useFollowEnd } from '../lib/followEnd';
+import { useFollowPlaying } from '../lib/followPlaying';
 import { hasKorean } from '../lib/korean';
 import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
 import { PlayingMark } from './PlayingMark';
@@ -132,6 +133,16 @@ export function TranscriptView({
     fontSize,
   ]);
 
+  // The line that is playing: the last one that has started.
+  let playing: number | null = null;
+  if (isPlaying && hasSavedAudio) {
+    const next = session.segments.findIndex((seg) => seg.timestampSec > currentPlaybackSec);
+    const last = (next === -1 ? session.segments.length : next) - 1;
+    if (last >= 0) playing = last;
+  }
+  const playingId = playing === null ? null : session.segments[playing].id;
+  useFollowPlaying(scrollRef, playing, isRecording || editingId !== null);
+
   useLayoutEffect(() => {
     if (!editingId || !editorRef.current) return;
     const el = editorRef.current;
@@ -206,15 +217,6 @@ export function TranscriptView({
 
   const isEmpty = session.segments.length === 0 && !isRecording && !liveText;
   const lastSegmentId = session.segments[session.segments.length - 1]?.id;
-
-  // The line that is playing: the last one that has started.
-  let playingId: string | null = null;
-  if (isPlaying && hasSavedAudio) {
-    for (const seg of session.segments) {
-      if (seg.timestampSec > currentPlaybackSec) break;
-      playingId = seg.id;
-    }
-  }
 
   // With speakers, each block has a name on top, like in a chat.
   const names = session.speakerNames;
@@ -371,7 +373,11 @@ export function TranscriptView({
           </div>
         ) : (
           <>
-            <PlayingMark key={session.id} line={playingId} />
+            <PlayingMark
+              key={session.id}
+              line={playingId}
+              text={playing === null || editingId === playingId ? null : session.segments[playing].text}
+            />
             {withSpeakers ? (
               <div className="transcript-blocks">
                 {blocks.map((block) => (
