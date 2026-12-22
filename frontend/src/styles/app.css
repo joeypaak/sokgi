@@ -521,6 +521,9 @@ textarea:focus-visible {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* As much room on the left as the scrollbar takes on the right, so that the
+     transcript is in the middle, right above the bottom bar. */
+  scrollbar-gutter: stable both-edges;
   padding: 36px 32px 136px;
   caret-color: var(--text-primary);
 }
@@ -543,6 +546,22 @@ textarea:focus-visible {
      the page. */
   position: relative;
   isolation: isolate;
+}
+
+/* As wide as its lines can get, so that they are in the middle of the page: what
+   stands before the text, and the text with its 64ch. ch depends on the size. */
+.transcript-column.has-lines {
+  --before-text: 0px;
+  font-size: calc(var(--transcript-size) * 1px);
+  max-width: min(700px, var(--before-text) + 64ch);
+}
+
+.transcript-column.has-times {
+  --before-text: 70px; /* the timestamp, 56px, and the gap after it */
+}
+
+.transcript-column.has-speakers {
+  --before-text: 42px; /* --avatar and --avatar-gap */
 }
 
 .transcript-list {

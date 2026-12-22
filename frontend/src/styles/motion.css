@@ -97,16 +97,14 @@
 }
 
 /* While audio plays, the highlight reaches for the next line and then lets go of
-   the last one: the front edge is quick, the back edge starts slowly. That way a
-   change of height is part of the movement. It gets wider at once, but narrower
-   only when it leaves the longer line. */
+   the last one: the front edge is quick, the back edge a little slower. That way a
+   change of height is part of the movement. */
 [data-motion='vivid'] .playing-mark {
-  --front: 280ms cubic-bezier(0.25, 0.8, 0.3, 1);
-  --back: 480ms cubic-bezier(0.55, 0, 0.15, 1);
+  --front: 300ms cubic-bezier(0.25, 0.7, 0.3, 1);
+  --back: 400ms cubic-bezier(0.35, 0.25, 0.2, 1);
   --top: var(--back);
   --bottom: var(--front);
-  --width: var(--front);
-  transition: top var(--top), bottom var(--bottom), width var(--width), opacity 160ms ease;
+  transition: top var(--top), bottom var(--bottom), opacity 160ms ease;
 }
 
 [data-motion='vivid'] .playing-mark[data-going='up'] {
@@ -117,10 +115,6 @@
 [data-motion='vivid'] .playing-mark[data-going='far'] {
   --top: 380ms var(--ease-glide);
   --bottom: var(--top);
-}
-
-[data-motion='vivid'] .playing-mark[data-width='shrinks'] {
-  --width: var(--back);
 }
 
 /* The knob of an on/off switch lands softly. */

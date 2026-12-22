@@ -313,7 +313,11 @@ export function TranscriptView({
   return (
     <div className="transcript-scroll" ref={scrollRef}>
       <div
-        className="transcript-column"
+        className={clsx(
+          'transcript-column',
+          !isEmpty && 'has-lines',
+          withSpeakers ? 'has-speakers' : showTimestamps && 'has-times',
+        )}
         style={{ '--transcript-size': fontSize } as React.CSSProperties}
       >
         {isEmpty ? (
@@ -373,11 +377,7 @@ export function TranscriptView({
           </div>
         ) : (
           <>
-            <PlayingMark
-              key={session.id}
-              line={playingId}
-              text={playing === null || editingId === playingId ? null : session.segments[playing].text}
-            />
+            <PlayingMark key={session.id} line={playingId} />
             {withSpeakers ? (
               <div className="transcript-blocks">
                 {blocks.map((block) => (
