@@ -1,152 +1,220 @@
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import { reducedMotion } from '../lib/motion';
+import { nextWords, type Word } from '../lib/wordDiff';
 
-const GLIDE = { duration: 320, easing: 'cubic-bezier(0.3, 0.9, 0.3, 1)' };
-const FADE_OUT = { duration: 320, easing: 'ease-in-out', fill: 'forwards' } as const;
+const FADE_IN = { duration: 400, easing: 'ease-out' };
+const FADE_OUT = { duration: 260, easing: 'ease-out', fill: 'forwards' } as const;
+const GLIDE = { duration: 440, easing: 'cubic-bezier(0.45, 0.1, 0.25, 1)' };
+const MORPH = { ...GLIDE, fill: 'forwards' } as const;
 
-// Splits text into words, also for languages without spaces between them.
-const splitter = new Intl.Segmenter(undefined, { granularity: 'word' });
+/** Where something is, measured from the transcript's corner. */
+interface Box {
+  left: number;
+  top: number;
+  height: number;
+}
+type PlacedWord = Word & { box?: Box };
+
+/** What a LiveWords has on screen. */
+export interface Shown {
+  words: PlacedWord[];
+  /** Of the transcript. If it changes, the lines break differently. */
+  width: number;
+}
+export const NOTHING: Shown = { words: [], width: 0 };
+
+/** The transcript's corner. While the page scrolls (lib/followEnd.ts), all rows
+    are pushed down a bit, so the corner counts as pushed down too. */
+function columnOf(el: Element) {
+  const { left, top, width } = el.closest('.transcript-column')!.getBoundingClientRect();
+  const push = new DOMMatrix(getComputedStyle(el.closest('.transcript-row')!).transform).m42;
+  return { left, top: top + push, width };
+}
+
+/** Draws letters on top of the line. `before` and `after` are invisible, and
+    only there so that `middle` is where it is within its word. */
+function drawOnTop(layer: Element, at: Box, before: string, middle: string, after: string) {
+  const word = document.createElement('span');
+  const [head, mid, tail] = [before, middle, after].map((text) => {
+    const part = document.createElement('span');
+    part.textContent = text;
+    word.append(part);
+    return part;
+  });
+  head.style.visibility = tail.style.visibility = 'hidden';
+  mid.style.display = 'inline-block'; // only a block can be stretched
+  mid.style.transformOrigin = 'left';
+
+  const corner = layer.getBoundingClientRect();
+  const column = columnOf(layer);
+  word.style.left = `${at.left - (corner.left - column.left)}px`;
+  word.style.top = `${at.top - (corner.top - column.top)}px`;
+  word.style.lineHeight = `${at.height}px`;
+  layer.append(word);
+  return { word, mid, tail };
+}
+
+function fadeOut(layer: Element, text: string, at: Box, before = '', after = '') {
+  const { word, mid } = drawOnTop(layer, at, before, text, after);
+  mid.animate({ opacity: [1, 0] }, FADE_OUT).onfinish = () => word.remove();
+}
 
 /**
- * One word on screen. `solid` is how many of its letters were there before; the
- * rest fades in. While someone speaks, the last word is often only half
- * recognized ("학교" becomes "학교에서"), and only the new letters should fade.
+ * Turns the old letters of a word into the new ones: both are stretched to the
+ * same width on the way, while one blurs out and the other gets sharp.
  */
-export interface LiveWord {
-  key: string;
-  text: string;
-  solid: number;
-  /** The word before the change that this one continues, until that is shown. */
-  from?: LiveWord;
-  /** Where it is, measured from the transcript's corner. */
-  box?: { left: number; top: number; height: number };
-}
+function morph(layer: Element, old: PlacedWord, now: PlacedWord, el: Element) {
+  const [mid, tail] = el.children;
+  const before = now.text.slice(0, now.start);
+  const after = now.text.slice(now.end);
+  const oldLetters = old.text.slice(before.length, old.text.length - after.length);
+  const newLetters = now.text.slice(now.start, now.end);
 
-function split(text: string): LiveWord[] {
-  const seen = new Map<string, number>();
-  return [...splitter.segment(text)].map(({ segment }) => {
-    // The second "the" gets the key "the 2". So when a word is added in the
-    // middle, React still recognizes the words after it and leaves them alone.
-    const nth = (seen.get(segment) ?? 0) + 1;
-    seen.set(segment, nth);
-    return { key: `${segment} ${nth}`, text: segment, solid: 0 };
-  });
-}
-
-/** Compares the text with the words on screen, to find out what is new. */
-function compare(text: string, before: LiveWord[]): LiveWord[] {
-  const words = split(text);
-  const old = new Map(before.map((word) => [word.key, word]));
-  const kept = new Set(words.map((word) => word.key));
-  return words.map((word, i) => {
-    const same = old.get(word.key);
-    if (same) return { ...word, solid: same.solid, from: same };
-    // Not there before. Maybe it corrects the word that was in its place.
-    const replaced = before[i];
-    if (!replaced || kept.has(replaced.key)) return word;
-    const solid = sharedStart(word.text, replaced.text);
-    return solid > 0 ? { ...word, solid, from: replaced } : word;
-  });
-}
-
-/** How many letters two words have in common at the start. */
-function sharedStart(a: string, b: string): number {
-  let n = 0;
-  while (n < a.length && a[n] === b[n]) n++;
-  return n;
-}
-
-/** Slides words that had to move, and fades out letters that are gone. */
-function showChange(before: LiveWord[], words: LiveWord[], line: Element, ghosts: Element) {
-  const staying = new Map<LiveWord, number>(); // old word -> how many letters stay
-  words.forEach((word, i) => {
-    const { from, box } = word;
-    if (!from) return;
-    staying.set(from, from.key === word.key ? from.text.length : word.solid);
-    if (!from.box || !box) return;
-    const dx = from.box.left - box.left;
-    // A word that went to another line would fly across the text. Let it jump.
-    if (Math.abs(dx) < 0.5 || Math.abs(from.box.top - box.top) > 2) return;
-    line.children[i].animate({ left: [`${dx}px`, '0px'] }, GLIDE);
-  });
-
-  const corner = ghosts.getBoundingClientRect();
-  const column = columnOf(ghosts);
-  for (const word of before) {
-    const stays = staying.get(word) ?? 0;
-    if (!word.box || stays === word.text.length || !word.text.trim()) continue;
-    const ghost = document.createElement('span');
-    // The letters that stay are in here too, but invisible, to take up room.
-    const room = document.createElement('span');
-    room.style.visibility = 'hidden';
-    room.textContent = word.text.slice(0, stays);
-    ghost.append(room, word.text.slice(stays));
-    ghost.style.left = `${word.box.left - (corner.left - column.left)}px`;
-    ghost.style.top = `${word.box.top - (corner.top - column.top)}px`;
-    ghost.style.lineHeight = `${word.box.height}px`;
-    ghosts.append(ghost);
-    ghost.animate({ opacity: [1, 0] }, FADE_OUT).onfinish = () => ghost.remove();
+  const from = drawOnTop(layer, old.box!, before, oldLetters, after);
+  if (after) {
+    const dx = from.tail.getBoundingClientRect().left - tail.getBoundingClientRect().left;
+    tail.animate({ left: [`${dx}px`, '0px'] }, GLIDE);
   }
+  // Letters were only added, or only removed, or go on in the next line.
+  if (!oldLetters || !newLetters || mid.getClientRects().length > 1) {
+    from.word.remove();
+    if (oldLetters) fadeOut(layer, oldLetters, old.box!, before, after);
+    mid.animate({ opacity: [0, 1] }, FADE_IN);
+    return;
+  }
+
+  const to = drawOnTop(layer, now.box!, before, newLetters, after);
+  const a = from.mid.getBoundingClientRect();
+  const b = to.mid.getBoundingClientRect();
+  // Very different widths would squash the letters into a line.
+  const stretch = Math.min(2.2, Math.max(0.45, b.width / a.width));
+  const [sharp, blurred] = ['blur(0px)', 'blur(2px)'];
+  from.mid.animate(
+    {
+      transform: ['none', `translateX(${b.left - a.left}px) scaleX(${stretch})`],
+      opacity: [1, 0],
+      filter: [sharp, blurred],
+    },
+    MORPH,
+  );
+  to.mid.animate(
+    {
+      transform: [`translateX(${a.left - b.left}px) scaleX(${1 / stretch})`, 'none'],
+      opacity: [0, 1],
+      filter: [blurred, sharp],
+    },
+    MORPH,
+  );
+  // Meanwhile the real letters are invisible. This has no `fill`, so whatever
+  // happens, they are back when the time is over.
+  mid.animate({ opacity: [0, 0] }, GLIDE).onfinish = () => {
+    from.word.remove();
+    to.word.remove();
+  };
 }
 
-const columnOf = (el: Element) => el.closest('.transcript-column')!.getBoundingClientRect();
-
-const NOTHING: LiveWord[] = [];
+function animateChange(before: PlacedWord[], now: PlacedWord[], line: Element, layer: Element) {
+  const gone = new Map(before.map((word) => [word.id, word]));
+  now.forEach((word, i) => {
+    const el = line.children[i];
+    const old = gone.get(word.id);
+    gone.delete(word.id);
+    if (!old) {
+      el.animate({ opacity: [0, 1] }, FADE_IN);
+    } else if (!old.box || !word.box) {
+      if (old.text !== word.text) el.children[0].animate({ opacity: [0, 1] }, FADE_IN);
+    } else if (Math.abs(old.box.top - word.box.top) > 2) {
+      // On another line now. Gliding there would cross the whole text.
+      fadeOut(layer, old.text, old.box);
+      el.animate({ opacity: [0, 1] }, FADE_IN);
+    } else {
+      const dx = old.box.left - word.box.left;
+      if (Math.abs(dx) > 0.5) el.animate({ left: [`${dx}px`, '0px'] }, GLIDE);
+      if (old.text !== word.text) morph(layer, old, word, el);
+    }
+  });
+  for (const word of gone.values()) if (word.box) fadeOut(layer, word.text, word.box);
+}
 
 /**
- * Text that grows and changes while someone speaks. New letters fade in
- * (.live-word in styles/motion.css), old ones fade out, and the rest stays.
+ * Text that grows and changes while someone speaks. New words fade in, words
+ * that are corrected morph, and the rest stays or slides to make room.
  *
- * `before` are words that were on screen until now, in another LiveWords.
- * `shown` receives the words that are on screen, to pass them on like that.
+ * `before` is what was on screen until now, in another LiveWords. `shown`
+ * receives what is on screen, to pass it on like that. A `placeholder` is shown
+ * while there is no text; it never morphs into a word.
  */
 export function LiveWords({
   text,
+  placeholder = '',
   before = NOTHING,
   shown,
 }: {
   text: string;
-  before?: LiveWord[];
-  shown?: RefObject<LiveWord[]>;
+  placeholder?: string;
+  before?: Shown;
+  shown?: RefObject<Shown>;
 }) {
   const lineRef = useRef<HTMLSpanElement>(null);
-  const ghostsRef = useRef<HTMLSpanElement>(null);
-  // Words from elsewhere have faded in there already.
-  const onScreen = useRef<LiveWord[]>(before.map((word) => ({ ...word, solid: word.text.length })));
-  const words = useMemo(() => compare(text, onScreen.current), [text]);
+  const layerRef = useRef<HTMLSpanElement>(null);
+  const onScreen = useRef(before);
+  const hadText = useRef(true);
+
+  const visible = text || placeholder;
+  const words: PlacedWord[] = useMemo(() => {
+    const old = onScreen.current.words;
+    if (hadText.current === Boolean(text)) return nextWords(visible, old);
+    // Between placeholder and text nothing matches. New ids for all words.
+    const first = Math.max(0, ...old.map((word) => word.id)) + 1;
+    return nextWords(visible, []).map((word) => ({ ...word, id: word.id + first }));
+  }, [visible, text]);
 
   // React has changed the page, but the browser hasn't painted it yet.
   useLayoutEffect(() => {
     const previous = onScreen.current;
-    if (previous === words) return;
+    if (previous.words === words) return;
     const line = lineRef.current!;
+    const layer = layerRef.current!;
+    // If the last change is still moving, finish it now.
+    line.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    layer.replaceChildren();
+
     const column = columnOf(line);
     words.forEach((word, i) => {
-      const el = line.children[i];
-      el.getAnimations().forEach((animation) => animation.cancel());
-      const box = el.getClientRects()[0];
-      if (box) {
-        word.box = { left: box.left - column.left, top: box.top - column.top, height: box.height };
-      }
+      const box = line.children[i].getClientRects()[0];
+      word.box = box && {
+        left: box.left - column.left,
+        top: box.top - column.top,
+        height: box.height,
+      };
     });
-    if (!reducedMotion()) showChange(previous, words, line, ghostsRef.current!);
-    for (const word of words) word.from = undefined; // or it would keep every older word
-    onScreen.current = words;
-    if (shown) shown.current = words;
-  }, [words, shown]);
+    if (!reducedMotion()) {
+      const sameLines = Math.abs(previous.width - column.width) < 1;
+      const old = sameLines
+        ? previous.words
+        : previous.words.map((word) => ({ ...word, box: undefined }));
+      animateChange(old, words, line, layer);
+    }
+    onScreen.current = { words, width: column.width };
+    hadText.current = Boolean(text);
+    if (shown) shown.current = onScreen.current;
+  }, [words, text, shown]);
 
   return (
     <>
       <span ref={lineRef} className="live-words">
-        {words.map(({ key, text, solid }) => (
-          <span key={key}>
-            {text.slice(0, solid)}
-            {solid < text.length && <span className="live-word">{text.slice(solid)}</span>}
+        {words.map((word) => (
+          // Always the same three parts, so the changed letters can move alone.
+          <span key={word.id}>
+            {word.text.slice(0, word.start)}
+            <span>{word.text.slice(word.start, word.end)}</span>
+            <span>{word.text.slice(word.end)}</span>
+            {word.gap}
           </span>
         ))}
       </span>
-      {/* Filled by showChange(), not by React. */}
-      <span ref={ghostsRef} className="live-ghosts" aria-hidden="true" />
+      {/* Filled by drawOnTop(), not by React. */}
+      <span ref={layerRef} className="live-ghosts" aria-hidden="true" />
     </>
   );
 }

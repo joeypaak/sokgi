@@ -2,8 +2,8 @@ import { t } from '../i18n';
 import { platform } from '../platform';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
-import { reducedMotion } from '../lib/motion';
-import { LiveCursor, LiveWords, type LiveWord } from './LiveWords';
+import { useFollowEnd } from '../lib/followEnd';
+import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
 import {
   formatTimestamp,
   type Session,
@@ -62,10 +62,10 @@ export function TranscriptView({
   // These are layout effects, which run before the screen is painted. With
   // useEffect, a new line would show at full strength for a moment first.
   const seenIdsRef = useRef<Set<string> | null>(null);
-  const liveWordsRef = useRef<LiveWord[]>([]);
-  const draftRef = useRef<LiveWord[]>([]);
+  const liveWordsRef = useRef<Shown>(NOTHING);
+  const draftRef = useRef<Shown>(NOTHING);
   // The id of each settling line, and the live words it took the place of.
-  const [settling, setSettling] = useState<Map<string, LiveWord[]>>(new Map());
+  const [settling, setSettling] = useState<Map<string, Shown>>(new Map());
   useLayoutEffect(() => {
     seenIdsRef.current = new Set(session.segments.map((s) => s.id));
     setSettling(new Map());
@@ -81,7 +81,7 @@ export function TranscriptView({
     const draft = draftRef.current;
     // One live line can turn into several. The first takes its place; for the
     // others, only remember which words were there, not where.
-    const elsewhere = draft.map((word) => ({ ...word, box: undefined }));
+    const elsewhere = { ...draft, words: draft.words.map((w) => ({ ...w, box: undefined })) };
     const added = fresh.map((id, i) => [id, i === 0 ? draft : elsewhere] as const);
     setSettling((prev) => new Map([...prev, ...added]));
     window.setTimeout(() => {
@@ -94,7 +94,7 @@ export function TranscriptView({
   }, [session.segments, isRecording]);
   // Comes after the effect above, so that one still sees the draft from before.
   useLayoutEffect(() => {
-    draftRef.current = liveText ? liveWordsRef.current : [];
+    draftRef.current = liveText ? liveWordsRef.current : NOTHING;
   }, [liveText]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftText, setDraftText] = useState<string>('');
@@ -104,13 +104,7 @@ export function TranscriptView({
     setDraftText('');
   }, [session.id]);
 
-  useEffect(() => {
-    if (!isRecording || !autoScroll || !scrollRef.current) return;
-    scrollRef.current.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: reducedMotion() ? 'auto' : 'smooth',
-    });
-  }, [session.segments.length, liveText, autoScroll, isRecording]);
+  useFollowEnd(scrollRef, isRecording && autoScroll, [session.segments, liveText, fontSize]);
 
   useLayoutEffect(() => {
     if (!editingId || !editorRef.current) return;
@@ -241,7 +235,7 @@ export function TranscriptView({
                 return (
                   <div
                     key={seg.id}
-                    className={`transcript-row ${showTimestamps ? '' : 'no-timestamps'} ${isEditing ? 'is-editing' : ''} ${isCurrentPlayback ? 'is-playing' : ''} ${settling.has(seg.id) ? 'is-settling' : ''} ${settling.get(seg.id)?.length ? 'was-live' : ''}`}
+                    className={`transcript-row ${showTimestamps ? '' : 'no-timestamps'} ${isEditing ? 'is-editing' : ''} ${isCurrentPlayback ? 'is-playing' : ''} ${settling.has(seg.id) ? 'is-settling' : ''} ${settling.get(seg.id)?.words.length ? 'was-live' : ''}`}
                   >
                     {showTimestamps && (
                       <button
@@ -321,7 +315,11 @@ export function TranscriptView({
                   {/* A new key when a line is finished: that line takes over the
                       words, and here a new one begins. */}
                   <span key={lastSegmentId} className={liveText ? '' : 'live-listening'}>
-                    <LiveWords text={liveText || t('Listening…')} shown={liveWordsRef} />
+                    <LiveWords
+                      text={liveText}
+                      placeholder={t('Listening…')}
+                      shown={liveWordsRef}
+                    />
                   </span>
                   <LiveCursor position={`${lastSegmentId} ${liveText}`} />
                 </p>

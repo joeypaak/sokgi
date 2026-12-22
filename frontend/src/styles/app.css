@@ -631,7 +631,7 @@ textarea:focus-visible {
    out exactly where they were. */
 .transcript-live-text,
 .transcript-row.is-settling .transcript-text,
-.live-words > span {
+.live-words span {
   position: relative;
 }
 

@@ -123,18 +123,6 @@
   scale: 0.82;
 }
 
-/* New words, while recording. Slow enough to see, but done before the line
-   stops settling (0.9 s, in TranscriptView.tsx). */
-[data-motion='vivid'] .live-word {
-  animation: word-in 600ms ease-in-out both;
-}
-
-@keyframes word-in {
-  from {
-    opacity: 0;
-  }
-}
-
 /* ---- Reduced ---- */
 
 [data-motion='reduced'] :is(.toggle-knob, .collapsible-chevron, .import-progress-fill) {
