@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { endOf, gentleScroll, NO_PUSH, restingRect } from './gentleScroll';
+import { endOf, gentleScroll, NO_PUSH, restingRect } from '../lib/gentleScroll';
 
 // Parts of the visible height, from the top.
 const LOWEST = 0.6; // the playing line doesn't go below this, so you see what comes next

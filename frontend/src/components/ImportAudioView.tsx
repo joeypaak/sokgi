@@ -3,7 +3,7 @@ import { platform } from '../platform';
 import { useEffect, useRef, useState } from 'react';
 import { FileAudio, Square, Import } from 'lucide-react';
 import { isNative } from '../lib/backend';
-import type { TranscriptSegment } from '@sokgi/shared/session';
+import type { TranscriptSegment } from '../domain/session';
 
 interface ImportAudioViewProps {
   importProgress: { filename: string; percent: number; stage: string } | null;

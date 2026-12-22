@@ -1,6 +1,5 @@
 import { t } from '../i18n';
 import { LiveWaveform } from './LiveWaveform';
-import { platform } from '../platform';
 import { Menu } from '@base-ui/react/menu';
 import { Slider } from '@base-ui/react/slider';
 import type { ReactNode } from 'react';
@@ -18,12 +17,13 @@ import { Tooltip } from './ui/Tooltip';
 import { usePopup } from '../lib/popups';
 import {
   AUDIO_SOURCE_LABELS,
+  AUDIO_SOURCES,
   formatTimestamp,
   getModelLabel,
   type AudioSource,
   type LocalModel,
   type ModelInfo,
-} from '@sokgi/shared/session';
+} from '../domain/session';
 
 /** What to record: the microphone, the computer's sound, or both. */
 function AudioSourceMenu({
@@ -45,7 +45,7 @@ function AudioSourceMenu({
       <Menu.Portal>
         <Menu.Positioner side="top" align="start" sideOffset={8} className="ui-positioner">
           <Menu.Popup className="ui-popup" style={{ minWidth: 192 }}>
-            {platform.audioSources.map((key) => (
+            {AUDIO_SOURCES.map((key) => (
               <Menu.Item
                 key={key}
                 className="ui-menu-item"

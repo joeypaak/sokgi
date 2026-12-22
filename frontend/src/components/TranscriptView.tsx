@@ -6,8 +6,8 @@ import { Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { backend } from '../lib/backend';
 import { clickedSelection, openContextMenu } from '../lib/contextMenu';
-import { useFollowEnd } from '../lib/followEnd';
-import { useFollowPlaying } from '../lib/followPlaying';
+import { useFollowEnd } from '../hooks/useFollowEnd';
+import { useFollowPlaying } from '../hooks/useFollowPlaying';
 import { hasKorean } from '../lib/korean';
 import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
 import { PlayingMark } from './PlayingMark';
@@ -16,8 +16,8 @@ import {
   formatTimestamp,
   type Session,
   type TranscriptSegment,
-} from '@sokgi/shared/session';
-import { hasSpeakers, person, speakerBlocks, speakerName } from '@sokgi/shared/speakers';
+} from '../domain/session';
+import { hasSpeakers, person, speakerBlocks, speakerName } from '../domain/speakers';
 
 interface TranscriptViewProps {
   session: Session;

@@ -2,7 +2,7 @@
 //
 // Go does the saving: the app's window can't download files like a browser
 // does. A click on such a link does nothing there, without any error.
-import type { Session } from '@sokgi/shared/session';
+import type { Session } from '../domain/session';
 import { toast } from 'sonner';
 import { t } from '../i18n';
 import { platform } from '../platform';

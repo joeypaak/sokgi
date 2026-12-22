@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { transcriptText, transcriptMarkdown, transcriptSrt } from '@sokgi/shared/transcript';
+import { transcriptText, transcriptMarkdown, transcriptSrt } from '../domain/transcript';
 import { isMac } from '../platform';
 import { useEffect, useState } from 'react';
 import { Menu } from '@base-ui/react/menu';
@@ -24,7 +24,7 @@ import { Tooltip } from './ui/Tooltip';
 import { isNative } from '../lib/backend';
 import { exportAudio, exportText } from '../lib/exports';
 import { usePopup } from '../lib/popups';
-import type { AppMode, ModelInfo, Session } from '@sokgi/shared/session';
+import type { AppMode, ModelInfo, Session } from '../domain/session';
 
 interface TopBarProps {
   sidebarOpen: boolean;

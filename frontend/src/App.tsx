@@ -1,6 +1,6 @@
 import { resolveLocale, setLocale, t, useT } from './i18n';
 import { platform } from './platform';
-import { isSupportedAudioPath } from '@sokgi/shared/audio';
+import { isSupportedAudioPath } from './domain/audio';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
@@ -23,14 +23,14 @@ import {
   HARRY_POTTER_DEMO_LINES,
   INITIAL_SESSIONS,
   MOCK_MODELS,
-} from './data/mockSessions';
+} from './demo/sessions';
 import { backend, isNative, type LiveDraft } from './lib/backend';
 import { applyMotion, useLinger } from './lib/motion';
-import { usePeek } from './lib/peek';
+import { usePeek } from './hooks/usePeek';
 import { closePopups, isPopupOpen, showPopup, togglePopup, usePopup } from './lib/popups';
 import { startMouseLight } from './lib/mouseLight';
 import { switchTheme } from './lib/theme';
-import { useUpdater } from './lib/useUpdater';
+import { useUpdater } from './hooks/useUpdater';
 import type {
   AppMode,
   AppSettings,
@@ -41,9 +41,9 @@ import type {
   Session,
   TranscriptMode,
   TranscriptSegment,
-} from '@sokgi/shared/session';
-import { transcribes } from '@sokgi/shared/session';
-import { person, SPEAKER_MODEL_ID } from '@sokgi/shared/speakers';
+} from './domain/session';
+import { transcribes } from './domain/session';
+import { person, SPEAKER_MODEL_ID } from './domain/speakers';
 
 const PLAYBACK_RATES = [1, 1.5, 2] as const;
 // The top bar's left half shares this width. The macOS window buttons, the

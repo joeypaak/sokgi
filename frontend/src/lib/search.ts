@@ -1,4 +1,4 @@
-import type { SearchHit, SearchItem, SearchResults, Session } from '@sokgi/shared/session';
+import type { SearchHit, SearchItem, SearchResults, Session } from '../domain/session';
 import { backend, isNative } from './backend';
 
 /** Finds sessions and commands, best first. Go does it, with fzf's matching. */

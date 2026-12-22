@@ -16,7 +16,7 @@ import type {
   Session,
   SessionKind,
   TranscriptSegment,
-} from '@sokgi/shared/session';
+} from '../domain/session';
 
 /** True inside the Sokgi app; false in a plain browser (`bun run dev` without Go). */
 export function isNative(): boolean {

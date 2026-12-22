@@ -1,5 +1,4 @@
 import { t } from '../i18n';
-import { platform } from '../platform';
 import { useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import clsx from 'clsx';
@@ -11,6 +10,7 @@ import { Tooltip } from './ui/Tooltip';
 import { usePopup } from '../lib/popups';
 import {
   AUDIO_SOURCE_LABELS,
+  AUDIO_SOURCES,
   LANGUAGE_OPTIONS,
   getModelLabel,
   supportsCleanMode,
@@ -20,7 +20,7 @@ import {
   type ModelInfo,
   type Session,
   type TranscriptMode,
-} from '@sokgi/shared/session';
+} from '../domain/session';
 
 /** What the panel can change. The Import screen has these without a session. */
 export interface TranscribeOptions {
@@ -142,7 +142,7 @@ export function SessionSettings({
                 label={t('Audio input')}
                 value={session.audioSource}
                 valueText={t(AUDIO_SOURCE_LABELS[session.audioSource])}
-                choices={platform.audioSources.map((key) => ({
+                choices={AUDIO_SOURCES.map((key) => ({
                   value: key,
                   text: t(AUDIO_SOURCE_LABELS[key]),
                 }))}

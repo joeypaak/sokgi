@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import type { SearchHit, SearchItem, SearchResults, Session } from '@sokgi/shared/session';
+import type { SearchHit, SearchItem, SearchResults, Session } from '../domain/session';
 import { backend, isNative } from '../lib/backend';
 import { find } from '../lib/search';
 

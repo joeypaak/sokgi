@@ -173,6 +173,8 @@ export const MODEL_LABELS: Record<string, string> = {
   'qwen3-asr-1.7b': 'Qwen3-ASR 1.7B',
 };
 
+export const AUDIO_SOURCES: AudioSource[] = ['mic', 'system', 'both'];
+
 export const AUDIO_SOURCE_LABELS: Record<AudioSource, string> = {
   mic: 'Microphone',
   system: 'System Audio',

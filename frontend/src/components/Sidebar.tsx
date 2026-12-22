@@ -16,7 +16,7 @@ import {
   Trash2,
   Import,
 } from 'lucide-react';
-import type { AppMode, Session } from '@sokgi/shared/session';
+import type { AppMode, Session } from '../domain/session';
 import { SlidingPill } from './ui/SlidingPill';
 import { Tooltip } from './ui/Tooltip';
 import { openContextMenu } from '../lib/contextMenu';

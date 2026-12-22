@@ -8,7 +8,7 @@ import {
   getModelLabel,
   type ModelInfo,
   type Session,
-} from '@sokgi/shared/session';
+} from '../domain/session';
 
 interface RightSidebarProps {
   session: Session | null;

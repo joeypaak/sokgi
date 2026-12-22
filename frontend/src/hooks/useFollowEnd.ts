@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { endOf, gentleScroll, NO_PUSH } from './gentleScroll';
+import { endOf, gentleScroll, NO_PUSH } from '../lib/gentleScroll';
 
 const NEAR = 80; // px from the end that still count as being at the end
 

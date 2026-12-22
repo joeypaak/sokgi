@@ -1,4 +1,4 @@
-import type { AppSettings, ModelInfo, Session } from '@sokgi/shared/session';
+import type { AppSettings, ModelInfo, Session } from '../domain/session';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',

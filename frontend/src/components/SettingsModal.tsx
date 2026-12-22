@@ -26,8 +26,8 @@ import {
   type Design,
   type Layout,
   type ModelInfo,
-} from '@sokgi/shared/session';
-import type { UpdateStatus } from '../lib/useUpdater';
+} from '../domain/session';
+import type { UpdateStatus } from '../hooks/useUpdater';
 import { Dropdown } from './ui/Dropdown';
 import { NumberInput } from './ui/NumberInput';
 import { ModePicker } from './ModePicker';

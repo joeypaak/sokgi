@@ -8,7 +8,7 @@ import {
   speakerName,
   type Speaker,
   type SpeakerNames,
-} from '@sokgi/shared/speakers';
+} from '../domain/speakers';
 
 const COLORS = 8; // --speaker-1 to --speaker-8 in tokens.css
 

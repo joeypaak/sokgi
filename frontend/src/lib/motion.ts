@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Animations } from '@sokgi/shared/session';
+import type { Animations } from '../domain/session';
 
 /**
  * The Animations setting ends up as <html data-motion="vivid"> or "reduced".

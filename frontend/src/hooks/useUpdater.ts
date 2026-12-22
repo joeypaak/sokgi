@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { t } from '../i18n';
-import { backend } from './backend';
+import { backend } from '../lib/backend';
 
 export type UpdateStatus = 'idle' | 'checking' | 'downloading' | 'ready';
 

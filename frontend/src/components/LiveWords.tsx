@@ -23,7 +23,7 @@ export interface Shown {
 }
 export const NOTHING: Shown = { words: [], width: 0 };
 
-/** The transcript's corner. While the page scrolls (lib/followEnd.ts), all rows
+/** The transcript's corner. While the page scrolls (hooks/useFollowEnd.ts), all rows
     are pushed down a bit, so the corner counts as pushed down too. */
 function columnOf(el: Element) {
   const { left, top, width } = el.closest('.transcript-column')!.getBoundingClientRect();
