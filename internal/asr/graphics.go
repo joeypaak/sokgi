@@ -2,7 +2,7 @@ package asr
 
 /*
 #include <stdlib.h>
-#include "transcribe.h"
+#include "abort.h"
 */
 import "C"
 
@@ -77,6 +77,11 @@ func Start(graphics bool, markPath string) {
 		if !graphics {
 			params.allowed_backends = C.TRANSCRIBE_BACKEND_MASK_CPU | C.TRANSCRIBE_BACKEND_MASK_METAL
 		} else {
+			// Many newer cards have "matrix cores". With them, the engine lost the
+			// last words of a sentence in our tests (docs/adr/0013). The engine only
+			// reads this from environment variables. C has to set them: on Windows,
+			// C code doesn't see what Go's os.Setenv changes.
+			C.sokgi_limit_graphics()
 			mark = crashMark(markPath)
 			mark.set()
 			defer mark.clear()

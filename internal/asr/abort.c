@@ -21,3 +21,16 @@ void sokgi_set_abort(struct transcribe_session *s, atomic_bool *f) {
 void sokgi_set_diarize_abort(struct transcribe_diarize_session *s, atomic_bool *f) {
 	transcribe_diarize_set_abort_callback(s, sokgi_should_abort, f);
 }
+
+static void turn_on(const char *name) {
+#ifdef _WIN32
+	_putenv_s(name, "1");
+#else
+	setenv(name, "1", 1);
+#endif
+}
+
+void sokgi_limit_graphics(void) {
+	turn_on("GGML_VK_DISABLE_COOPMAT");
+	turn_on("GGML_VK_DISABLE_COOPMAT2");
+}
