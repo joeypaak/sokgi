@@ -1686,17 +1686,24 @@ textarea:focus-visible {
 }
 
 /* The settings body scrolls when a tab (General) is taller than the
-   window. Our scrollbars are 7px wide and take layout space, so without
-   this the scrolling tab loses 7px on the right only, and the padding
-   jumps when you switch between a tall and a short tab. "stable
-   both-edges" reserves the same 7px on both sides on every tab, so the
-   side padding below (9px + 7px gutter = 16px) is always even. */
+   window, and our 7px scrollbar takes layout space on the right. So the
+   content does not size itself from the space left over: it is always the
+   dialog's width (100cqw) minus 16px per side, and the scrollbar sits
+   inside the right padding. (scrollbar-gutter is not an option: WebKit
+   lays it out unevenly when scrollbars are styled.) */
+.settings-dialog-popup {
+  container-type: inline-size;
+}
+
 .settings-body {
   max-height: 68vh;
+  overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-gutter: stable both-edges;
-  padding-left: 9px;
-  padding-right: 9px;
+  padding-right: 0;
+}
+
+.settings-body > .settings-tab-panel {
+  width: calc(100cqw - 32px);
 }
 
 .settings-tab-panel {
