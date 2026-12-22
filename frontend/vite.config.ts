@@ -12,6 +12,9 @@ export default defineConfig({
     },
   },
   server: {
+    // `wails3 dev` connects over IPv4 only, but Vite's default "localhost"
+    // can mean IPv6 (::1) on macOS, which leaves the app window empty.
+    host: '127.0.0.1',
     port: Number(process.env.WAILS_VITE_PORT) || 9245,
     strictPort: true,
   },
