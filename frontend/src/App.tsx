@@ -1012,18 +1012,6 @@ export function App() {
     }
   };
 
-  const handleImportLocalModel = async () => {
-    if (!native) return;
-    try {
-      const path = await backend.pickGgufModelFile();
-      if (!path) return;
-      await backend.importLocalModel(path);
-      setModels(await backend.listModels());
-    } catch (err) {
-      showError(err);
-    }
-  };
-
   const handleDeleteAudio = async (sessionId: string) => {
     setSessions((prev) =>
       prev.map((s) =>
@@ -1489,7 +1477,6 @@ export function App() {
             if (url) window.open(url, '_blank', 'noopener');
           }
         }}
-        onImportLocalModel={() => void handleImportLocalModel()}
         appVersion={updater.version}
         updateStatus={updater.status}
         onCheckForUpdates={() => void updater.checkForUpdates()}

@@ -316,22 +316,6 @@ func (s *Service) OpenModelPage(modelID, page string) error {
 	return s.platform.OpenURL(url)
 }
 
-func (s *Service) ImportLocalModel(path string) (models.Info, error) {
-	return s.models.ImportLocal(path)
-}
-
-// PickGGUFModelFile asks the user for a .gguf file. "" means cancelled.
-func (s *Service) PickGGUFModelFile() (string, error) {
-	if s.platform.PickFiles == nil {
-		return "", errors.New("not available")
-	}
-	files, err := s.platform.PickFiles("Choose a GGUF model", "GGUF model", []string{"*.gguf"}, false)
-	if err != nil || len(files) == 0 {
-		return "", err
-	}
-	return files[0], nil
-}
-
 // PickAudioFiles asks the user for audio files to Import.
 func (s *Service) PickAudioFiles() ([]string, error) {
 	if s.platform.PickFiles == nil {

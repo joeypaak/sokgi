@@ -117,7 +117,6 @@ export const backend = {
   deleteModel: (modelId: string) => cast<void>(Service.DeleteModel(modelId)),
   openModelPage: (modelId: string, page: 'original' | 'gguf') =>
     cast<void>(Service.OpenModelPage(modelId, page)),
-  importLocalModel: (path: string) => cast<ModelInfo>(Service.ImportLocalModel(path)),
 
   getRecordingStatus: () => cast<RecordingStatus>(Service.GetRecordingStatus()),
   startRecording: (sessionId: string) => cast<RecordingStatus>(Service.StartRecording(sessionId)),
@@ -139,7 +138,6 @@ export const backend = {
     ),
   cancelImportTranscription: () => cast<void>(Service.CancelImportTranscription()),
   pickAudioFiles: async (): Promise<string[]> => (await Service.PickAudioFiles()) ?? [],
-  pickGgufModelFile: async (): Promise<string | null> => (await Service.PickGGUFModelFile()) || null,
 
   legacyImportStatus: () => cast<LegacyStatus>(Service.LegacyImportStatus()),
   runLegacyImport: () => cast<LegacyResult>(Service.RunLegacyImport()),

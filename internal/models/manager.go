@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -156,50 +155,6 @@ func (m *Manager) Delete(id string) error {
 		}
 	}
 	return nil
-}
-
-// ImportLocal copies a .gguf file the user picked into the Models folder.
-func (m *Manager) ImportLocal(source string) (Info, error) {
-	if !strings.EqualFold(filepath.Ext(source), ".gguf") {
-		return Info{}, errors.New("only .gguf model files can be imported")
-	}
-	name := filepath.Base(source)
-	if err := copyFile(source, filepath.Join(m.dir, name)); err != nil {
-		return Info{}, err
-	}
-	list, err := m.List()
-	if err != nil {
-		return Info{}, err
-	}
-	for _, item := range list {
-		if item.Filename == name {
-			return item, nil
-		}
-	}
-	return Info{}, errors.New("imported model could not be indexed")
-}
-
-func copyFile(src, dst string) error {
-	in, err := os.Open(src)
-	if err != nil {
-		return err
-	}
-	defer in.Close()
-	tmp := dst + ".part"
-	out, err := os.Create(tmp)
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		out.Close()
-		os.Remove(tmp)
-		return err
-	}
-	if err := out.Close(); err != nil {
-		os.Remove(tmp)
-		return err
-	}
-	return os.Rename(tmp, dst)
 }
 
 // CancelDownload stops a running download of a Model, if there is one.

@@ -14,7 +14,6 @@ import {
   ExternalLink,
   FolderOpen,
   Trash2,
-  Import,
   RefreshCw,
   X,
 } from 'lucide-react';
@@ -63,7 +62,6 @@ interface SettingsModalProps {
   onCancelDownload: (modelId: string) => void;
   onDeleteModel: (modelId: string) => void;
   onOpenModelPage: (modelId: string, page: 'original' | 'gguf') => void;
-  onImportLocalModel: () => void;
   appVersion: string | null;
   updateStatus: UpdateStatus;
   onCheckForUpdates: () => void;
@@ -83,7 +81,6 @@ export function SettingsModal({
   onCancelDownload,
   onDeleteModel,
   onOpenModelPage,
-  onImportLocalModel,
   appVersion,
   updateStatus,
   onCheckForUpdates,
@@ -600,20 +597,6 @@ export function SettingsModal({
                     </div>
                   </div>
                 )}
-
-                <div className="setting-row" style={{ paddingTop: 6 }}>
-                  <span className="setting-hint">
-                    {t('Have your own GGUF weights?')}
-                  </span>
-                  <button
-                    type="button"
-                    className="dock-pill-btn"
-                    onClick={onImportLocalModel}
-                  >
-                    <Import size={13} strokeWidth={1.7} />
-                    <span>{t('Import local .gguf')}</span>
-                  </button>
-                </div>
               </Tabs.Panel>
 
               <Tabs.Panel value="shortcuts" className="settings-tab-panel">
