@@ -13,7 +13,7 @@ Download Sokgi and open it. See [Install Sokgi](/guides/install/) for the file t
 
 ## 2. Download a speech model
 
-Select **Download Cohere Transcribe 2 Nano** on the welcome screen. Allow about 500 MB for the download. Sokgi also installs a small model that detects pauses in speech.
+Click **New Session**, then **Download Cohere Transcribe 2 Nano**. Allow about 500 MB for the download. Sokgi also installs a small model that detects pauses in speech.
 
 Wait for **Ready to transcribe locally**. Once the models are installed, you can record and transcribe offline.
 
