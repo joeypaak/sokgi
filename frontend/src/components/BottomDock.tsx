@@ -188,6 +188,12 @@ export function BottomDock({
                 onValueChange={(val) => {
                   const next = Array.isArray(val) ? val[0] : val;
                   onSeek(next);
+                onValueCommitted={(_, { reason }) => {
+                  // After a click or a drag, the bar would keep the keyboard, and
+                  // the arrow keys would move it by 0.1 s instead of 5 s.
+                  if (reason !== 'track-press' && reason !== 'drag') return;
+                  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                }}
                 }}
                 aria-label={t('Seek audio playback')}
               >

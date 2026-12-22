@@ -1231,6 +1231,10 @@ export function App() {
 
       if (mod && key === 'k') {
         e.preventDefault();
+    // The progress bar is an <input> too, but Space does nothing in it.
+    const isSlider = (target: EventTarget | null) =>
+      target instanceof HTMLInputElement && target.type === 'range';
+
         togglePopup('search');
         return;
       }
@@ -1306,7 +1310,7 @@ export function App() {
         !e.altKey &&
         audioUrl &&
         !isPopupOpen() &&
-        !isInteractiveTarget(e.target)
+        (!isInteractiveTarget(e.target) || (e.code === 'Space' && isSlider(e.target)))
       ) {
         if (e.code === 'Space') {
           e.preventDefault();
