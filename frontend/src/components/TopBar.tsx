@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { SessionSettings, type TranscribeOptions } from './SessionSettings';
 import { Tooltip } from './ui/Tooltip';
 import { isNative } from '../lib/backend';
+import { usePopup } from '../lib/popups';
 import type { AppMode, ModelInfo, Session } from '@sokgi/shared/session';
 
 interface TopBarProps {
@@ -47,8 +48,6 @@ interface TopBarProps {
   onRenameSession: (id: string, title: string) => void;
   onTogglePinSession: (id: string) => void;
   onDeleteSession: (id: string) => void;
-  openPopover: 'title' | 'sessionSettings' | 'export' | null;
-  onSetOpenPopover: (popover: 'title' | 'sessionSettings' | 'export' | null) => void;
 }
 
 export function TopBar({
@@ -74,8 +73,6 @@ export function TopBar({
   onRenameSession,
   onTogglePinSession,
   onDeleteSession,
-  openPopover,
-  onSetOpenPopover,
 }: TopBarProps) {
   const [titleDraft, setTitleDraft] = useState(session?.title ?? '');
   const nativeMac = isNative() && isMac;
@@ -92,10 +89,18 @@ export function TopBar({
     }
   };
 
+  const [exportOpen, setExportOpen] = usePopup({ id: 'export' });
+  // Closing the box keeps the new name, unless it was closed with Escape.
+  const [titleOpen, setTitleOpen] = usePopup({
+    onClose: (cancelled) => {
+      if (cancelled) setTitleDraft(session?.title ?? '');
+      else commitTitleRename();
+    },
+  });
+
   const handleTitleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    commitTitleRename();
-    onSetOpenPopover(null);
+    setTitleOpen(false);
   };
 
   const triggerDownload = (filename: string, content: string, mime: string) => {
@@ -202,11 +207,8 @@ export function TopBar({
             <span className="topbar-title-text">{t('Import audio files')}</span>
           ) : session ? (
             <Popover.Root
-              open={openPopover === 'title'}
-              onOpenChange={(open) => {
-                if (!open) commitTitleRename();
-                onSetOpenPopover(open ? 'title' : null);
-              }}
+              open={titleOpen}
+              onOpenChange={(open, details) => setTitleOpen(open, details.reason === 'escape-key')}
             >
               <Popover.Trigger className="topbar-title-btn">
                 <span className="topbar-title-text">{session.title}</span>
@@ -228,12 +230,6 @@ export function TopBar({
                         className="popover-input"
                         value={titleDraft}
                         onChange={(e) => setTitleDraft(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Escape') {
-                            setTitleDraft(session.title);
-                            onSetOpenPopover(null);
-                          }
-                        }}
                         autoFocus
                       />
                     </form>
@@ -242,8 +238,8 @@ export function TopBar({
                       type="button"
                       className="ui-menu-item"
                       onClick={() => {
+                        setTitleOpen(false);
                         onTogglePinSession(session.id);
-                        onSetOpenPopover(null);
                       }}
                     >
                       {session.pinned ? (
@@ -257,8 +253,8 @@ export function TopBar({
                       type="button"
                       className="ui-menu-item popover-item--danger"
                       onClick={() => {
+                        setTitleOpen(false);
                         onDeleteSession(session.id);
-                        onSetOpenPopover(null);
                       }}
                     >
                       <Trash2 size={14} strokeWidth={1.65} />
@@ -280,21 +276,16 @@ export function TopBar({
               session={null}
               models={models}
               speakerStatus={importSpeakerStatus}
-              open={openPopover === 'sessionSettings'}
-              onOpenChange={(open) => onSetOpenPopover(open ? 'sessionSettings' : null)}
             />
           )}
 
           {session && (
-            <Menu.Root
-              open={openPopover === 'export'}
-              onOpenChange={(open) => onSetOpenPopover(open ? 'export' : null)}
-            >
+            <Menu.Root open={exportOpen} onOpenChange={(next) => setExportOpen(next)} modal={false}>
               <Tooltip label={t('Export transcript (⌘E)')}>
                 <Menu.Trigger
                   className={clsx(
                     'icon-btn',
-                    openPopover === 'export' && 'is-active',
+                    exportOpen && 'is-active',
                   )}
                   aria-label={t('Export transcript')}
                 >

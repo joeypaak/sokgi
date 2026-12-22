@@ -33,6 +33,7 @@ import { NumberInput } from './ui/NumberInput';
 import { ModePicker } from './ModePicker';
 import { SlidingPill } from './ui/SlidingPill';
 import { Toggle } from './ui/Toggle';
+import { usePopup } from '../lib/popups';
 
 export type SettingsTab = 'general' | 'audio' | 'models' | 'shortcuts';
 
@@ -90,6 +91,8 @@ export function SettingsModal({
   onCheckForUpdates,
 }: SettingsModalProps) {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
+  const [formatListOpen, setFormatListOpen] = usePopup({ layer: 'list' });
+  const [modelListOpen, setModelListOpen] = usePopup({ layer: 'list' });
   const [shortcutDraft, setShortcutDraft] = useState(
     settings.globalShortcut ?? '',
   );
@@ -400,6 +403,9 @@ export function SettingsModal({
                     </div>
                   </div>
                   <Select.Root
+                    open={formatListOpen}
+                    onOpenChange={(next) => setFormatListOpen(next)}
+                    modal={false}
                     value={settings.audioFormat}
                     onValueChange={(val) => {
                       if (val) onUpdateSettings({ audioFormat: val as AudioFormat });
@@ -456,6 +462,9 @@ export function SettingsModal({
                     </div>
                   </div>
                   <Select.Root
+                    open={modelListOpen}
+                    onOpenChange={(next) => setModelListOpen(next)}
+                    modal={false}
                     value={settings.defaultModel}
                     onValueChange={(val) => {
                       if (val) onUpdateSettings({ defaultModel: val });

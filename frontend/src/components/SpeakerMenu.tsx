@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { useState } from 'react';
+import { usePopup } from '../lib/popups';
 import { Popover } from '@base-ui/react/popover';
 import { UserPlus } from 'lucide-react';
 import {
@@ -36,16 +37,18 @@ interface SpeakerMenuProps {
 /** The picture and name above a block. Click it to rename the speaker, or to
     say that this part was someone else. */
 export function SpeakerMenu({ speaker, names, people, onRename, onReassign }: SpeakerMenuProps) {
-  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const name = speakerName(speaker, names);
   const saved = speaker ? (names[speaker] ?? '') : '';
 
-  const save = () => {
-    if (speaker && draft.trim() !== saved) onRename(draft.trim());
-  };
+  // Closing the box keeps the new name, unless it was closed with Escape.
+  const [open, setOpen] = usePopup({
+    onClose: (cancelled) => {
+      if (!cancelled && speaker && draft.trim() !== saved) onRename(draft.trim());
+    },
+  });
   const reassign = (to: string | null) => {
-    setOpen(false);
+    setOpen(false, true);
     onReassign(to);
   };
 
@@ -54,8 +57,7 @@ export function SpeakerMenu({ speaker, names, people, onRename, onReassign }: Sp
       open={open}
       onOpenChange={(next, details) => {
         if (next) setDraft(saved);
-        else if (details.reason !== 'escape-key') save();
-        setOpen(next);
+        setOpen(next, details.reason === 'escape-key');
       }}
     >
       <Popover.Trigger className="speaker-who" title={t('Change speaker')}>
@@ -70,7 +72,6 @@ export function SpeakerMenu({ speaker, names, people, onRename, onReassign }: Sp
                 className="popover-field"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  save();
                   setOpen(false);
                 }}
               >

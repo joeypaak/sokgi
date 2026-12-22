@@ -19,6 +19,7 @@ import {
 import type { AppMode, Session } from '@sokgi/shared/session';
 import { SlidingPill } from './ui/SlidingPill';
 import { Tooltip } from './ui/Tooltip';
+import { usePopup } from '../lib/popups';
 
 interface SidebarProps {
   mode: AppMode;
@@ -39,6 +40,55 @@ interface SidebarProps {
   onOpenSettings: () => void;
   onTogglePinSession: (id: string) => void;
   onDeleteSession: (id: string) => void;
+}
+
+/** The "⋯" button of one session. */
+function SessionMenu({
+  session,
+  onTogglePin,
+  onDelete,
+}: {
+  session: Session;
+  onTogglePin: () => void;
+  onDelete: () => void;
+}) {
+  const [open, setOpen] = usePopup();
+
+  return (
+    <Menu.Root open={open} onOpenChange={(next) => setOpen(next)} modal={false}>
+      <Menu.Trigger
+        className="sidebar-item-more"
+        aria-label={`More options for ${session.title}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <MoreHorizontal size={14} strokeWidth={1.7} />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner align="end" sideOffset={4} className="ui-positioner">
+          <Menu.Popup className="ui-popup" style={{ minWidth: 164 }}>
+            <Menu.Item
+              className="ui-menu-item"
+              onClick={onTogglePin}
+            >
+              {session.pinned ? (
+                <PinOff size={14} strokeWidth={1.65} />
+              ) : (
+                <Pin size={14} strokeWidth={1.65} />
+              )}
+              <span>{session.pinned ? 'Unpin' : 'Pin'}</span>
+            </Menu.Item>
+            <Menu.Item
+              className="ui-menu-item popover-item--danger"
+              onClick={onDelete}
+            >
+              <Trash2 size={14} strokeWidth={1.65} />
+              <span>{t('Delete')}</span>
+            </Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
 }
 
 export function Sidebar({
@@ -95,39 +145,11 @@ export function Sidebar({
           )}
           <span className="sidebar-item-title">{session.title}</span>
 
-          <Menu.Root>
-            <Menu.Trigger
-              className="sidebar-item-more"
-              aria-label={`More options for ${session.title}`}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <MoreHorizontal size={14} strokeWidth={1.7} />
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Positioner align="end" sideOffset={4} className="ui-positioner">
-                <Menu.Popup className="ui-popup" style={{ minWidth: 164 }}>
-                  <Menu.Item
-                    className="ui-menu-item"
-                    onClick={() => onTogglePinSession(session.id)}
-                  >
-                    {session.pinned ? (
-                      <PinOff size={14} strokeWidth={1.65} />
-                    ) : (
-                      <Pin size={14} strokeWidth={1.65} />
-                    )}
-                    <span>{session.pinned ? 'Unpin' : 'Pin'}</span>
-                  </Menu.Item>
-                  <Menu.Item
-                    className="ui-menu-item popover-item--danger"
-                    onClick={() => onDeleteSession(session.id)}
-                  >
-                    <Trash2 size={14} strokeWidth={1.65} />
-                    <span>{t('Delete')}</span>
-                  </Menu.Item>
-                </Menu.Popup>
-              </Menu.Positioner>
-            </Menu.Portal>
-          </Menu.Root>
+          <SessionMenu
+            session={session}
+            onTogglePin={() => onTogglePinSession(session.id)}
+            onDelete={() => onDeleteSession(session.id)}
+          />
         </div>
       </div>
     );

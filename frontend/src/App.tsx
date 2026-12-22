@@ -26,6 +26,7 @@ import {
 import { backend, isNative, type LiveDraft } from './lib/backend';
 import { applyMotion, useLinger } from './lib/motion';
 import { usePeek } from './lib/peek';
+import { closePopups, isPopupOpen, showPopup, togglePopup, usePopup } from './lib/popups';
 import { startMouseLight } from './lib/mouseLight';
 import { switchTheme } from './lib/theme';
 import { useUpdater } from './lib/useUpdater';
@@ -50,6 +51,9 @@ const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_DEFAULT_WIDTH = 264;
 const SIDEBAR_MAX_WIDTH = 440;
 const SIDEBAR_WIDTH_KEY = 'sokgi:sidebar-width';
+/** Before another session shows: close the menus and panels of this one. */
+const closePagePopups = () => closePopups({ keep: ['settings', 'search'] });
+
 // Narrower than this, a docked side panel leaves too little room for the text.
 const COMPACT_WINDOW = '(width < 880px)';
 
@@ -149,12 +153,9 @@ export function App() {
     toast.error(String(err));
   }, []);
 
-  const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
+  const [settingsOpen, setSettingsOpen] = usePopup({ id: 'settings' });
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
-  const [searchOpen, setSearchOpen] = useState<boolean>(false);
-  const [openPopover, setOpenPopover] = useState<
-    'title' | 'sessionSettings' | 'export' | null
-  >(null);
+  const [searchOpen, setSearchOpen] = usePopup({ id: 'search' });
 
   // Recording state (can run in background on any session)
   const [recordingSessionId, setRecordingSessionId] = useState<string | null>(null);
@@ -471,7 +472,7 @@ export function App() {
       } else {
         setActiveLiveSessionId(id);
       }
-      setOpenPopover(null);
+      closePagePopups();
       setNavHistory((prev) => {
         const next = prev.entries.slice(0, prev.index + 1);
         const last = next[next.length - 1];
@@ -486,7 +487,7 @@ export function App() {
   const handleOpenNewImport = useCallback(() => {
     setMode('import');
     setActiveImportSessionId(null);
-    setOpenPopover(null);
+    closePagePopups();
     setNavHistory((prev) => {
       const next = prev.entries.slice(0, prev.index + 1);
       const last = next[next.length - 1];
@@ -952,6 +953,7 @@ export function App() {
   }, [native, recordingSessionId]);
 
   const handleGoBack = useCallback(() => {
+    closePagePopups();
     setNavHistory((prev) => {
       if (prev.index <= 0) return prev;
       const nextIdx = prev.index - 1;
@@ -967,6 +969,7 @@ export function App() {
   }, []);
 
   const handleGoForward = useCallback(() => {
+    closePagePopups();
     setNavHistory((prev) => {
       if (prev.index >= prev.entries.length - 1) return prev;
       const nextIdx = prev.index + 1;
@@ -1218,15 +1221,13 @@ export function App() {
       const key = e.key.toLowerCase();
 
       if (e.key === 'Escape') {
-        setSearchOpen(false);
-        setSettingsOpen(false);
-        setOpenPopover(null);
+        closePopups({ cancelled: true });
         return;
       }
 
       if (mod && key === 'k') {
         e.preventDefault();
-        setSearchOpen((v) => !v);
+        togglePopup('search');
         return;
       }
       if (mod && key === 'n') {
@@ -1260,11 +1261,13 @@ export function App() {
       }
       if (mod && e.key === '1') {
         e.preventDefault();
+        closePagePopups();
         setMode('live');
         return;
       }
       if (mod && e.key === '2') {
         e.preventDefault();
+        closePagePopups();
         setMode('import');
         return;
       }
@@ -1276,7 +1279,7 @@ export function App() {
       if (mod && !e.shiftKey && key === 'e') {
         if (activeSession) {
           e.preventDefault();
-          setOpenPopover((curr) => (curr === 'export' ? null : 'export'));
+          togglePopup('export');
         }
         return;
       }
@@ -1298,9 +1301,7 @@ export function App() {
         !mod &&
         !e.altKey &&
         audioUrl &&
-        !searchOpen &&
-        !settingsOpen &&
-        !openPopover &&
+        !isPopupOpen() &&
         !isInteractiveTarget(e.target)
       ) {
         if (e.code === 'Space') {
@@ -1334,9 +1335,6 @@ export function App() {
     handleToggleSidebar,
     handleToggleRightSidebar,
     mode,
-    openPopover,
-    searchOpen,
-    settingsOpen,
     toggleRecording,
   ]);
 
@@ -1402,8 +1400,6 @@ export function App() {
         onRenameSession={handleRenameSession}
         onTogglePinSession={handleTogglePinSession}
         onDeleteSession={handleDeleteSession}
-        openPopover={openPopover}
-        onSetOpenPopover={setOpenPopover}
       />
 
       <div className="app-body">
@@ -1552,8 +1548,6 @@ export function App() {
                       )}
                       isRetranscribing={isRetranscribing}
                       onRetranscribe={() => void handleRetranscribe(activeSession.id)}
-                      open={openPopover === 'sessionSettings'}
-                      onOpenChange={(open) => setOpenPopover(open ? 'sessionSettings' : null)}
                     />
                   }
                   hasInstalledModel={hasInstalledModel}
@@ -1566,7 +1560,7 @@ export function App() {
                   onSeek={handleSeekAudio}
                   onCyclePlaybackRate={handleCyclePlaybackRate}
                   onChangeAudioSource={handleChangeAudioSource}
-                  onOpenSessionSettings={() => setOpenPopover('sessionSettings')}
+                  onOpenSessionSettings={() => showPopup('sessionSettings')}
                   onOpenModelsSettings={() => {
                     setSettingsTab('models');
                     setSettingsOpen(true);

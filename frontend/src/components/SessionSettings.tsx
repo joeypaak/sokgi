@@ -8,6 +8,7 @@ import { Check, ChevronDown, RotateCcw, Settings } from 'lucide-react';
 import { SlidingPill } from './ui/SlidingPill';
 import { ModePicker } from './ModePicker';
 import { Tooltip } from './ui/Tooltip';
+import { usePopup } from '../lib/popups';
 import {
   AUDIO_SOURCE_LABELS,
   LANGUAGE_OPTIONS,
@@ -40,8 +41,6 @@ interface SessionSettingsProps {
   speakerStatus?: string | null;
   isRetranscribing?: boolean;
   onRetranscribe?: () => void;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   /** Which side of the button the panel opens on. */
   side?: 'top' | 'bottom';
 }
@@ -55,27 +54,22 @@ export function SessionSettings({
   speakerStatus = null,
   isRetranscribing = false,
   onRetranscribe,
-  open,
-  onOpenChange,
   side = 'bottom',
 }: SessionSettingsProps) {
   const [confirming, setConfirming] = useState(false);
+  const [open, setOpen] = usePopup({
+    id: 'sessionSettings',
+    onClose: () => setConfirming(false),
+  });
   const label = session ? t('Session settings') : t('Import settings');
 
   const retranscribe = () => {
     onRetranscribe?.();
-    setConfirming(false);
-    onOpenChange(false);
+    setOpen(false);
   };
 
   return (
-    <Popover.Root
-      open={open}
-      onOpenChange={(next) => {
-        setConfirming(false);
-        onOpenChange(next);
-      }}
-    >
+    <Popover.Root open={open} onOpenChange={(next) => setOpen(next)}>
       <Tooltip label={label} side={side}>
         <Popover.Trigger className={clsx('icon-btn', open && 'is-active')} aria-label={label}>
           <Settings size={15} strokeWidth={1.65} />
@@ -223,10 +217,15 @@ function DropdownField<T extends string>({
   choices,
   onChange,
 }: DropdownFieldProps<T>) {
+  const [open, setOpen] = usePopup({ layer: 'list' });
+
   return (
     <div className="popover-field">
       <span className="popover-label">{label}</span>
       <Select.Root
+        open={open}
+        onOpenChange={(next) => setOpen(next)}
+        modal={false}
         value={value}
         onValueChange={(next) => {
           if (next) onChange(next as T);

@@ -15,6 +15,7 @@ import {
   Square,
 } from 'lucide-react';
 import { Tooltip } from './ui/Tooltip';
+import { usePopup } from '../lib/popups';
 import {
   AUDIO_SOURCE_LABELS,
   formatTimestamp,
@@ -23,6 +24,45 @@ import {
   type LocalModel,
   type ModelInfo,
 } from '@sokgi/shared/session';
+
+/** What to record: the microphone, the computer's sound, or both. */
+function AudioSourceMenu({
+  audioSource,
+  onChange,
+}: {
+  audioSource: AudioSource;
+  onChange: (source: AudioSource) => void;
+}) {
+  const [open, setOpen] = usePopup();
+
+  return (
+    <Menu.Root open={open} onOpenChange={(next) => setOpen(next)} modal={false}>
+      <Menu.Trigger className="dock-pill-btn dock-source-btn">
+        <Mic size={14} strokeWidth={1.7} />
+        <span>{t(AUDIO_SOURCE_LABELS[audioSource])}</span>
+        <ChevronDown size={13} strokeWidth={1.7} />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner side="top" align="start" sideOffset={8} className="ui-positioner">
+          <Menu.Popup className="ui-popup" style={{ minWidth: 192 }}>
+            {platform.audioSources.map((key) => (
+              <Menu.Item
+                key={key}
+                className="ui-menu-item"
+                onClick={() => onChange(key)}
+              >
+                <span>{t(AUDIO_SOURCE_LABELS[key])}</span>
+                {audioSource === key && (
+                  <Check size={13} strokeWidth={1.9} className="ui-check" />
+                )}
+              </Menu.Item>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
 
 interface BottomDockProps {
   isImportSession?: boolean;
@@ -191,31 +231,7 @@ export function BottomDock({
         ) : (
           <>
             <div className="dock-left">
-              <Menu.Root>
-                <Menu.Trigger className="dock-pill-btn dock-source-btn">
-                  <Mic size={14} strokeWidth={1.7} />
-                  <span>{t(AUDIO_SOURCE_LABELS[audioSource])}</span>
-                  <ChevronDown size={13} strokeWidth={1.7} />
-                </Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Positioner side="top" align="start" sideOffset={8} className="ui-positioner">
-                    <Menu.Popup className="ui-popup" style={{ minWidth: 192 }}>
-                      {platform.audioSources.map((key) => (
-                        <Menu.Item
-                          key={key}
-                          className="ui-menu-item"
-                          onClick={() => onChangeAudioSource(key)}
-                        >
-                          <span>{t(AUDIO_SOURCE_LABELS[key])}</span>
-                          {audioSource === key && (
-                            <Check size={13} strokeWidth={1.9} className="ui-check" />
-                          )}
-                        </Menu.Item>
-                      ))}
-                    </Menu.Popup>
-                  </Menu.Positioner>
-                </Menu.Portal>
-              </Menu.Root>
+              <AudioSourceMenu audioSource={audioSource} onChange={onChangeAudioSource} />
 
               <span
                 className={clsx(
