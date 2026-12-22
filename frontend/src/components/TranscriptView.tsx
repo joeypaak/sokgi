@@ -101,7 +101,11 @@ export function TranscriptView({
     if (!editingId || !editorRef.current) return;
     const el = editorRef.current;
     el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
+    // scrollHeight is a whole number, but a line can be 26.66px tall. Count the
+    // lines and use their exact height, so the lines below don't shift.
+    const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+    const lines = Math.round(el.scrollHeight / lineHeight);
+    el.style.height = `${lines * lineHeight}px`;
   }, [editingId, draftText, fontSize]);
 
   const startEditing = (seg: TranscriptSegment) => {

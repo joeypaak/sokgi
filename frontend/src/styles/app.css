@@ -556,6 +556,10 @@ textarea:focus-visible {
   border: none;
   background: transparent;
   color: var(--text-primary);
+  /* Browsers reset these two in text fields. Without them, "l" and "I" change
+     shape when you click a line, and long lines could wrap differently. */
+  font-feature-settings: inherit;
+  word-break: break-word;
   font-size: 15.5px;
   line-height: 1.72;
   resize: none;
