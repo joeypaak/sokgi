@@ -83,52 +83,57 @@
   app-region: no-drag;
 }
 
-/* ---- The mode switch: small and flat, at the right end of the sidebar's part ---- */
-
-[data-titlebar='windows'] {
-  --switch-tray: rgba(255, 255, 255, 0.07);
-  --switch-chosen: rgba(255, 255, 255, 0.2);
-}
-
-[data-titlebar='windows'][data-theme='light'] {
-  --switch-tray: rgba(0, 0, 0, 0.05);
-  --switch-chosen: rgba(0, 0, 0, 0.12);
-}
+/* ---- The mode switch: a small one, at the right end of the sidebar's part ---- */
 
 [data-titlebar='windows'] .topbar-left {
   position: relative;
 }
 
-[data-titlebar='windows'] .topbar .mode-toggle--small {
+[data-titlebar='windows'] .mode-toggle--small {
   position: absolute;
   right: 8px; /* in line with the sidebar's rows */
-  width: 70px;
+  width: 72px;
   height: 28px;
   margin: 0;
-  padding: 0;
   border: 0;
   border-radius: 7px;
-  background: var(--switch-tray);
-  box-shadow: none;
   transition: opacity 140ms ease 120ms;
 }
 
 /* The sidebar is closed, so there is no room for it. */
-[data-titlebar='windows'] .topbar .mode-toggle--small[inert] {
+[data-titlebar='windows'] .mode-toggle--small[inert] {
   opacity: 0;
   transition-delay: 0ms;
 }
 
-[data-titlebar='windows'] .topbar .mode-toggle--small .sliding-pill {
+[data-titlebar='windows'] .mode-toggle--small .mode-toggle-btn {
+  height: 24px;
+}
+
+[data-titlebar='windows'] .mode-toggle--small .is-active {
+  color: var(--text-primary);
+}
+
+/* Soft 3D: the tray and the pill look like those of the wide switch (soft.css).
+   Flat: the chosen half is filled up to the edge. */
+[data-titlebar='windows'][data-design='flat'] .mode-toggle--small {
+  padding: 0;
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+[data-titlebar='windows'][data-design='flat'] .mode-toggle--small .sliding-pill {
   top: 0;
   bottom: 0;
   border-radius: 7px;
-  background: var(--switch-chosen);
-  box-shadow: none;
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
-[data-titlebar='windows'] .topbar .mode-toggle--small .is-active {
-  color: var(--text-primary);
+[data-titlebar='windows'][data-design='flat'][data-theme='light'] .mode-toggle--small {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+[data-titlebar='windows'][data-design='flat'][data-theme='light'] .mode-toggle--small .sliding-pill {
+  background-color: rgba(0, 0, 0, 0.12);
 }
 
 /* Without the wide switch, the sidebar starts with "New Session". */
