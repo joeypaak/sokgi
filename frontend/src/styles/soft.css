@@ -21,12 +21,14 @@
   --edge-light: rgba(255, 250, 240, 0.08);
   --shade: rgba(0, 0, 0, 0.32);
   --shade-groove: rgba(0, 0, 0, 0.28);
+  --shade-hollow: rgba(0, 0, 0, 0.3);
   /* The light's color (red green blue) and strength. */
   --glow: 255 244 224;
   --glow-strength: 0.16;
 
   --look-raised: inset 0 1px 0 var(--edge-light), 0 1px 2px var(--shade);
   --look-sunken: inset 0 1px 2px var(--shade-groove);
+  --look-hollow: inset 0 2px 5px var(--shade-hollow);
 }
 
 [data-design='soft'][data-theme='light'] {
@@ -36,6 +38,7 @@
   --edge-light: rgba(255, 255, 255, 0.8);
   --shade: rgba(70, 58, 38, 0.16);
   --shade-groove: rgba(70, 58, 38, 0.1);
+  --shade-hollow: rgba(70, 58, 38, 0.11);
   --glow: 255 252 244;
   --glow-strength: 0.85;
 }
@@ -45,7 +48,6 @@
 [data-design='soft'] :is(.mode-toggle, .segmented-control) {
   background-color: var(--groove);
   border-color: transparent;
-  box-shadow: var(--look-sunken);
 }
 
 /* Text fields and trays keep their own colors. */
@@ -59,7 +61,18 @@
 
 [data-design='soft'] .toggle-switch {
   border-color: transparent;
-  box-shadow: inset 0 1px 2px var(--shade);
+}
+
+/* The inside of a switch curves down softly. The shadow has its own layer that
+   also covers the switch's invisible 1px border. Inside that border, it would
+   look like an outline. */
+[data-design='soft'] :is(.mode-toggle, .segmented-control, .toggle-switch)::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: var(--look-hollow);
+  pointer-events: none;
 }
 
 /* On dark panels their usual gray would hardly show without an outline. */
@@ -138,6 +151,8 @@
   /* Dark until mouseLight.ts says otherwise. Without this line, a pill would
      inherit the light of the switch around it, and show it in the wrong spot. */
   --light: 0;
+  /* Under the border too. Otherwise the light starts over there, as a line. */
+  background-origin: border-box;
   background-image: radial-gradient(
     circle 80px at var(--light-x, 0) var(--light-y, 0),
     rgb(var(--glow) / calc(var(--light) * var(--glow-strength))),
