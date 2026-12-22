@@ -43,8 +43,9 @@ func (r *Resampler) Push(interleaved []float32) []float32 {
 		out = append(out, r.pending[i]+(r.pending[i+1]-r.pending[i])*frac)
 		r.pos += r.step
 	}
-	// Drop input we no longer need, keeping the sample under pos.
-	drop := int(r.pos)
+	// Drop input we no longer need, keeping the sample under pos. With steps
+	// longer than 1, pos can already be past the end.
+	drop := min(int(r.pos), len(r.pending))
 	r.pending = append(r.pending[:0], r.pending[drop:]...)
 	r.pos -= float64(drop)
 	return out

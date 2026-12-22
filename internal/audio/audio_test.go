@@ -75,3 +75,19 @@ func TestMixClamps(t *testing.T) {
 		t.Fatalf("%v", got)
 	}
 }
+
+func TestResamplerTakesAnyRateInAnyPieces(t *testing.T) {
+	for _, rate := range []int{8000, 22050, 44100, 48000, 96000} {
+		for piece := 1; piece < 40; piece++ {
+			r := NewResampler(rate, 1)
+			in := make([]float32, rate/10)
+			n := 0
+			for start := 0; start < len(in); start += piece {
+				n += len(r.Push(in[start:min(start+piece, len(in))]))
+			}
+			if n < SampleRate/10-2 || n > SampleRate/10+1 {
+				t.Fatalf("%d Hz in pieces of %d: %d samples", rate, piece, n)
+			}
+		}
+	}
+}
