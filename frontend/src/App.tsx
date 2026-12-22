@@ -26,6 +26,7 @@ import {
 import { backend, isNative } from './lib/backend';
 import { applyMotion, useLinger } from './lib/motion';
 import { startMouseLight } from './lib/mouseLight';
+import { switchTheme } from './lib/theme';
 import { useUpdater } from './lib/useUpdater';
 import type {
   AppMode,
@@ -232,10 +233,13 @@ export function App() {
     setLocale(resolveLocale(settings.uiLanguage));
   }, [settings.uiLanguage]);
 
-  // Sync theme to document root
+  // Sync theme to document root. The colors glide, but not while the app is
+  // starting and the saved theme has only just been read.
+  const canGlide = useRef(false);
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', resolvedTheme);
-  }, [resolvedTheme]);
+    switchTheme(resolvedTheme, canGlide.current);
+    canGlide.current = settingsLoaded || !native;
+  }, [resolvedTheme, settingsLoaded, native]);
 
   // Sync the design too. Soft 3D also needs the light that follows the mouse;
   // React calls the returned function to stop it when the design changes.

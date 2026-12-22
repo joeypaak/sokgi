@@ -24,6 +24,11 @@
   opacity: 0;
 }
 
+/* Between dark and light, all colors glide together (lib/theme.ts). */
+[data-theme-gliding] * {
+  transition: none !important;
+}
+
 /* Going from one tooltip straight to the next. */
 .ui-tooltip[data-instant] {
   transition: none;
