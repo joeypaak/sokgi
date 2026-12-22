@@ -125,7 +125,11 @@ export function Sidebar({
           role="button"
           tabIndex={0}
           className={clsx('sidebar-item', isSelected && 'is-selected')}
-          onClick={() => onSelectSession(session.id)}
+          // To React, the menu is inside this row, although it is elsewhere on the
+          // page. So its clicks arrive here too, but they aren't for the row.
+          onClick={(e) => {
+            if (e.currentTarget.contains(e.target as Node)) onSelectSession(session.id);
+          }}
           onContextMenu={(e) =>
             openContextMenu(e, [
               {
@@ -137,6 +141,7 @@ export function Sidebar({
             ])
           }
           onKeyDown={(e) => {
+            if (e.target !== e.currentTarget) return; // the "⋯" button or its menu
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               onSelectSession(session.id);
