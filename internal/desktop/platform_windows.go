@@ -31,6 +31,7 @@ func setupOptions(o *application.Options, dirs paths.Dirs, show func()) {
 	// Edge, which shows our page, keeps its files here. They stay on this PC,
 	// like the Models.
 	o.Windows.WebviewUserDataPath = filepath.Join(filepath.Dir(dirs.Models), "webview")
+	o.Windows.WndProcInterceptor = titleBar.watch
 }
 
 // restartIntoUpdate runs the downloaded installer and quits. The Updater itself

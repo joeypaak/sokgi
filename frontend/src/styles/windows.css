@@ -1,0 +1,144 @@
+/* Windows: one bar at the top, with Windows' buttons in its right corner.
+ * main.tsx sets <html data-titlebar='windows'>, so nothing here can change the
+ * Mac. The sizes and colors are Windows 11's own.
+ */
+
+[data-titlebar='windows'] {
+  /* Must match windowButtonsWidth and windowButtonsHeight in titlebar_windows.go. */
+  --window-buttons-width: calc(3 * 46px);
+  --window-buttons-height: 40px;
+  --window-button-hover: rgba(255, 255, 255, 0.07);
+  --window-button-pressed: rgba(255, 255, 255, 0.04);
+}
+
+[data-titlebar='windows'][data-theme='light'] {
+  --window-button-hover: rgba(0, 0, 0, 0.05);
+  --window-button-pressed: rgba(0, 0, 0, 0.03);
+}
+
+/* Above everything, so a dialog can't cover them. */
+.window-buttons {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  width: var(--window-buttons-width);
+  height: var(--window-buttons-height);
+}
+
+.window-button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+}
+
+.window-buttons.is-inactive .window-button {
+  color: var(--text-tertiary);
+}
+
+.window-buttons .window-button:is(:hover, .is-hovered) {
+  background-color: var(--window-button-hover);
+  color: var(--text-primary);
+}
+
+.window-buttons .window-button:is(:active, .is-pressed) {
+  background-color: var(--window-button-pressed);
+}
+
+.window-buttons .window-button--close:is(:hover, .is-hovered) {
+  background-color: #c42b1c;
+  color: #fff;
+}
+
+.window-buttons .window-button--close:is(:active, .is-pressed) {
+  background-color: #b3271a;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Room for the buttons. */
+[data-titlebar='windows'] .topbar-main {
+  padding-right: calc(var(--window-buttons-width) + 6px);
+}
+
+/* The bar moves the window, but what you can click in it doesn't. Its upper
+   edge doesn't either: it resizes the window. */
+[data-titlebar='windows'] :is(.topbar-left, .topbar-main) {
+  app-region: drag;
+}
+
+[data-titlebar='windows'] .topbar button,
+[data-titlebar='windows'] :is(.window-buttons, .ui-positioner, .modal-panel, .settings-dialog-popup, .cmdk-dialog-popup, .is-floating, [data-sonner-toaster]) {
+  app-region: no-drag;
+}
+
+[data-titlebar='windows'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: 5px;
+  z-index: 90;
+  app-region: no-drag;
+}
+
+/* ---- Large paper: two rows ----
+   Windows' buttons don't fit on the sheet, whose corner is round. So they get
+   a row of their own above it, with our sidebar buttons, and the title comes
+   under it, on the sheet. */
+
+[data-titlebar='windows'][data-layout='large-paper'] {
+  --title-row: 44px;
+  --topbar-height: calc(var(--window-buttons-height) + var(--title-row));
+  --sheet-rise: var(--title-row);
+}
+
+[data-titlebar='windows'][data-layout='large-paper'] .topbar {
+  align-items: flex-end;
+  pointer-events: none; /* The sidebar reaches up under its lower left part. */
+}
+
+[data-titlebar='windows'][data-layout='large-paper'] .topbar > * {
+  pointer-events: auto;
+}
+
+/* It moves nothing over: the title is in the other row. */
+[data-titlebar='windows'][data-layout='large-paper'] .topbar-left {
+  align-self: flex-start;
+  height: var(--window-buttons-height);
+  min-width: 0;
+}
+
+[data-titlebar='windows'][data-layout='large-paper'] .topbar-left:not(.sidebar-open) {
+  padding-right: 0;
+  margin-right: -14px; /* its left padding */
+}
+
+[data-titlebar='windows'][data-layout='large-paper'] .topbar-main {
+  height: var(--title-row);
+  padding: 0 calc(var(--desk-gap) + 8px) 0 calc(var(--desk-gap) + 16px);
+}
+
+[data-titlebar='windows'][data-layout='large-paper'] .topbar-left.sidebar-open + .topbar-main {
+  padding-left: 16px;
+}
+
+/* The upper row's empty part, which moves the window too. */
+[data-titlebar='windows'][data-layout='large-paper'] .topbar::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--window-buttons-height);
+  pointer-events: auto;
+  app-region: drag;
+}
+
+[data-titlebar='windows'][data-layout='large-paper'] .panel-slot--left {
+  margin-top: calc(-1 * var(--title-row));
+}
+
+[data-titlebar='windows'][data-layout='large-paper'] .sidebar:not(.is-floating) .sidebar-top {
+  padding-top: calc(52px - var(--window-buttons-height));
+}

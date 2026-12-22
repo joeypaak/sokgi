@@ -5,11 +5,14 @@ import './styles/app.css';
 import './styles/soft.css';
 import './styles/layout.css';
 import './styles/motion.css';
+import './styles/windows.css';
 import { App } from './App';
 import { startContextMenus } from './lib/contextMenu';
 import { trackKeyboardNav } from './lib/keyboardNav';
 import { limitLookUp } from './lib/lookUp';
+import { isWindows } from './platform';
 
+if (isWindows) document.documentElement.dataset.titlebar = 'windows';
 trackKeyboardNav();
 limitLookUp();
 startContextMenus();

@@ -4,7 +4,7 @@
 // bindings Wails generates (frontend/bindings, run `wails3 generate bindings`).
 // Events flow the other way: Go calls `Event.Emit(name, data)` and we
 // subscribe with `Events.On(name, ...)`.
-import { Clipboard, Events } from '@wailsio/runtime';
+import { Clipboard, Events, Window } from '@wailsio/runtime';
 import * as Service from '../../bindings/github.com/joeypaak/sokgi/internal/app/service';
 import type {
   AppSettings,
@@ -40,6 +40,8 @@ function listen<T>(name: string, cb: (data: T) => void): Promise<UnlistenFn> {
 // The generated bindings use classes with the same fields as our shared
 // types; `as unknown as` tells TypeScript they line up.
 const cast = <T,>(p: Promise<unknown>) => p as unknown as Promise<T>;
+
+export type WindowButton = 'minimize' | 'maximize' | 'close';
 
 export interface AppInfo {
   version: string;
@@ -207,6 +209,14 @@ export const backend = {
   onDataChanged: (cb: (nothing: unknown) => void) => listen('data-changed', cb),
   onTrayToggleRecording: (cb: (nothing: unknown) => void) => listen('tray-toggle-recording', cb),
   onTrayCheckUpdates: (cb: (nothing: unknown) => void) => listen('tray-check-updates', cb),
+  /** Windows only: where the mouse is on the window's buttons. */
+  onWindowButtons: (cb: (mouse: { button: WindowButton | ''; pressed: boolean }) => void) =>
+    listen('window-buttons', cb),
+  /** Windows only: the mouse went down on the bar that moves the window. */
+  onTitleBarPressed: (cb: (nothing: unknown) => void) => listen('title-bar-pressed', cb),
+  isMaximized: () => Window.IsMaximised(),
+  windowButton: (button: WindowButton) =>
+    button === 'minimize' ? Window.Minimise() : button === 'maximize' ? Window.ToggleMaximise() : Window.Close(),
   /** Files dropped on an element marked `data-file-drop-target`. */
   onFilesDropped: (cb: (paths: string[]) => void) => listen<string[]>('files-dropped', cb),
 };

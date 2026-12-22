@@ -256,4 +256,8 @@ export const ja: Record<string, string> = {
   'You can re-transcribe this audio file with a different model or language from session settings.':
     'セッション設定から、別のモデルや言語でこのファイルを再度文字起こしできます。',
   '{name} (not downloaded)': '{name}（未ダウンロード）',
+  Minimize: '最小化',
+  Maximize: '最大化',
+  Restore: '元に戻す',
+  Close: '閉じる',
 };

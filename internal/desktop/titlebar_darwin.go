@@ -27,7 +27,14 @@ static void fitWebPage(void *window) {
 */
 import "C"
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+)
+
+// setupWindow: desktop.go already sets what macOS needs (see macTitleBar).
+func setupWindow(o *application.WebviewWindowOptions) {}
 
 // setTallTitleBar switches an open window between the two styles described at
 // macTitleBar in desktop.go. Wails can only choose one when it makes the window.
@@ -40,10 +47,10 @@ func setTallTitleBar(window unsafe.Pointer, tall bool) {
 	}
 }
 
-// fitWebPage makes 1px in our CSS mean 1px from the edge of the window, on
+// windowReady makes 1px in our CSS mean 1px from the edge of the window, on
 // every side. Later size changes keep it that way.
-func fitWebPage(window unsafe.Pointer) {
-	if window != nil {
+func windowReady(_ *application.App, win *application.WebviewWindow) {
+	if window := win.NativeWindow(); window != nil {
 		C.fitWebPage(window)
 	}
 }

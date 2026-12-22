@@ -115,7 +115,7 @@ func Run(frontend fs.FS) error {
 
 	// If the settings can't be read, these are the default ones.
 	settings, _ := svc.GetSettings()
-	win = wails.Window.NewWithOptions(application.WebviewWindowOptions{
+	window := application.WebviewWindowOptions{
 		Name:           "main",
 		Title:          "Sokgi",
 		Width:          1280,
@@ -130,11 +130,13 @@ func Run(frontend fs.FS) error {
 		},
 		BackgroundColour: application.NewRGB(20, 20, 22),
 		URL:              "/",
-	})
+	}
+	setupWindow(&window)
+	win = wails.Window.NewWithOptions(window)
 
 	// By now the window exists and its page is loading.
 	win.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
-		fitWebPage(win.NativeWindow())
+		windowReady(wails, win)
 	})
 
 	// Dropped files go to the frontend, which decides what to Import.

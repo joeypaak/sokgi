@@ -258,4 +258,8 @@ export const ko: Record<string, string> = {
   'You can re-transcribe this audio file with a different model or language from session settings.':
     '세션 설정에서 다른 모델이나 언어로 이 파일을 다시 받아쓸 수 있어요.',
   '{name} (not downloaded)': '{name} (내려받지 않음)',
+  Minimize: '최소화',
+  Maximize: '최대화',
+  Restore: '이전 크기로 복원',
+  Close: '닫기',
 };

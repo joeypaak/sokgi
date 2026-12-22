@@ -10,6 +10,8 @@ import { SessionSettings } from './components/SessionSettings';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
+import { WindowButtons } from './components/WindowButtons';
+import { isWindows } from './platform';
 import { TranscriptView } from './components/TranscriptView';
 import { demoSession } from './demo/sessions';
 import type { AudioSource, Session, TranscribeOptions } from './domain/session';
@@ -153,6 +155,7 @@ export function App() {
         // The sidebar and the left part of the top bar share this width.
         style={{ '--sidebar-width': `${sidebars.left.width}px` } as React.CSSProperties}
       >
+        {isWindows && <WindowButtons />}
         <TopBar
           sidebarOpen={sidebars.left.open}
           sidebarToggleDisabled={sidebars.compact}

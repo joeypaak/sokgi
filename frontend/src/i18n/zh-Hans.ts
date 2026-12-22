@@ -254,4 +254,8 @@ export const zhHans: Record<string, string> = {
   'You can re-transcribe this audio file with a different model or language from session settings.':
     '可以在会话设置中用其他模型或语言重新转写此文件。',
   '{name} (not downloaded)': '{name}（未下载）',
+  Minimize: '最小化',
+  Maximize: '最大化',
+  Restore: '向下还原',
+  Close: '关闭',
 };
