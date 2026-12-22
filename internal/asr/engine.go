@@ -10,6 +10,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
+	"os"
 	"strings"
 	"sync"
 	"unsafe"
@@ -42,10 +44,6 @@ type Transcriber interface {
 	Transcribe(ctx context.Context, pcm []float32, req Request) ([]Chunk, error)
 }
 
-// initBackends registers the compute backends (Metal, CPU, Vulkan), once per
-// process.
-var initBackends = sync.OnceFunc(func() { C.transcribe_init_backends_default() })
-
 // Engine keeps one model loaded and transcribes with it. transcribe.cpp
 // sessions are single-threaded, so the mutex lets one Transcribe run at a
 // time; others wait their turn.
@@ -57,16 +55,71 @@ type Engine struct {
 	abort         *C.atomic_bool
 	timestamps    C.transcribe_timestamp_kind
 	supportsStyle bool
+
+	placed   string // The choice that the loaded model was loaded with.
+	graphics bool   // The loaded model is on a graphics card.
+	proven   bool   // It has worked there once.
+
+	// These have their own mutex, because mu is locked for as long as a
+	// Transcribe takes, and Settings shouldn't have to wait for that.
+	choiceMu sync.Mutex
+	choice   string // Where the user wants models to run, see Automatic.
+	gaveUp   bool   // The graphics card failed, so don't use it for now.
 }
 
 // NewEngine creates an Engine with no model loaded.
 func NewEngine() *Engine {
-	initBackends()
 	return &Engine{abort: C.sokgi_flag_new()}
 }
 
-func statusError(op string, st C.transcribe_status) error {
-	return fmt.Errorf("%s: %s", op, C.GoString(C.transcribe_status_string(C.int(st))))
+// SetDevice says where models should run: Automatic, Processor or the ID of a
+// GraphicsDevice. It counts from the next Load.
+func (e *Engine) SetDevice(choice string) {
+	e.choiceMu.Lock()
+	defer e.choiceMu.Unlock()
+	if choice != e.choice {
+		e.choice, e.gaveUp = choice, false
+	}
+}
+
+func (e *Engine) device() (choice string, gaveUp bool) {
+	e.choiceMu.Lock()
+	defer e.choiceMu.Unlock()
+	return e.choice, e.gaveUp
+}
+
+// giveUp stops using the graphics card because of err.
+func (e *Engine) giveUp(err error) {
+	log.Printf("graphics card: %v. Using the processor instead", err)
+	e.choiceMu.Lock()
+	defer e.choiceMu.Unlock()
+	e.gaveUp = true
+}
+
+// GraphicsFailed says if the graphics card had a problem, so that the processor
+// does its work until SetDevice is called or Sokgi starts again.
+func (e *Engine) GraphicsFailed() bool {
+	_, gaveUp := e.device()
+	return gaveUp
+}
+
+// engineError is an error that transcribe.cpp reported.
+type engineError struct {
+	op     string // What went wrong, e.g. "transcribe".
+	status C.transcribe_status
+}
+
+func (e engineError) Error() string {
+	return fmt.Sprintf("%s: %s", e.op, C.GoString(C.transcribe_status_string(C.int(e.status))))
+}
+
+func statusError(op string, st C.transcribe_status) error { return engineError{op, st} }
+
+// hardwareFailed says if err is about the graphics card or its driver, and not
+// about what we asked for. The processor may still manage it.
+func hardwareFailed(err error) bool {
+	var e engineError
+	return errors.As(err, &e) && (e.status == C.TRANSCRIBE_ERR_OOM || e.status == C.TRANSCRIBE_ERR_BACKEND)
 }
 
 // Load makes modelID (stored at path) the loaded model, unless it already is.
@@ -77,12 +130,34 @@ func (e *Engine) Load(modelID, path string) error {
 }
 
 func (e *Engine) loadLocked(modelID, path string) error {
-	if e.model != nil && e.id == modelID && e.path == path {
+	choice, gaveUp := e.device()
+	if e.model != nil && e.id == modelID && e.path == path && e.placed == choice {
 		return nil
 	}
 	e.freeLocked()
+	e.placed = choice
 
-	model, st := loadFile(path)
+	var device *GraphicsDevice
+	if info, err := os.Stat(path); err == nil && !gaveUp {
+		device = pickDevice(choice, GraphicsDevices(), uint64(info.Size()))
+	}
+	if device != nil {
+		mark.set()
+		err := e.loadOnLocked(device, modelID, path)
+		mark.clear()
+		if err == nil {
+			return nil
+		}
+		if !hardwareFailed(err) {
+			return err
+		}
+		e.giveUp(err)
+	}
+	return e.loadOnLocked(nil, modelID, path)
+}
+
+func (e *Engine) loadOnLocked(device *GraphicsDevice, modelID, path string) error {
+	model, st := loadOn(device, path)
 	if st != C.TRANSCRIBE_OK {
 		return statusError("load model "+modelID, st)
 	}
@@ -106,6 +181,7 @@ func (e *Engine) loadLocked(modelID, path string) error {
 
 	C.sokgi_set_abort(session, e.abort)
 	e.id, e.path, e.model, e.session = modelID, path, model, session
+	e.graphics, e.proven = device != nil, false
 	e.timestamps = ts
 	e.supportsStyle = bool(C.transcribe_model_supports(model, C.TRANSCRIBE_FEATURE_TRANSCRIPT_STYLE))
 	return nil
@@ -146,7 +222,38 @@ func (e *Engine) Transcribe(ctx context.Context, pcm []float32, req Request) ([]
 	if e.session == nil {
 		return nil, errors.New("no model loaded")
 	}
+	if !e.graphics {
+		return e.runLocked(ctx, pcm, req)
+	}
 
+	if !e.proven {
+		mark.set()
+	}
+	chunks, err := e.runLocked(ctx, pcm, req)
+	mark.clear()
+	if err == nil {
+		e.proven = true
+	}
+	if !hardwareFailed(err) {
+		return chunks, err // Also when err is nil: it worked.
+	}
+	// The card ran out of memory, or its driver gave up. These words must not get
+	// lost, so do them again on the processor.
+	e.giveUp(err)
+	if err := e.reloadLocked(); err != nil {
+		return nil, err
+	}
+	return e.runLocked(ctx, pcm, req)
+}
+
+// reloadLocked loads the same model again.
+func (e *Engine) reloadLocked() error {
+	id, path := e.id, e.path
+	e.freeLocked()
+	return e.loadLocked(id, path)
+}
+
+func (e *Engine) runLocked(ctx context.Context, pcm []float32, req Request) ([]Chunk, error) {
 	// Watch ctx in a separate goroutine and raise the C abort flag if it is
 	// cancelled. `done` tells the watcher to quit when the run finishes.
 	C.sokgi_flag_set(e.abort, false)

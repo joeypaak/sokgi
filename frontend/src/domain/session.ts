@@ -76,8 +76,21 @@ export interface AppSettings {
   autoCheckUpdates: boolean;
   /** The mode of new sessions. */
   defaultConversation: boolean;
+  /** What models run on: '' (automatic), 'processor', 'after-crash' (the
+   *  processor, because the graphics card made Sokgi crash) or the id of a
+   *  graphics device. */
+  device: string;
   /** Where exports go: '' (the Downloads folder), 'ask' (every time) or a folder. */
   downloadLocation: string;
+}
+
+/** The graphics chips that models can run on. */
+export interface Graphics {
+  devices: { id: string; name: string; dedicated: boolean }[];
+  /** If not, a graphics card can only be used after a restart. */
+  started: boolean;
+  /** It had a problem, and the processor took over. */
+  failed: boolean;
 }
 
 /** One downloadable precision level of a model (see GLOSSARY.md: Quant). */

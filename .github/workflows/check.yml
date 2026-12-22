@@ -30,6 +30,10 @@ jobs:
       - uses: ./.github/actions/setup-windows
       - run: wails3 task windows:package
       - run: wails3 task windows:test
+      # Speech for the test with a real model, spoken by the Mac.
+      - run: |
+          sentence=$(sed -n 's/^const testSentence = "\(.*\)"$/\1/p' internal/asr/graphics_test.go)
+          say -o bin/tests/speech.wav --data-format=LEI16@16000 "$sentence"
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -71,6 +75,58 @@ jobs:
           # delete itself then.
           Start-Process "$dir/uninstall.exe" "/S _?=$dir" -Wait
           if (Test-Path "$dir/Sokgi.exe") { throw "Sokgi is still there" }
+
+  # GitHub's PCs have no graphics card. Mesa's lavapipe is a graphics driver that
+  # runs on the processor instead, so the engine's Vulkan DLL still has to work.
+  windows-graphics:
+    needs: app
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      LOADER: https://sdk.lunarg.com/sdk/download/1.4.370.0/windows/VulkanRT-X64-1.4.370.0-Components.zip
+      LOADER_SHA256: c6da9e9a9cd77302e93fa4d1c5e1bbe7587abad80108d5dbebebe0d9ee9dd82f
+      DRIVER: https://github.com/pal1000/mesa-dist-win/releases/download/26.3.2/mesa3d-26.3.2-release-msvc.7z
+      DRIVER_SHA256: c84f03ab5732298821e9d72c9d459f5301a1f1a98ce9a195f0e5fabfc8056d08
+      MODEL: https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q4_K_M.gguf
+      MODEL_SHA256: 96685bb54510d43e6cd7c729d02931a232466721cc4de3cec5d5d4f3438bcf81
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - uses: actions/cache@v4
+        id: files
+        with:
+          path: files
+          key: windows-graphics-${{ env.LOADER_SHA256 }}-${{ env.DRIVER_SHA256 }}-${{ env.MODEL_SHA256 }}
+      - name: Download the driver and a model
+        if: steps.files.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          mkdir files | Out-Null
+          foreach ($f in @(
+            @("files/loader.zip", $env:LOADER, $env:LOADER_SHA256),
+            @("files/driver.7z", $env:DRIVER, $env:DRIVER_SHA256),
+            @("files/model.gguf", $env:MODEL, $env:MODEL_SHA256)
+          )) {
+            curl.exe -fsSL --retry 3 -o $f[0] $f[1]
+            if ((Get-FileHash $f[0]).Hash -ne $f[2]) { throw "$($f[0]) is not the file we expect" }
+          }
+      - name: Install the driver
+        shell: pwsh
+        run: |
+          7z x files/loader.zip -oloader | Out-Null
+          7z x files/driver.7z -odriver | Out-Null
+          Copy-Item (Get-ChildItem loader -Recurse -Filter vulkan-1.dll | Where-Object FullName -Match x64 | Select-Object -First 1) tests/
+          $driver = Get-ChildItem driver -Recurse -Filter "lvp_icd.x86_64.json" | Select-Object -First 1
+          reg add "HKLM\SOFTWARE\Khronos\Vulkan\Drivers" /v $driver.FullName /t REG_DWORD /d 0 /f
+      - name: Transcribe with Vulkan
+        shell: pwsh
+        working-directory: tests
+        env:
+          GGML_VK_VISIBLE_DEVICES: "0" # Without this, the engine skips drivers that aren't a real card.
+          SOKGI_TEST_MODEL: ${{ github.workspace }}/files/model.gguf
+          SOKGI_TEST_SPEECH: speech.wav
+        run: ./asr.test.exe "-test.run=TestGraphics$" "-test.v" "-test.timeout=10m"
 
   website:
     runs-on: ubuntu-latest

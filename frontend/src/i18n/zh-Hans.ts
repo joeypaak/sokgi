@@ -256,4 +256,11 @@ export const zhHans: Record<string, string> = {
   Maximize: '最大化',
   Restore: '向下还原',
   Close: '关闭',
+  'Run models on': '运行模型的设备',
+  Automatic: '自动',
+  Processor: '处理器',
+  'Automatic uses a dedicated graphics card if this PC has one': '如果这台电脑有独立显卡，自动模式会使用它',
+  'This works after you restart Sokgi': '重新启动 Sokgi 后生效',
+  'The graphics card had a problem, so the processor is used for now': '显卡出现问题，暂时使用处理器',
+  'Sokgi closed while using the graphics card, so the processor is used now': 'Sokgi 在使用显卡时退出，因此现在使用处理器',
 };

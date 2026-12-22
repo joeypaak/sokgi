@@ -20,6 +20,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   globalShortcut: null,
   autoCheckUpdates: true,
   defaultConversation: false,
+  device: '',
   downloadLocation: '',
 };
 

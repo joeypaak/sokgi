@@ -258,4 +258,11 @@ export const ja: Record<string, string> = {
   Maximize: '最大化',
   Restore: '元に戻す',
   Close: '閉じる',
+  'Run models on': 'モデルを実行する装置',
+  Automatic: '自動',
+  Processor: 'プロセッサ',
+  'Automatic uses a dedicated graphics card if this PC has one': '自動では、このPCに専用グラフィックカードがあればそれを使います',
+  'This works after you restart Sokgi': 'Sokgiを再起動すると有効になります',
+  'The graphics card had a problem, so the processor is used for now': 'グラフィックカードに問題が発生したため、現在はプロセッサを使用しています',
+  'Sokgi closed while using the graphics card, so the processor is used now': 'グラフィックカードの使用中にSokgiが終了したため、プロセッサを使用しています',
 };

@@ -37,7 +37,7 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 
 ## Release it
 
-1. Set the version in `internal/app/service.go`, `build/config.yml`, `build/darwin/Info.plist`, `build/windows/info.json`, `build/windows/nsis/wails_tools.nsh` and `frontend/package.json`.
+1. Set the version in `internal/app/service.go`, `build/config.yml`, `build/darwin/Info.plist`, `build/windows/info.json`, `build/windows/nsis/wails_tools.nsh`, `build/windows/wails.exe.manifest` and `frontend/package.json`.
 2. Push a tag such as `v2.1.0`. GitHub builds the app for Mac and Windows into a draft release.
 3. Try the draft, write its notes, and publish it. Installed copies then offer the update, and the Homebrew cask follows.
 

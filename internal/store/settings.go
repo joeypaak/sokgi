@@ -23,6 +23,7 @@ type Settings struct {
 	GlobalShortcut        *string `json:"globalShortcut"`
 	AutoCheckUpdates      bool    `json:"autoCheckUpdates"`
 	DefaultConversation   bool    `json:"defaultConversation"` // For new Sessions.
+	Device                string  `json:"device"`              // That speech models run on, see asr.Automatic.
 	DownloadLocation      string  `json:"downloadLocation"`    // For exports: "" (the Downloads folder), AskForLocation or a folder.
 }
 

@@ -30,7 +30,7 @@ import (
 
 // Version is the app version shown in Settings. When it changes, change it in
 // build/config.yml, frontend/package.json and the files under build/ too.
-var Version = "2.0.0"
+var Version = "2.1.0"
 
 // Platform hooks that internal/desktop fills in, so this package does not depend
 // on Wails directly (and its tests run without a window).
@@ -94,7 +94,12 @@ func New(dirs paths.Dirs, platform Platform) (*Service, error) {
 			Restart: func(context.Context) error { return errors.New("no update is installed") },
 		}
 	}
-	s := &Service{dirs: dirs, store: st, models: mm, engine: asr.NewEngine(), platform: platform, exports: map[string]bool{}}
+	engine, err := startEngine(st, dirs)
+	if err != nil {
+		st.Close()
+		return nil, err
+	}
+	s := &Service{dirs: dirs, store: st, models: mm, engine: engine, platform: platform, exports: map[string]bool{}}
 	s.recorder = recorder.New(st, platform.Emit)
 	return s, nil
 }
@@ -293,6 +298,7 @@ func (s *Service) UpdateSettings(v store.Settings) error {
 	if s.platform.SetTallBar != nil {
 		s.platform.SetTallBar(v.Layout == store.LayoutLargePaper)
 	}
+	s.engine.SetDevice(v.Device)
 	return s.store.SaveSettings(v)
 }
 

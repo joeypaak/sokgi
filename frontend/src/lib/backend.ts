@@ -9,6 +9,7 @@ import * as Service from '../../bindings/github.com/joeypaak/sokgi/internal/app/
 import type {
   AppSettings,
   DownloadProgress,
+  Graphics,
   ModelInfo,
   RecordingStatus,
   SearchItem,
@@ -118,6 +119,7 @@ export const backend = {
 
   getSettings: () => cast<AppSettings>(Service.GetSettings()),
   updateSettings: (settings: AppSettings) => cast<void>(Service.UpdateSettings(settings as never)),
+  getGraphics: () => cast<Graphics>(Service.GetGraphics()),
   openDataFolder: () => cast<void>(Service.OpenDataFolder()),
   /** Opens the system's right-click menu. Resolves when it closes. */
   showMenu: (menu: number, labels: string[], x: number, y: number) =>

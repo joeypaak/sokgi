@@ -260,4 +260,11 @@ export const ko: Record<string, string> = {
   Maximize: '최대화',
   Restore: '이전 크기로 복원',
   Close: '닫기',
+  'Run models on': '모델을 실행할 장치',
+  Automatic: '자동',
+  Processor: '프로세서',
+  'Automatic uses a dedicated graphics card if this PC has one': '자동은 이 PC에 외장 그래픽 카드가 있으면 그것을 써요',
+  'This works after you restart Sokgi': 'Sokgi를 다시 시작하면 적용돼요',
+  'The graphics card had a problem, so the processor is used for now': '그래픽 카드에 문제가 생겨서 지금은 프로세서를 써요',
+  'Sokgi closed while using the graphics card, so the processor is used now': '그래픽 카드를 쓰다가 Sokgi가 종료돼서 이제 프로세서를 써요',
 };

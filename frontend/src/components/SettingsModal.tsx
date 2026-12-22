@@ -30,6 +30,7 @@ import {
 import type { UpdateStatus } from '../hooks/useUpdater';
 import { Dropdown } from './ui/Dropdown';
 import { NumberInput } from './ui/NumberInput';
+import { DeviceSetting } from './DeviceSetting';
 import { ModePicker } from './ModePicker';
 import { SlidingPill } from './ui/SlidingPill';
 import { Toggle } from './ui/Toggle';
@@ -500,6 +501,8 @@ export function SettingsModal({
                     onChange={(defaultModel) => onUpdateSettings({ defaultModel })}
                   />
                 </div>
+
+                <DeviceSetting device={settings.device} onChange={(device) => onUpdateSettings({ device })} />
 
                 <div className="models-list">
                   {listedModels.map((m) => {

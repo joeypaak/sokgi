@@ -38,6 +38,18 @@ Only one quality of each model is installed at a time.
 3. To change the quality of an installed model, choose the other option and click **Switch to Compact** (or **Switch to Standard**). Sokgi removes the old file only after the new one has downloaded and been verified, so a cancelled switch keeps your current model working. Your sessions and default model are unaffected.
 4. To reclaim disk space, click **Delete** next to an installed model.
 
+## Use a graphics card on Windows
+
+A graphics card runs the models much faster than the processor, above all the larger ones. Sokgi works with cards from NVIDIA, AMD, and Intel that support Vulkan; an up-to-date driver is all you need.
+
+Under **Settings** (`Ctrl+,`) → **Models** → **Run models on**, choose:
+
+- **Automatic**: a dedicated graphics card if the PC has one with enough memory, and otherwise the processor.
+- **The name of a graphics chip**: also one inside the processor. Newer ones can be faster than the processor, older ones are often slower.
+- **Processor**: if the text looks wrong or Sokgi has problems with your card.
+
+If the card fails, Sokgi continues on the processor by itself. The setting doesn't appear if Sokgi finds no graphics chip it can use, or on a Mac, where Sokgi always uses the graphics chip.
+
 ## Where the models come from
 
 Each model was released by its original developer. Sokgi downloads a GGUF conversion of it made by [handy-computer](https://huggingface.co/handy-computer), the developers of `transcribe.cpp`, the engine Sokgi uses to run models. Every download is pinned to the commit shown, so the file can't change after release, and Sokgi checks each file's size and SHA-256 before using it.

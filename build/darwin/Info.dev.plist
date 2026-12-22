@@ -10,11 +10,11 @@
         <key>CFBundleIdentifier</key>
             <string>sh.paak.sokgi</string>
         <key>CFBundleVersion</key>
-            <string>2.0.0</string>
+            <string>2.1.0</string>
         <key>CFBundleGetInfoString</key>
             <string>Sokgi 2</string>
         <key>CFBundleShortVersionString</key>
-            <string>2.0.0</string>
+            <string>2.1.0</string>
         <key>CFBundleIconFile</key>
             <string>icons</string>
         <key>CFBundleIconName</key>
