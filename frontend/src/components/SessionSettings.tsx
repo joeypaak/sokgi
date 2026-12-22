@@ -16,19 +16,11 @@ import {
   supportsCleanMode,
   transcribes,
   type AudioSource,
-  type LocalModel,
   type ModelInfo,
   type Session,
+  type TranscribeOptions,
   type TranscriptMode,
 } from '../domain/session';
-
-/** What the panel can change. The Import screen has these without a session. */
-export interface TranscribeOptions {
-  model: LocalModel;
-  language: string;
-  transcriptMode: TranscriptMode;
-  conversation: boolean;
-}
 
 interface SessionSettingsProps {
   /** The current values: a session, or the options for the next import. */

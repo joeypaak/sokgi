@@ -13,9 +13,9 @@ import {
   SunMoon,
   type LucideIcon,
 } from 'lucide-react';
-import { toast } from 'sonner';
 import type { SearchHit, SearchItem, SearchResults, Session } from '../domain/session';
 import { backend, isNative } from '../lib/backend';
+import { showError } from '../lib/errors';
 import { find } from '../lib/search';
 
 interface SearchModalProps {
@@ -78,7 +78,7 @@ function SearchBody({
   const lastSearch = useRef(0);
 
   useEffect(() => {
-    if (isNative()) backend.openSearch().catch((err) => toast.error(String(err)));
+    if (isNative()) backend.openSearch().catch(showError);
   }, []);
 
   const commands: AppCommand[] = [
@@ -123,7 +123,7 @@ function SearchBody({
       try {
         results = await find(text, sessions, commands.map(({ id, title, lines }) => ({ id, title, lines })));
       } catch (err) {
-        toast.error(String(err));
+        showError(err);
         return;
       }
     }

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { t } from '../i18n';
-import { backend } from '../lib/backend';
+import { backend, isNative } from '../lib/backend';
+import { showError } from '../lib/errors';
+import { useBackendEvent } from './useBackendEvent';
 
 export type UpdateStatus = 'idle' | 'checking' | 'downloading' | 'ready';
 
@@ -14,15 +16,8 @@ const TOAST_ID = 'sokgi-update';
  * Nothing is downloaded before the user agrees, and restarting waits while
  * `busy`, so a recording is never cut off.
  */
-export function useUpdater({
-  native,
-  enabled,
-  busy,
-}: {
-  native: boolean;
-  enabled: boolean;
-  busy: boolean;
-}) {
+export function useUpdater({ enabled, busy }: { enabled: boolean; busy: boolean }) {
+  const native = isNative();
   const [version, setVersion] = useState<string | null>(null);
   const [status, setStatus] = useState<UpdateStatus>('idle');
   // Refs, so the callbacks below read the newest value without being remade.
@@ -41,7 +36,7 @@ export function useUpdater({
       toast.warning(t('Finish recording or transcribing first'));
       return;
     }
-    backend.restartToUpdate().catch((err) => toast.error(String(err)));
+    backend.restartToUpdate().catch(showError);
   }, []);
 
   const install = useCallback(
@@ -129,6 +124,8 @@ export function useUpdater({
       window.clearInterval(daily);
     };
   }, [checkForUpdates, enabled, native]);
+
+  useBackendEvent(backend.onTrayCheckUpdates, () => void checkForUpdates());
 
   return { version, status, checkForUpdates };
 }

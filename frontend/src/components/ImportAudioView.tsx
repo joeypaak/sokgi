@@ -7,7 +7,6 @@ import type { TranscriptSegment } from '../domain/session';
 
 interface ImportAudioViewProps {
   importProgress: { filename: string; percent: number; stage: string } | null;
-  isDraggingNative?: boolean;
   busy?: boolean;
   stopping?: boolean;
   onPickNativeFiles: () => void;
@@ -17,7 +16,6 @@ interface ImportAudioViewProps {
 
 export function ImportAudioView({
   importProgress,
-  isDraggingNative = false,
   busy = false,
   stopping = false,
   onPickNativeFiles,
@@ -26,7 +24,8 @@ export function ImportAudioView({
 }: ImportAudioViewProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const timersRef = useRef<number[]>([]);
-  const [browserDragging, setBrowserDragging] = useState(false);
+  // The app's window doesn't tell the page about dragged files; see useImport.ts.
+  const [isDragging, setIsDragging] = useState(false);
   const [browserBusy, setBrowserBusy] = useState(false);
   const [mockProgress, setMockProgress] = useState<{
     filename: string;
@@ -34,7 +33,6 @@ export function ImportAudioView({
     stage: string;
   } | null>(null);
 
-  const isDragging = Boolean(isDraggingNative || browserDragging);
   const isBusy = Boolean(busy || browserBusy);
   const activeProgress = importProgress ?? mockProgress;
 
@@ -110,14 +108,14 @@ export function ImportAudioView({
         className={`import-card ${isDragging ? 'is-dragging' : ''}`}
         onDragOver={(e) => {
           e.preventDefault();
-          if (!isNative()) setBrowserDragging(true);
+          if (!isNative()) setIsDragging(true);
         }}
         onDragLeave={() => {
-          if (!isNative()) setBrowserDragging(false);
+          if (!isNative()) setIsDragging(false);
         }}
         onDrop={(e) => {
           e.preventDefault();
-          setBrowserDragging(false);
+          setIsDragging(false);
           if (!isNative()) {
             handleBrowserFiles(e.dataTransfer.files);
           }

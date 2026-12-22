@@ -1,7 +1,7 @@
 // Right-click menus: the system's own, opened by Go with our items.
 import type { MouseEvent as ReactMouseEvent } from 'react';
-import { toast } from 'sonner';
 import { backend, isNative } from './backend';
+import { showError } from './errors';
 import { closePopups } from './popups';
 
 /** false leaves the item out; 'line' separates groups. */
@@ -50,7 +50,7 @@ export function openContextMenu(e: ReactMouseEvent<HTMLElement>, entries: MenuEn
   element.dataset.menuOpen = '';
   backend
     .showMenu(open.menu, labels, Math.round(e.clientX), Math.round(e.clientY))
-    .catch((err) => toast.error(String(err)))
+    .catch(showError)
     .finally(() => delete element.dataset.menuOpen);
 }
 

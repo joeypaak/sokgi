@@ -204,9 +204,9 @@ export const backend = {
   onImportProgress: (cb: (p: { filename: string; percent: number; stage: string }) => void) =>
     listen('import-progress', cb),
   /** Another process changed the data. */
-  onDataChanged: (cb: () => void) => listen('data-changed', () => cb()),
-  onTrayToggleRecording: (cb: () => void) => listen('tray-toggle-recording', () => cb()),
-  onTrayCheckUpdates: (cb: () => void) => listen('tray-check-updates', () => cb()),
+  onDataChanged: (cb: (nothing: unknown) => void) => listen('data-changed', cb),
+  onTrayToggleRecording: (cb: (nothing: unknown) => void) => listen('tray-toggle-recording', cb),
+  onTrayCheckUpdates: (cb: (nothing: unknown) => void) => listen('tray-check-updates', cb),
   /** Files dropped on an element marked `data-file-drop-target`. */
   onFilesDropped: (cb: (paths: string[]) => void) => listen<string[]>('files-dropped', cb),
 };

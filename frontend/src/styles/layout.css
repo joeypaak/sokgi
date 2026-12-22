@@ -142,10 +142,6 @@
   pointer-events: none;
 }
 
-[data-layout='large-paper'] .import-drop-overlay {
-  top: calc(var(--sheet-bar) + 8px);
-}
-
 /* ---- Very narrow windows ---- */
 
 /* The sheet is a little narrower than the window. Take that from the space

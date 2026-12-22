@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { backend } from '../lib/backend';
+import { showError } from '../lib/errors';
 import { clickedSelection, openContextMenu } from '../lib/contextMenu';
 import { useFollowEnd } from '../hooks/useFollowEnd';
 import { useFollowPlaying } from '../hooks/useFollowPlaying';
@@ -203,7 +204,7 @@ export function TranscriptView({
       backend
         .copyText(text)
         .then(() => toast.success(t('Copied')))
-        .catch((err) => toast.error(String(err)));
+        .catch(showError);
     };
     const selected = clickedSelection(e);
     openContextMenu(e, [

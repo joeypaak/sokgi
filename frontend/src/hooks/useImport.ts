@@ -1,0 +1,108 @@
+import { useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { isSupportedAudioPath } from '../domain/audio';
+import type { AppSettings, Session, TranscribeOptions } from '../domain/session';
+import { t } from '../i18n';
+import { backend, isNative } from '../lib/backend';
+import { showError } from '../lib/errors';
+import { useBackendEvent } from './useBackendEvent';
+
+interface ImportOptions {
+  settings: AppSettings;
+  /** The Import screen shows, so dropped files are for us. */
+  isOpen: boolean;
+  /** Before the first file. */
+  onStart: () => void;
+  onCreated: (session: Session) => void;
+  /** After the last file: the newest session. */
+  onDone: (session: Session) => void;
+}
+
+/** Turns audio files into sessions, one after the other. */
+export function useImport({ settings, isOpen, onStart, onCreated, onDone }: ImportOptions) {
+  const native = isNative();
+  const [progress, setProgress] = useState<{
+    filename: string;
+    percent: number;
+    stage: string;
+  } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  // Refs, because transcribe goes on for a while and has to see them change.
+  const running = useRef(false);
+  const cancelled = useRef(false);
+
+  // The defaults from Settings, except for what was changed on the Import screen.
+  const [changed, setChanged] = useState<Partial<TranscribeOptions>>({});
+  const options: TranscribeOptions = {
+    model: settings.defaultModel,
+    language: settings.defaultLanguage,
+    transcriptMode: settings.defaultTranscriptMode,
+    conversation: settings.defaultConversation,
+    ...changed,
+  };
+
+  const transcribe = async (paths: string[]) => {
+    if (running.current || paths.length === 0) return;
+
+    const supported = paths.filter(isSupportedAudioPath);
+    if (supported.length === 0) {
+      showError(
+        t('Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, or MP4 file.'),
+      );
+      return;
+    }
+    const skipped = paths.length - supported.length;
+    if (skipped > 0) toast.warning(t('Skipped {n} unsupported files.', { n: skipped }));
+
+    running.current = true;
+    cancelled.current = false;
+    setBusy(true);
+    setStopping(false);
+    onStart();
+
+    let newest: Session | null = null;
+    for (const path of supported) {
+      if (cancelled.current) break;
+      try {
+        newest = await backend.transcribeAudioFile(path, options);
+        onCreated(newest);
+      } catch (err) {
+        if (String(err).includes('Cancelled')) cancelled.current = true;
+        if (!cancelled.current) showError(err);
+      }
+    }
+    if (cancelled.current) toast(t('Import stopped'));
+    if (newest) onDone(newest);
+
+    running.current = false;
+    cancelled.current = false;
+    setBusy(false);
+    setStopping(false);
+    setProgress(null);
+  };
+
+  useBackendEvent(backend.onImportProgress, (ev) => setProgress(ev.percent >= 100 ? null : ev));
+
+  // Files dropped on the Import view (marked data-file-drop-target). The hover
+  // highlight is pure CSS: Wails adds the class "file-drop-target-active" while
+  // a file is over it.
+  useBackendEvent(backend.onFilesDropped, (paths) => {
+    if (isOpen) void transcribe(paths);
+  });
+
+  return {
+    options,
+    changeOptions: (patch: Partial<TranscribeOptions>) =>
+      setChanged((prev) => ({ ...prev, ...patch })),
+    progress,
+    busy,
+    stopping,
+    pickFiles: () => void backend.pickAudioFiles().then(transcribe).catch(showError),
+    cancel: () => {
+      cancelled.current = true;
+      setStopping(true);
+      if (native) void backend.cancelImportTranscription().catch(() => {});
+    },
+  };
+}

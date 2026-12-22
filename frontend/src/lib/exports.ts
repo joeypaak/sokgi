@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { t } from '../i18n';
 import { platform } from '../platform';
 import { backend, isNative } from './backend';
+import { showError } from './errors';
 
 /** Runs an export and says what came of it. save returns the new file's path. */
 async function report(save: () => Promise<string>) {
@@ -16,7 +17,7 @@ async function report(save: () => Promise<string>) {
     toast.success(t('Exported {name}', { name: path.split(/[\\/]/).pop()! }), {
       action: {
         label: t('Show in {app}', { app: platform.fileManager }),
-        onClick: () => void backend.showExport(path).catch((err) => toast.error(String(err))),
+        onClick: () => void backend.showExport(path).catch(showError),
       },
     });
   } catch (err) {

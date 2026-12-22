@@ -1,23 +1,5 @@
-import type { AppSettings, ModelInfo, Session } from '../domain/session';
-
-export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'system',
-  uiLanguage: 'system',
-  showTimestamps: true,
-  autoScroll: true,
-  design: 'soft',
-  layout: 'standard',
-  animations: 'vivid',
-  fontSize: 15.5,
-  defaultModel: 'cohere-transcribe-2-nano',
-  defaultLanguage: 'Auto-detect',
-  defaultTranscriptMode: 'clean',
-  audioFormat: 'm4a',
-  globalShortcut: null,
-  autoCheckUpdates: true,
-  defaultConversation: false,
-  downloadLocation: '',
-};
+// What the browser preview (`bun run dev`) shows, which has no Go.
+import type { ModelInfo, Session } from '../domain/session';
 
 export const MOCK_MODELS: ModelInfo[] = [
   {
@@ -137,6 +119,27 @@ export const MOCK_MODELS: ModelInfo[] = [
     },
   },
 ];
+
+/** Go makes the real sessions; the browser preview makes its own. */
+export function demoSession(
+  fields: Pick<Session, 'kind' | 'title' | 'language' | 'model' | 'transcriptMode' | 'conversation'> &
+    Partial<Session>,
+): Session {
+  return {
+    id: `${fields.kind}-${Date.now()}`,
+    pinned: false,
+    createdAt: 'Just now',
+    updatedAt: 'Just now',
+    durationSec: 0,
+    audioSource: 'mic',
+    audioPath: null,
+    audioFormat: null,
+    notes: '',
+    speakerNames: {},
+    segments: [],
+    ...fields,
+  };
+}
 
 export const INITIAL_SESSIONS: Session[] = [
   {

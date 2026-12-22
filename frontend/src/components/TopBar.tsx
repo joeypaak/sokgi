@@ -19,12 +19,12 @@ import {
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { SessionSettings, type TranscribeOptions } from './SessionSettings';
+import { SessionSettings } from './SessionSettings';
 import { Tooltip } from './ui/Tooltip';
 import { isNative } from '../lib/backend';
 import { exportAudio, exportText } from '../lib/exports';
 import { usePopup } from '../lib/popups';
-import type { AppMode, ModelInfo, Session } from '../domain/session';
+import type { AppMode, ModelInfo, Session, TranscribeOptions } from '../domain/session';
 
 interface TopBarProps {
   sidebarOpen: boolean;

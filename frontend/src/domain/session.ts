@@ -32,7 +32,7 @@ export interface TranscriptSegment {
   text: string;
 }
 
-export interface Session {
+export interface Session extends TranscribeOptions {
   id: string;
   kind: SessionKind;
   title: string;
@@ -40,17 +40,21 @@ export interface Session {
   createdAt: string;
   updatedAt: string;
   durationSec: number;
-  language: string;
-  model: LocalModel;
-  transcriptMode: TranscriptMode;
   audioSource: AudioSource;
   audioPath: string | null;
   audioFormat: AudioFormat | null;
   notes: string;
-  /** The mode: true shows who says what, false only the text. */
-  conversation: boolean;
   speakerNames: Record<string, string>;
   segments: TranscriptSegment[];
+}
+
+/** How to transcribe. Every session has these, and so does the next import. */
+export interface TranscribeOptions {
+  model: LocalModel;
+  language: string;
+  transcriptMode: TranscriptMode;
+  /** The mode: true shows who says what, false only the text. */
+  conversation: boolean;
 }
 
 export interface AppSettings {
