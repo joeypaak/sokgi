@@ -225,7 +225,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: 360px;
+  max-width: min(360px, calc(100% + 8px)); /* 8px: the negative margin */
   padding: 4px 8px;
   margin-left: -8px;
   border-radius: var(--radius-xs);
@@ -252,6 +252,7 @@ textarea:focus-visible {
 }
 
 .topbar-actions {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -993,6 +994,11 @@ button.speaker-time:hover,
   flex-shrink: 1;
 }
 
+/* Never narrower than its two icons. */
+.dock-source-btn {
+  min-width: 53px;
+}
+
 .dock-pill-btn:hover {
   background-color: var(--bg-hover);
   color: var(--text-primary);
@@ -1029,6 +1035,30 @@ button.speaker-time:hover,
 @container (max-width: 620px) {
   .dock-ready-divider,
   .dock-status--ready {
+    display: none;
+  }
+}
+
+/* In a very narrow window, leave out what is also shown somewhere else: the
+   model is in the session settings, the slider shows how much is left, and the
+   moving red bars mean "recording". */
+@container (max-width: 460px) {
+  .dock-model-btn,
+  .dock-recording-label,
+  .dock-timer--muted {
+    display: none;
+  }
+
+  .dock .ui-slider {
+    min-width: 40px;
+  }
+
+  /* The buttons on the right always fit; the text on the left gets shorter. */
+  .dock-right {
+    flex-shrink: 0;
+  }
+
+  .dock-source-btn:has(~ .dock-status--recording) > span {
     display: none;
   }
 }
@@ -1365,7 +1395,7 @@ button.speaker-time:hover,
 }
 
 .modal-panel {
-  width: 100%;
+  width: calc(100% - 32px);
   max-width: 480px;
   border-radius: var(--radius-lg);
   background-color: var(--bg-popover);
@@ -1596,25 +1626,6 @@ button.speaker-time:hover,
   }
 }
 
-@media (max-width: 820px) {
-  .sidebar {
-    position: fixed;
-    top: var(--topbar-height);
-    bottom: 0;
-    left: 0;
-    z-index: 30;
-    box-shadow: var(--shadow-popover);
-  }
-  .inspector {
-    position: fixed;
-    top: var(--topbar-height);
-    bottom: 0;
-    right: 0;
-    z-index: 30;
-    box-shadow: var(--shadow-popover);
-  }
-}
-
 /* Native macOS Overlay Traffic Light Spacer */
 .traffic-lights-spacer {
   width: 68px;
@@ -1753,6 +1764,7 @@ button.speaker-time:hover,
 
 .model-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -2220,11 +2232,12 @@ body.is-resizing-sidebar {
   user-select: none;
 }
 
-.sidebar.is-floating {
+.sidebar.is-floating,
+.inspector.is-floating {
   position: fixed;
   top: calc(var(--topbar-height) + 8px);
-  left: 8px;
   bottom: 8px;
+  max-width: calc(100vw - 16px);
   z-index: 45;
   visibility: visible;
   border-radius: var(--radius-md);
@@ -2233,10 +2246,19 @@ body.is-resizing-sidebar {
   animation: sidebar-peek-in 130ms ease-out;
 }
 
+.sidebar.is-floating {
+  left: 8px;
+}
+
+.inspector.is-floating {
+  --peek-from: 8px;
+  right: 8px;
+}
+
 @keyframes sidebar-peek-in {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(var(--peek-from, -8px));
   }
   to {
     opacity: 1;

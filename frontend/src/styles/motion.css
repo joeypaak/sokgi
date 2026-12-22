@@ -129,7 +129,7 @@
   transition: none;
 }
 
-[data-motion='reduced'] :is(.live-cursor, .wave-bar, .sidebar-wave-bar, .sidebar.is-floating) {
+[data-motion='reduced'] :is(.live-cursor, .wave-bar, .sidebar-wave-bar, .is-floating) {
   animation: none;
 }
 

@@ -25,6 +25,7 @@ import {
 } from './data/mockSessions';
 import { backend, isNative, type LiveDraft } from './lib/backend';
 import { applyMotion, useLinger } from './lib/motion';
+import { usePeek } from './lib/peek';
 import { startMouseLight } from './lib/mouseLight';
 import { switchTheme } from './lib/theme';
 import { useUpdater } from './lib/useUpdater';
@@ -49,7 +50,8 @@ const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_DEFAULT_WIDTH = 264;
 const SIDEBAR_MAX_WIDTH = 440;
 const SIDEBAR_WIDTH_KEY = 'sokgi:sidebar-width';
-const COMPACT_SIDEBAR_BREAKPOINT = 820;
+// Narrower than this, a docked side panel leaves too little room for the text.
+const COMPACT_WINDOW = '(width < 880px)';
 
 function loadSavedSidebarWidth(): number {
   try {
@@ -87,23 +89,31 @@ export function App() {
 
   const [mode, setMode] = useState<AppMode>('live');
   const [isCompactWindow, setIsCompactWindow] = useState<boolean>(
-    () => typeof window !== 'undefined' && window.innerWidth <= COMPACT_SIDEBAR_BREAKPOINT,
+    () => typeof window !== 'undefined' && window.matchMedia(COMPACT_WINDOW).matches,
   );
-  const [sidebarOpen, setSidebarOpen] = useState<boolean>(
-    () => typeof window === 'undefined' || window.innerWidth > COMPACT_SIDEBAR_BREAKPOINT,
-  );
-  const [sidebarPeek, setSidebarPeek] = useState<boolean>(false);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(!isCompactWindow);
+  const [rightSidebarOpen, setRightSidebarOpen] = useState<boolean>(false);
+  const {
+    peeking: sidebarPeek,
+    enter: enterSidebarPeek,
+    leave: leaveSidebarPeek,
+    close: closeSidebarPeek,
+  } = usePeek(!sidebarOpen);
+  const {
+    peeking: rightPeek,
+    enter: enterRightPeek,
+    leave: leaveRightPeek,
+    close: closeRightPeek,
+  } = usePeek(isCompactWindow);
   const [openedFromPeek, setOpenedFromPeek] = useState<boolean>(false);
   const [sidebarWidth, setSidebarWidth] = useState<number>(loadSavedSidebarWidth);
   const [isResizingSidebar, setIsResizingSidebar] = useState<boolean>(false);
-  const peekTimerRef = useRef<number | null>(null);
-  const sidebarAutoCollapsedRef = useRef<boolean>(false);
-  const sidebarOpenRef = useRef<boolean>(sidebarOpen);
-  sidebarOpenRef.current = sidebarOpen;
-  const [rightSidebarOpen, setRightSidebarOpen] = useState<boolean>(false);
+  const panelsOpenRef = useRef({ left: true, right: false });
+  panelsOpenRef.current = { left: sidebarOpen, right: rightSidebarOpen };
+  const panelsBeforeCompactRef = useRef({ left: true, right: false });
   // Closed panels stay a moment longer, so you can see them slide away.
   const showSidebar = useLinger(sidebarOpen || sidebarPeek);
-  const showRightSidebar = useLinger(rightSidebarOpen);
+  const showRightSidebar = useLinger(rightSidebarOpen || rightPeek);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [settingsLoaded, setSettingsLoaded] = useState<boolean>(false);
   const [models, setModels] = useState<ModelInfo[]>(native ? [] : MOCK_MODELS);
@@ -306,56 +316,44 @@ export function App() {
 
   useEffect(() => applyMotion(settings.animations), [settings.animations]);
 
-  // Auto-collapse sidebar below compact breakpoint and restore if it was auto-collapsed
+  // In a small window the side panels only float. The ones that were open come
+  // back when the window is wide enough again.
   useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${COMPACT_SIDEBAR_BREAKPOINT}px)`);
+    const mql = window.matchMedia(COMPACT_WINDOW);
     const handleChange = (e: MediaQueryListEvent) => {
       setIsCompactWindow(e.matches);
+      closeSidebarPeek();
+      closeRightPeek();
       if (e.matches) {
-        if (sidebarOpenRef.current) {
-          sidebarAutoCollapsedRef.current = true;
-          setSidebarOpen(false);
-          setSidebarPeek(false);
-        }
-      } else if (sidebarAutoCollapsedRef.current) {
-        sidebarAutoCollapsedRef.current = false;
-        setSidebarOpen(true);
+        panelsBeforeCompactRef.current = panelsOpenRef.current;
+        setSidebarOpen(false);
+        setRightSidebarOpen(false);
+      } else {
+        setSidebarOpen(panelsBeforeCompactRef.current.left);
+        setRightSidebarOpen(panelsBeforeCompactRef.current.right);
       }
     };
     mql.addEventListener('change', handleChange);
     return () => mql.removeEventListener('change', handleChange);
-  }, []);
-
-  const clearPeekTimer = useCallback(() => {
-    if (peekTimerRef.current !== null) {
-      window.clearTimeout(peekTimerRef.current);
-      peekTimerRef.current = null;
-    }
-  }, []);
+  }, [closeSidebarPeek, closeRightPeek]);
 
   const handleToggleSidebar = useCallback(() => {
     if (isCompactWindow) return;
-    clearPeekTimer();
     setOpenedFromPeek(sidebarPeek);
-    setSidebarPeek(false);
-    sidebarAutoCollapsedRef.current = false;
+    closeSidebarPeek();
     setSidebarOpen((v) => !v);
-  }, [clearPeekTimer, isCompactWindow, sidebarPeek]);
+  }, [closeSidebarPeek, isCompactWindow, sidebarPeek]);
 
-  const handlePeekEnter = useCallback(() => {
-    clearPeekTimer();
-    if (!sidebarOpen) {
-      setSidebarPeek(true);
-    }
-  }, [clearPeekTimer, sidebarOpen]);
+  const handleToggleRightSidebar = useCallback(() => {
+    if (isCompactWindow) return;
+    setRightSidebarOpen((v) => !v);
+  }, [isCompactWindow]);
 
-  const handlePeekLeave = useCallback(() => {
-    clearPeekTimer();
-    peekTimerRef.current = window.setTimeout(() => {
-      setSidebarPeek(false);
-      peekTimerRef.current = null;
-    }, 180);
-  }, [clearPeekTimer]);
+  // Two floating panels would overlap in a small window: one at a time.
+  const handleSidebarPeekEnter = useCallback(() => {
+    closeRightPeek();
+    enterSidebarPeek();
+  }, [closeRightPeek, enterSidebarPeek]);
 
   const handleStartSidebarResize = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -1252,7 +1250,7 @@ export function App() {
       }
       if (mod && e.shiftKey && (e.key === '\\' || e.key === '|')) {
         e.preventDefault();
-        setRightSidebarOpen((v) => !v);
+        handleToggleRightSidebar();
         return;
       }
       if (mod && !e.shiftKey && (key === 'b' || e.key === '\\')) {
@@ -1334,6 +1332,7 @@ export function App() {
     handleSeekAudio,
     handleTogglePlay,
     handleToggleSidebar,
+    handleToggleRightSidebar,
     mode,
     openPopover,
     searchOpen,
@@ -1369,10 +1368,12 @@ export function App() {
         sidebarOpen={sidebarOpen}
         sidebarToggleDisabled={isCompactWindow}
         onToggleSidebar={handleToggleSidebar}
-        onSidebarToggleMouseEnter={handlePeekEnter}
-        onSidebarToggleMouseLeave={handlePeekLeave}
+        onSidebarToggleMouseEnter={handleSidebarPeekEnter}
+        onSidebarToggleMouseLeave={leaveSidebarPeek}
         rightSidebarOpen={rightSidebarOpen}
-        onToggleRightSidebar={() => setRightSidebarOpen((v) => !v)}
+        onToggleRightSidebar={handleToggleRightSidebar}
+        onRightSidebarToggleMouseEnter={enterRightPeek}
+        onRightSidebarToggleMouseLeave={leaveRightPeek}
         canGoBack={navHistory.index > 0}
         canGoForward={navHistory.index < navHistory.entries.length - 1}
         onGoBack={handleGoBack}
@@ -1422,8 +1423,8 @@ export function App() {
               recordingSessionId={recordingSessionId}
               isFloating={!sidebarOpen && sidebarPeek}
               isResizing={isResizingSidebar}
-              onMouseEnter={handlePeekEnter}
-              onMouseLeave={handlePeekLeave}
+              onMouseEnter={handleSidebarPeekEnter}
+              onMouseLeave={leaveSidebarPeek}
               onStartResize={handleStartSidebarResize}
               onResetWidth={handleResetSidebarWidth}
               onSelectSession={(id) => selectSession(id, mode)}
@@ -1602,6 +1603,9 @@ export function App() {
               session={activeSession}
               models={models}
               isRetranscribing={isRetranscribing}
+              isFloating={!rightSidebarOpen && rightPeek}
+              onMouseEnter={enterRightPeek}
+              onMouseLeave={leaveRightPeek}
               onUpdateNotes={handleUpdateNotes}
               onDeleteAudio={(id) => void handleDeleteAudio(id)}
               onRetranscribe={(id) => void handleRetranscribe(id)}

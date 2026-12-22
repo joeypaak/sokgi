@@ -32,6 +32,8 @@ interface TopBarProps {
   onSidebarToggleMouseLeave?: () => void;
   rightSidebarOpen: boolean;
   onToggleRightSidebar: () => void;
+  onRightSidebarToggleMouseEnter?: () => void;
+  onRightSidebarToggleMouseLeave?: () => void;
   canGoBack: boolean;
   canGoForward: boolean;
   onGoBack: () => void;
@@ -57,6 +59,8 @@ export function TopBar({
   onSidebarToggleMouseLeave,
   rightSidebarOpen,
   onToggleRightSidebar,
+  onRightSidebarToggleMouseEnter,
+  onRightSidebarToggleMouseLeave,
   canGoBack,
   canGoForward,
   onGoBack,
@@ -329,16 +333,23 @@ export function TopBar({
             </Menu.Root>
           )}
 
-          <Tooltip label={t('Toggle right sidebar (⌘⇧\\)')}>
-            <button
-              type="button"
-              className={clsx('icon-btn', rightSidebarOpen && 'is-active')}
-              onClick={onToggleRightSidebar}
-              aria-label={t('Toggle right sidebar')}
-            >
-              <PanelRight size={16} strokeWidth={1.65} />
-            </button>
-          </Tooltip>
+          <span
+            className="sidebar-toggle"
+            onMouseEnter={onRightSidebarToggleMouseEnter}
+            onMouseLeave={onRightSidebarToggleMouseLeave}
+          >
+            <Tooltip label={t('Toggle right sidebar (⌘⇧\\)')}>
+              <button
+                type="button"
+                className={clsx('icon-btn', rightSidebarOpen && 'is-active')}
+                onClick={onToggleRightSidebar}
+                disabled={sidebarToggleDisabled}
+                aria-label={t('Toggle right sidebar')}
+              >
+                <PanelRight size={16} strokeWidth={1.65} />
+              </button>
+            </Tooltip>
+          </span>
         </div>
       </div>
     </header>

@@ -22,7 +22,7 @@ Open **Settings** (`⌘,`) → **Audio** → **Saved recording format** and choo
 ## Delete only the audio
 
 1. Open the session.
-2. Open the right sidebar with `⌘⇧\` if it’s hidden.
+2. Open the right sidebar with `⌘⇧\` if it’s hidden. In a narrow window, point at its button instead.
 3. Click **Delete audio**.
 
 The transcript and notes stay, but you can no longer play the session or transcribe it again.

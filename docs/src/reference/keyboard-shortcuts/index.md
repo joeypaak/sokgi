@@ -23,6 +23,8 @@ description: All keyboard shortcuts in Sokgi, and the optional global shortcut f
 | Open Settings | `⌘` `,` |
 | Show the shortcuts | `⌘` `/` |
 
+In a window narrower than 880 pixels, the sidebars float over the transcript instead: point at a sidebar’s button to see it. The two sidebar shortcuts do nothing there.
+
 `Space`, `←`, and `→` control the audio only when you aren't typing, for example in the session notes.
 
 ## Record while another app is open

@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import clsx from 'clsx';
 import { t } from '../i18n';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import {
@@ -12,6 +14,9 @@ interface RightSidebarProps {
   session: Session | null;
   models: ModelInfo[];
   isRetranscribing: boolean;
+  isFloating?: boolean;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
   onUpdateNotes: (id: string, notes: string) => void;
   onDeleteAudio: (id: string) => void;
   onRetranscribe: (id: string) => void;
@@ -21,13 +26,27 @@ export function RightSidebar({
   session,
   models,
   isRetranscribing,
+  isFloating = false,
+  onMouseEnter,
+  onMouseLeave,
   onUpdateNotes,
   onDeleteAudio,
   onRetranscribe,
 }: RightSidebarProps) {
+  const notesRef = useRef<HTMLTextAreaElement>(null);
+  const panel = {
+    className: clsx('inspector', isFloating && 'is-floating'),
+    'aria-label': t('Session details'),
+    onMouseEnter: isFloating ? onMouseEnter : undefined,
+    // Stay open while someone writes notes, wherever the pointer is.
+    onMouseLeave: () => {
+      if (isFloating && document.activeElement !== notesRef.current) onMouseLeave?.();
+    },
+  };
+
   if (!session) {
     return (
-      <aside className="inspector" aria-label={t('Session details')}>
+      <aside {...panel}>
         <p className="inspector-section-title">{t('No session selected')}</p>
       </aside>
     );
@@ -39,7 +58,7 @@ export function RightSidebar({
   );
 
   return (
-    <aside className="inspector" aria-label={t('Session details')}>
+    <aside {...panel}>
       <div>
         <h3 className="inspector-section-title">{t('Session details')}</h3>
         <div className="inspector-meta">
@@ -111,7 +130,14 @@ export function RightSidebar({
       <div>
         <h3 className="inspector-section-title">{t('Session notes')}</h3>
         <textarea
+          ref={notesRef}
           className="inspector-notes"
+          onBlur={(e) => {
+            // Switching to another app also blurs, but the notes stay active.
+            const switchedApp = document.activeElement === e.currentTarget;
+            const pointerInside = e.currentTarget.closest('.inspector')?.matches(':hover');
+            if (isFloating && !switchedApp && !pointerInside) onMouseLeave?.();
+          }}
           value={session.notes}
           onChange={(e) => onUpdateNotes(session.id, e.target.value)}
           placeholder={t('Add notes, key terms, or follow-ups for this session...')}

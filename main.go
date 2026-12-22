@@ -99,7 +99,7 @@ func main() {
 		Title:          "Sokgi",
 		Width:          1280,
 		Height:         820,
-		MinWidth:       880,
+		MinWidth:       420,
 		MinHeight:      560,
 		EnableFileDrop: true,
 		Mac: application.MacWindow{
