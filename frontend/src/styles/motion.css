@@ -4,7 +4,7 @@
  *   vivid     things move: menus grow out of their button, panels slide
  *   reduced   nothing moves; things that open or close only fade quickly
  *
- * The Flat design always uses reduced (see App.tsx).
+ * It works the same in both designs (Soft 3D and Flat).
  */
 :root {
   --ease-glide: cubic-bezier(0.3, 0.9, 0.3, 1);

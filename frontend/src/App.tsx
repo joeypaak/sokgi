@@ -244,9 +244,7 @@ export function App() {
     if (settings.design === 'soft') return startMouseLight();
   }, [settings.design]);
 
-  // Flat keeps still. The saved choice stays as it is for going back to Soft 3D.
-  const animations = settings.design === 'flat' ? 'reduced' : settings.animations;
-  useEffect(() => applyMotion(animations), [animations]);
+  useEffect(() => applyMotion(settings.animations), [settings.animations]);
 
   // Auto-collapse sidebar below compact breakpoint and restore if it was auto-collapsed
   useEffect(() => {
