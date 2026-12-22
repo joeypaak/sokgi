@@ -80,6 +80,8 @@ LangString NeedsWindows10 ${LANG_KOREAN} "Sokgi를 사용하려면 64비트 Wind
     Delete "$INSTDIR\libgcc_s_seh-1.dll"
     Delete "$INSTDIR\libwinpthread-1.dll"
     Delete "$INSTDIR\ggml*.dll"
+    Delete "$INSTDIR\LICENSE"
+    Delete "$INSTDIR\THIRD_PARTY_NOTICES.txt"
 !macroend
 
 Function .onInit
@@ -99,6 +101,8 @@ Section
     !insertmacro deleteProgram # An older engine may have had other DLLs.
     File "/oname=${PRODUCT_EXECUTABLE}" "${ARG_WAILS_AMD64_BINARY}"
     File "${ENGINE_DIR}\*.dll"
+    File "..\..\..\LICENSE"
+    File "..\..\..\THIRD_PARTY_NOTICES.txt"
 
     CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     !insertmacro wails.writeUninstaller

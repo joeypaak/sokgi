@@ -9,7 +9,7 @@ Sokgi keeps everything on your computer. It never uploads transcripts, recording
 
 ## Files
 
-To open the data folder, go to **Settings** (`⌘,`) → **General** → **Local data folder**.
+To open the data folder, go to **Settings** (`⌘,`, or `Ctrl+,` on Windows) → **General** → **Local data folder**.
 
 ```text
 ~/Library/Application Support/sh.paak.sokgi/
@@ -19,7 +19,9 @@ To open the data folder, go to **Settings** (`⌘,`) → **General** → **Local
 └── cache/      # Temporary files
 ```
 
-Sokgi 1 used `~/Library/Application Support/com.sokgi.app/`. Sokgi 2 doesn't change that folder.
+On Windows, everything is in `%APPDATA%\sh.paak.sokgi`, except for the models: those are in `%LOCALAPPDATA%\sh.paak.sokgi\models`.
+
+Sokgi 1 used `~/Library/Application Support/com.sokgi.app/` (`%APPDATA%\com.sokgi.app` on Windows). Sokgi 2 doesn't change that folder.
 
 ## Tables
 
@@ -82,4 +84,4 @@ CREATE VIRTUAL TABLE search_index USING fts5(
 
 ### `settings`
 
-Pairs of `key` and `value`. All settings are one JSON object: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`, and `downloadLocation`.
+Pairs of `key` and `value`. All settings are one JSON object: `theme`, `design`, `layout`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`, `downloadLocation`, and `device` (what models run on).

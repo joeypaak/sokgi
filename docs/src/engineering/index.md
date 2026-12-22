@@ -23,6 +23,17 @@ wails3 dev
 
 To build a copy you can keep, run `wails3 package`. It writes `bin/Sokgi.app`.
 
+## Build for Windows
+
+Sokgi for Windows is built on the Mac too:
+
+```bash
+brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
+GOOS=windows GOARCH=amd64 ./scripts/build-native.sh   # once
+wails3 task windows:package   # writes bin/Sokgi-setup.exe
+wails3 task windows:test      # writes bin/tests, to run on a PC
+```
+
 ## Trace a recording
 
 Download the starter model in the app, select **Microphone**, and press `⌘⇧R`. In development, macOS may ask for the microphone and for system audio on behalf of your terminal or editor instead of Sokgi. Say two sentences, pause, then stop with the same shortcut.

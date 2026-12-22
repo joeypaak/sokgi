@@ -72,4 +72,4 @@ Words used in code and UI are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## License
 
-Sokgi has no license file yet (to be decided). Pretendard is under the SIL Open Font License 1.1. The matching code of fzf is under the MIT License, Copyright (c) 2013-2026 Junegunn Choi.
+Sokgi is under the [MIT License](LICENSE). The work by others that is inside the app, and its licenses, are listed in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt); `bun scripts/release/notices.ts > THIRD_PARTY_NOTICES.txt` updates that list.

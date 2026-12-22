@@ -1,6 +1,6 @@
 ---
 title: 음성 인식 처리 과정
-description: Sokgi 2가 소리를 녹음하고, 말소리를 감지하고, transcribe.cpp로 문장을 만들어 Mac에 저장하는 과정입니다.
+description: Sokgi 2가 소리를 녹음하고, 말소리를 감지하고, transcribe.cpp로 문장을 만들어 컴퓨터에 저장하는 과정입니다.
 ---
 
 # 음성 인식 처리 과정
@@ -20,7 +20,7 @@ M4A / FLAC / WAV → audio/<session_id>.<ext>
 
 ## 소리에서 문장까지
 
-1. **녹음.** `internal/audio`가 마이크는 miniaudio로, 시스템 오디오는 ScreenCaptureKit으로 녹음해 16kHz 모노로 변환하고, 둘 다 선택했다면 하나로 합칩니다.
+1. **녹음.** `internal/audio`가 마이크는 miniaudio로, 시스템 오디오는 ScreenCaptureKit(Windows에서는 WASAPI)으로 녹음해 16kHz 모노로 변환하고, 둘 다 선택했다면 하나로 합칩니다.
 2. **말소리 감지.** `internal/segmenter`가 0.1초마다 Silero VAD로 말소리인지 확인합니다. 모델이 없으면 소리 크기로 판단합니다.
 3. **미리보기.** 말하는 동안 아직 끝나지 않은 줄을 약 900ms마다(모델이 느리면 더 드물게) 인식해 `transcript-draft`로 보냅니다. 화면에만 표시하고 저장하지 않습니다.
 4. **확정.** 끝난 줄을 저장한 뒤 `transcript-committed`로 보냅니다.
@@ -48,7 +48,7 @@ M4A / FLAC / WAV → audio/<session_id>.<ext>
 
 ## 음성 인식 엔진
 
-`internal/asr`은 `ggml` 기반의 C++ 라이브러리인 [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)를 cgo(Go에서 C를 호출하는 기능)로 실행합니다. 모델은 [양자화된 GGUF 파일](/ko/guides/models-and-gguf/)이며 Metal을 통해 GPU에서 실행됩니다.
+`internal/asr`은 `ggml` 기반의 C++ 라이브러리인 [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)를 cgo(Go에서 C를 호출하는 기능)로 실행합니다. 모델은 [양자화된 GGUF 파일](/ko/guides/models-and-gguf/)이며 Metal을 통해 GPU에서 실행됩니다. Windows에서는 외장 그래픽 카드가 있으면 Vulkan으로 실행하고, 없으면 프로세서에서 실행합니다. [결정 기록 0013(영어)](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0013-graphics-on-windows.md)을 참고하세요.
 
 - 모델 하나를 메모리에 유지합니다. 첫마디가 늦어지지 않도록 녹음을 시작하기 전에 불러오고, 그 모델을 삭제하면 메모리에서 내립니다.
 - **깔끔하게**와 **그대로** 설정은 지원하는 모델에만 전달합니다.
@@ -56,13 +56,13 @@ M4A / FLAC / WAV → audio/<session_id>.<ext>
 
 ## 오디오 파일 읽기와 저장
 
-macOS에 포함된 AudioToolbox로 오디오를 읽고 쓰므로 `ffmpeg`가 필요하지 않습니다. WAV와 Ogg는 Go로 작성한 작은 코드가 읽습니다. 녹음은 M4A, FLAC, WAV로 저장합니다.
+운영체제에 포함된 기능(macOS는 AudioToolbox, Windows는 Media Foundation)으로 오디오를 읽고 쓰므로 `ffmpeg`가 필요하지 않습니다. WAV와 Ogg는 Go로 작성한 작은 코드가 읽습니다. 녹음은 M4A, FLAC, WAV로 저장합니다.
 
 ## 코드 구성
 
 | 패키지 | 역할 |
 | --- | --- |
-| `main.go`, `internal/desktop` | Wails 시작: 창, 메뉴 막대 아이콘, 메뉴, 전역 단축키, 업데이트 |
+| `main.go`, `internal/desktop` | Wails 시작: 창, 제목 표시줄, 메뉴 막대·트레이 아이콘, 메뉴, 전역 단축키, 업데이트 |
 | `internal/app` | 화면이 호출하는 [메서드](/ko/reference/methods-and-events/) |
 | `internal/recorder` | 실시간 녹음 |
 | `internal/transcribe` | 파일 가져오기와 다시 받아쓰기 |

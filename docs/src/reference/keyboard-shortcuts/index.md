@@ -7,6 +7,8 @@ description: All keyboard shortcuts in Sokgi, and the optional global shortcut f
 
 ## In Sokgi
 
+On Windows, press `Ctrl` instead of `⌘`, and `Shift` instead of `⇧`.
+
 | Action | Shortcut |
 | --- | --- |
 | New session | `⌘` `N` |
@@ -31,7 +33,7 @@ In a window narrower than 880 pixels, the sidebars float over the transcript ins
 
 Set a global shortcut to start and stop recording without leaving a call. It’s off by default.
 
-1. Open **Settings** (`⌘,`) → **General** → **Global recording shortcut**.
+1. Open **Settings** (`⌘,`, or `Ctrl+,` on Windows) → **General** → **Global recording shortcut**.
 2. Enter a combination you don’t use elsewhere, such as `Alt+Shift+Space`, then click outside the field.
 3. Switch to another app, press the shortcut, and check that Sokgi is recording. Press it again to stop.
 

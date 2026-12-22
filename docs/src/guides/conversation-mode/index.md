@@ -16,13 +16,13 @@ The first time, Sokgi downloads a model that tells voices apart (104 MB). Like e
 
 If the session already has a recording, Sokgi finds out who said the existing lines and leaves the text alone. A line with two people in it goes to the one who talks more. To split such lines too, click **Re-transcribe audio**.
 
-To start every new session as a conversation, change **Settings** (`⌘,`) → **General** → **Default mode**.
+To start every new session as a conversation, change **Settings** (`⌘,`, or `Ctrl+,` on Windows) → **General** → **Default mode**.
 
 ## Give speakers a name
 
 Speakers are called Speaker 1, Speaker 2, and so on until you name them.
 
-- **Name someone:** click a name, type the new one, and press `Return`. It changes everywhere in the session.
+- **Name someone:** click a name, type the new one, and press `Return` (`Enter`). It changes everywhere in the session.
 - **One person got two numbers:** give both the same name.
 - **A part belongs to someone else:** click the name above it, then choose the right person or **New speaker**.
 

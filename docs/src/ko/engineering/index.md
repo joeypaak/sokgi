@@ -23,6 +23,17 @@ wails3 dev
 
 계속 쓸 앱을 만들려면 `wails3 package`를 실행하세요. `bin/Sokgi.app`이 만들어집니다.
 
+## Windows용으로 빌드하기
+
+Windows용 Sokgi도 Mac에서 빌드합니다.
+
+```bash
+brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
+GOOS=windows GOARCH=amd64 ./scripts/build-native.sh   # 처음 한 번
+wails3 task windows:package   # bin/Sokgi-setup.exe 생성
+wails3 task windows:test      # PC에서 실행할 테스트를 bin/tests에 생성
+```
+
 ## 녹음 처리 과정 확인하기
 
 앱에서 기본 모델을 내려받고 **마이크**를 선택한 뒤 `⌘⇧R`을 누릅니다. 개발 중에는 macOS가 Sokgi 대신 터미널이나 편집기에 마이크와 시스템 오디오 권한을 요청할 수 있습니다. 두 문장을 말하고 잠시 쉬었다가 같은 단축키로 녹음을 끝냅니다.

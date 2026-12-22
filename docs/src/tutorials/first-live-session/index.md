@@ -7,9 +7,11 @@ description: Install Sokgi, record a voice memo, correct the transcript, and exp
 
 Start with a short voice memo. You’ll see the words appear as you speak, then save a copy you can share. Already have a recording? After installing a model, [import your file](/guides/transcribe-audio-files/) instead.
 
+On Windows, press `Ctrl` instead of `⌘`, and `Shift` instead of `⇧`.
+
 ## 1. Install Sokgi
 
-Download Sokgi and open it. See [Install Sokgi](/guides/install/) for the file to choose and what to do if macOS warns about it.
+Download Sokgi and open it. See [Install Sokgi](/guides/install/) for the file to choose and what to do if macOS or Windows warns about it.
 
 ## 2. Download a speech model
 

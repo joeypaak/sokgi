@@ -53,6 +53,7 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `DownloadModel(modelId, quant)` | `Info` | Downloads one quality (`""` for Standard), checks it, then deletes the other one. |
 | `CancelModelDownload(modelId)` | `void` | Stops a download. |
 | `DeleteModel(modelId)` | `void` | Unloads the model and deletes its file. |
+| `GetGraphics()` | `Graphics` | The graphics chips that models can run on, and whether one had a problem. |
 | `OpenModelPage(modelId, page)` | `void` | Opens the page of the `original` model or of the `gguf` files in the browser. |
 
 ### Settings, updates, and the app
@@ -63,9 +64,9 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `UpdateSettings(settings)` | `void` | Saves all settings. |
 | `SetGlobalShortcut(shortcut)` | `void` | Sets the global shortcut and saves it; `null` turns it off. |
 | `ExportText(title, ext, text)` | `string` | Saves a transcript as `md` or `srt` and returns its path, or `""` if the user cancelled. |
-| `ShowExport(path)` | `void` | Shows an exported file in Finder. |
+| `ShowExport(path)` | `void` | Shows an exported file in Finder or Explorer. |
 | `PickDownloadFolder()` | `string` | Asks for the folder that exports go to. |
-| `OpenDataFolder()` | `void` | Opens the data folder in Finder. |
+| `OpenDataFolder()` | `void` | Opens the data folder in Finder or Explorer. |
 | `ShowMenu(menu, labels, x, y)` | `void` | Opens the system’s right-click menu. An empty label is a line. |
 | `GetAppInfo()` | `AppInfo` | Version, platform, and data folder. |
 | `CheckForUpdate()` | `string` | The version of a newer Sokgi, or `""`. |
@@ -86,6 +87,8 @@ Go sends these at any time. Field names are the same in Go and TypeScript.
 | `import-progress` | `filename, percent, stage` | `stage` is `decoding`, `transcribing`, `saving`, `done`, or `cancelled`. |
 | `model-download-progress` | `modelId, downloadedBytes, totalBytes, percent, status` | `status` is `downloading`, `completed`, `cancelled`, or `failed`. |
 | `files-dropped` | `string[]` | Files were dropped onto the window. |
-| `tray-toggle-recording` | — | Someone chose record in the menu bar, or pressed the global shortcut. |
+| `tray-toggle-recording` | — | Someone chose record in the menu bar or tray, or pressed the global shortcut. |
 | `data-changed` | — | Another process wrote to the database, so the screen reloads. |
 | `menu-picked` | `menu, item` | Someone chose an item from that menu. |
+| `window-buttons` | `button, pressed` | Windows only: the mouse is on minimize, maximize, or close, which the screen draws itself. |
+| `title-bar-pressed` | — | Windows only: someone pressed the title bar, so open menus close. |

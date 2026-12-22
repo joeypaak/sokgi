@@ -1,11 +1,11 @@
 ---
 title: Transcribe a file
-description: Transcribe an audio or video file on your Mac, and try a different model on a saved recording.
+description: Transcribe an audio or video file on your computer, and try a different model on a saved recording.
 ---
 
 # Transcribe a file
 
-Sokgi transcribes files on your computer without sending them anywhere.
+Sokgi transcribes files on your computer without sending them anywhere. On Windows, press `Ctrl` instead of `⌘`.
 
 ## Turn a file into text
 

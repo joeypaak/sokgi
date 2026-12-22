@@ -9,7 +9,7 @@ Sokgi는 모든 데이터를 사용자 컴퓨터에 저장합니다. 받아쓴 �
 
 ## 파일
 
-데이터 폴더를 열려면 **설정**(`⌘,`) → **일반** → **로컬 데이터 폴더**로 이동하세요.
+데이터 폴더를 열려면 **설정**(`⌘,`, Windows에서는 `Ctrl+,`) → **일반** → **로컬 데이터 폴더**로 이동하세요.
 
 ```text
 ~/Library/Application Support/sh.paak.sokgi/
@@ -19,7 +19,9 @@ Sokgi는 모든 데이터를 사용자 컴퓨터에 저장합니다. 받아쓴 �
 └── cache/      # 임시 파일
 ```
 
-Sokgi 1은 `~/Library/Application Support/com.sokgi.app/`을 사용했습니다. Sokgi 2는 이 폴더를 바꾸지 않습니다.
+Windows에서는 모두 `%APPDATA%\sh.paak.sokgi`에 있고, 모델만 `%LOCALAPPDATA%\sh.paak.sokgi\models`에 있습니다.
+
+Sokgi 1은 `~/Library/Application Support/com.sokgi.app/`(Windows에서는 `%APPDATA%\com.sokgi.app`)을 사용했습니다. Sokgi 2는 이 폴더를 바꾸지 않습니다.
 
 ## 테이블
 
@@ -82,4 +84,4 @@ CREATE VIRTUAL TABLE search_index USING fts5(
 
 ### `settings`
 
-`key`와 `value`를 저장합니다. 모든 설정은 하나의 JSON 객체에 들어 있습니다: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`, `downloadLocation`.
+`key`와 `value`를 저장합니다. 모든 설정은 하나의 JSON 객체에 들어 있습니다: `theme`, `design`, `layout`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`, `downloadLocation`, `device`(모델을 실행할 장치).

@@ -1,6 +1,6 @@
 ---
 title: Transcription pipeline
-description: How Sokgi 2 captures sound, detects speech, turns it into sentences with transcribe.cpp, and saves everything on your Mac.
+description: How Sokgi 2 captures sound, detects speech, turns it into sentences with transcribe.cpp, and saves everything on your computer.
 ---
 
 # Transcription pipeline
@@ -20,7 +20,7 @@ M4A / FLAC / WAV → audio/<session_id>.<ext>
 
 ## From sound to sentences
 
-1. **Capture.** `internal/audio` records the microphone with miniaudio and system audio with ScreenCaptureKit, converts both to 16 kHz mono, and mixes them if you chose both.
+1. **Capture.** `internal/audio` records the microphone with miniaudio and system audio with ScreenCaptureKit (on Windows, with WASAPI), converts both to 16 kHz mono, and mixes them if you chose both.
 2. **Speech or silence.** `internal/segmenter` checks every 0.1 s of sound with Silero VAD. If that model isn't installed, it uses loudness.
 3. **Draft.** While someone speaks, the open line is transcribed about every 900 ms, or less often if the model is slow. The result is sent as `transcript-draft`. It is shown, not saved.
 4. **Commit.** A finished line is saved, then sent as `transcript-committed`.
@@ -48,7 +48,7 @@ More in [decision 0011](https://github.com/joeypaak/sokgi/blob/main/docs/adr/001
 
 ## The speech engine
 
-`internal/asr` calls [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp), a C++ library built on `ggml`, through cgo, Go's bridge to C. The models are [quantized GGUF files](/guides/models-and-gguf/) and run on the GPU through Metal.
+`internal/asr` calls [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp), a C++ library built on `ggml`, through cgo, Go's bridge to C. The models are [quantized GGUF files](/guides/models-and-gguf/) and run on the GPU through Metal. On Windows, a dedicated graphics card runs them through Vulkan, and otherwise the processor does; see [decision 0013](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0013-graphics-on-windows.md).
 
 - One model stays in memory. It is loaded before recording starts, so the first words don't wait for it, and unloaded if you delete it.
 - **Clean** and **Verbatim** are passed on only to models that support them.
@@ -56,13 +56,13 @@ More in [decision 0011](https://github.com/joeypaak/sokgi/blob/main/docs/adr/001
 
 ## Reading and saving audio files
 
-macOS's own AudioToolbox reads and writes audio, so Sokgi doesn't need `ffmpeg`. Small readers written in Go handle WAV and Ogg. Recordings are saved as M4A, FLAC, or WAV.
+The system's own tools read and write audio, AudioToolbox on macOS and Media Foundation on Windows, so Sokgi doesn't need `ffmpeg`. Small readers written in Go handle WAV and Ogg. Recordings are saved as M4A, FLAC, or WAV.
 
 ## Code layout
 
 | Package | What it does |
 | --- | --- |
-| `main.go`, `internal/desktop` | Start Wails: window, menu bar icon, menus, global shortcut, updates |
+| `main.go`, `internal/desktop` | Start Wails: window, title bar, menu bar or tray icon, menus, global shortcut, updates |
 | `internal/app` | The [methods](/reference/methods-and-events/) the screen can call |
 | `internal/recorder` | Live recording |
 | `internal/transcribe` | Import and re-transcribe |

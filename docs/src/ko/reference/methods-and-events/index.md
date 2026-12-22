@@ -53,6 +53,7 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `DownloadModel(modelId, quant)` | `Info` | 한 버전을 내려받아(`""`이면 표준) 확인한 뒤 다른 버전을 삭제합니다. |
 | `CancelModelDownload(modelId)` | `void` | 다운로드를 취소합니다. |
 | `DeleteModel(modelId)` | `void` | 모델을 메모리에서 내리고 파일을 삭제합니다. |
+| `GetGraphics()` | `Graphics` | 모델을 실행할 수 있는 그래픽 장치 목록과, 그래픽 카드에 문제가 있었는지 알려 줍니다. |
 | `OpenModelPage(modelId, page)` | `void` | 원본 모델(`original`)이나 GGUF 파일(`gguf`) 페이지를 브라우저로 엽니다. |
 
 ### 설정, 업데이트, 앱
@@ -63,9 +64,9 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `UpdateSettings(settings)` | `void` | 모든 설정을 저장합니다. |
 | `SetGlobalShortcut(shortcut)` | `void` | 전역 단축키를 설정하고 저장합니다. `null`이면 해제합니다. |
 | `ExportText(title, ext, text)` | `string` | 받아쓴 텍스트를 `md`나 `srt` 파일로 저장하고 경로를 반환합니다. 취소하면 `""`입니다. |
-| `ShowExport(path)` | `void` | 내보낸 파일을 Finder에서 보여 줍니다. |
+| `ShowExport(path)` | `void` | 내보낸 파일을 Finder나 파일 탐색기에서 보여 줍니다. |
 | `PickDownloadFolder()` | `string` | 내보낸 파일을 저장할 폴더를 묻습니다. |
-| `OpenDataFolder()` | `void` | Finder에서 데이터 폴더를 엽니다. |
+| `OpenDataFolder()` | `void` | Finder나 파일 탐색기에서 데이터 폴더를 엽니다. |
 | `ShowMenu(menu, labels, x, y)` | `void` | 운영체제의 오른쪽 클릭 메뉴를 엽니다. 빈 라벨은 구분선입니다. |
 | `GetAppInfo()` | `AppInfo` | 버전, 운영체제, 데이터 폴더를 반환합니다. |
 | `CheckForUpdate()` | `string` | 새 버전 번호를 반환합니다. 없으면 `""`입니다. |
@@ -86,6 +87,8 @@ Go가 필요할 때마다 보냅니다. 필드 이름은 Go와 TypeScript에서 
 | `import-progress` | `filename, percent, stage` | `stage`는 `decoding`, `transcribing`, `saving`, `done`, `cancelled` 중 하나입니다. |
 | `model-download-progress` | `modelId, downloadedBytes, totalBytes, percent, status` | `status`는 `downloading`, `completed`, `cancelled`, `failed` 중 하나입니다. |
 | `files-dropped` | `string[]` | 창에 파일을 끌어다 놓았습니다. |
-| `tray-toggle-recording` | — | 메뉴 막대에서 녹음을 선택했거나 전역 단축키를 눌렀습니다. |
+| `tray-toggle-recording` | — | 메뉴 막대나 트레이에서 녹음을 선택했거나 전역 단축키를 눌렀습니다. |
 | `data-changed` | — | 다른 프로세스가 데이터베이스를 바꿔 화면이 다시 불러옵니다. |
 | `menu-picked` | `menu, item` | 그 메뉴에서 항목을 골랐습니다. |
+| `window-buttons` | `button, pressed` | Windows 전용. 화면이 직접 그리는 최소화, 최대화, 닫기 버튼 위에 마우스가 있습니다. |
+| `title-bar-pressed` | — | Windows 전용. 제목 표시줄을 눌렀으므로 열린 메뉴를 닫습니다. |

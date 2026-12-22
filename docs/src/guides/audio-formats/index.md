@@ -5,7 +5,7 @@ description: Compare the M4A, FLAC, and WAV recording formats in Sokgi, export a
 
 # Choose a recording format
 
-Sokgi saves the audio of your live sessions so you can play it back or transcribe it again with a different model.
+Sokgi saves the audio of your live sessions so you can play it back or transcribe it again with a different model. On Windows, press `Ctrl` instead of `⌘`.
 
 ## Compare formats
 
@@ -26,7 +26,7 @@ Open the session, press `⌘E`, and choose **Export audio**. Sokgi saves a copy 
 ## Delete only the audio
 
 1. Open the session.
-2. Open the right sidebar with `⌘⇧\` if it’s hidden. In a narrow window, point at its button instead.
+2. Open the right sidebar with `⌘⇧\` (`Ctrl+Shift+\`) if it’s hidden. In a narrow window, point at its button instead.
 3. Click **Delete audio**.
 
 The transcript and notes stay, but you can no longer play the session or transcribe it again.

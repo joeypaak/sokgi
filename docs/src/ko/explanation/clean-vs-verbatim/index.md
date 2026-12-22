@@ -16,7 +16,7 @@ description: Cohere Transcribe 2에서 군더더기를 정리할 때와 말한 �
 
 ## 지원 모델과 설정
 
-**Cohere Transcribe 2 Nano**와 **Cohere Transcribe 2**는 두 방식을 모두 지원합니다. **세션 설정** → **받아쓰기 모드**에서 선택하세요. **Qwen3-ASR**은 이 설정을 지원하지 않고 자체 형식으로 받아씁니다.
+**Cohere Transcribe 2 Nano**와 **Cohere Transcribe 2**는 두 방식을 모두 지원합니다. **세션 설정** → **받아쓰기 스타일**에서 선택하세요. **Qwen3-ASR**은 이 설정을 지원하지 않고 자체 형식으로 받아씁니다.
 
 ## 언어에 따라 선택하기
 

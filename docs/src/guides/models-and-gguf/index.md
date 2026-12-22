@@ -33,7 +33,7 @@ Only one quality of each model is installed at a time.
 
 ## Install, switch, or remove a model
 
-1. Open **Settings** (`⌘,`) → **Models**.
+1. Open **Settings** (`⌘,`, or `Ctrl+,` on Windows) → **Models**.
 2. Under the model you want, choose **Standard** or **Compact**, then click **Download**. You can cancel a download at any time.
 3. To change the quality of an installed model, choose the other option and click **Switch to Compact** (or **Switch to Standard**). Sokgi removes the old file only after the new one has downloaded and been verified, so a cancelled switch keeps your current model working. Your sessions and default model are unaffected.
 4. To reclaim disk space, click **Delete** next to an installed model.
