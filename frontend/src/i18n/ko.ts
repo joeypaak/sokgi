@@ -168,8 +168,8 @@ export const ko: Record<string, string> = {
   'Animations': '애니메이션',
   'Vivid': '생생하게',
   'Reduced': '최소화',
-  "Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.":
-    '최소화하면 움직임과 마우스 빛이 꺼져요. 시스템에서 동작 줄이기를 켜면 항상 최소화돼요',
+  "Reduced turns off movement and the mouse light. Flat and your system's Reduce Motion setting always use it.":
+    '최소화하면 움직임과 마우스 빛이 꺼져요. 평면 디자인이거나 시스템에서 동작 줄이기를 켜면 항상 최소화돼요',
   'Software update': '소프트웨어 업데이트',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi는 이 {device} 안에서 바로 음성을 인식해요. Cohere Transcribe 2 Nano(약 500 MB)를 내려받으면 한국어와 영어를 실시간으로 받아쓸 수 있어요.',

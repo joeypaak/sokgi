@@ -166,8 +166,8 @@ export const ja: Record<string, string> = {
   'Animations': 'アニメーション',
   'Vivid': 'いきいき',
   'Reduced': '控えめ',
-  "Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.":
-    '「控えめ」では動きとマウスの光がオフになります。システムの「視差効果を減らす」設定には常に従います',
+  "Reduced turns off movement and the mouse light. Flat and your system's Reduce Motion setting always use it.":
+    '「控えめ」では動きとマウスの光がオフになります。フラットデザインとシステムの「視差効果を減らす」では常に控えめになります',
   'Software update': 'ソフトウェアアップデート',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi はこの {device} 上で音声を認識します。Cohere Transcribe 2 Nano(約 500 MB)をダウンロードすると、韓国語と英語のライブ文字起こしを始められます。',

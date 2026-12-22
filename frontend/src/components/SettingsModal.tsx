@@ -221,24 +221,30 @@ export function SettingsModal({
                   <div>
                     <div className="setting-label">{t('Animations')}</div>
                     <div className="setting-hint">
-                      {t("Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.")}
+                      {t("Reduced turns off movement and the mouse light. Flat and your system's Reduce Motion setting always use it.")}
                     </div>
                   </div>
                   <div className="segmented-control">
                     <SlidingPill />
-                    {(['vivid', 'reduced'] as Animations[]).map((animations) => (
-                      <button
-                        key={animations}
-                        type="button"
-                        className={clsx(
-                          'segmented-option',
-                          settings.animations === animations && 'is-active',
-                        )}
-                        onClick={() => onUpdateSettings({ animations })}
-                      >
-                        {animations === 'vivid' ? t('Vivid') : t('Reduced')}
-                      </button>
-                    ))}
+                    {(['vivid', 'reduced'] as Animations[]).map((animations) => {
+                      // Flat always uses Reduced, whatever was chosen for Soft 3D.
+                      const flat = settings.design === 'flat';
+                      const current = flat ? 'reduced' : settings.animations;
+                      return (
+                        <button
+                          key={animations}
+                          type="button"
+                          className={clsx(
+                            'segmented-option',
+                            current === animations && 'is-active',
+                          )}
+                          disabled={flat}
+                          onClick={() => onUpdateSettings({ animations })}
+                        >
+                          {animations === 'vivid' ? t('Vivid') : t('Reduced')}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
