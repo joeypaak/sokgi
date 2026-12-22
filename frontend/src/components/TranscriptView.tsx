@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Download } from 'lucide-react';
 import { useFollowEnd } from '../lib/followEnd';
+import { hasKorean } from '../lib/korean';
 import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
 import { SpeakerAvatar, SpeakerMenu } from './SpeakerMenu';
 import {
@@ -233,7 +234,7 @@ export function TranscriptView({
         {isEditing ? (
           <textarea
             ref={editorRef}
-            className="transcript-editor"
+            className={clsx('transcript-editor', hasKorean(draftText) && 'whole-words')}
             rows={1}
             value={draftText}
             onChange={(e) => setDraftText(e.target.value)}
@@ -252,7 +253,10 @@ export function TranscriptView({
           />
         ) : (
           <p
-            className="transcript-text transcript-text--editable"
+            className={clsx(
+              'transcript-text transcript-text--editable',
+              hasKorean(seg.text) && 'whole-words',
+            )}
             tabIndex={0}
             title={t('Click to edit')}
             onClick={() => {
@@ -380,7 +384,12 @@ export function TranscriptView({
                       {formatTimestamp(liveTimestampSec)}
                     </span>
                   )}
-                  <p className="transcript-text transcript-live-text">
+                  <p
+                    className={clsx(
+                      'transcript-text transcript-live-text',
+                      hasKorean(liveText) && 'whole-words',
+                    )}
+                  >
                     {/* A new key when a line is finished: that line takes over the
                         words, and here a new one begins. */}
                     <span key={lastSegmentId} className={liveText ? '' : 'live-listening'}>

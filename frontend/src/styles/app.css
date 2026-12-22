@@ -615,6 +615,13 @@ textarea:focus-visible {
   outline: none;
 }
 
+/* Korean (see lib/korean.ts). Only a word that is longer than a whole line
+   still breaks inside. */
+.whole-words {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* Speakers: a round picture, a name and a time, then what that person said.
    The text begins where the name does. */
 .transcript-blocks,
