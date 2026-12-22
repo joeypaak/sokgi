@@ -1,10 +1,10 @@
 # Sokgi
 
-Local-first live transcription for Macs with Apple silicon. Speak, play a video, or drop an audio file, and Sokgi writes it down on your own computer. Nothing is uploaded.
+Local-first live transcription for Macs with Apple silicon and Windows PCs. Speak, play a video, or drop an audio file, and Sokgi writes it down on your own computer. Nothing is uploaded.
 
 **[Download](https://github.com/joeypaak/sokgi/releases/latest)** · **[Guides](https://sokgi.paak.sh)** · `brew install --cask joeypaak/tap/sokgi`
 
-Sokgi 2 is written in **Go + Wails v3** with a React UI. Sokgi 1 (Rust + Tauri) also ran on Windows, Linux and Intel Macs; its last version is [v1.2.0](https://github.com/joeypaak/sokgi/releases/tag/v1.2.0), and its code is in this repository's history.
+Sokgi 2 is written in **Go + Wails v3** with a React UI. Sokgi 1 (Rust + Tauri) also ran on Linux and Intel Macs; its last version is [v1.2.0](https://github.com/joeypaak/sokgi/releases/tag/v1.2.0), and its code is in this repository's history.
 
 ## Build it
 
@@ -15,6 +15,15 @@ You need a Mac with Apple silicon, Go 1.26+, Bun, CMake, Ninja, Xcode Command Li
 wails3 dev                       # run with hot reload
 wails3 build                     # → bin/sokgi
 wails3 package                   # → bin/Sokgi.app
+```
+
+Sokgi for Windows is built on the Mac too:
+
+```sh
+brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
+GOOS=windows GOARCH=amd64 ./scripts/build-native.sh   # once
+wails3 task windows:package                           # → bin/Sokgi-setup.exe
+wails3 task windows:test                              # → bin/tests, to run on a PC
 ```
 
 ## Test it
@@ -28,8 +37,8 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 
 ## Release it
 
-1. Set the version in `internal/app/service.go`, `build/config.yml`, `build/darwin/Info.plist` and `frontend/package.json`.
-2. Push a tag such as `v2.1.0`. GitHub builds the app into a draft release.
+1. Set the version in `internal/app/service.go`, `build/config.yml`, `build/darwin/Info.plist`, `build/windows/info.json`, `build/windows/nsis/wails_tools.nsh` and `frontend/package.json`.
+2. Push a tag such as `v2.1.0`. GitHub builds the app for Mac and Windows into a draft release.
 3. Try the draft, write its notes, and publish it. Installed copies then offer the update, and the Homebrew cask follows.
 
 ## Layout
