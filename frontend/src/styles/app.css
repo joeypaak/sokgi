@@ -85,6 +85,14 @@ textarea:focus-visible {
   background: var(--border-strong);
 }
 
+/* Everything inside a raised surface uses the raised hover color. */
+.ui-popup,
+.modal-panel,
+.dock .dock-pill-btn,
+.dock .icon-btn {
+  --bg-hover: var(--bg-hover-raised);
+}
+
 /* App Shell */
 .app-shell {
   display: flex;
