@@ -1,12 +1,10 @@
 import { t } from '../i18n';
-import { shortcut } from '../platform';
+import { isWindows, shortcut } from '../platform';
 import { Collapsible } from '@base-ui/react/collapsible';
 import { Menu } from '@base-ui/react/menu';
 import clsx from 'clsx';
 import {
-  AudioLines,
   ChevronDown,
-  FileAudio,
   MoreHorizontal,
   Pin,
   PinOff,
@@ -17,7 +15,7 @@ import {
   Import,
 } from 'lucide-react';
 import type { AppMode, Session } from '../domain/session';
-import { SlidingPill } from './ui/SlidingPill';
+import { ModeSwitch } from './ModeSwitch';
 import { Tooltip } from './ui/Tooltip';
 import { openContextMenu } from '../lib/contextMenu';
 import { usePopup } from '../lib/popups';
@@ -179,31 +177,8 @@ export function Sidebar({
       onMouseLeave={isFloating ? onMouseLeave : undefined}
     >
       <div className="sidebar-top">
-        <div className="mode-toggle" role="tablist" aria-label={t('Transcription mode')}>
-          <SlidingPill />
-          <Tooltip label={t('Live transcribe (⌘1)')}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'live'}
-              className={clsx('mode-toggle-btn', mode === 'live' && 'is-active')}
-              onClick={() => onChangeMode('live')}
-            >
-              <AudioLines size={14} strokeWidth={1.75} />
-            </button>
-          </Tooltip>
-          <Tooltip label={t('Import audio files (⌘2)')}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'import'}
-              className={clsx('mode-toggle-btn', mode === 'import' && 'is-active')}
-              onClick={() => onChangeMode('import')}
-            >
-              <FileAudio size={14} strokeWidth={1.75} />
-            </button>
-          </Tooltip>
-        </div>
+        {/* On Windows it is in the top bar, unless this floats below the bar. */}
+        {(!isWindows || isFloating) && <ModeSwitch mode={mode} onChangeMode={onChangeMode} />}
 
         {mode === 'import' ? (
           <button

@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { transcriptText, transcriptMarkdown, transcriptSrt } from '../domain/transcript';
-import { isMac } from '../platform';
+import { isMac, isWindows } from '../platform';
 import { useEffect, useState } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
@@ -19,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ModeSwitch } from './ModeSwitch';
 import { SessionSettings } from './SessionSettings';
 import { Tooltip } from './ui/Tooltip';
 import { isNative } from '../lib/backend';
@@ -41,6 +42,7 @@ interface TopBarProps {
   onGoBack: () => void;
   onGoForward: () => void;
   mode: AppMode;
+  onChangeMode: (mode: AppMode) => void;
   session: Session | null;
   importOptions: TranscribeOptions;
   onUpdateImportOptions: (patch: Partial<TranscribeOptions>) => void;
@@ -66,6 +68,7 @@ export function TopBar({
   onGoBack,
   onGoForward,
   mode,
+  onChangeMode,
   session,
   importOptions,
   onUpdateImportOptions,
@@ -178,6 +181,8 @@ export function TopBar({
             </button>
           </Tooltip>
         </div>
+
+        {isWindows && <ModeSwitch small mode={mode} onChangeMode={onChangeMode} hidden={!sidebarOpen} />}
       </div>
 
       <div className="topbar-main" data-tauri-drag-region="">

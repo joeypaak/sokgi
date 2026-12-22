@@ -171,6 +171,7 @@ export function App() {
           onGoBack={page.goBack}
           onGoForward={page.goForward}
           mode={page.mode}
+          onChangeMode={page.setMode}
           session={session}
           importOptions={importing.options}
           importSpeakerStatus={speakers.status(importing.options)}

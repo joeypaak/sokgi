@@ -69,7 +69,7 @@
   app-region: drag;
 }
 
-[data-titlebar='windows'] .topbar button,
+[data-titlebar='windows'] .topbar :is(button, .mode-toggle),
 [data-titlebar='windows'] :is(.window-buttons, .ui-positioner, .modal-panel, .settings-dialog-popup, .cmdk-dialog-popup, .is-floating, [data-sonner-toaster]) {
   app-region: no-drag;
 }
@@ -81,6 +81,59 @@
   height: 5px;
   z-index: 90;
   app-region: no-drag;
+}
+
+/* ---- The mode switch: small and flat, at the right end of the sidebar's part ---- */
+
+[data-titlebar='windows'] {
+  --switch-tray: rgba(255, 255, 255, 0.07);
+  --switch-chosen: rgba(255, 255, 255, 0.2);
+}
+
+[data-titlebar='windows'][data-theme='light'] {
+  --switch-tray: rgba(0, 0, 0, 0.05);
+  --switch-chosen: rgba(0, 0, 0, 0.12);
+}
+
+[data-titlebar='windows'] .topbar-left {
+  position: relative;
+}
+
+[data-titlebar='windows'] .topbar .mode-toggle--small {
+  position: absolute;
+  right: 8px; /* in line with the sidebar's rows */
+  width: 70px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: var(--switch-tray);
+  box-shadow: none;
+  transition: opacity 140ms ease 120ms;
+}
+
+/* The sidebar is closed, so there is no room for it. */
+[data-titlebar='windows'] .topbar .mode-toggle--small[inert] {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+[data-titlebar='windows'] .topbar .mode-toggle--small .sliding-pill {
+  top: 0;
+  bottom: 0;
+  border-radius: 7px;
+  background: var(--switch-chosen);
+  box-shadow: none;
+}
+
+[data-titlebar='windows'] .topbar .mode-toggle--small .is-active {
+  color: var(--text-primary);
+}
+
+/* Without the wide switch, the sidebar starts with "New Session". */
+[data-titlebar='windows'] .sidebar:not(.is-floating) .sidebar-top {
+  padding-top: 8px;
 }
 
 /* ---- Large paper: two rows ----
@@ -137,8 +190,4 @@
 
 [data-titlebar='windows'][data-layout='large-paper'] .panel-slot--left {
   margin-top: calc(-1 * var(--title-row));
-}
-
-[data-titlebar='windows'][data-layout='large-paper'] .sidebar:not(.is-floating) .sidebar-top {
-  padding-top: calc(52px - var(--window-buttons-height));
 }
