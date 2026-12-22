@@ -51,8 +51,9 @@
   border-bottom-width: 0;
 }
 
-/* The switch starts at the same height as the sheet. */
-[data-layout='paper'] .sidebar:not(.is-floating) .sidebar-top {
+/* The switch starts right under the bar: in Paper at the same height as the
+   sheet, in Large paper 12px under the buttons, which are 12px from the top. */
+[data-layout$='paper'] .sidebar:not(.is-floating) .sidebar-top {
   padding-top: 0;
 }
 
@@ -105,12 +106,12 @@
   /* Part of the bar is above the sheet, so it needs more height. Our buttons
      line up with the macOS ones, which move too (see macTitleBar in main.go):
      6px down, and 7px to the right. */
-  --topbar-height: 54px;
+  --topbar-height: 52px;
   --sheet-rise: calc(var(--topbar-height) - var(--desk-gap));
+  --sheet-bar: calc(var(--sheet-rise) + 2px); /* the title's part of the sheet */
 }
 
 [data-layout='large-paper'] .topbar {
-  padding-bottom: 2px; /* the buttons' center is 26px from the top */
   position: relative;
   z-index: 2;
 }
@@ -120,24 +121,20 @@
   padding-right: calc(var(--desk-gap) + 4px);
 }
 
-[data-layout='large-paper'] .sidebar:not(.is-floating) .sidebar-top {
-  padding-top: 10px;
-}
-
 [data-layout='large-paper'] :is(.traffic-lights, .traffic-lights-spacer) {
   margin-left: 7px;
 }
 
 [data-layout='large-paper'] .main-workspace {
   margin-top: calc(-1 * var(--sheet-rise));
-  padding-top: var(--sheet-rise);
+  padding-top: var(--sheet-bar);
 }
 
 /* Instead of a line under the title: text fades out as it scrolls up to it. */
 [data-layout='large-paper'] .main-workspace::after {
   content: '';
   position: absolute;
-  top: var(--sheet-rise);
+  top: var(--sheet-bar);
   left: 0;
   right: var(--scrollbar-width);
   height: 16px;
@@ -146,7 +143,7 @@
 }
 
 [data-layout='large-paper'] .import-drop-overlay {
-  top: calc(var(--sheet-rise) + 8px);
+  top: calc(var(--sheet-bar) + 8px);
 }
 
 /* ---- Very narrow windows ---- */
