@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { draggable } from '../../lib/drag';
+import { Jelly, jellyShape } from '../../lib/jelly';
 import { reducedMotion } from '../../lib/motion';
 
 /** How each kind of switch marks its chosen option. */
 const CHOSEN = ".is-active, [aria-selected='true']";
+
+/** How far the pill may stretch, in px. Being dragged shakes it up more. */
+const stretchLimit = (width: number, dragged: boolean) =>
+  dragged ? 6 + width * 0.12 : 2 + width * 0.04;
 
 /** Where an option is inside its switch: exactly what the pill has to cover. */
 function measure(option: HTMLElement) {
@@ -17,111 +22,122 @@ function measure(option: HTMLElement) {
   const width = parseFloat(getComputedStyle(option).width) || 0;
   return { option, left, width, center: left + width / 2 };
 }
+type Stop = ReturnType<typeof measure>;
+
+/** The pill's place for any center. Options differ in width, so in between two
+    options it is a blend of both. */
+function blend(stops: Stop[], center: number) {
+  const next = Math.max(1, stops.findIndex((stop) => stop.center >= center));
+  const [a, b] = [stops[next - 1], stops[next]];
+  const t = (center - a.center) / (b.center - a.center);
+  return { left: a.left + (b.left - a.left) * t, width: a.width + (b.width - a.width) * t };
+}
 
 /**
  * The pill behind the chosen option of a switch. Put it first inside the
  * switch. When the choice changes, it slides over from the old option. It can
- * also be dragged to another option.
+ * also be dragged to another option. lib/jelly.ts makes it wobble.
  */
 export function SlidingPill() {
   const ref = useRef<HTMLSpanElement>(null);
   const lastChosen = useRef<Element | null>(null);
+  const stops = useRef<Stop[]>([]);
+  const jelly = useRef<Jelly | null>(null);
   const dragging = useRef(false);
 
-  /** Puts the pill on the chosen option. It slides there if the choice changed
-      since the last time, or if `slide` is set. */
-  const place = useCallback((slide = false) => {
-    if (dragging.current) return;
+  const draw = useCallback((center: number, stretch: number) => {
+    const all = stops.current;
+    const last = all[all.length - 1];
+    const inside = Math.min(last.center, Math.max(all[0].center, center));
+    const { left, width } = blend(all, inside);
+    const walls = { min: all[0].left, max: last.left + last.width };
+    const shape = jellyShape(left, width, stretch, walls);
+    const style = ref.current!.style;
+    style.left = `${shape.left}px`;
+    style.width = `${shape.width}px`;
+    style.transform = stretch ? `scaleY(${shape.height})` : '';
+  }, []);
+
+  const measureAll = useCallback(() => {
+    const options = ref.current!.parentElement!.querySelectorAll('button');
+    stops.current = [...options].map(measure);
+  }, []);
+
+  /** Puts the pill on the chosen option, sliding there if the choice changed. */
+  const place = useCallback(() => {
     const pill = ref.current!;
     const chosen = pill.parentElement!.querySelector<HTMLElement>(CHOSEN);
     pill.hidden = !chosen;
     if (!chosen) return;
+    const { left, width, center } = measure(chosen);
 
-    const before = pill.getBoundingClientRect();
-    const { left, width } = measure(chosen);
+    // Don't slide when the switch first appears, is resized, or is hidden.
+    const changed = lastChosen.current !== null && lastChosen.current !== chosen;
+    if (changed && width > 0 && !reducedMotion()) {
+      lastChosen.current = chosen;
+      measureAll();
+      jelly.current!.glideTo(center, stretchLimit(width, false));
+      return;
+    }
+    // When the jelly has arrived, it calls place() again.
+    if (dragging.current || jelly.current!.busy) return;
+    lastChosen.current = chosen;
+    jelly.current!.reset(center);
     pill.style.left = `${left}px`;
     pill.style.width = `${width}px`;
-
-    // Don't slide when the switch first appears or is resized. `before` is
-    // where the pill is on screen right now, so a quick second click continues
-    // from the middle of a slide.
-    const changed = lastChosen.current !== null && lastChosen.current !== chosen;
-    lastChosen.current = chosen;
-    if (!(changed || slide) || before.width === 0 || reducedMotion()) return;
-    pill.getAnimations().forEach((animation) => animation.cancel());
-    const after = pill.getBoundingClientRect();
-
-    // The front edge leaves first and the back edge catches up, so the pill
-    // stretches on the way. It never sticks out of the switch.
-    const forward = after.left > before.left;
-    const part = (from: number, to: number, isFront: boolean) =>
-      from + (to - from) * (isFront ? 0.85 : 0.35);
-    const midLeft = part(before.left, after.left, !forward);
-    const midRight = part(before.right, after.right, forward);
-    const at = (left: number, width: number) => ({
-      transform: `translateX(${left - after.left}px)`,
-      width: `${width}px`,
-    });
-    pill.animate(
-      [
-        { ...at(before.left, before.width), easing: 'ease-out' },
-        { ...at(midLeft, midRight - midLeft), offset: 0.35, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
-        at(after.left, after.width),
-      ],
-      { duration: 320 },
-    );
-  }, []);
+    pill.style.transform = '';
+  }, [measureAll]);
 
   // After every render: the parent re-renders when its choice changes. A
   // layout effect runs before the screen is painted, so nothing flashes.
-  useLayoutEffect(() => place());
+  useLayoutEffect(() => {
+    jelly.current ??= new Jelly(draw, place);
+    place();
+  });
 
   // The switch can also change size without a render, like the sidebar's.
   useEffect(() => {
-    const observer = new ResizeObserver(() => place());
+    const observer = new ResizeObserver(place);
     observer.observe(ref.current!.parentElement!);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      jelly.current?.stop();
+    };
   }, [place]);
 
   // Drag the pill, by pressing the chosen option.
   useEffect(() => {
-    const pill = ref.current!;
-    const group = pill.parentElement!;
+    const group = ref.current!.parentElement!;
     return draggable(group, (pressed) => {
       const chosen = group.querySelector<HTMLElement>(CHOSEN);
       if (!chosen?.contains(pressed)) return null;
-      const stops = [...group.querySelectorAll('button')].map(measure);
-      const first = stops[0].center;
-      const last = stops[stops.length - 1].center;
-      const start = measure(chosen).center;
-      const at = (dx: number) => Math.min(last, Math.max(first, start + dx));
+      measureAll();
+      const { center: start, width } = measure(chosen);
+      const limit = stretchLimit(width, true);
+      const centers = stops.current.map((stop) => stop.center);
+      const at = (dx: number) =>
+        Math.min(centers[centers.length - 1], Math.max(centers[0], start + dx));
 
       return {
         move: (dx) => {
-          if (!dragging.current) {
-            dragging.current = true;
-            pill.getAnimations().forEach((animation) => animation.cancel());
-          }
-          // Options differ in width, so blend the two the pill is between.
-          const center = at(dx);
-          const next = Math.max(1, stops.findIndex((stop) => stop.center >= center));
-          const [a, b] = [stops[next - 1], stops[next]];
-          const t = (center - a.center) / (b.center - a.center);
-          pill.style.left = `${a.left + (b.left - a.left) * t}px`;
-          pill.style.width = `${a.width + (b.width - a.width) * t}px`;
+          dragging.current = true;
+          if (reducedMotion()) draw(at(dx), 0);
+          else jelly.current!.hold(at(dx), limit);
         },
         end: (dx) => {
           dragging.current = false;
-          const distance = (stop: { center: number }) => Math.abs(stop.center - at(dx ?? 0));
-          const nearest = stops.reduce((a, b) => (distance(b) < distance(a) ? b : a)).option;
-          if (nearest === chosen) return place(true);
-          nearest.click(); // React then renders the new choice, and place() runs
-          // Go back if the choice wasn't accepted.
-          requestAnimationFrame(() => ref.current && place());
+          const distance = (stop: Stop) => Math.abs(stop.center - at(dx ?? 0));
+          const nearest = stops.current.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+          // It's on its way there already, so place() has nothing to slide. If
+          // the choice isn't accepted, place() finds the old one and goes back.
+          lastChosen.current = nearest.option;
+          if (!reducedMotion()) jelly.current!.glideTo(nearest.center, limit);
+          if (nearest.option !== chosen) nearest.option.click();
+          if (reducedMotion()) requestAnimationFrame(() => ref.current && place());
         },
       };
     });
-  }, [place]);
+  }, [draw, measureAll, place]);
 
   return <span ref={ref} className="sliding-pill" aria-hidden="true" />;
 }

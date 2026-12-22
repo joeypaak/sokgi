@@ -1293,7 +1293,7 @@ textarea:focus-visible {
   left: 2px;
   width: 14px;
   height: 14px;
-  border-radius: 50%;
+  border-radius: 7px; /* round, also when it is stretched */
   background-color: var(--bg-canvas);
   transition: transform 140ms ease;
 }
