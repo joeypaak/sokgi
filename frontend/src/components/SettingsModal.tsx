@@ -26,6 +26,7 @@ import {
   type DownloadProgress,
   type Animations,
   type Design,
+  type Layout,
   type ModelInfo,
 } from '@sokgi/shared/session';
 import type { UpdateStatus } from '../lib/useUpdater';
@@ -34,6 +35,12 @@ import { ModePicker } from './ModePicker';
 import { SlidingPill } from './ui/SlidingPill';
 import { Toggle } from './ui/Toggle';
 import { usePopup } from '../lib/popups';
+
+const LAYOUT_LABELS: Record<Layout, string> = {
+  standard: 'Standard',
+  paper: 'Paper',
+  'large-paper': 'Large paper',
+};
 
 export type SettingsTab = 'general' | 'audio' | 'models' | 'shortcuts';
 
@@ -218,6 +225,28 @@ export function SettingsModal({
                         onClick={() => onUpdateSettings({ design })}
                       >
                         {design === 'soft' ? t('Soft 3D') : t('Flat')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="setting-row">
+                  <div>
+                    <div className="setting-label">{t('Layout')}</div>
+                    <div className="setting-hint">
+                      {t('Paper puts the transcript on a sheet. Large paper includes the title.')}
+                    </div>
+                  </div>
+                  <div className="segmented-control">
+                    <SlidingPill />
+                    {(Object.keys(LAYOUT_LABELS) as Layout[]).map((layout) => (
+                      <button
+                        key={layout}
+                        type="button"
+                        className={clsx('segmented-option', settings.layout === layout && 'is-active')}
+                        onClick={() => onUpdateSettings({ layout })}
+                      >
+                        {t(LAYOUT_LABELS[layout])}
                       </button>
                     ))}
                   </div>

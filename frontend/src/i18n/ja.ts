@@ -108,7 +108,9 @@ export const ja: Record<string, string> = {
   Language: '言語',
   'Language of menus and buttons. Transcription language is set per session.':
     'メニューとボタンの言語です。文字起こしの言語はセッションごとに設定します。',
+  'Large paper': '大きい用紙',
   Later: '後で',
+  Layout: 'レイアウト',
   Light: 'ライト',
   'Listening…': '聞き取り中…',
   'Listening...': '聞き取り中…',
@@ -143,6 +145,8 @@ export const ja: Record<string, string> = {
   'Open in {app}': '{app}で開く',
   'Open Settings': '設定を開く',
   'Opt-in system-wide toggle (e.g. CommandOrControl+Shift+R)': 'どのアプリからでも録音を切り替えるショートカット（例: CommandOrControl+Shift+R）',
+  Paper: '用紙',
+  'Paper puts the transcript on a sheet. Large paper includes the title.': '用紙は文字起こしを紙の上に表示します。大きい用紙にはタイトルも入ります。',
   'Pause (Space)': '一時停止 (Space)',
   'Pause audio': '音声を一時停止',
   'Pin session': 'セッションを固定',

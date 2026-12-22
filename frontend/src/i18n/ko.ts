@@ -110,7 +110,9 @@ export const ko: Record<string, string> = {
   Language: '언어',
   'Language of menus and buttons. Transcription language is set per session.':
     '메뉴와 버튼의 언어예요. 받아쓰기 언어는 세션마다 정해요.',
+  'Large paper': '큰 종이',
   Later: '나중에',
+  Layout: '레이아웃',
   Light: '라이트',
   'Listening…': '듣는 중…',
   'Listening...': '듣는 중…',
@@ -145,6 +147,8 @@ export const ko: Record<string, string> = {
   'Open in {app}': '{app}에서 열기',
   'Open Settings': '설정 열기',
   'Opt-in system-wide toggle (e.g. CommandOrControl+Shift+R)': '어느 앱에서나 녹음을 켜고 끄는 단축키예요 (예: CommandOrControl+Shift+R)',
+  Paper: '종이',
+  'Paper puts the transcript on a sheet. Large paper includes the title.': '종이는 받아쓴 내용을 종이 위에 놓아요. 큰 종이에는 제목도 들어가요.',
   'Pause (Space)': '일시정지 (Space)',
   'Pause audio': '오디오 일시정지',
   'Pin session': '세션 고정',

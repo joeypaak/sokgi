@@ -10,6 +10,7 @@ import (
 type Settings struct {
 	Theme                 string  `json:"theme"`      // "system", "dark" or "light"
 	Design                string  `json:"design"`     // "soft" or "flat"
+	Layout                string  `json:"layout"`     // "standard", "paper" or "large-paper"
 	Animations            string  `json:"animations"` // "vivid" or "reduced"
 	UILanguage            string  `json:"uiLanguage"` // "system", "ko", "en", "zh-Hans" or "ja"
 	ShowTimestamps        bool    `json:"showTimestamps"`
@@ -31,6 +32,7 @@ func DefaultSettings() Settings {
 	return Settings{
 		Theme:                 "system",
 		Design:                "soft",
+		Layout:                "standard",
 		Animations:            "vivid",
 		UILanguage:            "system",
 		ShowTimestamps:        true,

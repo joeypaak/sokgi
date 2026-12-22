@@ -1,0 +1,131 @@
+/* The Layout setting (Settings > General > Layout).
+ *
+ *   standard      app.css alone: one flat window, divided by lines
+ *   paper         the transcript is a sheet of paper on a slightly darker desk
+ *   large-paper   the sheet is taller, so the session's title is on it too
+ *
+ * App.tsx sets <html data-layout>. [data-layout$='paper'] means "ends with
+ * paper", so both paper layouts. Everything here needs one of the two paper
+ * layouts, so nothing in this file can change the standard one. It works with
+ * both designs: Soft 3D gives the sheet a shadow, Flat only an outline.
+ */
+/* ---- Colors: the side panels and the top bar are the desk ---- */
+
+[data-layout$='paper'] {
+  --desk-gap: 8px; /* between the sheet and the edge of the window */
+  --bg-sidebar: #161513;
+  --bg-canvas: #252421;
+  --bg-hover-desk: #262522;
+  --bg-active-desk: #32302d;
+  --groove-desk: rgba(0, 0, 0, 0.4);
+}
+
+[data-layout$='paper'][data-theme='light'] {
+  --bg-sidebar: #e9e6de;
+  --bg-canvas: #fdfcfa;
+  --bg-hover-desk: #dfdbd1;
+  --bg-active-desk: #d7d2c6;
+  --groove-desk: #dcd8ce;
+}
+
+/* The desk is darker than the page, so what lies on it has to be as well. */
+[data-layout$='paper'] :is(.topbar, .sidebar, .inspector) {
+  --bg-hover: var(--bg-hover-desk);
+  --bg-active: var(--bg-active-desk);
+  --groove: var(--groove-desk);
+}
+
+[data-layout$='paper'] .app-shell {
+  background-color: var(--bg-sidebar);
+}
+
+/* ---- No lines: the edge of the sheet divides the window ---- */
+
+[data-layout$='paper'] :is(.topbar, .topbar-left) {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+[data-layout$='paper'] .sidebar:not(.is-floating) {
+  border-right-color: transparent;
+}
+
+[data-layout$='paper'] .inspector:not(.is-floating) {
+  border-left-color: transparent;
+}
+
+/* ---- The sheet ---- */
+
+[data-layout$='paper'] .app-body {
+  overflow: visible; /* or it would cut off the sheet's upper edge */
+}
+
+[data-layout$='paper'] .main-workspace {
+  margin: 0 var(--desk-gap) var(--desk-gap);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--border-subtle);
+  overflow: hidden;
+}
+
+/* The open sidebar leaves enough room by itself. */
+[data-layout$='paper'] .panel-slot--left.is-open + .main-workspace {
+  margin-left: 0;
+}
+
+[data-layout$='paper'][data-design='soft'] .main-workspace {
+  box-shadow:
+    inset 0 1px 0 var(--edge-light),
+    0 0 0 0.5px var(--border-subtle),
+    0 1px 2px var(--shadow-dock-near),
+    0 6px 20px var(--shadow-dock-far);
+}
+
+/* It moves together with the sidebar (see .panel-slot in motion.css). */
+[data-layout$='paper'][data-motion='vivid']
+  body:not(.is-resizing-sidebar)
+  .main-workspace {
+  transition: margin-left 280ms var(--ease-glide);
+}
+
+/* ---- Large paper: the sheet goes up behind the top bar ---- */
+
+[data-layout='large-paper'] {
+  --sheet-rise: calc(var(--topbar-height) - var(--desk-gap));
+}
+
+[data-layout='large-paper'] .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+[data-layout='large-paper'] .main-workspace {
+  margin-top: calc(-1 * var(--sheet-rise));
+  padding-top: var(--sheet-rise);
+}
+
+/* Instead of a line under the title: text fades out as it scrolls up to it. */
+[data-layout='large-paper'] .main-workspace::after {
+  content: '';
+  position: absolute;
+  top: var(--sheet-rise);
+  left: 0;
+  right: var(--scrollbar-width);
+  height: 16px;
+  background: linear-gradient(var(--bg-canvas), transparent);
+  pointer-events: none;
+}
+
+[data-layout='large-paper'] .import-drop-overlay {
+  top: calc(var(--sheet-rise) + 8px);
+}
+
+/* ---- Very narrow windows ---- */
+
+/* The sheet is a little narrower than the window. Take that from the space
+   around the bottom bar, so its buttons keep fitting. */
+@media (width < 480px) {
+  [data-layout$='paper'] .dock-wrap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

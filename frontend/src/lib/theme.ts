@@ -1,7 +1,7 @@
 import { reducedMotion } from './motion';
 
 /**
- * Everything in tokens.css and soft.css that differs between dark and light. A
+ * Everything in tokens.css, soft.css and layout.css that differs between dark and light. A
  * color missing here still works, but it jumps instead of gliding.
  */
 const COLORS = [
@@ -14,6 +14,7 @@ const COLORS = [
   '--selection',
   '--shadow-popover-far', '--shadow-popover-near', '--shadow-dock-far', '--shadow-dock-near',
   '--groove', '--raised', '--knob', '--edge-light', '--shade', '--shade-groove',
+  '--bg-hover-desk', '--bg-active-desk', '--groove-desk',
 ];
 const NUMBERS = ['--glow-strength'];
 
@@ -22,7 +23,7 @@ const NUMBERS = ['--glow-strength'];
  * light mode they are bright. Halfway, they would shine on a surface that is
  * already getting dark. So they are only bright while the surface is light.
  */
-const THIN_IN_DARK = ['--groove', '--edge-light', '--glow-strength'];
+const THIN_IN_DARK = ['--groove', '--groove-desk', '--edge-light', '--glow-strength'];
 const THIN_PART = 0.7; // of the way that they are thin
 
 // To the browser, a CSS variable is just text. Only when it knows that a

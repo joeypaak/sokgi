@@ -17,6 +17,8 @@ export type LocalModel =
 
 /** 'soft' = raised buttons lit by the mouse; 'flat' = the original look. */
 export type Design = 'soft' | 'flat';
+/** Where the transcript is: in the window, or on a sheet of paper in it. */
+export type Layout = 'standard' | 'paper' | 'large-paper';
 export type Animations = 'vivid' | 'reduced';
 
 export type ThemePreference = 'system' | 'dark' | 'light';
@@ -58,6 +60,7 @@ export interface AppSettings {
   showTimestamps: boolean;
   autoScroll: boolean;
   design: Design;
+  layout: Layout;
   animations: Animations;
   /** Of the transcript, in px. */
   fontSize: number;

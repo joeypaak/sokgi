@@ -315,6 +315,10 @@ export function App() {
     if (settings.design === 'soft') return startMouseLight();
   }, [settings.design]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-layout', settings.layout);
+  }, [settings.layout]);
+
   useEffect(() => applyMotion(settings.animations), [settings.animations]);
 
   // In a small window the side panels only float. The ones that were open come
