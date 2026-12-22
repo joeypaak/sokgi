@@ -11,7 +11,7 @@ export function pushPeaks(peaks: number[] | null | undefined, level: number) {
   for (const l of listeners) l(values);
 }
 
-const BAR_COUNT = 28;
+const BAR_COUNT = 36;
 
 /** A scrolling bar waveform of the last ~2.5 seconds of microphone level. */
 export function LiveWaveform({ className }: { className?: string }) {

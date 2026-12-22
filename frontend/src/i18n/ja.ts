@@ -214,4 +214,13 @@ export const ja: Record<string, string> = {
     'セッション設定から、別のモデルや言語でこのファイルを再度文字起こしできます。',
   'your settings': '設定',
   'Your Sokgi 1 folder stays as a backup.': 'Sokgi 1 のフォルダーはバックアップとして残ります。',
+  // Steno redesign
+  'Today': '今日',
+  'Yesterday': '昨日',
+  'This week': '今週',
+  'Live': '録音中',
+  '{n} lines': '{n}行',
+  'Empty': '空',
+  'Download a model': 'モデルをダウンロード',
+  'Press Record': '録音を押す',
 };

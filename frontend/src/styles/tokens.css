@@ -1,9 +1,12 @@
 /* Sokgi 2 design tokens.
  *
- * World: a quiet notebook. Warm paper (light) or warm graphite (dark),
- * ink-blue only for actions and selection, a soft red only while
- * recording. One signature move: live words arrive soft and "settle"
- * into ink when a line is committed (see .transcript-row.is-settling).
+ * World: "Steno" — a stenographer's notebook. A deep ink-navy cover
+ * (the sidebar, in both themes) holds cream paper pages (light) or
+ * night-ink pages (dark). Persimmon is the one loud color: it marks the
+ * actions that matter (Record, primary buttons, the current session) and
+ * glows while listening. Marigold is the highlighter: text selection and
+ * the live draft's underline. Live words fade in one by one, then the
+ * committed line settles into ink.
  */
 @font-face {
   font-family: 'Pretendard Variable';
@@ -18,96 +21,136 @@
     'Noto Sans KR', 'Hiragino Sans', 'PingFang SC', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
-  --sidebar-width: 264px;
+  --sidebar-width: 272px;
   --inspector-width: 288px;
   --topbar-height: 46px;
 
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 11px;
-  --radius-lg: 16px;
+  --radius-xs: 7px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --dur-fast: 140ms;
-  --dur-base: 220ms;
-  --dur-settle: 620ms;
+  --dur-base: 240ms;
+  --dur-settle: 680ms;
+  --dur-word: 520ms;
+
+  /* The cover: identical in both themes, so the app keeps one identity. */
+  --cover-bg: #161c2b;
+  --cover-bg-top: #1a2133;
+  --cover-hover: rgba(239, 230, 214, 0.07);
+  --cover-active: rgba(239, 230, 214, 0.12);
+  --cover-border: rgba(239, 230, 214, 0.08);
+  --cover-text: #f1eadc;
+  --cover-text-2: #b3ad9f;
+  --cover-text-3: #8a8679;
 }
 
 :root,
-[data-theme='dark'] {
-  color-scheme: dark;
-  --bg-sidebar: #1c1b19;
-  --bg-canvas: #22211f;
-  --bg-elevated: #2b2a27;
-  --bg-hover: #2f2e2b;
-  --bg-active: #383633;
-  --bg-popover: #2d2c29;
-  --bg-scrim: rgba(12, 11, 10, 0.56);
-
-  --border-subtle: rgba(240, 233, 220, 0.07);
-  --border-strong: rgba(240, 233, 220, 0.14);
-
-  --text-primary: #ede8df;
-  --text-secondary: #a9a399;
-  --text-tertiary: #87817a;
-  --text-draft: #8f8a82;
-
-  --accent-frost: #8fb3e8;
-  --accent-frost-soft: rgba(143, 179, 232, 0.14);
-  --accent-ink: #8fb3e8;
-
-  --accent-record: #e5675f;
-  --accent-record-hover: #ee7a72;
-  --accent-record-soft: rgba(229, 103, 95, 0.16);
-
-  --selection: rgba(143, 179, 232, 0.3);
-
-  --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-dock: 0 10px 30px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.24);
-
-  --canvas-fade: linear-gradient(
-    to bottom,
-    rgba(34, 33, 31, 0) 0%,
-    rgba(34, 33, 31, 0.9) 46%,
-    #22211f 100%
-  );
-}
-
 [data-theme='light'] {
   color-scheme: light;
-  --bg-sidebar: #f1efea;
-  --bg-canvas: #fbfaf7;
-  --bg-elevated: #ffffff;
-  --bg-hover: #ebe8e1;
-  --bg-active: #e3dfd6;
-  --bg-popover: #ffffff;
-  --bg-scrim: rgba(40, 36, 30, 0.24);
+  --bg-sidebar: var(--cover-bg);
+  --bg-canvas: #f6f0e4;
+  --bg-elevated: #fffaf1;
+  --bg-hover: #ede5d5;
+  --bg-active: #e4dac6;
+  --bg-popover: #fffaf1;
+  --bg-scrim: rgba(22, 28, 43, 0.32);
 
-  --border-subtle: rgba(46, 40, 30, 0.08);
-  --border-strong: rgba(46, 40, 30, 0.15);
+  --border-subtle: rgba(44, 36, 22, 0.09);
+  --border-strong: rgba(44, 36, 22, 0.17);
 
-  --text-primary: #1f1d1a;
-  --text-secondary: #5c574f;
-  --text-tertiary: #7a746b;
-  --text-draft: #8a847a;
+  --text-primary: #1d1a15;
+  --text-secondary: #5b5448;
+  --text-tertiary: #7b7365;
+  --text-draft: #877f70;
 
-  --accent-frost: #2f5fb3;
-  --accent-frost-soft: rgba(47, 95, 179, 0.1);
-  --accent-ink: #2f5fb3;
+  --accent-frost: #d9481f;
+  --accent-frost-soft: rgba(217, 72, 31, 0.1);
+  --accent-ink: #c2411b;
+  --accent-on: #ffffff;
 
-  --accent-record: #d2443b;
-  --accent-record-hover: #bb3a32;
-  --accent-record-soft: rgba(210, 68, 59, 0.1);
+  --accent-record: #e04a22;
+  --accent-record-hover: #c93f1a;
+  --accent-record-soft: rgba(224, 74, 34, 0.11);
+  --accent-glow: rgba(224, 74, 34, 0.26);
 
-  --selection: rgba(47, 95, 179, 0.18);
+  --highlight: #f2b632;
+  --highlight-soft: rgba(242, 182, 50, 0.3);
+  --selection: rgba(242, 182, 50, 0.38);
 
-  --shadow-popover: 0 14px 34px rgba(46, 40, 30, 0.12), 0 1px 3px rgba(46, 40, 30, 0.07);
-  --shadow-dock: 0 10px 26px rgba(46, 40, 30, 0.09), 0 1px 2px rgba(46, 40, 30, 0.05);
+  --shadow-popover: 0 18px 40px rgba(44, 36, 22, 0.14), 0 1px 3px rgba(44, 36, 22, 0.08);
+  --shadow-dock: 0 14px 34px rgba(44, 36, 22, 0.13), 0 2px 5px rgba(44, 36, 22, 0.07);
 
+  --page-glow: radial-gradient(1200px 420px at 50% -120px, rgba(224, 74, 34, 0.06), transparent 70%);
   --canvas-fade: linear-gradient(
     to bottom,
-    rgba(251, 250, 247, 0) 0%,
-    rgba(251, 250, 247, 0.9) 46%,
-    #fbfaf7 100%
+    rgba(246, 240, 228, 0) 0%,
+    rgba(246, 240, 228, 0.92) 46%,
+    #f6f0e4 100%
   );
 }
+
+/* Dark comes after light: :root and [data-theme] weigh the same in CSS,
+   so the later block wins when both match. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-sidebar: var(--cover-bg);
+  --bg-canvas: #10141d;
+  --bg-elevated: #1a1f2b;
+  --bg-hover: #1f2533;
+  --bg-active: #283043;
+  --bg-popover: #1d2330;
+  --bg-scrim: rgba(5, 7, 12, 0.62);
+
+  --border-subtle: rgba(239, 230, 214, 0.07);
+  --border-strong: rgba(239, 230, 214, 0.14);
+
+  --text-primary: #f1eadc;
+  --text-secondary: #aca698;
+  --text-tertiary: #858174;
+  --text-draft: #9a958a;
+
+  --accent-frost: #ff7d4f;
+  --accent-frost-soft: rgba(255, 125, 79, 0.15);
+  --accent-ink: #ff7d4f;
+  --accent-on: #1a0d07;
+
+  --accent-record: #ff6a45;
+  --accent-record-hover: #ff8261;
+  --accent-record-soft: rgba(255, 106, 69, 0.16);
+  --accent-glow: rgba(255, 106, 69, 0.34);
+
+  --highlight: #ffc94d;
+  --highlight-soft: rgba(255, 201, 77, 0.22);
+  --selection: rgba(255, 201, 77, 0.3);
+
+  --shadow-popover: 0 18px 44px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-dock: 0 16px 40px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+
+  --page-glow: radial-gradient(1200px 420px at 50% -120px, rgba(255, 125, 79, 0.07), transparent 70%);
+  --canvas-fade: linear-gradient(
+    to bottom,
+    rgba(16, 20, 29, 0) 0%,
+    rgba(16, 20, 29, 0.92) 46%,
+    #10141d 100%
+  );
+}
+
+/* The sidebar (and the strip of top bar above it) is the cover: re-point
+   the surface tokens inside it so every child component just works. */
+.sidebar,
+.topbar-left.sidebar-open {
+  --bg-hover: var(--cover-hover);
+  --bg-active: var(--cover-active);
+  --border-subtle: var(--cover-border);
+  --border-strong: rgba(239, 230, 214, 0.16);
+  --text-primary: var(--cover-text);
+  --text-secondary: var(--cover-text-2);
+  --text-tertiary: var(--cover-text-3);
+  --accent-frost: #ff8a5e;
+  color: var(--cover-text);
+}
+
