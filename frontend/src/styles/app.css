@@ -539,6 +539,10 @@ textarea:focus-visible {
   --transcript-line: min(1.65 + (var(--transcript-size) - 14) * 0.07 / 1.5, 1.76);
   max-width: 700px;
   margin: 0 auto;
+  /* So that .playing-mark is placed in here, and behind the text but not behind
+     the page. */
+  position: relative;
+  isolation: isolate;
 }
 
 .transcript-list {
@@ -1667,8 +1671,26 @@ button.speaker-time:hover,
   height: 26px;
 }
 
+/* The line that is playing has no background of its own, also not under the
+   mouse. PlayingMark.tsx puts one box behind it, which glides to the next line. */
 .transcript-row.is-playing {
+  background-color: transparent;
+}
+
+.playing-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: var(--radius-xs);
   background-color: var(--bg-playing);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.playing-mark.is-shown {
+  opacity: 1;
 }
 
 /* Inspector & Settings Extras */

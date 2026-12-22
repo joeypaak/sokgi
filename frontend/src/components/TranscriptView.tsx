@@ -9,6 +9,7 @@ import { clickedSelection, openContextMenu } from '../lib/contextMenu';
 import { useFollowEnd } from '../lib/followEnd';
 import { hasKorean } from '../lib/korean';
 import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
+import { PlayingMark } from './PlayingMark';
 import { SpeakerAvatar, SpeakerMenu } from './SpeakerMenu';
 import {
   formatTimestamp,
@@ -206,6 +207,15 @@ export function TranscriptView({
   const isEmpty = session.segments.length === 0 && !isRecording && !liveText;
   const lastSegmentId = session.segments[session.segments.length - 1]?.id;
 
+  // The line that is playing: the last one that has started.
+  let playingId: string | null = null;
+  if (isPlaying && hasSavedAudio) {
+    for (const seg of session.segments) {
+      if (seg.timestampSec > currentPlaybackSec) break;
+      playingId = seg.id;
+    }
+  }
+
   // With speakers, each block has a name on top, like in a chat.
   const names = session.speakerNames;
   const withSpeakers =
@@ -238,14 +248,7 @@ export function TranscriptView({
 
   const line = (seg: TranscriptSegment) => {
     const isEditing = editingId === seg.id;
-    const nextStart =
-      session.segments[session.segments.indexOf(seg) + 1]?.timestampSec ??
-      Number.POSITIVE_INFINITY;
-    const isCurrentPlayback =
-      isPlaying &&
-      hasSavedAudio &&
-      currentPlaybackSec >= seg.timestampSec &&
-      currentPlaybackSec < nextStart;
+    const isCurrentPlayback = seg.id === playingId;
 
     return (
       <div
@@ -368,6 +371,7 @@ export function TranscriptView({
           </div>
         ) : (
           <>
+            <PlayingMark key={session.id} line={playingId} />
             {withSpeakers ? (
               <div className="transcript-blocks">
                 {blocks.map((block) => (

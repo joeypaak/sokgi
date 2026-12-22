@@ -96,6 +96,15 @@
   opacity: 0;
 }
 
+/* While audio plays, the highlight glides from line to line. */
+[data-motion='vivid'] .playing-mark {
+  transition:
+    transform 380ms var(--ease-glide),
+    width 380ms var(--ease-glide),
+    height 380ms var(--ease-glide),
+    opacity 160ms ease;
+}
+
 /* The knob of an on/off switch lands softly. */
 [data-motion='vivid'] .toggle-knob {
   transition: transform 220ms cubic-bezier(0.3, 0.8, 0.4, 1);
