@@ -7,7 +7,7 @@ description: Understanding Cohere Transcribe 2's Clean and Verbatim transcript s
 
 If you say “Um, let’s meet on Friday, Friday morning,” **Clean** might produce “Let’s meet on Friday morning.” **Verbatim** keeps the hesitation and repeated word.
 
-Choose **Session settings** → **Transcript mode** with **Cohere Transcribe 2 Nano** or **Cohere Transcribe 2**. **Qwen3-ASR** and **Whisper Large v3 Turbo** don't offer this choice and use their own formatting.
+Choose **Session settings** → **Transcription mode** with **Cohere Transcribe 2 Nano** or **Cohere Transcribe 2**. **Qwen3-ASR** doesn't offer this choice and uses its own formatting.
 
 ## How the two styles differ
 

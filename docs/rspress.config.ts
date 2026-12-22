@@ -3,7 +3,7 @@ import { sections } from './navigation';
 
 const locales = [
   { lang: 'en', label: 'English' },
-  { lang: 'ko', label: '한국어', description: 'macOS, Windows, Linux에서 오디오를 녹음하고 텍스트로 변환하는 방법을 알아보세요.' },
+  { lang: 'ko', label: '한국어', description: 'Mac에서 오디오를 녹음하고 텍스트로 변환하는 방법을 알아보세요.' },
 ];
 
 export default defineConfig({
@@ -11,7 +11,7 @@ export default defineConfig({
   outDir: 'dist',
   siteOrigin: 'https://sokgi.paak.sh',
   title: 'Sokgi',
-  description: 'Record and transcribe audio on macOS, Windows, and Linux with Sokgi.',
+  description: 'Record and transcribe audio on your Mac with Sokgi.',
   logoText: 'Sokgi',
   logo: {
     light: '/sokgi-symbol-mono-dark.svg',

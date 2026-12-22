@@ -1,16 +1,17 @@
-# Sokgi 2
+# Sokgi
 
-Local-first live transcription for macOS (Windows and Linux next). Speak, play a video, or drop an audio file, and Sokgi writes it down on your own computer. Nothing is uploaded.
+Local-first live transcription for Macs with Apple silicon. Speak, play a video, or drop an audio file, and Sokgi writes it down on your own computer. Nothing is uploaded.
 
-Sokgi 2 rewrites [Sokgi 1](https://github.com/joeypaak/sokgi) (Rust + Tauri) in **Go + Wails v3**. The React UI was kept and redesigned.
+**[Download](https://github.com/joeypaak/sokgi/releases/latest)** · **[Guides](https://sokgi.paak.sh)** · `brew install --cask joeypaak/tap/sokgi`
+
+Sokgi 2 is written in **Go + Wails v3** with a React UI. Sokgi 1 (Rust + Tauri) also ran on Windows, Linux and Intel Macs; its last version is [v1.2.0](https://github.com/joeypaak/sokgi/releases/tag/v1.2.0), and its code is in this repository's history.
 
 ## Build it
 
-You need Go 1.26+, Bun, CMake, Ninja, Xcode Command Line Tools, and the Wails CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`).
+You need a Mac with Apple silicon, Go 1.26+, Bun, CMake, Ninja, Xcode Command Line Tools, and the Wails CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`).
 
 ```sh
 ./scripts/build-native.sh        # once: builds transcribe.cpp (Metal) into native/
-cd frontend && bun install && cd ..
 wails3 dev                       # run with hot reload
 wails3 build                     # → bin/sokgi
 wails3 package                   # → bin/Sokgi.app
@@ -19,26 +20,36 @@ wails3 package                   # → bin/Sokgi.app
 ## Test it
 
 ```sh
-go test ./internal/...           # unit tests
-go test -race ./internal/recorder/
+go test ./...
+go test -race ./internal/recorder/ ./internal/segmenter/
 ```
 
 Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. They synthesize Korean speech with macOS `say`.
+
+## Release it
+
+1. Set the version in `internal/app/service.go`, `build/config.yml`, `build/darwin/Info.plist` and `frontend/package.json`.
+2. Push a tag such as `v2.1.0`. GitHub builds the app into a draft release.
+3. Try the draft, write its notes, and publish it. Installed copies then offer the update, and the Homebrew cask follows.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
 | `main.go`, `platform*.go` | Starts Wails: window, tray, global shortcut, system audio hook |
+| `updater.go` | Finds and installs new versions from GitHub releases |
 | `internal/app` | The `Service` the UI calls (one Go method → one TS function) |
 | `internal/store` | SQLite: Sessions, Segments, search (FTS5 trigram), settings, migrations |
 | `internal/models` | Model catalog, downloads with SHA-256 checks |
 | `internal/asr` | cgo bridge to transcribe.cpp, Silero VAD |
 | `internal/audio` | Decode/encode (AudioToolbox on macOS, pure-Go WAV/Ogg), mic (miniaudio), system audio (ScreenCaptureKit) |
-| `internal/recorder` | Live pipeline: drafts, commits at pauses, saves audio |
-| `internal/transcribe` | Whole-file transcription in pause-aligned windows |
+| `internal/segmenter` | Cuts speech into Segments where sentences end |
+| `internal/recorder` | Live pipeline: drafts, commits, saves audio |
+| `internal/transcribe` | Whole files: Import and re-transcribe |
 | `frontend/` | React 19 + Vite UI; `frontend/bindings` is generated |
 | `docs/adr/` | Why things are the way they are |
+| `docs/` (the rest) | The website, [sokgi.paak.sh](https://sokgi.paak.sh) |
+| `scripts/release/`, `.github/` | Builds and publishes releases |
 
 Words used in code and UI are defined in [GLOSSARY.md](GLOSSARY.md).
 

@@ -1,42 +1,36 @@
 ---
-title: Keyboard Shortcuts
-description: Reference of all in-app keyboard shortcuts and the opt-in global recording shortcut in Sokgi.
+title: Keyboard shortcuts
+description: All keyboard shortcuts in Sokgi, and the optional global shortcut for recording from any app.
 ---
 
-# Keyboard Shortcuts
+# Keyboard shortcuts
 
-Sokgi supports keyboard navigation across sessions, live recording, audio playback, and panels.
+## In Sokgi
 
-## In-app shortcuts
+| Action | Shortcut |
+| --- | --- |
+| New session | `⌘` `N` |
+| Search sessions, transcripts, and commands | `⌘` `K` |
+| Start or stop recording | `⌘` `⇧` `R` |
+| Back to the previous session | `⌘` `[` |
+| Forward again | `⌘` `]` |
+| Show or hide the left sidebar | `⌘` `B` |
+| Show or hide the right sidebar | `⌘` `⇧` `\` |
+| Live transcribe / Import audio files | `⌘` `1` / `⌘` `2` |
+| Export the transcript | `⌘` `E` |
+| Play or pause saved audio | `Space` |
+| Back or forward 5 seconds | `←` / `→` |
+| Open Settings | `⌘` `,` |
+| Show the shortcuts | `⌘` `/` |
 
-In-app shortcuts are active when the Sokgi window is focused. On Windows and Linux, press `Ctrl` instead of `⌘` and `Shift` instead of `⇧`.
-
-| Action | macOS | Windows / Linux |
-| --- | --- | --- |
-| New Session | `⌘` `N` | `Ctrl` `N` |
-| Search sessions & transcripts | `⌘` `K` | `Ctrl` `K` |
-| Start / Stop recording | `⌘` `⇧` `R` | `Ctrl` `Shift` `R` |
-| Previous / Next session | `⌘` `[` | `Ctrl` `[` |
-| Forward in session history | `⌘` `]` | `Ctrl` `]` |
-| Toggle left sidebar | `⌘` `B` | `Ctrl` `B` |
-| Toggle right sidebar | `⌘` `⇧` `\` | `Ctrl` `Shift` `\` |
-| Live transcribe / Import mode | `⌘` `1` / `⌘` `2` | `Ctrl` `1` / `Ctrl` `2` |
-| Export transcript | `⌘` `E` | `Ctrl` `E` |
-| Play / Pause saved audio | `Space` | `Space` |
-| Seek audio ±5 seconds | `←` / `→` | `←` / `→` |
-| Open Settings | `⌘` `,` | `Ctrl` `,` |
-| Keyboard Shortcuts | `⌘` `/` | `Ctrl` `/` |
-
-:::note
-`Space` and `←` / `→` apply when focus is outside editable text inputs (such as session notes, inline segment edits, or modal inputs).
-:::
+`Space`, `←`, and `→` control the audio only when you aren't typing, for example in the session notes.
 
 ## Record while another app is open
 
 Set a global shortcut to start and stop recording without leaving a call. It’s off by default.
 
-1. Open **Settings** (`⌘,` or `Ctrl+,`) → **General** → **Global recording shortcut**.
+1. Open **Settings** (`⌘,`) → **General** → **Global recording shortcut**.
 2. Enter a combination you don’t use elsewhere, such as `Alt+Shift+Space`, then click outside the field.
-3. Switch to another app, press the shortcut, and check that Sokgi is recording. Press the same shortcut again to stop.
+3. Switch to another app, press the shortcut, and check that Sokgi is recording. Press it again to stop.
 
 Sokgi remembers the shortcut after you quit. Click **Clear** to turn it off.

@@ -1,17 +1,15 @@
 ---
 title: Install Sokgi
-description: Download and install Sokgi on macOS, Windows, or Linux, and get past the warnings for unsigned builds.
+description: Install Sokgi 2 on a Mac with Apple silicon, get past the warning for unsigned builds, and find Sokgi 1.2 for Windows, Linux, and Intel Macs.
 ---
 
 # Install Sokgi
 
-Download the file for your computer from [Sokgi Releases](https://github.com/joeypaak/sokgi/releases/latest), install it, then open Sokgi. On first run, Sokgi asks you to download a speech model; see [Choose a model](/guides/models-and-gguf/).
+Sokgi 2 runs on Macs with Apple silicon (M1 or later) and macOS 13 or later. For any other computer, use [Sokgi 1.2](#windows-linux-and-intel-macs).
 
-## macOS
+## Download the app
 
-Sokgi runs on macOS 13 or later.
-
-1. Download the `.dmg` for your Mac: `aarch64` for Apple silicon, `x64` for Intel.
+1. Download `Sokgi_<version>_aarch64.dmg` from [Sokgi Releases](https://github.com/joeypaak/sokgi/releases/latest).
 2. Open the disk image and drag **Sokgi** into **Applications**.
 3. Eject the disk image, then open **Sokgi** from **Applications**.
 
@@ -21,11 +19,11 @@ Or install it with [Homebrew](https://brew.sh):
 brew install --cask joeypaak/tap/sokgi
 ```
 
-Sokgi updates itself, so `brew upgrade` leaves it alone.
+On first run, Sokgi asks you to download a speech model; see [Choose a model](/guides/models-and-gguf/).
 
 ### If macOS says Sokgi is damaged
 
-Builds are not signed yet, so macOS may say “Sokgi” is damaged and can’t be opened. If you downloaded it from the release page above, dismiss the alert without moving the app to the Trash, then run this in **Terminal**:
+Builds are not signed with an Apple Developer ID yet, so macOS may say “Sokgi” is damaged and can’t be opened. If you downloaded it from the release page above, dismiss the alert without moving the app to the Trash, then run this in **Terminal**:
 
 ```sh
 xattr -cr /Applications/Sokgi.app
@@ -33,34 +31,29 @@ xattr -cr /Applications/Sokgi.app
 
 Open Sokgi again. The Homebrew cask does this for you.
 
-## Windows
-
-Sokgi runs on Windows 10 and 11.
-
-1. Download `Sokgi_<version>_x64-setup.exe`, or `Sokgi_<version>_arm64-setup.exe` for an Arm PC.
-2. Run the installer, then open **Sokgi** from the Start menu.
-
-Builds are not signed yet. If Microsoft Defender SmartScreen warns about the installer, choose **More info** → **Run anyway**.
-
-## Linux
-
-Choose the package for your distribution. Files for Arm computers end in `arm64` or `aarch64`.
-
-| Package | Install |
-| --- | --- |
-| AppImage (any distribution) | `chmod +x Sokgi_*.AppImage`, then run the file. |
-| `.deb` (Debian, Ubuntu) | `sudo apt install ./Sokgi_<version>_amd64.deb` (Arm: `_arm64.deb`) |
-| `.rpm` (Fedora, openSUSE) | `sudo dnf install ./Sokgi-<version>-1.x86_64.rpm` (Arm: `.aarch64.rpm`) |
-
-Sokgi needs WebKitGTK 4.1; the `.deb` and `.rpm` packages install it for you. To use the GPU, Sokgi also needs the Vulkan loader (`libvulkan1` or `vulkan-loader`), which the packages install too. Without it, Sokgi still runs and transcribes on the CPU.
-
 ## Updates
 
-Sokgi checks for updates and installs them itself on every platform and package. On Linux, updating a `.deb` or `.rpm` install may ask for your password.
+Sokgi looks for a new version on GitHub when it opens and once a day, and asks before installing it. To check yourself, open **Settings** (`⌘,`) → **General** → **Software update** and click **Check Now**. `brew upgrade` leaves Sokgi alone, because the app updates itself.
 
-## Speed
+## Coming from Sokgi 1
 
-On macOS, Sokgi transcribes on the GPU through Metal. On Windows and Linux, it uses the GPU through Vulkan when your graphics driver supports it, and otherwise runs on the CPU. There is nothing to configure.
+On a Mac with Apple silicon, Sokgi 1 updates itself to Sokgi 2. Sokgi 2 is a new app with its own data folder, so:
+
+- It starts with an empty list of sessions. Your Sokgi 1 sessions and recordings stay untouched in `~/Library/Application Support/com.sokgi.app/`.
+- You download a speech model again, and macOS asks for microphone access again.
+- Whisper and imported `.gguf` models are no longer offered.
+
+## Windows, Linux, and Intel Macs
+
+Sokgi 2 isn't available for these yet. Download the file for your computer from [Sokgi 1.2.0](https://github.com/joeypaak/sokgi/releases/tag/v1.2.0). The guides on this site describe Sokgi 2, so some screens and features differ.
+
+| Computer | File | Install |
+| --- | --- | --- |
+| Intel Mac | `Sokgi_1.2.0_x64.dmg` | Drag **Sokgi** into **Applications**. |
+| Windows 10 or 11 | `Sokgi_1.2.0_x64-setup.exe`, or `arm64-setup.exe` for an Arm PC | Run the installer. If SmartScreen warns about it, choose **More info** → **Run anyway**. |
+| Any Linux distribution | `.AppImage` | `chmod +x Sokgi_*.AppImage`, then run the file. |
+| Debian, Ubuntu | `.deb` | `sudo apt install ./Sokgi_1.2.0_amd64.deb` (Arm: `_arm64.deb`) |
+| Fedora, openSUSE | `.rpm` | `sudo dnf install ./Sokgi-1.2.0-1.x86_64.rpm` (Arm: `.aarch64.rpm`) |
 
 ## Next steps
 

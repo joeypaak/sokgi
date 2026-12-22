@@ -1,0 +1,82 @@
+---
+title: 메서드와 이벤트
+description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 보내는 이벤트입니다.
+---
+
+# 메서드와 이벤트
+
+화면은 `internal/app`에 있는 `Service`의 공개 메서드를 호출합니다. Wails가 메서드마다 TypeScript 함수를 만들므로 Go의 `GetSession(id)`은 TypeScript에서도 `GetSession(id)`이고, Go의 오류는 거부된 Promise가 됩니다. 이 함수들을 호출하는 파일은 `frontend/src/lib/backend.ts`뿐입니다.
+
+메서드를 바꾼 뒤 함수를 다시 만들려면 `wails3 generate bindings -clean=true -ts -i`를 실행하세요. `wails3 dev`를 쓰면 자동으로 만들어집니다.
+
+## 메서드
+
+### 세션
+
+| 메서드 | 반환값 | 설명 |
+| --- | --- | --- |
+| `ListSessions()` | `Session[]` | 모든 세션과 구간을 반환합니다. |
+| `GetSession(id)` | `Session` | 세션 하나를 반환합니다. |
+| `CreateSession(input)` | `Session` | 세션을 만듭니다. 비어 있는 항목은 설정값을 씁니다. |
+| `RenameSession(id, title)` | `void` | 제목을 바꿉니다. |
+| `TogglePinSession(id)` | `boolean` | 고정하거나 해제하고 바뀐 상태를 반환합니다. |
+| `DeleteSession(id)` | `void` | 세션과 녹음 파일을 삭제합니다. 녹음 중이면 먼저 멈춥니다. |
+| `UpdateSessionMeta(id, patch)` | `void` | `language`, `model`, `transcriptMode`, `audioSource`를 바꿉니다. `null`인 항목은 그대로 둡니다. |
+| `UpdateSessionNotes(id, notes)` | `void` | 메모를 저장합니다. |
+| `UpdateSegment(sessionId, segmentId, text)` | `void` | 한 줄의 수정 내용을 저장합니다. |
+| `DeleteSegment(sessionId, segmentId)` | `void` | 한 줄을 삭제합니다. |
+| `SearchSessions(query)` | `SearchHit[]` | 제목, 메모, 받아쓴 내용을 검색합니다. 검색어가 비어 있으면 모든 세션을 반환합니다. |
+
+### 녹음, 파일, 재생
+
+| 메서드 | 반환값 | 설명 |
+| --- | --- | --- |
+| `GetRecordingStatus()` | `Status` | 녹음 중인지, 어떤 세션인지, 얼마나 지났는지 반환합니다. |
+| `StartRecording(sessionId)` | `Status` | 모델을 불러오고 세션에 녹음을 시작합니다. |
+| `StopRecording()` | `string` | 녹음을 멈추고 오디오를 저장한 뒤 세션 ID를 반환합니다. |
+| `TranscribeAudioFile(path, options)` | `Session` | 파일을 새 세션으로 가져옵니다. |
+| `CancelImportTranscription()` | `void` | 진행 중인 가져오기나 다시 받아쓰기를 멈춥니다. |
+| `RetranscribeSession(sessionId)` | `Session` | 저장된 오디오를 다시 받아써 텍스트를 바꿉니다. |
+| `GetPlayableAudioURL(sessionId)` | `string` | 오디오 플레이어가 쓰는 주소를 반환합니다. 오디오가 없으면 `""`입니다. |
+| `DeleteSessionAudio(sessionId)` | `void` | 녹음 파일만 삭제하고 텍스트는 남깁니다. |
+| `PickAudioFiles()` | `string[]` | 파일 선택 창을 열고 고른 경로를 반환합니다. |
+| `SupportedAudioExtensions()` | `string[]` | 가져올 수 있는 파일 형식을 반환합니다. |
+
+### 모델
+
+| 메서드 | 반환값 | 설명 |
+| --- | --- | --- |
+| `ListModels()` | `Info[]` | 모델 목록과 설치 상태를 반환합니다. |
+| `DownloadModel(modelId, quant)` | `Info` | 한 버전을 내려받아(`""`이면 표준) 확인한 뒤 다른 버전을 삭제합니다. |
+| `CancelModelDownload(modelId)` | `void` | 다운로드를 취소합니다. |
+| `DeleteModel(modelId)` | `void` | 모델을 메모리에서 내리고 파일을 삭제합니다. |
+| `OpenModelPage(modelId, page)` | `void` | 원본 모델(`original`)이나 GGUF 파일(`gguf`) 페이지를 브라우저로 엽니다. |
+
+### 설정, 업데이트, 앱
+
+| 메서드 | 반환값 | 설명 |
+| --- | --- | --- |
+| `GetSettings()` | `Settings` | 모든 설정을 반환합니다. |
+| `UpdateSettings(settings)` | `void` | 모든 설정을 저장합니다. |
+| `SetGlobalShortcut(shortcut)` | `void` | 전역 단축키를 설정하고 저장합니다. `null`이면 해제합니다. |
+| `OpenDataFolder()` | `void` | Finder에서 데이터 폴더를 엽니다. |
+| `GetAppInfo()` | `AppInfo` | 버전, 운영체제, 데이터 폴더를 반환합니다. |
+| `CheckForUpdate()` | `string` | 새 버전 번호를 반환합니다. 없으면 `""`입니다. |
+| `InstallUpdate()` | `void` | 새 버전을 내려받고 SHA-256을 확인합니다. |
+| `RestartToUpdate()` | `void` | 새 버전으로 다시 시작합니다. 녹음하거나 받아쓰는 중에는 실패합니다. |
+
+## 이벤트
+
+Go가 필요할 때마다 보냅니다. 필드 이름은 Go와 TypeScript에서 같습니다.
+
+| 이벤트 | 데이터 | 발생 시점 |
+| --- | --- | --- |
+| `transcript-draft` | `sessionId, timestampSec, text` | 아직 끝나지 않은 줄이 바뀌었습니다. 말하는 동안 약 900ms마다 보냅니다. |
+| `transcript-committed` | `sessionId, segments, durationSec, draft` | 줄이 저장됐습니다. `draft`는 남아 있는 열린 줄이며, 화면이 한 번만 바뀌도록 함께 보냅니다. |
+| `recording-level` | `sessionId, level, peaks, elapsedSec` | 소리 크기(0~1)를 약 85ms마다 보냅니다. |
+| `recording-stopped` | `sessionId, audioPath, audioFormat, durationSec` | 녹음이 저장됐습니다. 항상 녹음의 마지막 이벤트입니다. |
+| `import-progress` | `filename, percent, stage` | `stage`는 `decoding`, `transcribing`, `saving`, `done`, `cancelled` 중 하나입니다. |
+| `model-download-progress` | `modelId, downloadedBytes, totalBytes, percent, status` | `status`는 `downloading`, `completed`, `cancelled`, `failed` 중 하나입니다. |
+| `files-dropped` | `string[]` | 창에 파일을 끌어다 놓았습니다. |
+| `tray-toggle-recording` | — | 메뉴 막대에서 녹음을 선택했거나 전역 단축키를 눌렀습니다. |
+| `data-changed` | — | 다른 프로세스가 데이터베이스를 바꿔 화면이 다시 불러옵니다. |

@@ -1,84 +1,54 @@
 ---
 title: Run Sokgi from source
-description: Set up the desktop development environment on macOS, Linux, or Windows and trace a recording through React, Tauri, and the Rust speech engine.
+description: Build Sokgi 2 on a Mac with Go, Wails, and Bun, and trace a recording from the microphone to the database.
 ---
 
 # Run Sokgi from source
 
-To try the released app, see [Install Sokgi](/guides/install/). To work on the desktop app, start with the native build so you can test audio capture and speech recognition.
+To try the released app, see [Install Sokgi](/guides/install/). To work on it, you need a Mac with Apple silicon.
 
-## Start the desktop app
+## Start the app
 
-On every platform, install [Bun](https://bun.sh) 1.4 or later, stable Rust, and CMake. Then add the platform tools:
-
-- **macOS**: Xcode Command Line Tools.
-- **Linux** (Ubuntu 24.04):
-
-  ```bash
-  sudo apt install build-essential pkg-config cmake clang libwebkit2gtk-4.1-dev \
-    libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
-    libasound2-dev libvulkan-dev glslc spirv-headers
-  ```
-
-- **Windows**: Visual Studio Build Tools with the C++ workload, WebView2 (preinstalled on Windows 11), and the [LunarG Vulkan SDK](https://vulkan.lunarg.com/sdk/home), which sets `VULKAN_SDK`.
-
-See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for more on toolchain setup.
+Install [Go](https://go.dev) 1.26 or later, [Bun](https://bun.sh), CMake, Ninja, and the Xcode Command Line Tools. Then:
 
 ```bash
+go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 git clone https://github.com/joeypaak/sokgi.git
 cd sokgi
-bun install
-bun run tauri dev
+./scripts/build-native.sh   # once: builds the speech engine into native/
+wails3 dev
 ```
 
-The Tauri CLI starts Vite and compiles the Rust app. Running `bun run dev` alone opens the frontend without the native backend.
+`wails3 dev` opens the app and reloads it when a file changes. A change to a `.go` file restarts the app, which ends a running recording.
 
-## Check a new machine
-
-Two examples test audio capture and the speech engine without the app:
-
-```bash
-# Record 3 seconds from the microphone (mic) or system audio (system) and print the level
-cargo run -p sokgi-session --example audio_probe -- system 3
-
-# List the compute devices that loaded (CPU, Vulkan, Metal)
-cargo run -p sokgi-core --example transcribe_file -- --devices
-
-# Transcribe a file
-cargo run -p sokgi-core --example transcribe_file -- <model.gguf> <audio>
-```
-
-If `--devices` lists only the CPU on a machine with a GPU, check the Vulkan driver (Linux and Windows).
+To build a copy you can keep, run `wails3 package`. It writes `bin/Sokgi.app`.
 
 ## Trace a recording
 
-In the desktop window, download the starter model, select **Microphone**, and press `⌘⇧R` (`Ctrl+Shift+R` on Windows and Linux). Allow microphone access when prompted. For system audio on macOS, give your terminal or IDE permission under **System Settings → Privacy & Security → Screen & System Audio Recording**. Say a sentence, pause, then stop with the same shortcut.
+Download the starter model in the app, select **Microphone**, and press `⌘⇧R`. In development, macOS may ask for the microphone and for system audio on behalf of your terminal or editor instead of Sokgi. Say two sentences, pause, then stop with the same shortcut.
 
 | What to check | Where to look |
 | --- | --- |
-| The recording starts | `apps/desktop/src/lib/backend.ts` calls `start_recording` in `apps/desktop/src-tauri/src/commands.rs`, which starts the recorder in `crates/sokgi-session/src/recorder.rs`. |
-| Words appear while you speak | The recorder passes audio to `crates/sokgi-core/src/asr.rs` and reports a draft `RecorderEvent`; `commands.rs` forwards it to the webview as `transcript-draft`. |
-| Text stays after a pause | The recorder saves the final segments and reports them; the webview receives `transcript-committed`. See `crates/sokgi-session/src/db.rs` for persistence. |
-| The recording plays after reopening the session | Check `recording-stopped` and `get_playable_audio_path`. |
-If drafts appear but the text disappears after reopening, check the commit and database steps first. Drafts only live in the UI.
+| The recording starts | `frontend/src/lib/backend.ts` calls `StartRecording` in `internal/app/transcription.go`, which starts `internal/recorder`. |
+| Words appear while you speak | The recorder passes sound to `internal/segmenter`, which asks `internal/asr` for text, and sends `transcript-draft`. |
+| A finished sentence stays | The recorder saves the segment through `internal/store` and sends `transcript-committed`. |
+| The recording plays after reopening the session | Check `recording-stopped` and `GetPlayableAudioURL`. |
+
+If text appears but is gone after reopening the session, look at the commit step first. Drafts live only on the screen.
 
 ## Check a change
 
-Run the checks relevant to the code you changed from the repository root:
-
 ```bash
-bun run build
-cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
+go vet ./...
+go test ./...
+cd frontend && bun run build
 ```
 
-The first command type-checks and builds the desktop frontend. The second checks the native app and its Rust dependencies. For audio changes, repeat the recording test above.
-
-## Benchmark models
-
-To compare models and quants on accuracy (Korean CER, English WER), speed, memory, and live-draft latency, use the benchmark in `scripts/bench/`. It runs public test sets through Sokgi's own transcription path. Because a full run takes many hours, run it on a Mac with a fan or a rented Mac mini rather than a fanless laptop. See `scripts/bench/README.md` for setup.
+Tests that need a real model use Cohere Transcribe 2 Nano from Sokgi's models folder, or from `$SOKGI_MODELS_DIR`, and are skipped when it isn't there. For audio changes, repeat the recording above too.
 
 ## Follow the implementation
 
-- [Transcription pipeline](/explanation/architecture/): audio capture, speech detection, inference, and encoding.
-- [Tauri commands and events](/reference/tauri-commands/): request parameters, return types, and event payloads.
-- [Storage and SQLite schema](/reference/data-storage/): files, tables, and search indexes.
+- [Transcription pipeline](/explanation/architecture/): audio capture, speech detection, and sentences.
+- [Methods and events](/reference/methods-and-events/): what the screen can ask Go, and what Go reports back.
+- [Storage and SQLite schema](/reference/data-storage/): files, tables, and the search index.
+- [Decision records](https://github.com/joeypaak/sokgi/tree/main/docs/adr): why things are the way they are.

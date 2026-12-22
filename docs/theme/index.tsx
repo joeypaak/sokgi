@@ -26,9 +26,9 @@ const guides = [
   },
   {
     koTitle: '모델 관리',
-    koDescription: '음성 인식 모델을 다운로드하거나 가지고 있는 GGUF 파일을 불러오세요.',
+    koDescription: '언어와 저장 공간에 맞는 음성 인식 모델을 고르세요.',
     title: 'Manage models',
-    description: 'Download a speech model or import a custom GGUF file.',
+    description: 'Pick the speech model that fits your language and disk space.',
     href: '/guides/models-and-gguf/',
     Icon: Layers3,
   },

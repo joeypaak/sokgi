@@ -1,0 +1,82 @@
+---
+title: Methods and events
+description: The Go methods Sokgi's screen can call and the events Go sends back.
+---
+
+# Methods and events
+
+The screen calls the exported methods of `Service` in `internal/app`. Wails generates a TypeScript function for each one, so `GetSession(id)` in Go is `GetSession(id)` in TypeScript, and an error in Go is a rejected promise. `frontend/src/lib/backend.ts` is the only file that calls them.
+
+To generate the functions again after changing a method, run `wails3 generate bindings -clean=true -ts -i`. `wails3 dev` does it for you.
+
+## Methods
+
+### Sessions
+
+| Method | Returns | What it does |
+| --- | --- | --- |
+| `ListSessions()` | `Session[]` | All sessions with their segments. |
+| `GetSession(id)` | `Session` | One session. |
+| `CreateSession(input)` | `Session` | Makes a session. Empty fields use the settings. |
+| `RenameSession(id, title)` | `void` | Changes the title. |
+| `TogglePinSession(id)` | `boolean` | Pins or unpins, and returns the new state. |
+| `DeleteSession(id)` | `void` | Deletes the session and its audio file. Stops it first if it is recording. |
+| `UpdateSessionMeta(id, patch)` | `void` | Changes `language`, `model`, `transcriptMode`, or `audioSource`; `null` leaves a field as it is. |
+| `UpdateSessionNotes(id, notes)` | `void` | Saves the notes. |
+| `UpdateSegment(sessionId, segmentId, text)` | `void` | Saves a correction to one line. |
+| `DeleteSegment(sessionId, segmentId)` | `void` | Deletes one line. |
+| `SearchSessions(query)` | `SearchHit[]` | Searches titles, notes, and transcripts. An empty query lists every session. |
+
+### Recording, files, and playback
+
+| Method | Returns | What it does |
+| --- | --- | --- |
+| `GetRecordingStatus()` | `Status` | Whether something is recording, which session, and for how long. |
+| `StartRecording(sessionId)` | `Status` | Loads the model and starts recording into the session. |
+| `StopRecording()` | `string` | Stops, saves the audio, and returns the session ID. |
+| `TranscribeAudioFile(path, options)` | `Session` | Imports a file as a new session. |
+| `CancelImportTranscription()` | `void` | Stops the running import or re-transcription. |
+| `RetranscribeSession(sessionId)` | `Session` | Transcribes the saved audio again and replaces the text. |
+| `GetPlayableAudioURL(sessionId)` | `string` | The address the audio player uses, or `""` if there is no audio. |
+| `DeleteSessionAudio(sessionId)` | `void` | Deletes the audio file and keeps the text. |
+| `PickAudioFiles()` | `string[]` | Shows the open dialog and returns the chosen paths. |
+| `SupportedAudioExtensions()` | `string[]` | The file types Import accepts. |
+
+### Models
+
+| Method | Returns | What it does |
+| --- | --- | --- |
+| `ListModels()` | `Info[]` | The catalog, and what is installed. |
+| `DownloadModel(modelId, quant)` | `Info` | Downloads one quality (`""` for Standard), checks it, then deletes the other one. |
+| `CancelModelDownload(modelId)` | `void` | Stops a download. |
+| `DeleteModel(modelId)` | `void` | Unloads the model and deletes its file. |
+| `OpenModelPage(modelId, page)` | `void` | Opens the page of the `original` model or of the `gguf` files in the browser. |
+
+### Settings, updates, and the app
+
+| Method | Returns | What it does |
+| --- | --- | --- |
+| `GetSettings()` | `Settings` | All settings. |
+| `UpdateSettings(settings)` | `void` | Saves all settings. |
+| `SetGlobalShortcut(shortcut)` | `void` | Sets the global shortcut and saves it; `null` turns it off. |
+| `OpenDataFolder()` | `void` | Opens the data folder in Finder. |
+| `GetAppInfo()` | `AppInfo` | Version, platform, and data folder. |
+| `CheckForUpdate()` | `string` | The version of a newer Sokgi, or `""`. |
+| `InstallUpdate()` | `void` | Downloads that version and checks its SHA-256. |
+| `RestartToUpdate()` | `void` | Restarts into the new version. Fails while Sokgi is recording or transcribing. |
+
+## Events
+
+Go sends these at any time. Field names are the same in Go and TypeScript.
+
+| Event | Data | When |
+| --- | --- | --- |
+| `transcript-draft` | `sessionId, timestampSec, text` | The open line changed. About every 900 ms of speech. |
+| `transcript-committed` | `sessionId, segments, durationSec, draft` | Lines were saved. `draft` is what is left of the open line, so the screen changes only once. |
+| `recording-level` | `sessionId, level, peaks, elapsedSec` | Loudness from 0 to 1, about every 85 ms. |
+| `recording-stopped` | `sessionId, audioPath, audioFormat, durationSec` | The recording is saved. Always the last event of a recording. |
+| `import-progress` | `filename, percent, stage` | `stage` is `decoding`, `transcribing`, `saving`, `done`, or `cancelled`. |
+| `model-download-progress` | `modelId, downloadedBytes, totalBytes, percent, status` | `status` is `downloading`, `completed`, `cancelled`, or `failed`. |
+| `files-dropped` | `string[]` | Files were dropped onto the window. |
+| `tray-toggle-recording` | — | Someone chose record in the menu bar, or pressed the global shortcut. |
+| `data-changed` | — | Another process wrote to the database, so the screen reloads. |

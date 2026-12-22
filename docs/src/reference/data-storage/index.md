@@ -1,102 +1,75 @@
 ---
-title: Data Storage & SQLite Schema
-description: Reference for Sokgi's local application data directory layout and SQLite database schema.
+title: Storage and SQLite schema
+description: Where Sokgi 2 keeps its database, recordings, and models, and what the SQLite tables contain.
 ---
 
-# Data Storage & SQLite Schema
+# Storage and SQLite schema
 
-Sokgi stores all user data locally on disk. No transcripts, audio files, or settings are sent to external servers.
+Sokgi keeps everything on your computer. It never uploads transcripts, recordings, or settings.
 
-## Directory layout
+## Files
 
-Sokgi keeps its data in one folder per user, named after the app identifier `com.sokgi.app`:
-
-| OS | Data folder | Models |
-| --- | --- | --- |
-| macOS | `~/Library/Application Support/com.sokgi.app/` | `models/` in the data folder |
-| Linux | `~/.local/share/com.sokgi.app/` (or `$XDG_DATA_HOME/com.sokgi.app/`) | `models/` in the data folder |
-| Windows | `%APPDATA%\com.sokgi.app\` | `%LOCALAPPDATA%\com.sokgi.app\models\`, kept out of the roaming profile |
+To open the data folder, go to **Settings** (`⌘,`) → **General** → **Local data folder**.
 
 ```text
-com.sokgi.app/
-├── sokgi.db        # SQLite database (WAL mode, foreign keys enabled)
-├── audio/          # Encoded session recordings (<session_id>.<mp3|ogg|flac|wav>)
-├── models/         # Downloaded and imported GGUF weights (ASR + Silero VAD v6.2); on Windows, under %LOCALAPPDATA%
-└── cache/          # Temporary playback WAV conversions for WebView compatibility
+~/Library/Application Support/sh.paak.sokgi/
+├── sokgi.db    # SQLite database
+├── audio/      # Recordings (<session_id>.<m4a|flac|wav>)
+├── models/     # Downloaded speech models and Silero VAD
+└── cache/      # Temporary files
 ```
 
-You can open the data folder directly from **Settings** (`⌘` `,` or `Ctrl` `,`) → **General** → **Local data folder**.
-## SQLite schema
+Sokgi 1 used `~/Library/Application Support/com.sokgi.app/`. Sokgi 2 doesn't change that folder.
 
-`sokgi.db` initializes with `PRAGMA journal_mode = WAL;` and `PRAGMA foreign_keys = ON;`.
+## Tables
+
+The database uses WAL mode and foreign keys. `PRAGMA user_version` holds the number of migrations that have run; see `internal/store/migrations.go`.
 
 ### `sessions`
 
-Stores one row per transcription session.
+One row per session.
 
-| Column | Type | Constraints / Default | Description |
-| --- | --- | --- | --- |
-| `id` | `TEXT` | `PRIMARY KEY` | UUID v4 session identifier. |
-| `kind` | `TEXT` | `NOT NULL DEFAULT 'live'` | Live recording (`live`) or Import (`import`). Rows saved as `upload` before 1.2 are migrated to `import`. |
-| `title` | `TEXT` | `NOT NULL` | Display title of the session. |
-| `pinned` | `INTEGER` | `NOT NULL DEFAULT 0` | `1` if pinned to the top of the sidebar, `0` otherwise. |
-| `created_at` | `TEXT` | `NOT NULL` | RFC 3339 UTC timestamp. |
-| `updated_at` | `TEXT` | `NOT NULL` | RFC 3339 UTC timestamp, updated on edits and appends. |
-| `duration_sec` | `REAL` | `NOT NULL DEFAULT 0` | Total recorded or imported audio duration in seconds. |
-| `language` | `TEXT` | `NOT NULL DEFAULT 'Auto-detect'` | Session language label (e.g. `Auto-detect`, `Korean`, `English`). |
-| `model` | `TEXT` | `NOT NULL DEFAULT 'cohere-transcribe-2-nano'` | Model ID used for transcription. |
-| `transcript_mode` | `TEXT` | `NOT NULL DEFAULT 'clean'` | Transcript style: `clean` or `verbatim`. |
-| `audio_source` | `TEXT` | `NOT NULL DEFAULT 'mic'` | Capture source: `mic`, `system`, or `both`. |
-| `audio_path` | `TEXT` | nullable | Absolute path to the saved audio file in `audio/`. |
-| `audio_format` | `TEXT` | nullable | File extension (`mp3`, `ogg`, `flac`, or `wav`). |
-| `notes` | `TEXT` | `NOT NULL DEFAULT ''` | User notes attached to the session. |
+| Column | Type | Description |
+| --- | --- | --- |
+| `id` | `TEXT` | Primary key. |
+| `kind` | `TEXT` | `live` or `import`. |
+| `title` | `TEXT` | Name shown in the sidebar. |
+| `pinned` | `INTEGER` | `1` if pinned, otherwise `0`. |
+| `created_at`, `updated_at` | `TEXT` | RFC 3339 times in UTC. |
+| `duration_sec` | `REAL` | Length of the audio in seconds. |
+| `language` | `TEXT` | Such as `Auto-detect` or `Korean`. |
+| `model` | `TEXT` | Model ID, such as `cohere-transcribe-2-nano`. |
+| `transcript_mode` | `TEXT` | `clean` or `verbatim`. |
+| `audio_source` | `TEXT` | `mic`, `system`, or `both`. |
+| `audio_path`, `audio_format` | `TEXT` | The saved audio, or `NULL` if there is none. |
+| `notes` | `TEXT` | Session notes. |
 
 ### `segments`
 
-Stores ordered transcript segments belonging to a session.
+One row per line of a transcript. Deleting a session deletes its segments.
 
-| Column | Type | Constraints / Default | Description |
-| --- | --- | --- | --- |
-| `id` | `TEXT` | `PRIMARY KEY` | UUID v4 segment identifier. |
-| `session_id` | `TEXT` | `NOT NULL REFERENCES sessions(id) ON DELETE CASCADE` | Parent session ID. |
-| `position` | `INTEGER` | `NOT NULL` | Zero-based ordering index within the session. |
-| `timestamp_sec` | `REAL` | `NOT NULL` | Segment start time in seconds. |
-| `end_sec` | `REAL` | nullable | Segment end time in seconds. |
-| `speaker` | `TEXT` | nullable | Speaker label. Currently `NULL`; reserved for v2 speaker diarization. |
-| `text` | `TEXT` | `NOT NULL` | Transcribed (or user-edited) text. |
+| Column | Type | Description |
+| --- | --- | --- |
+| `id` | `TEXT` | Primary key. |
+| `session_id` | `TEXT` | The session it belongs to. |
+| `position` | `INTEGER` | Order within the session, from 0. |
+| `timestamp_sec`, `end_sec` | `REAL` | Start and end in seconds. `end_sec` can be `NULL`. |
+| `speaker` | `TEXT` | Not used yet; always `NULL`. |
+| `text` | `TEXT` | The text, including your corrections. |
 
-Index: `idx_segments_session_pos` on `segments(session_id, position)`.
+### `search_index`
 
-### `sessions_fts` and `segments_fts`
-
-SQLite FTS5 virtual tables kept in sync with `sessions` and `segments` on create, rename, note update, segment append/edit/delete, and session delete:
+A full-text index (FTS5) over titles, notes, and segments. Triggers keep it up to date. It uses the `trigram` tokenizer, which indexes every three characters, so searching for part of a word works in Korean and other languages too.
 
 ```sql
-CREATE VIRTUAL TABLE IF NOT EXISTS sessions_fts USING fts5(
+CREATE VIRTUAL TABLE search_index USING fts5(
     session_id UNINDEXED,
-    title,
-    notes
-);
-
-CREATE VIRTUAL TABLE IF NOT EXISTS segments_fts USING fts5(
-    segment_id UNINDEXED,
-    session_id UNINDEXED,
-    text
+    segment_id UNINDEXED,   -- NULL for a session's title and notes
+    text,
+    tokenize = 'trigram'
 );
 ```
 
 ### `settings`
 
-Key-value table storing application configuration. Each value is a JSON object.
-
-| Column | Type | Constraints | Description |
-| --- | --- | --- | --- |
-| `key` | `TEXT` | `PRIMARY KEY` | Setting key. |
-| `value` | `TEXT` | `NOT NULL` | JSON-serialized settings object. |
-
-| Key | Fields |
-| --- | --- |
-| `shared_settings` | `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `audioFormat`, `autoCheckUpdates` |
-| `desktop_settings` | `theme`, `showTimestamps`, `autoScroll`, `fontSize`, `globalShortcut` |
-
-Before 1.2, all settings lived in one `app_settings` row. On first launch, Sokgi copies it into both keys and leaves the old row in place.
+Pairs of `key` and `value`. All settings are one JSON object: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `audioFormat`, `globalShortcut`, and `autoCheckUpdates`.
