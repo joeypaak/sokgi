@@ -11,3 +11,9 @@ third_party/
 native/
 
 .DS_Store
+
+# Skills for AI coding tools. They belong to other projects.
+.agents/
+.claude/skills/
+agent/
+skills-lock.json
