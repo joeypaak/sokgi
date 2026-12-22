@@ -21,10 +21,13 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `RenameSession(id, title)` | `void` | 제목을 바꿉니다. |
 | `TogglePinSession(id)` | `boolean` | 고정하거나 해제하고 바뀐 상태를 반환합니다. |
 | `DeleteSession(id)` | `void` | 세션과 녹음 파일을 삭제합니다. 녹음 중이면 먼저 멈춥니다. |
-| `UpdateSessionMeta(id, patch)` | `void` | `language`, `model`, `transcriptMode`, `audioSource`를 바꿉니다. `null`인 항목은 그대로 둡니다. |
+| `UpdateSessionMeta(id, patch)` | `void` | `language`, `model`, `transcriptMode`, `audioSource`, `conversation`(모드)을 바꿉니다. `null`인 항목은 그대로 둡니다. |
 | `UpdateSessionNotes(id, notes)` | `void` | 메모를 저장합니다. |
 | `UpdateSegment(sessionId, segmentId, text)` | `void` | 한 줄의 수정 내용을 저장합니다. |
 | `DeleteSegment(sessionId, segmentId)` | `void` | 한 줄을 삭제합니다. |
+| `RenameSpeaker(sessionId, speaker, name)` | `void` | 화자(`"1"`, `"2"` 등)에게 이름을 붙입니다. 이름이 비어 있으면 지웁니다. |
+| `SetSpeaker(sessionId, segmentIds, speaker)` | `void` | 이 줄들을 말한 사람을 바꿉니다. |
+| `RecognizeSpeakers(sessionId)` | `Session` | 아직 화자가 없는 줄을 누가 말했는지 찾습니다. 텍스트는 그대로 둡니다. |
 | `SearchSessions(query)` | `SearchHit[]` | 제목, 메모, 받아쓴 내용을 검색합니다. 검색어가 비어 있으면 모든 세션을 반환합니다. |
 
 ### 녹음, 파일, 재생
@@ -71,10 +74,11 @@ Go가 필요할 때마다 보냅니다. 필드 이름은 Go와 TypeScript에서 
 
 | 이벤트 | 데이터 | 발생 시점 |
 | --- | --- | --- |
-| `transcript-draft` | `sessionId, timestampSec, text` | 아직 끝나지 않은 줄이 바뀌었습니다. 말하는 동안 약 900ms마다 보냅니다. |
+| `transcript-draft` | `sessionId, timestampSec, text, speaker` | 아직 끝나지 않은 줄이 바뀌었습니다. 말하는 동안 약 900ms마다 보냅니다. 누가 말하는지 모르면 `speaker`는 `null`입니다. |
 | `transcript-committed` | `sessionId, segments, durationSec, draft` | 줄이 저장됐습니다. `draft`는 남아 있는 열린 줄이며, 화면이 한 번만 바뀌도록 함께 보냅니다. |
 | `recording-level` | `sessionId, level, peaks, elapsedSec` | 소리 크기(0~1)를 약 85ms마다 보냅니다. |
-| `recording-stopped` | `sessionId, audioPath, audioFormat, durationSec` | 녹음이 저장됐습니다. 항상 녹음의 마지막 이벤트입니다. |
+| `recording-stopped` | `sessionId, audioPath, audioFormat, durationSec` | 녹음이 저장됐습니다. `speakers-corrected`를 제외하면 녹음의 마지막 이벤트입니다. |
+| `speakers-corrected` | `sessionId, speakers` | 대화 모드로 녹음한 뒤 화자가 잘못 표시된 줄이 있으면 보냅니다. `speakers`는 줄 ID와 화자를 짝지은 값입니다. |
 | `import-progress` | `filename, percent, stage` | `stage`는 `decoding`, `transcribing`, `saving`, `done`, `cancelled` 중 하나입니다. |
 | `model-download-progress` | `modelId, downloadedBytes, totalBytes, percent, status` | `status`는 `downloading`, `completed`, `cancelled`, `failed` 중 하나입니다. |
 | `files-dropped` | `string[]` | 창에 파일을 끌어다 놓았습니다. |

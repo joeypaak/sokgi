@@ -35,6 +35,17 @@ Speech models end almost everything they hear with a period, even when the speak
 
 Import and re-transcribe use the same rules, so a file gives the same lines as a live recording. More in [decision 0010](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0010-sentences-end-in-context.md).
 
+### Who is speaking?
+
+In [conversation mode](/guides/conversation-mode/), a second model, Nemotron 3 Diarization, hears the same sound and says which voice speaks when. `internal/speakers` follows it.
+
+- Where another person begins, the open line ends, so no line has two speakers.
+- The words of a new line wait until it is clear who says them, but at most 1.5 s.
+- Silero VAD often misses quiet voices. In this mode, it is enough if either of the two models hears speech.
+- When recording stops, the speaker model hears everything once more and corrects lines it got wrong (`speakers-corrected`).
+
+More in [decision 0011](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0011-conversation-mode.md).
+
 ## The speech engine
 
 `internal/asr` calls [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp), a C++ library built on `ggml`, through cgo, Go's bridge to C. The models are [quantized GGUF files](/guides/models-and-gguf/) and run on the GPU through Metal.
@@ -56,7 +67,8 @@ macOS's own AudioToolbox reads and writes audio, so Sokgi doesn't need `ffmpeg`.
 | `internal/recorder` | Live recording |
 | `internal/transcribe` | Import and re-transcribe |
 | `internal/segmenter` | Decides where lines end |
-| `internal/asr` | The speech engine and Silero VAD |
+| `internal/speakers` | Who says what |
+| `internal/asr` | The speech engine, Silero VAD, and the speaker model |
 | `internal/audio` | Capture, reading, and saving |
 | `internal/models` | The model catalog and downloads |
 | `internal/store` | The [database](/reference/data-storage/) |

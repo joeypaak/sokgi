@@ -55,6 +55,17 @@ _Avoid_: Setup wizard, recommendation popup
 
 ## Transcription
 
+**Mode**:
+What a **Session** shows. **Transcription mode** shows only the text, each **Segment** with its time. **Conversation mode** also shows who says what. The user picks one per **Session**, and a default in the settings.
+_Avoid_: Speaker mode, diarization (in user-facing text)
+
+**Speaker**:
+One voice in a **Session**, numbered in the order in which they are first heard: Speaker 1, Speaker 2. The user can give a **Speaker** a name. Two **Speakers** with the same name are shown as one person.
+_Avoid_: Participant, user, voice ID
+
+**Turn**:
+A stretch of time in which one **Speaker** talks. **Turns** can overlap. They come from the speaker model and are not saved; a **Segment** gets the **Speaker** who talks most during it.
+
 **Clean mode**:
 A transcript style that drops filler words and false starts. Only some **Models** support it; the opposite is **Verbatim**.
 
@@ -65,7 +76,7 @@ A transcript style that keeps every spoken word, including fillers and repetitio
 The provisional text shown during live transcription, replaced each time the recent audio is transcribed again, until it is committed.
 
 **Commit**:
-Turning finished sentences of the **Live draft** into permanent **Segments**. A sentence is finished when the model still ends it at a pause after hearing what comes next, or after 3 seconds of silence. A sentence longer than 30 seconds is cut.
+Turning finished sentences of the **Live draft** into permanent **Segments**. A sentence is finished when the model still ends it at a pause after hearing what comes next, or after 3 seconds of silence. In **Conversation mode** it also ends where another **Speaker** begins. A sentence longer than 30 seconds is cut.
 
 **Settle**:
 The short animation in which a just-committed **Segment** changes from draft gray into ink.

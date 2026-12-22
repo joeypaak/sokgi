@@ -24,7 +24,7 @@ go test ./...
 go test -race ./internal/recorder/ ./internal/segmenter/
 ```
 
-Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. They synthesize Korean speech with macOS `say`.
+Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. The test for Conversation mode also needs `Nemotron-3-Diarization-Q8_0.gguf` there. They synthesize speech with macOS `say`.
 
 ## Release it
 
@@ -41,9 +41,10 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 | `internal/app` | The `Service` the UI calls (one Go method → one TS function) |
 | `internal/store` | SQLite: Sessions, Segments, search (FTS5 trigram), settings, migrations |
 | `internal/models` | Model catalog, downloads with SHA-256 checks |
-| `internal/asr` | cgo bridge to transcribe.cpp, Silero VAD |
+| `internal/asr` | cgo bridge to transcribe.cpp, Silero VAD, speaker model |
 | `internal/audio` | Decode/encode (AudioToolbox on macOS, pure-Go WAV/Ogg), mic (miniaudio), system audio (ScreenCaptureKit) |
 | `internal/segmenter` | Cuts speech into Segments where sentences end |
+| `internal/speakers` | Who says what: follows voices, keeps their numbers |
 | `internal/recorder` | Live pipeline: drafts, commits, saves audio |
 | `internal/transcribe` | Whole files: Import and re-transcribe |
 | `frontend/` | React 19 + Vite UI; `frontend/bindings` is generated |

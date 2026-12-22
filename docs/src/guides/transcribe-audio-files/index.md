@@ -19,8 +19,8 @@ When it finishes, Sokgi opens the new session. You can search it, correct it, or
 
 ## Transcribe a session again
 
-If a session still has its audio, you can run it through another model, language, or transcript mode. The new text replaces the old one, so export any edits you want to keep with `⌘E` first.
+If a session still has its audio, you can run it through another model, language, or transcript style. The new text replaces the old one, so export any edits you want to keep with `⌘E` first.
 
 1. Open the session, then open **Session settings** in the bar at the bottom.
-2. Change the **Model**, the **Language**, or, for Cohere models, the **Transcription mode**.
+2. Change the **Model**, the **Language**, or, for Cohere models, the **Transcript style**. In [conversation mode](/guides/conversation-mode/), speakers keep their names.
 3. Click **Re-transcribe audio**, then **Confirm**.

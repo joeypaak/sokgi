@@ -15,7 +15,7 @@ Sokgi는 모든 데이터를 사용자 컴퓨터에 저장합니다. 받아쓴 �
 ~/Library/Application Support/sh.paak.sokgi/
 ├── sokgi.db    # SQLite 데이터베이스
 ├── audio/      # 녹음 파일 (<session_id>.<m4a|flac|wav>)
-├── models/     # 내려받은 음성 인식 모델과 Silero VAD
+├── models/     # 내려받은 모델
 └── cache/      # 임시 파일
 ```
 
@@ -54,8 +54,18 @@ Sokgi 1은 `~/Library/Application Support/com.sokgi.app/`을 사용했습니다.
 | `session_id` | `TEXT` | 속한 세션 |
 | `position` | `INTEGER` | 세션 안의 순서(0부터) |
 | `timestamp_sec`, `end_sec` | `REAL` | 시작과 끝 시점(초). `end_sec`은 `NULL`일 수 있음 |
-| `speaker` | `TEXT` | 아직 사용하지 않으며 항상 `NULL` |
+| `speaker` | `TEXT` | 말한 사람(`1`, `2` 등). 알 수 없으면 `NULL` |
 | `text` | `TEXT` | 받아쓴 텍스트(수정한 내용 포함) |
+
+### `session_speakers`
+
+세션의 모드와 화자 이름을 저장합니다. 받아쓰기 모드만 쓴 세션에는 행이 없습니다. 2.1에서 추가했습니다.
+
+| 열 | 자료형 | 설명 |
+| --- | --- | --- |
+| `session_id` | `TEXT` | 기본 키이자 속한 세션 |
+| `conversation` | `INTEGER` | 대화 모드면 `1`, 받아쓰기 모드면 `0` |
+| `names` | `TEXT` | 이름을 담은 JSON(예: `{"1": "김 선생님"}`). 이름이 없는 화자는 빠짐 |
 
 ### `search_index`
 
@@ -72,4 +82,4 @@ CREATE VIRTUAL TABLE search_index USING fts5(
 
 ### `settings`
 
-`key`와 `value`를 저장합니다. 모든 설정은 하나의 JSON 객체에 들어 있습니다: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`.
+`key`와 `value`를 저장합니다. 모든 설정은 하나의 JSON 객체에 들어 있습니다: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`.

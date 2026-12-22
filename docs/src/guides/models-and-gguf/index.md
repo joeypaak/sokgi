@@ -18,6 +18,8 @@ Start with **Cohere Transcribe 2 Nano** for Korean or English meetings. If names
 
 Your first download also installs Silero VAD (about 1 MB), which detects when you start and stop speaking.
 
+[Conversation mode](/guides/conversation-mode/) uses one more model, Nemotron 3 Diarization (104 MB), to tell speakers apart. Sokgi downloads it when you first choose that mode.
+
 ## Choose Standard or Compact
 
 Every speech model comes in two qualities:
@@ -47,5 +49,6 @@ Each model was released by its original developer. Sokgi downloads a GGUF conver
 | Qwen3-ASR 0.6B | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [handy-computer/Qwen3-ASR-0.6B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf) (`7e7c69a`) | `Q8_0` | `Q6_K` | Apache-2.0 |
 | Qwen3-ASR 1.7B | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | [handy-computer/Qwen3-ASR-1.7B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) (`0e0a596`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Silero VAD v6.2 | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | [handy-computer/silero-vad-v6.2-gguf](https://huggingface.co/handy-computer/silero-vad-v6.2-gguf) (`a9b2d61`) | `F32` | — | MIT |
+| Nemotron 3 Diarization | [nvidia/Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) | [handy-computer/Nemotron-3-Diarization-gguf](https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf) (`dfb4385`) | `Q8_0` | — | OpenMDW-1.1 |
 
 Files are named after the GGUF repository and quant, for example `Qwen3-ASR-1.7B-Q4_K_M.gguf`. `Q8_0` keeps about 8 bits per weight, while `Q6_K` and `Q4_K_M` keep about 6 and 4. In **Settings** → **Models**, **Model card** opens the original model's page and **GGUF files** opens the repository Sokgi downloads from.

@@ -35,6 +35,17 @@ M4A / FLAC / WAV → audio/<session_id>.<ext>
 
 파일을 가져오거나 다시 받아쓸 때도 같은 규칙을 쓰므로 실시간 녹음과 같은 방식으로 줄이 나뉩니다. 자세한 내용은 [결정 기록 0010(영어)](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0010-sentences-end-in-context.md)에 있습니다.
 
+### 누가 말하고 있나요?
+
+[대화 모드](/ko/guides/conversation-mode/)에서는 두 번째 모델인 Nemotron 3 Diarization이 같은 소리를 듣고 어떤 목소리가 언제 말하는지 알려 줍니다. `internal/speakers`가 이 결과를 따라갑니다.
+
+- 다른 사람이 말하기 시작하면 열려 있던 줄을 끝내므로 한 줄에 두 화자가 섞이지 않습니다.
+- 새 줄의 단어는 누가 말하는지 알 때까지 기다렸다가 표시합니다. 기다리는 시간은 최대 1.5초입니다.
+- Silero VAD는 작은 목소리를 자주 놓칩니다. 이 모드에서는 두 모델 중 하나만 말소리를 들어도 받아씁니다.
+- 녹음을 멈추면 전체를 한 번 더 듣고 잘못 표시한 줄을 고칩니다(`speakers-corrected`).
+
+자세한 내용은 [결정 기록 0011(영어)](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0011-conversation-mode.md)에 있습니다.
+
 ## 음성 인식 엔진
 
 `internal/asr`은 `ggml` 기반의 C++ 라이브러리인 [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)를 cgo(Go에서 C를 호출하는 기능)로 실행합니다. 모델은 [양자화된 GGUF 파일](/ko/guides/models-and-gguf/)이며 Metal을 통해 GPU에서 실행됩니다.
@@ -56,7 +67,8 @@ macOS에 포함된 AudioToolbox로 오디오를 읽고 쓰므로 `ffmpeg`가 필
 | `internal/recorder` | 실시간 녹음 |
 | `internal/transcribe` | 파일 가져오기와 다시 받아쓰기 |
 | `internal/segmenter` | 줄이 끝나는 지점 판단 |
-| `internal/asr` | 음성 인식 엔진과 Silero VAD |
+| `internal/speakers` | 누가 말하는지 구분 |
+| `internal/asr` | 음성 인식 엔진, Silero VAD, 화자 구분 모델 |
 | `internal/audio` | 녹음, 파일 읽기와 저장 |
 | `internal/models` | 모델 목록과 다운로드 |
 | `internal/store` | [데이터베이스](/ko/reference/data-storage/) |

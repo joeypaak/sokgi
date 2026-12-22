@@ -21,10 +21,13 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `RenameSession(id, title)` | `void` | Changes the title. |
 | `TogglePinSession(id)` | `boolean` | Pins or unpins, and returns the new state. |
 | `DeleteSession(id)` | `void` | Deletes the session and its audio file. Stops it first if it is recording. |
-| `UpdateSessionMeta(id, patch)` | `void` | Changes `language`, `model`, `transcriptMode`, or `audioSource`; `null` leaves a field as it is. |
+| `UpdateSessionMeta(id, patch)` | `void` | Changes `language`, `model`, `transcriptMode`, `audioSource`, or `conversation` (the mode); `null` leaves a field as it is. |
 | `UpdateSessionNotes(id, notes)` | `void` | Saves the notes. |
 | `UpdateSegment(sessionId, segmentId, text)` | `void` | Saves a correction to one line. |
 | `DeleteSegment(sessionId, segmentId)` | `void` | Deletes one line. |
+| `RenameSpeaker(sessionId, speaker, name)` | `void` | Names a speaker (`"1"`, `"2"`, …). An empty name removes it. |
+| `SetSpeaker(sessionId, segmentIds, speaker)` | `void` | Says that these lines were spoken by someone else. |
+| `RecognizeSpeakers(sessionId)` | `Session` | Finds out who said the lines that have no speaker yet. Keeps the text. |
 | `SearchSessions(query)` | `SearchHit[]` | Searches titles, notes, and transcripts. An empty query lists every session. |
 
 ### Recording, files, and playback
@@ -71,10 +74,11 @@ Go sends these at any time. Field names are the same in Go and TypeScript.
 
 | Event | Data | When |
 | --- | --- | --- |
-| `transcript-draft` | `sessionId, timestampSec, text` | The open line changed. About every 900 ms of speech. |
+| `transcript-draft` | `sessionId, timestampSec, text, speaker` | The open line changed. About every 900 ms of speech. `speaker` is `null` if it isn't known. |
 | `transcript-committed` | `sessionId, segments, durationSec, draft` | Lines were saved. `draft` is what is left of the open line, so the screen changes only once. |
 | `recording-level` | `sessionId, level, peaks, elapsedSec` | Loudness from 0 to 1, about every 85 ms. |
-| `recording-stopped` | `sessionId, audioPath, audioFormat, durationSec` | The recording is saved. Always the last event of a recording. |
+| `recording-stopped` | `sessionId, audioPath, audioFormat, durationSec` | The recording is saved. The last event of a recording, except for `speakers-corrected`. |
+| `speakers-corrected` | `sessionId, speakers` | Follows a recording in conversation mode if some lines had the wrong speaker. `speakers` goes from line ID to speaker. |
 | `import-progress` | `filename, percent, stage` | `stage` is `decoding`, `transcribing`, `saving`, `done`, or `cancelled`. |
 | `model-download-progress` | `modelId, downloadedBytes, totalBytes, percent, status` | `status` is `downloading`, `completed`, `cancelled`, or `failed`. |
 | `files-dropped` | `string[]` | Files were dropped onto the window. |

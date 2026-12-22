@@ -18,6 +18,8 @@ description: Sokgi의 음성 인식 모델을 비교하고 표준과 경량 중 
 
 처음 모델을 설치할 때 말소리 구간을 감지하는 Silero VAD(약 1MB)도 함께 설치됩니다.
 
+[대화 모드](/ko/guides/conversation-mode/)에서는 화자를 구분하는 Nemotron 3 Diarization(104MB) 모델도 사용합니다. 이 모드를 처음 선택할 때 내려받습니다.
+
 ## 표준과 경량 중 선택하기
 
 모든 음성 인식 모델은 두 가지 버전으로 제공됩니다.
@@ -47,5 +49,6 @@ description: Sokgi의 음성 인식 모델을 비교하고 표준과 경량 중 
 | Qwen3-ASR 0.6B | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [handy-computer/Qwen3-ASR-0.6B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf) (`7e7c69a`) | `Q8_0` | `Q6_K` | Apache-2.0 |
 | Qwen3-ASR 1.7B | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | [handy-computer/Qwen3-ASR-1.7B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) (`0e0a596`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Silero VAD v6.2 | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | [handy-computer/silero-vad-v6.2-gguf](https://huggingface.co/handy-computer/silero-vad-v6.2-gguf) (`a9b2d61`) | `F32` | — | MIT |
+| Nemotron 3 Diarization | [nvidia/Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) | [handy-computer/Nemotron-3-Diarization-gguf](https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf) (`dfb4385`) | `Q8_0` | — | OpenMDW-1.1 |
 
 파일 이름은 GGUF 저장소 이름과 양자화 방식을 합친 형태입니다(예: `Qwen3-ASR-1.7B-Q4_K_M.gguf`). `Q8_0`은 가중치 하나를 약 8비트로, `Q6_K`와 `Q4_K_M`은 각각 약 6비트와 4비트로 저장합니다. **설정** → **모델**에서 **모델 카드**를 누르면 원본 모델 페이지가, **GGUF 파일**을 누르면 Sokgi가 파일을 받는 저장소가 열립니다.

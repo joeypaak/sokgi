@@ -15,7 +15,7 @@ To open the data folder, go to **Settings** (`⌘,`) → **General** → **Local
 ~/Library/Application Support/sh.paak.sokgi/
 ├── sokgi.db    # SQLite database
 ├── audio/      # Recordings (<session_id>.<m4a|flac|wav>)
-├── models/     # Downloaded speech models and Silero VAD
+├── models/     # Downloaded models
 └── cache/      # Temporary files
 ```
 
@@ -54,8 +54,18 @@ One row per line of a transcript. Deleting a session deletes its segments.
 | `session_id` | `TEXT` | The session it belongs to. |
 | `position` | `INTEGER` | Order within the session, from 0. |
 | `timestamp_sec`, `end_sec` | `REAL` | Start and end in seconds. `end_sec` can be `NULL`. |
-| `speaker` | `TEXT` | Not used yet; always `NULL`. |
+| `speaker` | `TEXT` | Who said it: `1`, `2`, and so on. `NULL` if that isn't known. |
 | `text` | `TEXT` | The text, including your corrections. |
+
+### `session_speakers`
+
+The mode of a session and its speakers' names. A session that never left transcription mode has no row. Added in 2.1.
+
+| Column | Type | Description |
+| --- | --- | --- |
+| `session_id` | `TEXT` | Primary key; the session it belongs to. |
+| `conversation` | `INTEGER` | `1` in conversation mode, `0` in transcription mode. |
+| `names` | `TEXT` | JSON, such as `{"1": "Dr. Kim"}`. Speakers without a name are missing. |
 
 ### `search_index`
 
@@ -72,4 +82,4 @@ CREATE VIRTUAL TABLE search_index USING fts5(
 
 ### `settings`
 
-Pairs of `key` and `value`. All settings are one JSON object: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `audioFormat`, `globalShortcut`, and `autoCheckUpdates`.
+Pairs of `key` and `value`. All settings are one JSON object: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, and `autoCheckUpdates`.
