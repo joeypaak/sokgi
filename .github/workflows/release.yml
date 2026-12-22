@@ -14,9 +14,9 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.3.app
 
 jobs:
-  macos-arm64:
+  release:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Check that the tag is the app's version
@@ -24,9 +24,13 @@ jobs:
           version=$(sed -n 's/^var Version = "\(.*\)"$/\1/p' internal/app/service.go)
           test "v$version" = "$GITHUB_REF_NAME"
           test "$(plutil -extract CFBundleShortVersionString raw build/darwin/Info.plist)" = "$version"
+          test "$(plutil -extract fixed.file_version raw build/windows/info.json)" = "$version"
+          grep -q "INFO_PRODUCTVERSION \"$version\"" build/windows/nsis/wails_tools.nsh
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - uses: ./.github/actions/setup
       - run: wails3 task darwin:package:dmg
+      - uses: ./.github/actions/setup-windows
+      - run: wails3 task windows:package
 
       - name: Collect the files
         run: |
@@ -34,7 +38,8 @@ jobs:
           mv bin/Sokgi.dmg "release/Sokgi_${VERSION}_aarch64.dmg"
           # The updater's copy. COPYFILE_DISABLE keeps macOS's hidden "._" files out.
           COPYFILE_DISABLE=1 tar -czf "release/Sokgi_${VERSION}_aarch64.app.tar.gz" -C bin Sokgi.app
-          cd release && shasum -a 256 *.dmg *.tar.gz | tee SHA256SUMS
+          mv bin/Sokgi-setup.exe "release/Sokgi_${VERSION}_x64-setup.exe"
+          cd release && shasum -a 256 *.dmg *.tar.gz *.exe | tee SHA256SUMS
 
       # Sokgi 1 only accepts updates signed with its own key.
       - name: Write the update file for Sokgi 1

@@ -17,7 +17,7 @@ env:
 jobs:
   app:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -25,6 +25,52 @@ jobs:
       - run: go vet ./...
       # Tests that need a speech Model skip themselves here.
       - run: go test ./...
+
+      # Sokgi for Windows is built on the Mac too, and tested in the next job.
+      - uses: ./.github/actions/setup-windows
+      - run: wails3 task windows:package
+      - run: wails3 task windows:test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            bin/Sokgi-setup.exe
+            bin/tests/
+          retention-days: 7
+
+  windows:
+    needs: app
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - name: Run the tests
+        shell: pwsh
+        working-directory: tests
+        run: |
+          $failed = 0
+          foreach ($t in Get-ChildItem *.test.exe) {
+            Write-Host "== $($t.Name)"
+            & $t.FullName "-test.timeout=5m"
+            if ($LASTEXITCODE -ne 0) { $failed++ }
+          }
+          exit $failed
+      - name: Install, open and uninstall Sokgi
+        shell: pwsh
+        run: |
+          Start-Process ./Sokgi-setup.exe /S -Wait
+          $dir = "$env:LOCALAPPDATA/Programs/Sokgi"
+          $app = Start-Process "$dir/Sokgi.exe" -PassThru
+          Start-Sleep 15
+          if ($app.HasExited) { throw "Sokgi closed with exit code $($app.ExitCode)" }
+          Stop-Process $app
+          Start-Sleep 2
+          # _?= makes the uninstaller stay where it is, so -Wait works. It can't
+          # delete itself then.
+          Start-Process "$dir/uninstall.exe" "/S _?=$dir" -Wait
+          if (Test-Path "$dir/Sokgi.exe") { throw "Sokgi is still there" }
 
   website:
     runs-on: ubuntu-latest
