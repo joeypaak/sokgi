@@ -392,8 +392,12 @@ export function SettingsModal({
                       </Select.Icon>
                     </Select.Trigger>
                     <Select.Portal>
-                      <Select.Positioner sideOffset={6} className="ui-positioner">
-                        <Select.Popup className="ui-popup" style={{ minWidth: 224 }}>
+                      <Select.Positioner
+                        alignItemWithTrigger={false}
+                        sideOffset={4}
+                        className="ui-positioner"
+                      >
+                        <Select.Popup className="ui-popup ui-select-popup">
                           {(Object.keys(AUDIO_FORMAT_LABELS) as AudioFormat[]).map(
                             (fmt) => (
                               <Select.Item
@@ -444,8 +448,12 @@ export function SettingsModal({
                       </Select.Icon>
                     </Select.Trigger>
                     <Select.Portal>
-                      <Select.Positioner sideOffset={6} className="ui-positioner">
-                        <Select.Popup className="ui-popup" style={{ minWidth: 248 }}>
+                      <Select.Positioner
+                        alignItemWithTrigger={false}
+                        sideOffset={4}
+                        className="ui-positioner"
+                      >
+                        <Select.Popup className="ui-popup ui-select-popup">
                           {asrModels.map((m) => (
                             <Select.Item
                               key={m.id}

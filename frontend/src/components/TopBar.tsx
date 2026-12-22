@@ -364,8 +364,12 @@ export function TopBar({
                             </Select.Icon>
                           </Select.Trigger>
                           <Select.Portal>
-                            <Select.Positioner sideOffset={4} className="ui-positioner">
-                              <Select.Popup className="ui-popup" style={{ minWidth: 248 }}>
+                            <Select.Positioner
+                              alignItemWithTrigger={false}
+                              sideOffset={4}
+                              className="ui-positioner"
+                            >
+                              <Select.Popup className="ui-popup ui-select-popup">
                                 {asrModels.map((m) => (
                                   <Select.Item
                                     key={m.id}
@@ -402,8 +406,12 @@ export function TopBar({
                             </Select.Icon>
                           </Select.Trigger>
                           <Select.Portal>
-                            <Select.Positioner sideOffset={4} className="ui-positioner">
-                              <Select.Popup className="ui-popup" style={{ minWidth: 200 }}>
+                            <Select.Positioner
+                              alignItemWithTrigger={false}
+                              sideOffset={4}
+                              className="ui-positioner"
+                            >
+                              <Select.Popup className="ui-popup ui-select-popup">
                                 {LANGUAGE_OPTIONS.map((lang) => (
                                   <Select.Item
                                     key={lang}
@@ -467,8 +475,12 @@ export function TopBar({
                               </Select.Icon>
                             </Select.Trigger>
                             <Select.Portal>
-                              <Select.Positioner sideOffset={4} className="ui-positioner">
-                                <Select.Popup className="ui-popup" style={{ minWidth: 200 }}>
+                              <Select.Positioner
+                                alignItemWithTrigger={false}
+                                sideOffset={4}
+                                className="ui-positioner"
+                              >
+                                <Select.Popup className="ui-popup ui-select-popup">
                                   {platform.audioSources.map(
                                     (key) => (
                                       <Select.Item

@@ -1650,6 +1650,14 @@ textarea:focus-visible {
   outline: none;
 }
 
+/* A dropdown list: as wide as its button, and it scrolls only when the window
+   is too short for it. Base UI measures both sizes. */
+.ui-select-popup {
+  min-width: var(--anchor-width);
+  max-height: var(--available-height);
+  overflow-y: auto;
+}
+
 .ui-menu-item {
   display: flex;
   align-items: center;
@@ -1705,7 +1713,8 @@ textarea:focus-visible {
   background-color: var(--bg-canvas);
   border: 1px solid var(--border-strong);
   font-size: 12.5px;
-  line-height: 1;
+  /* Tall enough for the tails of g and y: the text inside hides what sticks out. */
+  line-height: 1.5;
   color: var(--text-primary);
   text-align: left;
   transition: background-color 120ms ease, border-color 120ms ease;
