@@ -38,7 +38,7 @@ type Platform struct {
 	Emit        func(name string, data any)
 	OpenURL     func(url string) error
 	OpenFolder  func(path string) error
-	PickFiles   func(title string, filterName string, patterns []string, multiple bool) ([]string, error)
+	PickFiles   func(title, filterName string, patterns []string) ([]string, error)
 	PickFolder  func() (string, error)                 // "" if the user cancelled.
 	SaveFile    func(dir, name string) (string, error) // Asks where to save; "" if cancelled.
 	ShowFile    func(path string) error                // Selects the file in Finder.
@@ -48,6 +48,9 @@ type Platform struct {
 	ShowMenu    func(labels []string, x, y int, picked func(item int))
 	Updates     Updates
 }
+
+// errNotAvailable is for a Platform hook that isn't filled in.
+var errNotAvailable = errors.New("not available")
 
 // Service holds everything the app needs while running.
 type Service struct {
@@ -146,8 +149,6 @@ func (s *Service) watchExternalChanges(ctx context.Context) {
 
 func (s *Service) ListSessions() ([]store.Session, error) { return s.store.ListSessions() }
 
-func (s *Service) GetSession(id string) (store.Session, error) { return s.store.GetSession(id) }
-
 // CreateSessionInput is what the frontend sends to make a Session. Empty
 // fields take the user's defaults.
 type CreateSessionInput struct {
@@ -189,7 +190,7 @@ func (s *Service) RenameSession(id, title string) error { return s.store.RenameS
 func (s *Service) TogglePinSession(id string) (bool, error) { return s.store.TogglePin(id) }
 
 func (s *Service) DeleteSession(id string) error {
-	if st := s.recorder.Status(); st.SessionID != nil && *st.SessionID == id {
+	if s.isRecording(id) {
 		s.recorder.Stop()
 	}
 	audioPath, err := s.store.DeleteSession(id)
@@ -200,6 +201,11 @@ func (s *Service) DeleteSession(id string) error {
 		s.removeOwnedFile(*audioPath)
 	}
 	return nil
+}
+
+func (s *Service) isRecording(sessionID string) bool {
+	st := s.recorder.Status()
+	return st.SessionID != nil && *st.SessionID == sessionID
 }
 
 // removeOwnedFile deletes a file only if it is inside Sokgi's audio folder,
@@ -308,7 +314,7 @@ func (s *Service) ShowMenu(menu int, labels []string, x, y int) {
 
 func (s *Service) OpenDataFolder() error {
 	if s.platform.OpenFolder == nil {
-		return errors.New("not available")
+		return errNotAvailable
 	}
 	return s.platform.OpenFolder(s.dirs.Data)
 }
@@ -396,7 +402,7 @@ func (s *Service) OpenModelPage(modelID, page string) error {
 		url = m.Source.GGUFURL
 	}
 	if s.platform.OpenURL == nil {
-		return errors.New("not available")
+		return errNotAvailable
 	}
 	return s.platform.OpenURL(url)
 }
@@ -404,37 +410,45 @@ func (s *Service) OpenModelPage(modelID, page string) error {
 // PickAudioFiles asks the user for audio files to Import.
 func (s *Service) PickAudioFiles() ([]string, error) {
 	if s.platform.PickFiles == nil {
-		return nil, errors.New("not available")
+		return nil, errNotAvailable
 	}
 	patterns := make([]string, 0, len(audio.SupportedImportExtensions))
 	for _, ext := range audio.SupportedImportExtensions {
 		patterns = append(patterns, "*."+ext)
 	}
-	return s.platform.PickFiles("Choose audio to transcribe", "Audio", patterns, true)
+	return s.platform.PickFiles("Choose audio to transcribe", "Audio", patterns)
 }
 
-// SupportedAudioExtensions lists what Import accepts, for drag and drop.
-func (s *Service) SupportedAudioExtensions() []string { return audio.SupportedImportExtensions }
-
-// loadModel makes sure the Session's model is loaded and returns the VAD.
-// loadModel loads a Model into the engine. *modelID may be changed: when
-// it is empty or not installed, the default Model is used, and failing
-// that the first installed catalog Model, so a fresh install "just works"
-// once any Model is downloaded.
-func (s *Service) loadModel(modelID *string) (*asr.VAD, error) {
-	id := s.resolveModel(*modelID)
+// loadModel loads a Model into the engine. It returns the Model that is used,
+// and the VAD. When want is empty or not installed, that is the default Model,
+// and failing that the first installed catalog Model, so a fresh install "just
+// works" once any Model is downloaded.
+func (s *Service) loadModel(want string) (id string, vad *asr.VAD, err error) {
+	id = s.resolveModel(want)
 	if id == "" {
-		return nil, errors.New("download a model first (Settings → Models)")
+		return "", nil, errors.New("download a model first (Settings → Models)")
 	}
 	path, err := s.models.Path(id)
 	if err != nil {
-		return nil, fmt.Errorf("%w. Open Settings → Models to download it", err)
+		return "", nil, fmt.Errorf("%w. Open Settings → Models to download it", err)
 	}
 	if err := s.engine.Load(id, path); err != nil {
+		return "", nil, err
+	}
+	return id, s.sharedVAD(), nil
+}
+
+// loadModelOf does the same for a Session, and saves the Model in it if
+// another one is used.
+func (s *Service) loadModelOf(sess store.Session) (*asr.VAD, error) {
+	model, vad, err := s.loadModel(sess.Model)
+	if err != nil {
 		return nil, err
 	}
-	*modelID = id
-	return s.sharedVAD(), nil
+	if model != sess.Model {
+		_ = s.store.UpdateMeta(sess.ID, store.MetaPatch{Model: &model})
+	}
+	return vad, nil
 }
 
 func (s *Service) resolveModel(want string) string {
@@ -450,7 +464,7 @@ func (s *Service) resolveModel(want string) string {
 		}
 		return false
 	}
-	if want != "" && installed(want) {
+	if installed(want) {
 		return want
 	}
 	if set, err := s.store.Settings(); err == nil && installed(set.DefaultModel) {
@@ -461,10 +475,7 @@ func (s *Service) resolveModel(want string) string {
 			return m.ID
 		}
 	}
-	if want != "" {
-		return want // Path() will explain that it is not installed.
-	}
-	return ""
+	return want // Path() will explain that it is not installed.
 }
 
 // sharedVAD loads Silero VAD once and reuses it.

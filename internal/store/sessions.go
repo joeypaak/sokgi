@@ -183,7 +183,7 @@ func (s *Store) CreateSession(n NewSession) (Session, error) {
 	return s.GetSession(id)
 }
 
-// exec runs a statement that must change exactly one row of a Session.
+// execSession runs a statement that must change the row of a Session.
 func (s *Store) execSession(id, query string, args ...any) error {
 	res, err := s.db.Exec(query, args...)
 	if err != nil {
@@ -193,6 +193,28 @@ func (s *Store) execSession(id, query string, args ...any) error {
 		return fmt.Errorf("session %s: %w", id, ErrNotFound)
 	}
 	return nil
+}
+
+// inTx runs fn in a transaction: either all of its changes are saved, or none.
+func (s *Store) inTx(fn func(tx *sql.Tx) error) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() // Does nothing once Commit has succeeded.
+	if err := fn(tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// touch notes that a Session has changed. db is the database or a transaction:
+// both have the Exec method that this interface asks for.
+func touch(db interface {
+	Exec(query string, args ...any) (sql.Result, error)
+}, sessionID string) error {
+	_, err := db.Exec(`UPDATE sessions SET updated_at = ? WHERE id = ?`, now(), sessionID)
+	return err
 }
 
 // RenameSession changes a Session's title.
@@ -271,42 +293,30 @@ func (s *Store) DeleteSession(id string) (audioPath *string, err error) {
 // AppendSegments adds Segments after the existing ones and extends the
 // Session's duration to at least durationSec.
 func (s *Store) AppendSegments(sessionID string, segs []Segment, durationSec float64) error {
-	tx, err := s.db.Begin()
-	if err != nil {
+	return s.inTx(func(tx *sql.Tx) error {
+		if err := appendSegments(tx, sessionID, segs); err != nil {
+			return err
+		}
+		_, err := tx.Exec(`UPDATE sessions SET duration_sec = MAX(duration_sec, ?), updated_at = ? WHERE id = ?`,
+			durationSec, now(), sessionID)
 		return err
-	}
-	defer tx.Rollback() // Does nothing once Commit has succeeded.
-
-	if err := appendSegments(tx, sessionID, segs); err != nil {
-		return err
-	}
-	if _, err := tx.Exec(`UPDATE sessions SET duration_sec = MAX(duration_sec, ?), updated_at = ? WHERE id = ?`,
-		durationSec, now(), sessionID); err != nil {
-		return err
-	}
-	return tx.Commit()
+	})
 }
 
 // ReplaceSegments swaps all of a Session's Segments for new ones, as after
 // transcribing its audio again.
 func (s *Store) ReplaceSegments(sessionID string, segs []Segment, durationSec float64) error {
-	tx, err := s.db.Begin()
-	if err != nil {
+	return s.inTx(func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`DELETE FROM segments WHERE session_id = ?`, sessionID); err != nil {
+			return err
+		}
+		if err := appendSegments(tx, sessionID, segs); err != nil {
+			return err
+		}
+		_, err := tx.Exec(`UPDATE sessions SET duration_sec = ?, updated_at = ? WHERE id = ?`,
+			durationSec, now(), sessionID)
 		return err
-	}
-	defer tx.Rollback()
-
-	if _, err := tx.Exec(`DELETE FROM segments WHERE session_id = ?`, sessionID); err != nil {
-		return err
-	}
-	if err := appendSegments(tx, sessionID, segs); err != nil {
-		return err
-	}
-	if _, err := tx.Exec(`UPDATE sessions SET duration_sec = ?, updated_at = ? WHERE id = ?`,
-		durationSec, now(), sessionID); err != nil {
-		return err
-	}
-	return tx.Commit()
+	})
 }
 
 func appendSegments(tx *sql.Tx, sessionID string, segs []Segment) error {
@@ -338,8 +348,7 @@ func (s *Store) UpdateSegment(sessionID, segmentID, text string) error {
 	if n, _ := res.RowsAffected(); n == 0 {
 		return fmt.Errorf("segment %s: %w", segmentID, ErrNotFound)
 	}
-	_, err = s.db.Exec(`UPDATE sessions SET updated_at = ? WHERE id = ?`, now(), sessionID)
-	return err
+	return touch(s.db, sessionID)
 }
 
 // DeleteSegment removes one Segment.
@@ -348,6 +357,5 @@ func (s *Store) DeleteSegment(sessionID, segmentID string) error {
 	if err != nil {
 		return err
 	}
-	_, err = s.db.Exec(`UPDATE sessions SET updated_at = ? WHERE id = ?`, now(), sessionID)
-	return err
+	return touch(s.db, sessionID)
 }

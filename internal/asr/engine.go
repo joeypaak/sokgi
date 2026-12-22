@@ -42,7 +42,9 @@ type Transcriber interface {
 	Transcribe(ctx context.Context, pcm []float32, req Request) ([]Chunk, error)
 }
 
-var initBackends sync.Once
+// initBackends registers the compute backends (Metal, CPU, Vulkan), once per
+// process.
+var initBackends = sync.OnceFunc(func() { C.transcribe_init_backends_default() })
 
 // Engine keeps one model loaded and transcribes with it. transcribe.cpp
 // sessions are single-threaded, so the mutex lets one Transcribe run at a
@@ -59,10 +61,7 @@ type Engine struct {
 
 // NewEngine creates an Engine with no model loaded.
 func NewEngine() *Engine {
-	initBackends.Do(func() {
-		// Registers the compute backends (Metal, CPU, Vulkan) once per process.
-		C.transcribe_init_backends_default()
-	})
+	initBackends()
 	return &Engine{abort: C.sokgi_flag_new()}
 }
 
@@ -83,11 +82,8 @@ func (e *Engine) loadLocked(modelID, path string) error {
 	}
 	e.freeLocked()
 
-	cpath := C.CString(path)            // Copies the Go string into C memory...
-	defer C.free(unsafe.Pointer(cpath)) // ...which we must free ourselves.
-
-	var model *C.struct_transcribe_model
-	if st := C.transcribe_model_load_file(cpath, nil, &model); st != C.TRANSCRIBE_OK {
+	model, st := loadFile(path)
+	if st != C.TRANSCRIBE_OK {
 		return statusError("load model "+modelID, st)
 	}
 	var session *C.struct_transcribe_session

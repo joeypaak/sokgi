@@ -57,7 +57,7 @@ func exportService(t *testing.T, p Platform) (svc *Service, sess store.Session, 
 	}
 	dir = t.TempDir()
 	setLocation(t, svc, dir)
-	sess, _ = svc.GetSession(sess.ID)
+	sess, _ = svc.store.GetSession(sess.ID)
 	return svc, sess, dir
 }
 

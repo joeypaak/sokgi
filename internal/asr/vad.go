@@ -28,11 +28,8 @@ func LoadVAD(path string) *VAD {
 	if path == "" {
 		return v
 	}
-	NewEngine() // Make sure backends are registered.
-	cpath := C.CString(path)
-	defer C.free(unsafe.Pointer(cpath))
-	var model *C.struct_transcribe_model
-	if C.transcribe_model_load_file(cpath, nil, &model) != C.TRANSCRIBE_OK {
+	model, st := loadFile(path)
+	if st != C.TRANSCRIBE_OK {
 		return v
 	}
 	var session *C.struct_transcribe_vad_session

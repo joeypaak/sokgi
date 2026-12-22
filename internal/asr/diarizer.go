@@ -42,11 +42,8 @@ type Diarizer struct {
 
 // LoadDiarizer loads the speaker model stored at path.
 func LoadDiarizer(path string) (*Diarizer, error) {
-	NewEngine() // Make sure backends are registered.
-	cpath := C.CString(path)
-	defer C.free(unsafe.Pointer(cpath))
-	var model *C.struct_transcribe_model
-	if st := C.transcribe_model_load_file(cpath, nil, &model); st != C.TRANSCRIBE_OK {
+	model, st := loadFile(path)
+	if st != C.TRANSCRIBE_OK {
 		return nil, statusError("load speaker model", st)
 	}
 	return &Diarizer{model: model, abort: C.sokgi_flag_new()}, nil

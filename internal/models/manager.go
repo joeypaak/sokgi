@@ -42,9 +42,6 @@ func NewManager(dir string) (*Manager, error) {
 	return &Manager{dir: dir, downloads: map[string]context.CancelFunc{}}, nil
 }
 
-// Dir is the folder Models are kept in.
-func (m *Manager) Dir() string { return m.dir }
-
 // List returns the catalog with installation state filled in, followed by
 // any other .gguf files in the folder as custom Models.
 func (m *Manager) List() ([]Info, error) {

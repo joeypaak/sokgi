@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"encoding/json"
 	"strings"
 )
@@ -17,21 +18,15 @@ func (s *Store) SetConversation(sessionID string, on bool) error {
 // SetSpeakers says who spoke some Segments. The map goes from Segment id to
 // speaker number.
 func (s *Store) SetSpeakers(sessionID string, speakers map[string]string) error {
-	tx, err := s.db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	for id, speaker := range speakers {
-		if _, err := tx.Exec(`UPDATE segments SET speaker = ? WHERE id = ? AND session_id = ?`,
-			speaker, id, sessionID); err != nil {
-			return err
+	return s.inTx(func(tx *sql.Tx) error {
+		for id, speaker := range speakers {
+			if _, err := tx.Exec(`UPDATE segments SET speaker = ? WHERE id = ? AND session_id = ?`,
+				speaker, id, sessionID); err != nil {
+				return err
+			}
 		}
-	}
-	if _, err := tx.Exec(`UPDATE sessions SET updated_at = ? WHERE id = ?`, now(), sessionID); err != nil {
-		return err
-	}
-	return tx.Commit()
+		return touch(tx, sessionID)
+	})
 }
 
 // RenameSpeaker gives a speaker a name, or takes it away when name is empty.
@@ -57,6 +52,5 @@ func (s *Store) RenameSpeaker(sessionID, speaker, name string) error {
 		ON CONFLICT (session_id) DO UPDATE SET names = excluded.names`, sessionID, string(encoded)); err != nil {
 		return err
 	}
-	_, err = s.db.Exec(`UPDATE sessions SET updated_at = ? WHERE id = ?`, now(), sessionID)
-	return err
+	return touch(s.db, sessionID)
 }

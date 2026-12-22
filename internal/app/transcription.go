@@ -28,13 +28,9 @@ func (s *Service) StartRecording(sessionID string) (recorder.Status, error) {
 	if err != nil {
 		return recorder.Status{}, err
 	}
-	model := sess.Model
-	vad, err := s.loadModel(&model)
+	vad, err := s.loadModelOf(sess)
 	if err != nil {
 		return recorder.Status{}, err
-	}
-	if model != sess.Model {
-		_ = s.store.UpdateMeta(sess.ID, store.MetaPatch{Model: &model})
 	}
 	sources, err := s.sources(sess.AudioSource)
 	if err != nil {
@@ -49,7 +45,7 @@ func (s *Service) StartRecording(sessionID string) (recorder.Status, error) {
 		Sources:         sources,
 		Engine:          s.engine,
 		VAD:             vad,
-		Req:             asr.Request{Language: sess.Language, Clean: sess.TranscriptMode != "verbatim"},
+		Req:             request(sess.Language, sess.TranscriptMode),
 		Format:          audio.ParseFormat(set.AudioFormat),
 		AudioDir:        s.dirs.Audio(),
 		ExistingAudio:   existing,
@@ -74,7 +70,7 @@ func (s *Service) RecognizeSpeakers(sessionID string) (store.Session, error) {
 	if d == nil || sess.AudioPath == nil {
 		return sess, nil
 	}
-	if st := s.recorder.Status(); st.SessionID != nil && *st.SessionID == sessionID {
+	if s.isRecording(sessionID) {
 		return sess, nil // Its audio isn't saved yet.
 	}
 	pcm, err := audio.DecodeAll(*sess.AudioPath)
@@ -119,29 +115,27 @@ func speakerLines(sess store.Session) []speakers.Line {
 	return out
 }
 
+// request is what the speech model is asked to do for these settings.
+func request(language, transcriptMode string) asr.Request {
+	return asr.Request{Language: language, Clean: transcriptMode != "verbatim"}
+}
+
 // sources maps an Audio source setting to capture sources.
 func (s *Service) sources(kind string) ([]recorder.Source, error) {
-	system := func() (recorder.Source, error) {
-		if s.platform.SystemAudio == nil {
-			return nil, errors.New("system audio capture is not available on this computer yet")
-		}
-		return s.platform.SystemAudio()
+	if kind != "system" && kind != "both" {
+		return []recorder.Source{audio.NewMic()}, nil
 	}
-	switch kind {
-	case "system":
-		src, err := system()
-		if err != nil {
-			return nil, err
-		}
-		return []recorder.Source{src}, nil
-	case "both":
-		src, err := system()
-		if err != nil {
-			return nil, err
-		}
-		return []recorder.Source{audio.NewMic(), src}, nil
+	if s.platform.SystemAudio == nil {
+		return nil, errors.New("system audio capture is not available on this computer yet")
 	}
-	return []recorder.Source{audio.NewMic()}, nil
+	system, err := s.platform.SystemAudio()
+	if err != nil {
+		return nil, err
+	}
+	if kind == "both" {
+		return []recorder.Source{audio.NewMic(), system}, nil
+	}
+	return []recorder.Source{system}, nil
 }
 
 // StopRecording stops and returns the Session id, or "" if none was recording.
@@ -199,7 +193,6 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	if err != nil {
 		return store.Session{}, err
 	}
-	model := or(opts.Model, set.DefaultModel)
 	lang := or(opts.Language, set.DefaultLanguage)
 	mode := or(opts.TranscriptMode, set.DefaultTranscriptMode)
 	conversation := set.DefaultConversation
@@ -229,13 +222,13 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	}()
 
 	progress(2, "decoding")
-	vad, err := s.loadModel(&model)
+	model, vad, err := s.loadModel(or(opts.Model, set.DefaultModel))
 	if err != nil {
 		return store.Session{}, err
 	}
 	total, _ := audio.Duration(filePath) // 0 when unknown; progress then stays coarse.
 	f := &transcribe.File{Engine: s.engine, VAD: vad, KeepPCM: true,
-		Req: asr.Request{Language: lang, Clean: mode != "verbatim"}}
+		Req: request(lang, mode)}
 	if d := s.speakerModel(conversation); d != nil {
 		f.Speakers = d
 	}
@@ -292,16 +285,12 @@ func (s *Service) RetranscribeSession(sessionID string) (store.Session, error) {
 	if sess.AudioPath == nil {
 		return store.Session{}, errors.New("this session has no saved audio to transcribe again")
 	}
-	model := sess.Model
-	vad, err := s.loadModel(&model)
+	vad, err := s.loadModelOf(sess)
 	if err != nil {
 		return store.Session{}, err
 	}
-	if model != sess.Model {
-		_ = s.store.UpdateMeta(sess.ID, store.MetaPatch{Model: &model})
-	}
 	f := &transcribe.File{Engine: s.engine, VAD: vad,
-		Req: asr.Request{Language: sess.Language, Clean: sess.TranscriptMode != "verbatim"}}
+		Req: request(sess.Language, sess.TranscriptMode)}
 	if d := s.speakerModel(sess.Conversation); d != nil {
 		f.Speakers, f.Earlier = d, speakerLines(sess)
 	}

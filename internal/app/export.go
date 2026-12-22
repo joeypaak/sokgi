@@ -53,7 +53,7 @@ func (s *Service) ShowExport(path string) error {
 	known := s.exports[path]
 	s.mu.Unlock()
 	if !known || s.platform.ShowFile == nil {
-		return errors.New("not available")
+		return errNotAvailable
 	}
 	return s.platform.ShowFile(path)
 }
@@ -61,7 +61,7 @@ func (s *Service) ShowExport(path string) error {
 // PickDownloadFolder asks for the folder that exports should go to.
 func (s *Service) PickDownloadFolder() (string, error) {
 	if s.platform.PickFolder == nil {
-		return "", errors.New("not available")
+		return "", errNotAvailable
 	}
 	return s.platform.PickFolder()
 }
@@ -119,7 +119,7 @@ func (s *Service) createExport(name, ext string) (*os.File, error) {
 
 	if ask {
 		if s.platform.SaveFile == nil {
-			return nil, errors.New("not available")
+			return nil, errNotAvailable
 		}
 		path, err := s.platform.SaveFile(dir, name+ext)
 		if err != nil || path == "" {

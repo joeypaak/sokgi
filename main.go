@@ -45,17 +45,9 @@ func main() {
 		},
 		OpenURL:    func(url string) error { return wails.Browser.OpenURL(url) },
 		OpenFolder: func(path string) error { return wails.Env.OpenFileManager(path, false) },
-		PickFiles: func(title, filterName string, patterns []string, multiple bool) ([]string, error) {
-			d := wails.Dialog.OpenFile().SetTitle(title).CanChooseFiles(true).
-				AddFilter(filterName, strings.Join(patterns, ";"))
-			if multiple {
-				return d.PromptForMultipleSelection()
-			}
-			one, err := d.PromptForSingleSelection()
-			if one == "" {
-				return nil, err
-			}
-			return []string{one}, err
+		PickFiles: func(title, filterName string, patterns []string) ([]string, error) {
+			return wails.Dialog.OpenFile().SetTitle(title).CanChooseFiles(true).
+				AddFilter(filterName, strings.Join(patterns, ";")).PromptForMultipleSelection()
 		},
 		PickFolder: func() (string, error) {
 			return wails.Dialog.OpenFile().CanChooseFiles(false).CanChooseDirectories(true).

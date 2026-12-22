@@ -58,7 +58,6 @@ export interface LiveDraft {
 
 export const backend = {
   listSessions: () => cast<Session[]>(Service.ListSessions()),
-  getSession: (id: string) => cast<Session>(Service.GetSession(id)),
   createSession: (args: {
     title: string;
     kind?: SessionKind;

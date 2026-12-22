@@ -5,7 +5,7 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 
 # 메서드와 이벤트
 
-화면은 `internal/app`에 있는 `Service`의 공개 메서드를 호출합니다. Wails가 메서드마다 TypeScript 함수를 만들므로 Go의 `GetSession(id)`은 TypeScript에서도 `GetSession(id)`이고, Go의 오류는 거부된 Promise가 됩니다. 이 함수들을 호출하는 파일은 `frontend/src/lib/backend.ts`뿐입니다.
+화면은 `internal/app`에 있는 `Service`의 공개 메서드를 호출합니다. Wails가 메서드마다 TypeScript 함수를 만들므로 Go의 `DeleteSession(id)`은 TypeScript에서도 `DeleteSession(id)`이고, Go의 오류는 거부된 Promise가 됩니다. 이 함수들을 호출하는 파일은 `frontend/src/lib/backend.ts`뿐입니다.
 
 메서드를 바꾼 뒤 함수를 다시 만들려면 `wails3 generate bindings -clean=true -ts -i`를 실행하세요. `wails3 dev`를 쓰면 자동으로 만들어집니다.
 
@@ -16,7 +16,6 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | 메서드 | 반환값 | 설명 |
 | --- | --- | --- |
 | `ListSessions()` | `Session[]` | 모든 세션과 구간을 반환합니다. |
-| `GetSession(id)` | `Session` | 세션 하나를 반환합니다. |
 | `CreateSession(input)` | `Session` | 세션을 만듭니다. 비어 있는 항목은 설정값을 씁니다. |
 | `RenameSession(id, title)` | `void` | 제목을 바꿉니다. |
 | `TogglePinSession(id)` | `boolean` | 고정하거나 해제하고 바뀐 상태를 반환합니다. |
@@ -45,7 +44,6 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `DeleteSessionAudio(sessionId)` | `void` | 녹음 파일만 삭제하고 텍스트는 남깁니다. |
 | `ExportAudio(sessionId)` | `string` | 오디오의 사본을 저장하고 경로를 반환합니다. 취소하면 `""`입니다. |
 | `PickAudioFiles()` | `string[]` | 파일 선택 창을 열고 고른 경로를 반환합니다. |
-| `SupportedAudioExtensions()` | `string[]` | 가져올 수 있는 파일 형식을 반환합니다. |
 
 ### 모델
 

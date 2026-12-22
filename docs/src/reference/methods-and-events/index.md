@@ -5,7 +5,7 @@ description: The Go methods Sokgi's screen can call and the events Go sends back
 
 # Methods and events
 
-The screen calls the exported methods of `Service` in `internal/app`. Wails generates a TypeScript function for each one, so `GetSession(id)` in Go is `GetSession(id)` in TypeScript, and an error in Go is a rejected promise. `frontend/src/lib/backend.ts` is the only file that calls them.
+The screen calls the exported methods of `Service` in `internal/app`. Wails generates a TypeScript function for each one, so `DeleteSession(id)` in Go is `DeleteSession(id)` in TypeScript, and an error in Go is a rejected promise. `frontend/src/lib/backend.ts` is the only file that calls them.
 
 To generate the functions again after changing a method, run `wails3 generate bindings -clean=true -ts -i`. `wails3 dev` does it for you.
 
@@ -16,7 +16,6 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | Method | Returns | What it does |
 | --- | --- | --- |
 | `ListSessions()` | `Session[]` | All sessions with their segments. |
-| `GetSession(id)` | `Session` | One session. |
 | `CreateSession(input)` | `Session` | Makes a session. Empty fields use the settings. |
 | `RenameSession(id, title)` | `void` | Changes the title. |
 | `TogglePinSession(id)` | `boolean` | Pins or unpins, and returns the new state. |
@@ -45,7 +44,6 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `DeleteSessionAudio(sessionId)` | `void` | Deletes the audio file and keeps the text. |
 | `ExportAudio(sessionId)` | `string` | Saves a copy of the audio and returns its path, or `""` if the user cancelled. |
 | `PickAudioFiles()` | `string[]` | Shows the open dialog and returns the chosen paths. |
-| `SupportedAudioExtensions()` | `string[]` | The file types Import accepts. |
 
 ### Models
 
