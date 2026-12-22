@@ -1755,6 +1755,7 @@ button.speaker-time:hover,
 /* Inspector & Settings Extras */
 .inspector-actions {
   display: flex;
+  justify-content: center;
   gap: 6px;
   margin-top: 12px;
   flex-wrap: wrap;
