@@ -1,23 +1,16 @@
 import { t } from '../i18n';
 import { platform } from '../platform';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Download } from 'lucide-react';
-import { toast } from 'sonner';
-import { backend } from '../lib/backend';
-import { showError } from '../lib/errors';
-import { clickedSelection, openContextMenu } from '../lib/contextMenu';
 import { useFollowEnd } from '../hooks/useFollowEnd';
 import { useFollowPlaying } from '../hooks/useFollowPlaying';
 import { hasKorean } from '../lib/korean';
 import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
 import { PlayingMark } from './PlayingMark';
-import { SpeakerAvatar, SpeakerMenu } from './SpeakerMenu';
-import {
-  formatTimestamp,
-  type Session,
-  type TranscriptSegment,
-} from '../domain/session';
+import { SpeakerAvatar } from './SpeakerMenu';
+import { TranscriptLines, type LineActions } from './TranscriptLines';
+import { formatTimestamp, type Session } from '../domain/session';
 import { hasSpeakers, person, speakerBlocks, speakerName } from '../domain/speakers';
 
 interface TranscriptViewProps {
@@ -73,11 +66,6 @@ export function TranscriptView({
   onSetSpeaker,
 }: TranscriptViewProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const editorRef = useRef<HTMLTextAreaElement>(null);
-  const finishedRef = useRef(false);
-
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
   // Lines committed while recording "settle": they arrive soft (like the
   // live draft) and sharpen into ink. Remember which ids existed before so
   // only new lines animate, not a whole session on first open.
@@ -119,13 +107,7 @@ export function TranscriptView({
   useLayoutEffect(() => {
     draftRef.current = liveText ? liveWordsRef.current : NOTHING;
   }, [liveText]);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [draftText, setDraftText] = useState<string>('');
-
-  useEffect(() => {
-    setEditingId(null);
-    setDraftText('');
-  }, [session.id]);
+  const [isEditing, setIsEditing] = useState(false);
 
   useFollowEnd(scrollRef, isRecording && autoScroll, [
     session.segments,
@@ -142,79 +124,26 @@ export function TranscriptView({
     if (last >= 0) playing = last;
   }
   const playingId = playing === null ? null : session.segments[playing].id;
-  useFollowPlaying(scrollRef, playing, isRecording || editingId !== null);
+  useFollowPlaying(scrollRef, playing, isRecording || isEditing);
 
+  // The lines skip drawing when nothing changed for them (see TranscriptLines).
+  // So they get the same functions every time, which look up the newest ones.
+  const newest = useRef({ onSeekAudio, onUpdateSegment, onDeleteSegment, onRenameSpeaker, onSetSpeaker });
   useLayoutEffect(() => {
-    if (!editingId || !editorRef.current) return;
-    const el = editorRef.current;
-    el.style.height = 'auto';
-    // scrollHeight is a whole number, but a line can be 26.66px tall. Count the
-    // lines and use their exact height, so the lines below don't shift.
-    const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
-    const lines = Math.round(el.scrollHeight / lineHeight);
-    el.style.height = `${lines * lineHeight}px`;
-  }, [editingId, draftText, fontSize]);
-
-  // Put the cursor at the end of the line as soon as its text box is there.
-  useLayoutEffect(() => {
-    const el = editorRef.current;
-    if (!editingId || !el) return;
-    el.focus();
-    el.setSelectionRange(el.value.length, el.value.length);
-  }, [editingId]);
-
-  const startEditing = (seg: TranscriptSegment) => {
-    finishedRef.current = false;
-    setEditingId(seg.id);
-    setDraftText(seg.text);
-  };
-
-  const commitEdit = (seg: TranscriptSegment) => {
-    if (finishedRef.current) return;
-    finishedRef.current = true;
-    const trimmed = draftText.trim();
-    setEditingId(null);
-    if (!trimmed) {
-      onDeleteSegment(session.id, seg.id);
-    } else if (trimmed !== seg.text) {
-      onUpdateSegment(session.id, seg.id, trimmed);
-    }
-  };
-
-  const cancelEdit = () => {
-    finishedRef.current = true;
-    setEditingId(null);
-    setDraftText('');
-  };
-
-  const handleTimestampClick = async (seg: TranscriptSegment) => {
-    if (hasSavedAudio) {
-      onSeekAudio(seg.timestampSec);
-      return;
-    }
-    await navigator.clipboard
-      ?.writeText(`${formatTimestamp(seg.timestampSec)}  ${seg.text}`)
-      .catch(() => {});
-    setCopiedId(seg.id);
-    setTimeout(() => setCopiedId((curr) => (curr === seg.id ? null : curr)), 1200);
-  };
-
-  const openLineMenu = (e: React.MouseEvent<HTMLElement>, seg: TranscriptSegment) => {
-    const copy = (text: string) => {
-      backend
-        .copyText(text)
-        .then(() => toast.success(t('Copied')))
-        .catch(showError);
-    };
-    const selected = clickedSelection(e);
-    openContextMenu(e, [
-      selected !== '' && { label: t('Copy selection'), onClick: () => copy(selected) },
-      { label: t('Copy line'), onClick: () => copy(seg.text) },
-      'line',
-      hasSavedAudio && { label: t('Play from here'), onClick: () => onSeekAudio(seg.timestampSec) },
-      { label: t('Edit'), onClick: () => startEditing(seg) },
-    ]);
-  };
+    newest.current = { onSeekAudio, onUpdateSegment, onDeleteSegment, onRenameSpeaker, onSetSpeaker };
+  });
+  const id = session.id;
+  const actions = useMemo<LineActions>(
+    () => ({
+      onSeek: (sec) => newest.current.onSeekAudio(sec),
+      onChange: (segmentId, text) => newest.current.onUpdateSegment(id, segmentId, text),
+      onDelete: (segmentId) => newest.current.onDeleteSegment(id, segmentId),
+      onEditing: setIsEditing,
+      onRenameSpeaker: (speaker, name) => newest.current.onRenameSpeaker(id, speaker, name),
+      onSetSpeaker: (segmentIds, speaker) => newest.current.onSetSpeaker(id, segmentIds, speaker),
+    }),
+    [id],
+  );
 
   const isEmpty = session.segments.length === 0 && !isRecording && !liveText;
   const lastSegmentId = session.segments[session.segments.length - 1]?.id;
@@ -223,93 +152,12 @@ export function TranscriptView({
   const names = session.speakerNames;
   const withSpeakers =
     hasSpeakers(session) || (isRecording && session.conversation && canRecognizeSpeakers);
-  const blocks = withSpeakers ? speakerBlocks(session) : [];
-  const people = [...new Set(session.segments.map((s) => person(s.speaker, names)))]
-    .filter((p) => p !== null)
-    .sort((a, b) => Number(a) - Number(b));
   // The live line gets a name too when it isn't the person who spoke last.
   const speakingNow = person(liveSpeaker, names);
   const newVoice =
-    withSpeakers && liveText && speakingNow && speakingNow !== blocks[blocks.length - 1]?.speaker
+    withSpeakers && liveText && speakingNow && speakingNow !== speakerBlocks(session).at(-1)?.speaker
       ? speakingNow
       : null;
-
-  const timeButton = (seg: TranscriptSegment, className: string, highlighted = false) => (
-    <button
-      type="button"
-      className={clsx(className, (copiedId === seg.id || highlighted) && 'is-copied')}
-      onClick={() => handleTimestampClick(seg)}
-      title={
-        hasSavedAudio
-          ? t('Jump audio playback to this timestamp')
-          : t('Copy line with timestamp')
-      }
-    >
-      {copiedId === seg.id ? t('Copied') : formatTimestamp(seg.timestampSec)}
-    </button>
-  );
-
-  const line = (seg: TranscriptSegment) => {
-    const isEditing = editingId === seg.id;
-    const isCurrentPlayback = seg.id === playingId;
-
-    return (
-      <div
-        key={seg.id}
-        className={`transcript-row ${showTimestamps ? '' : 'no-timestamps'} ${isEditing ? 'is-editing' : ''} ${isCurrentPlayback ? 'is-playing' : ''} ${settling.has(seg.id) ? 'is-settling' : ''} ${settling.get(seg.id)?.words.length ? 'was-live' : ''}`}
-        onContextMenu={(e) => openLineMenu(e, seg)}
-      >
-        {showTimestamps && timeButton(seg, 'transcript-ts', isCurrentPlayback)}
-
-        {isEditing ? (
-          <textarea
-            ref={editorRef}
-            className={clsx('transcript-editor', hasKorean(draftText) && 'whole-words')}
-            rows={1}
-            value={draftText}
-            onChange={(e) => setDraftText(e.target.value)}
-            onBlur={() => commitEdit(seg)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                commitEdit(seg);
-              } else if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                cancelEdit();
-              }
-            }}
-            aria-label={`Edit transcript segment at ${formatTimestamp(seg.timestampSec)}`}
-          />
-        ) : (
-          <p
-            className={clsx(
-              'transcript-text transcript-text--editable',
-              hasKorean(seg.text) && 'whole-words',
-            )}
-            tabIndex={0}
-            title={t('Click to edit')}
-            onClick={() => {
-              if (window.getSelection()?.toString()) return;
-              startEditing(seg);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                startEditing(seg);
-              }
-            }}
-          >
-            {settling.has(seg.id) ? (
-              <LiveWords text={seg.text} before={settling.get(seg.id)} />
-            ) : (
-              seg.text
-            )}
-          </p>
-        )}
-      </div>
-    );
-  };
 
   return (
     <div className="transcript-scroll" ref={scrollRef}>
@@ -379,29 +227,16 @@ export function TranscriptView({
         ) : (
           <>
             <PlayingMark key={session.id} line={playingId} />
-            {withSpeakers ? (
-              <div className="transcript-blocks">
-                {blocks.map((block) => (
-                  <section className="speaker-block" key={block.segments[0].id}>
-                    <div className="speaker-head">
-                      <SpeakerMenu
-                        speaker={block.speaker}
-                        names={names}
-                        people={people}
-                        onRename={(name) => onRenameSpeaker(session.id, block.speaker!, name)}
-                        onReassign={(speaker) =>
-                          onSetSpeaker(session.id, block.segments.map((s) => s.id), speaker)
-                        }
-                      />
-                      {showTimestamps && timeButton(block.segments[0], 'speaker-time')}
-                    </div>
-                    {block.segments.map(line)}
-                  </section>
-                ))}
-              </div>
-            ) : (
-              <div className="transcript-list">{session.segments.map(line)}</div>
-            )}
+            <TranscriptLines
+              segments={session.segments}
+              names={names}
+              withSpeakers={withSpeakers}
+              playingId={playingId}
+              showTimestamps={showTimestamps}
+              hasAudio={hasSavedAudio}
+              settling={settling}
+              actions={actions}
+            />
 
             {isRecording ? (
               <div className={clsx(withSpeakers && 'speaker-block is-live', newVoice && 'is-new')}>
