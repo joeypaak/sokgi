@@ -5,12 +5,15 @@ bin
 frontend/dist
 frontend/node_modules
 frontend/bindings
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+*.syso
 
 # Native engine: downloaded and built by scripts/build-native.sh
 third_party/
 native/
 
 .DS_Store
+.env*
 
 # Skills for AI coding tools. They belong to other projects.
 .agents/
@@ -23,4 +26,3 @@ docs/node_modules/
 docs/dist/
 docs/.rspress/
 docs/.wrangler/
-build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
