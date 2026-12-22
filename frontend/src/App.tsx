@@ -36,7 +36,10 @@ import type {
 } from '@sokgi/shared/session';
 
 const PLAYBACK_RATES = [1, 1.5, 2] as const;
-const SIDEBAR_MIN_WIDTH = 264;
+// The top bar's left half shares this width. The macOS window buttons, the
+// sidebar toggle and back/forward need 193px, so don't go below that.
+const SIDEBAR_MIN_WIDTH = 200;
+const SIDEBAR_DEFAULT_WIDTH = 264;
 const SIDEBAR_MAX_WIDTH = 440;
 const SIDEBAR_WIDTH_KEY = 'sokgi:sidebar-width';
 const COMPACT_SIDEBAR_BREAKPOINT = 820;
@@ -51,7 +54,7 @@ function loadSavedSidebarWidth(): number {
   } catch {
     // ignore storage errors
   }
-  return SIDEBAR_MIN_WIDTH;
+  return SIDEBAR_DEFAULT_WIDTH;
 }
 
 export function App() {
@@ -314,9 +317,9 @@ export function App() {
   }, [sidebarWidth]);
 
   const handleResetSidebarWidth = useCallback(() => {
-    setSidebarWidth(SIDEBAR_MIN_WIDTH);
+    setSidebarWidth(SIDEBAR_DEFAULT_WIDTH);
     try {
-      window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(SIDEBAR_MIN_WIDTH));
+      window.localStorage.setItem(SIDEBAR_WIDTH_KEY, String(SIDEBAR_DEFAULT_WIDTH));
     } catch {
       // ignore storage errors
     }
