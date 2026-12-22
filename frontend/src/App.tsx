@@ -162,7 +162,6 @@ export function App() {
           onToggleSidebar={sidebars.left.toggle}
           onSidebarToggleMouseEnter={sidebars.left.enter}
           onSidebarToggleMouseLeave={sidebars.left.leave}
-          rightSidebarOpen={sidebars.right.open}
           onToggleRightSidebar={sidebars.right.toggle}
           onRightSidebarToggleMouseEnter={sidebars.right.enter}
           onRightSidebarToggleMouseLeave={sidebars.right.leave}

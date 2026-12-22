@@ -31,7 +31,6 @@ interface TopBarProps {
   onToggleSidebar: () => void;
   onSidebarToggleMouseEnter?: () => void;
   onSidebarToggleMouseLeave?: () => void;
-  rightSidebarOpen: boolean;
   onToggleRightSidebar: () => void;
   onRightSidebarToggleMouseEnter?: () => void;
   onRightSidebarToggleMouseLeave?: () => void;
@@ -53,7 +52,6 @@ export function TopBar({
   onToggleSidebar,
   onSidebarToggleMouseEnter,
   onSidebarToggleMouseLeave,
-  rightSidebarOpen,
   onToggleRightSidebar,
   onRightSidebarToggleMouseEnter,
   onRightSidebarToggleMouseLeave,
@@ -296,7 +294,7 @@ export function TopBar({
             <Tooltip label={t('Toggle right sidebar (⌘⇧\\)')}>
               <button
                 type="button"
-                className={clsx('icon-btn', rightSidebarOpen && 'is-active')}
+                className="icon-btn"
                 onClick={onToggleRightSidebar}
                 disabled={sidebarToggleDisabled}
                 aria-label={t('Toggle right sidebar')}
