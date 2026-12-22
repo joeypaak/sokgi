@@ -213,7 +213,8 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px 0 16px;
+  /* On the right as much as above and below the 28px buttons. */
+  padding: 0 6px 0 16px;
 }
 
 .topbar-title-wrap {
@@ -311,7 +312,7 @@ textarea:focus-visible {
 }
 
 .sidebar-top {
-  padding: 10px var(--scrollbar-width) 8px;
+  padding: var(--scrollbar-width) var(--scrollbar-width) 8px;
   display: flex;
   flex-direction: column;
   gap: 2px;

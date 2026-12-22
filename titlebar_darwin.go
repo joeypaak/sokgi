@@ -13,6 +13,17 @@ static void setTallTitleBar(void *window, bool tall) {
 		w.toolbarStyle = tall ? NSWindowToolbarStyleUnified : NSWindowToolbarStyleUnifiedCompact;
 	});
 }
+
+// Wails makes the web page 1px larger than the inside of the window, so its
+// upper and right edges were cut off. This makes them the same size.
+static void fitWebPage(void *window) {
+	NSWindow *w = (NSWindow *)window;
+	dispatch_async(dispatch_get_main_queue(), ^{
+		for (NSView *view in w.contentView.subviews) {
+			view.frame = w.contentView.bounds;
+		}
+	});
+}
 */
 import "C"
 
@@ -26,5 +37,13 @@ import "unsafe"
 func setTallTitleBar(window unsafe.Pointer, tall bool) {
 	if window != nil {
 		C.setTallTitleBar(window, C.bool(tall))
+	}
+}
+
+// fitWebPage makes 1px in our CSS mean 1px from the edge of the window, on
+// every side. Later size changes keep it that way.
+func fitWebPage(window unsafe.Pointer) {
+	if window != nil {
+		C.fitWebPage(window)
 	}
 }

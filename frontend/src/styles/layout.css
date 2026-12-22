@@ -13,6 +13,7 @@
 
 [data-layout$='paper'] {
   --desk-gap: 8px; /* between the sheet and the edge of the window */
+  --topbar-height: 40px; /* no line under it */
   --bg-sidebar: #161513;
   --bg-canvas: #252421;
   --bg-hover-desk: #262522;
@@ -46,6 +47,15 @@
   border-color: transparent;
 }
 
+[data-layout$='paper'] .topbar {
+  border-bottom-width: 0;
+}
+
+/* The switch starts at the same height as the sheet. */
+[data-layout='paper'] .sidebar:not(.is-floating) .sidebar-top {
+  padding-top: 0;
+}
+
 [data-layout$='paper'] .sidebar:not(.is-floating) {
   border-right-color: transparent;
 }
@@ -63,7 +73,8 @@
 [data-layout$='paper'] .main-workspace {
   margin: 0 var(--desk-gap) var(--desk-gap);
   border-radius: 12px;
-  box-shadow: 0 0 0 1px var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+  background-clip: padding-box; /* the desk shows through the border */
   overflow: hidden;
 }
 
@@ -73,6 +84,7 @@
 }
 
 [data-layout$='paper'][data-design='soft'] .main-workspace {
+  border: 0;
   box-shadow:
     inset 0 1px 0 var(--edge-light),
     0 0 0 0.5px var(--border-subtle),
@@ -93,13 +105,23 @@
   /* Part of the bar is above the sheet, so it needs more height. Our buttons
      line up with the macOS ones, which move too (see macTitleBar in main.go):
      6px down, and 7px to the right. */
-  --topbar-height: 55px;
+  --topbar-height: 54px;
   --sheet-rise: calc(var(--topbar-height) - var(--desk-gap));
 }
 
 [data-layout='large-paper'] .topbar {
+  padding-bottom: 2px; /* the buttons' center is 26px from the top */
   position: relative;
   z-index: 2;
+}
+
+/* As far from the sheet's right edge as from its upper edge: 4px. */
+[data-layout='large-paper'] .topbar-main {
+  padding-right: calc(var(--desk-gap) + 4px);
+}
+
+[data-layout='large-paper'] .sidebar:not(.is-floating) .sidebar-top {
+  padding-top: 10px;
 }
 
 [data-layout='large-paper'] :is(.traffic-lights, .traffic-lights-spacer) {

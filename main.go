@@ -120,6 +120,11 @@ func main() {
 		URL:              "/",
 	})
 
+	// By now the window exists and its page is loading.
+	win.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+		fitWebPage(win.NativeWindow())
+	})
+
 	// Dropped files go to the frontend, which decides what to Import.
 	win.OnWindowEvent(events.Common.WindowFilesDropped, func(e *application.WindowEvent) {
 		wails.Event.Emit("files-dropped", e.Context().DroppedFiles())

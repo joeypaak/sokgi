@@ -21,7 +21,7 @@
   --sidebar-width: 264px;
   --inspector-width: 288px;
   /* Centers our buttons on the macOS window buttons (see macTitleBar in main.go). */
-  --topbar-height: 43px;
+  --topbar-height: 41px; /* 40px and the line under it */
   --scrollbar-width: 7px;
 
   /* The round pictures of speakers. White letters are easy to read on all. */
