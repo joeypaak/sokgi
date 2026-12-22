@@ -13,10 +13,13 @@ import (
 )
 
 func TestUpdateNeedsAChecksum(t *testing.T) {
-	if runtime.GOOS != "darwin" || runtime.GOARCH != "arm64" {
+	file := map[string]string{
+		"darwin/arm64":  "Sokgi_9.0.0_aarch64.app.tar.gz",
+		"windows/amd64": "Sokgi_9.0.0_x64-setup.exe",
+	}[runtime.GOOS+"/"+runtime.GOARCH]
+	if file == "" {
 		t.Skip("no updates for this computer yet")
 	}
-	const file = "Sokgi_9.0.0_aarch64.app.tar.gz"
 	for _, withSums := range []bool{true, false} {
 		// httptest starts a small web server that plays GitHub.
 		var server *httptest.Server
