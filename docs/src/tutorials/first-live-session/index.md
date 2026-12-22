@@ -32,10 +32,13 @@ Click a timestamp to listen from that point. Click the words you want to correct
 
 ## 5. Export your work
 
-Press `⌘E`, choose a format, and pick a destination folder.
+Press `⌘E` and choose a format. The file goes to your Downloads folder, named after the session.
 
 - **Export as Markdown (.md)** saves the transcript with timestamps and session notes. Choose this for meeting minutes or a voice memo.
 - **Export as Subtitles (.srt)** saves timed captions for a video editor.
+- **Export audio** saves a copy of the recording. It’s there when the session has audio.
+
+To save somewhere else, open **Settings** (`⌘,`) → **General** → **Download location**. You can choose a folder, or have Sokgi ask every time.
 
 ## Next steps
 

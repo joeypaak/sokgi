@@ -57,6 +57,15 @@ func main() {
 			}
 			return []string{one}, err
 		},
+		PickFolder: func() (string, error) {
+			return wails.Dialog.OpenFile().CanChooseFiles(false).CanChooseDirectories(true).
+				CanCreateDirectories(true).PromptForSingleSelection()
+		},
+		SaveFile: func(dir, name string) (string, error) {
+			return wails.Dialog.SaveFile().SetDirectory(dir).SetFilename(name).
+				CanCreateDirectories(true).PromptForSingleSelection()
+		},
+		ShowFile: func(path string) error { return wails.Env.OpenFileManager(path, true) },
 		Updates: app.Updates{
 			Check: func(ctx context.Context) (string, error) {
 				release, err := wails.Updater.Check(ctx)

@@ -114,6 +114,13 @@ export const backend = {
   getSettings: () => cast<AppSettings>(Service.GetSettings()),
   updateSettings: (settings: AppSettings) => cast<void>(Service.UpdateSettings(settings as never)),
   openDataFolder: () => cast<void>(Service.OpenDataFolder()),
+  /** Asks for the folder that exports go to. "" if the user cancelled. */
+  pickDownloadFolder: () => cast<string>(Service.PickDownloadFolder()),
+  // Both return the path of the new file, or "" if the user cancelled.
+  exportText: (title: string, ext: 'md' | 'srt', text: string) =>
+    cast<string>(Service.ExportText(title, ext, text)),
+  exportAudio: (sessionId: string) => cast<string>(Service.ExportAudio(sessionId)),
+  showExport: (path: string) => cast<void>(Service.ShowExport(path)),
   setGlobalShortcut: (shortcut: string | null) => cast<void>(Service.SetGlobalShortcut(shortcut)),
   getAppInfo: () => cast<AppInfo>(Service.GetAppInfo()),
 

@@ -53,7 +53,7 @@ const SHORTCUTS: Array<{ label: string; keys: string[] }> = [
   { label: 'Toggle left sidebar', keys: [platform.modifier, 'B'] },
   { label: 'Toggle right sidebar', keys: [platform.modifier, platform.shift, '\\'] },
   { label: 'Live transcribe / Import mode', keys: [platform.modifier, '1 / 2'] },
-  { label: 'Export transcript', keys: [platform.modifier, 'E'] },
+  { label: 'Export', keys: [platform.modifier, 'E'] },
   { label: 'Play / Pause saved audio', keys: ['Space'] },
   { label: 'Seek audio ±5 seconds', keys: ['← / →'] },
   { label: 'Open Settings', keys: [platform.modifier, ','] },
@@ -70,6 +70,7 @@ interface SettingsModalProps {
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onSetGlobalShortcut: (shortcut: string | null) => void;
   onOpenDataFolder: () => void;
+  onPickDownloadFolder: () => void;
   onDownloadModel: (modelId: string, quant?: string) => void;
   onCancelDownload: (modelId: string) => void;
   onDeleteModel: (modelId: string) => void;
@@ -89,6 +90,7 @@ export function SettingsModal({
   onUpdateSettings,
   onSetGlobalShortcut,
   onOpenDataFolder,
+  onPickDownloadFolder,
   onDownloadModel,
   onCancelDownload,
   onDeleteModel,
@@ -114,6 +116,9 @@ export function SettingsModal({
 
   // Quant picked in a model row; falls back to the installed one, then Standard.
   const [pickedQuant, setPickedQuant] = useState<Record<string, string>>({});
+
+  const chosenFolder =
+    settings.downloadLocation === 'ask' ? undefined : settings.downloadLocation || undefined;
 
   const asrModels = models.filter(transcribes);
   const listedModels = models.filter((m) => !m.isVad);
@@ -402,6 +407,34 @@ export function SettingsModal({
                             : t('Check Now')}
                     </span>
                   </button>
+                </div>
+
+                <div className="setting-row">
+                  <div>
+                    <div className="setting-label">{t('Download location')}</div>
+                    <div className="setting-hint">
+                      {t('Where exported transcripts and audio are saved')}
+                    </div>
+                  </div>
+                  <select
+                    className="setting-select"
+                    value={settings.downloadLocation}
+                    onChange={(e) => {
+                      if (e.target.value === 'choose') onPickDownloadFolder();
+                      else onUpdateSettings({ downloadLocation: e.target.value });
+                    }}
+                    title={chosenFolder}
+                    aria-label={t('Download location')}
+                  >
+                    <option value="">{t('Downloads')}</option>
+                    {chosenFolder && (
+                      <option value={chosenFolder}>
+                        {chosenFolder.split(/[\\/]/).filter(Boolean).pop() ?? chosenFolder}
+                      </option>
+                    )}
+                    <option value="ask">{t('Ask every time')}</option>
+                    <option value="choose">{t('Choose a folder…')}</option>
+                  </select>
                 </div>
 
                 <div className="setting-row">

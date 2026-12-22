@@ -27,6 +27,14 @@
             <string>© 2026, Sokgi</string>
             <key>NSMicrophoneUsageDescription</key>
             <string>Sokgi listens to your microphone to transcribe speech on this Mac.</string>
+        <key>NSDownloadsFolderUsageDescription</key>
+            <string>Sokgi saves the files that you export in this folder.</string>
+        <key>NSDocumentsFolderUsageDescription</key>
+            <string>Sokgi saves the files that you export in this folder.</string>
+        <key>NSDesktopFolderUsageDescription</key>
+            <string>Sokgi saves the files that you export in this folder.</string>
+        <key>NSRemovableVolumesUsageDescription</key>
+            <string>Sokgi saves the files that you export in this place.</string>
         <key>NSScreenCaptureUsageDescription</key>
             <string>Sokgi records system audio so it can transcribe what your Mac plays.</string>
 </dict>

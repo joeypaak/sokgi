@@ -23,10 +23,14 @@ type Settings struct {
 	GlobalShortcut        *string `json:"globalShortcut"`
 	AutoCheckUpdates      bool    `json:"autoCheckUpdates"`
 	DefaultConversation   bool    `json:"defaultConversation"` // For new Sessions.
+	DownloadLocation      string  `json:"downloadLocation"`    // For exports: "" (the Downloads folder), AskForLocation or a folder.
 }
 
 // LayoutLargePaper is the Layout whose sheet includes the top bar.
 const LayoutLargePaper = "large-paper"
+
+// AskForLocation is the DownloadLocation that shows a save window every time.
+const AskForLocation = "ask"
 
 // DefaultSettings are used until the user changes something.
 // DefaultModel is empty on purpose: there is no Default model until the

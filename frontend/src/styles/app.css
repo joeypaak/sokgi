@@ -2316,6 +2316,8 @@ body.is-resizing-sidebar {
 
 .setting-select {
   height: 32px;
+  max-width: 224px; /* a folder can have a long name */
+  text-overflow: ellipsis;
   padding: 0 28px 0 10px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);

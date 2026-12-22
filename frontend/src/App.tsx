@@ -1661,6 +1661,15 @@ export function App() {
         onOpenDataFolder={() => {
           if (native) void backend.openDataFolder().catch(showError);
         }}
+        onPickDownloadFolder={() => {
+          if (!native) return;
+          backend
+            .pickDownloadFolder()
+            .then((folder) => {
+              if (folder) handleUpdateSettings({ downloadLocation: folder });
+            })
+            .catch(showError);
+        }}
         onDownloadModel={(id, quant) => void handleDownloadModel(id, quant)}
         onCancelDownload={(id) => {
           if (native) void backend.cancelModelDownload(id);

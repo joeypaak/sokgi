@@ -82,4 +82,4 @@ CREATE VIRTUAL TABLE search_index USING fts5(
 
 ### `settings`
 
-Pairs of `key` and `value`. All settings are one JSON object: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, and `autoCheckUpdates`.
+Pairs of `key` and `value`. All settings are one JSON object: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`, and `downloadLocation`.

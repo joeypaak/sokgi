@@ -82,4 +82,4 @@ CREATE VIRTUAL TABLE search_index USING fts5(
 
 ### `settings`
 
-`key`와 `value`를 저장합니다. 모든 설정은 하나의 JSON 객체에 들어 있습니다: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`.
+`key`와 `value`를 저장합니다. 모든 설정은 하나의 JSON 객체에 들어 있습니다: `theme`, `design`, `animations`, `uiLanguage`, `showTimestamps`, `autoScroll`, `fontSize`, `defaultModel`, `defaultLanguage`, `defaultTranscriptMode`, `defaultConversation`, `audioFormat`, `globalShortcut`, `autoCheckUpdates`, `downloadLocation`.

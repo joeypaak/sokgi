@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   globalShortcut: null,
   autoCheckUpdates: true,
   defaultConversation: false,
+  downloadLocation: '',
 };
 
 export const MOCK_MODELS: ModelInfo[] = [

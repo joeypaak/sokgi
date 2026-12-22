@@ -1,6 +1,6 @@
 ---
 title: Choose a recording format
-description: Compare the M4A, FLAC, and WAV recording formats in Sokgi, and delete saved audio to free disk space.
+description: Compare the M4A, FLAC, and WAV recording formats in Sokgi, export a recording, and delete saved audio to free disk space.
 ---
 
 # Choose a recording format
@@ -18,6 +18,10 @@ Sokgi saves the audio of your live sessions so you can play it back or transcrib
 ## Change the default format
 
 Open **Settings** (`⌘,`) → **Audio** → **Saved recording format** and choose a format. It applies to new recordings; saved ones keep their format.
+
+## Export a recording
+
+Open the session, press `⌘E`, and choose **Export audio**. Sokgi saves a copy in the format the recording already has, so nothing is lost. Imported files keep their original format, such as MP3.
 
 ## Delete only the audio
 

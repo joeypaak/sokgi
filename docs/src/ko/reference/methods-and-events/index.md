@@ -42,6 +42,7 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `RetranscribeSession(sessionId)` | `Session` | 저장된 오디오를 다시 받아써 텍스트를 바꿉니다. |
 | `GetPlayableAudioURL(sessionId)` | `string` | 오디오 플레이어가 쓰는 주소를 반환합니다. 오디오가 없으면 `""`입니다. |
 | `DeleteSessionAudio(sessionId)` | `void` | 녹음 파일만 삭제하고 텍스트는 남깁니다. |
+| `ExportAudio(sessionId)` | `string` | 오디오의 사본을 저장하고 경로를 반환합니다. 취소하면 `""`입니다. |
 | `PickAudioFiles()` | `string[]` | 파일 선택 창을 열고 고른 경로를 반환합니다. |
 | `SupportedAudioExtensions()` | `string[]` | 가져올 수 있는 파일 형식을 반환합니다. |
 
@@ -62,6 +63,9 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `GetSettings()` | `Settings` | 모든 설정을 반환합니다. |
 | `UpdateSettings(settings)` | `void` | 모든 설정을 저장합니다. |
 | `SetGlobalShortcut(shortcut)` | `void` | 전역 단축키를 설정하고 저장합니다. `null`이면 해제합니다. |
+| `ExportText(title, ext, text)` | `string` | 받아쓴 텍스트를 `md`나 `srt` 파일로 저장하고 경로를 반환합니다. 취소하면 `""`입니다. |
+| `ShowExport(path)` | `void` | 내보낸 파일을 Finder에서 보여 줍니다. |
+| `PickDownloadFolder()` | `string` | 내보낸 파일을 저장할 폴더를 묻습니다. |
 | `OpenDataFolder()` | `void` | Finder에서 데이터 폴더를 엽니다. |
 | `GetAppInfo()` | `AppInfo` | 버전, 운영체제, 데이터 폴더를 반환합니다. |
 | `CheckForUpdate()` | `string` | 새 버전 번호를 반환합니다. 없으면 `""`입니다. |

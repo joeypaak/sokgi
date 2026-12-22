@@ -37,7 +37,10 @@ type Platform struct {
 	OpenURL     func(url string) error
 	OpenFolder  func(path string) error
 	PickFiles   func(title string, filterName string, patterns []string, multiple bool) ([]string, error)
-	SetShortcut func(accelerator string) error // "" removes it.
+	PickFolder  func() (string, error)                 // "" if the user cancelled.
+	SaveFile    func(dir, name string) (string, error) // Asks where to save; "" if cancelled.
+	ShowFile    func(path string) error                // Selects the file in Finder.
+	SetShortcut func(accelerator string) error         // "" removes it.
 	SystemAudio func() (recorder.Source, error)
 	SetTallBar  func(tall bool) // Makes room for a taller top bar.
 	Updates     Updates
@@ -57,6 +60,7 @@ type Service struct {
 	vad          *asr.VAD
 	diarizer     *asr.Diarizer // Loaded when it is first needed.
 	vadPath      string
+	exports      map[string]bool // Files that ShowExport may show.
 }
 
 // New opens the data folders and database.
@@ -83,7 +87,7 @@ func New(dirs paths.Dirs, platform Platform) (*Service, error) {
 			Restart: func(context.Context) error { return errors.New("no update is installed") },
 		}
 	}
-	s := &Service{dirs: dirs, store: st, models: mm, engine: asr.NewEngine(), platform: platform}
+	s := &Service{dirs: dirs, store: st, models: mm, engine: asr.NewEngine(), platform: platform, exports: map[string]bool{}}
 	s.recorder = recorder.New(st, platform.Emit)
 	return s, nil
 }

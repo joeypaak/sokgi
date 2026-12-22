@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { SessionSettings, type TranscribeOptions } from './SessionSettings';
 import { Tooltip } from './ui/Tooltip';
 import { isNative } from '../lib/backend';
+import { exportAudio, exportText } from '../lib/exports';
 import { usePopup } from '../lib/popups';
 import type { AppMode, ModelInfo, Session } from '@sokgi/shared/session';
 
@@ -103,16 +104,6 @@ export function TopBar({
     setTitleOpen(false);
   };
 
-  const triggerDownload = (filename: string, content: string, mime: string) => {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   const handleCopyPlain = async () => {
     if (!session) return;
     const text = transcriptText(session);
@@ -127,19 +118,7 @@ export function TopBar({
     toast.success(t('Copied with timestamps'));
   };
 
-  const handleDownloadMarkdown = () => {
-    if (!session) return;
-    const safeName = session.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'transcript';
-    triggerDownload(`${safeName}.md`, transcriptMarkdown(session), 'text/markdown;charset=utf-8');
-    toast.success(t('Exported {name}', { name: `${safeName}.md` }));
-  };
-
-  const handleDownloadSrt = () => {
-    if (!session) return;
-    const safeName = session.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'transcript';
-    triggerDownload(`${safeName}.srt`, transcriptSrt(session), 'text/plain;charset=utf-8');
-    toast.success(t('Exported {name}', { name: `${safeName}.srt` }));
-  };
+  const audioFormat = session?.audioPath?.match(/\.\w+$/)?.[0].toLowerCase();
 
   return (
     <header className="topbar">
@@ -281,13 +260,13 @@ export function TopBar({
 
           {session && (
             <Menu.Root open={exportOpen} onOpenChange={(next) => setExportOpen(next)} modal={false}>
-              <Tooltip label={t('Export transcript (⌘E)')}>
+              <Tooltip label={t('Export (⌘E)')}>
                 <Menu.Trigger
                   className={clsx(
                     'icon-btn',
                     exportOpen && 'is-active',
                   )}
-                  aria-label={t('Export transcript')}
+                  aria-label={t('Export')}
                 >
                   <Share size={15} strokeWidth={1.65} />
                 </Menu.Trigger>
@@ -309,15 +288,27 @@ export function TopBar({
                     <Menu.Separator className="popover-sep" />
                     <Menu.Item
                       className="ui-menu-item"
-                      onClick={handleDownloadMarkdown}
+                      onClick={() => void exportText(session, 'md', transcriptMarkdown(session))}
                     >
                       <Download size={14} strokeWidth={1.65} />
                       <span>{t('Export as Markdown (.md)')}</span>
                     </Menu.Item>
-                    <Menu.Item className="ui-menu-item" onClick={handleDownloadSrt}>
+                    <Menu.Item
+                      className="ui-menu-item"
+                      onClick={() => void exportText(session, 'srt', transcriptSrt(session))}
+                    >
                       <Download size={14} strokeWidth={1.65} />
                       <span>{t('Export as Subtitles (.srt)')}</span>
                     </Menu.Item>
+                    {audioFormat && (
+                      <Menu.Item
+                        className="ui-menu-item"
+                        onClick={() => void exportAudio(session)}
+                      >
+                        <Download size={14} strokeWidth={1.65} />
+                        <span>{t('Export audio ({format})', { format: audioFormat })}</span>
+                      </Menu.Item>
+                    )}
                   </Menu.Popup>
                 </Menu.Positioner>
               </Menu.Portal>

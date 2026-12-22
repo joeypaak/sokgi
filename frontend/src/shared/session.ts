@@ -72,6 +72,8 @@ export interface AppSettings {
   autoCheckUpdates: boolean;
   /** The mode of new sessions. */
   defaultConversation: boolean;
+  /** Where exports go: '' (the Downloads folder), 'ask' (every time) or a folder. */
+  downloadLocation: string;
 }
 
 /** One downloadable precision level of a model (see GLOSSARY.md: Quant). */

@@ -17,7 +17,7 @@ description: All keyboard shortcuts in Sokgi, and the optional global shortcut f
 | Show or hide the left sidebar | `⌘` `B` |
 | Show or hide the right sidebar | `⌘` `⇧` `\` |
 | Live transcribe / Import audio files | `⌘` `1` / `⌘` `2` |
-| Export the transcript | `⌘` `E` |
+| Export | `⌘` `E` |
 | Play or pause saved audio | `Space` |
 | Back or forward 5 seconds | `←` / `→` |
 | Open Settings | `⌘` `,` |

@@ -42,6 +42,7 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `RetranscribeSession(sessionId)` | `Session` | Transcribes the saved audio again and replaces the text. |
 | `GetPlayableAudioURL(sessionId)` | `string` | The address the audio player uses, or `""` if there is no audio. |
 | `DeleteSessionAudio(sessionId)` | `void` | Deletes the audio file and keeps the text. |
+| `ExportAudio(sessionId)` | `string` | Saves a copy of the audio and returns its path, or `""` if the user cancelled. |
 | `PickAudioFiles()` | `string[]` | Shows the open dialog and returns the chosen paths. |
 | `SupportedAudioExtensions()` | `string[]` | The file types Import accepts. |
 
@@ -62,6 +63,9 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `GetSettings()` | `Settings` | All settings. |
 | `UpdateSettings(settings)` | `void` | Saves all settings. |
 | `SetGlobalShortcut(shortcut)` | `void` | Sets the global shortcut and saves it; `null` turns it off. |
+| `ExportText(title, ext, text)` | `string` | Saves a transcript as `md` or `srt` and returns its path, or `""` if the user cancelled. |
+| `ShowExport(path)` | `void` | Shows an exported file in Finder. |
+| `PickDownloadFolder()` | `string` | Asks for the folder that exports go to. |
 | `OpenDataFolder()` | `void` | Opens the data folder in Finder. |
 | `GetAppInfo()` | `AppInfo` | Version, platform, and data folder. |
 | `CheckForUpdate()` | `string` | The version of a newer Sokgi, or `""`. |
