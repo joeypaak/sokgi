@@ -6,12 +6,14 @@ import { Select } from '@base-ui/react/select';
 import clsx from 'clsx';
 import { Check, ChevronDown, RotateCcw, Settings } from 'lucide-react';
 import { SlidingPill } from './ui/SlidingPill';
+import { ModePicker } from './ModePicker';
 import { Tooltip } from './ui/Tooltip';
 import {
   AUDIO_SOURCE_LABELS,
   LANGUAGE_OPTIONS,
   getModelLabel,
   supportsCleanMode,
+  transcribes,
   type AudioSource,
   type LocalModel,
   type ModelInfo,
@@ -24,6 +26,7 @@ export interface TranscribeOptions {
   model: LocalModel;
   language: string;
   transcriptMode: TranscriptMode;
+  conversation: boolean;
 }
 
 interface SessionSettingsProps {
@@ -33,6 +36,8 @@ interface SessionSettingsProps {
   /** null on the Import screen, before there is a session. */
   session: Session | null;
   models: ModelInfo[];
+  /** What is happening with the speakers right now, if anything. */
+  speakerStatus?: string | null;
   isRetranscribing?: boolean;
   onRetranscribe?: () => void;
   open: boolean;
@@ -47,6 +52,7 @@ export function SessionSettings({
   onChange,
   session,
   models,
+  speakerStatus = null,
   isRetranscribing = false,
   onRetranscribe,
   open,
@@ -84,15 +90,24 @@ export function SessionSettings({
           className="ui-positioner"
         >
           <Popover.Popup className="ui-popup" style={{ minWidth: 264 }}>
+            <div className="popover-field">
+              <span className="popover-label">{t('Mode')}</span>
+              <ModePicker
+                conversation={options.conversation}
+                onChange={(conversation) => onChange({ conversation })}
+              />
+              {speakerStatus && <span className="popover-status">{speakerStatus}</span>}
+            </div>
+
             <DropdownField
               label={t('Local model')}
               value={options.model}
               valueText={getModelLabel(options.model, models)}
               choices={models
-                .filter((m) => !m.isVad)
+                .filter(transcribes)
                 .map((m) => ({
                   value: m.id,
-                  text: m.installed ? m.name : `${m.name} (not downloaded)`,
+                  text: m.installed ? m.name : t('{name} (not downloaded)', { name: m.name }),
                 }))}
               onChange={(model) => onChange({ model })}
             />
@@ -100,7 +115,7 @@ export function SessionSettings({
             <DropdownField
               label={t('Language')}
               value={options.language}
-              valueText={options.language}
+              valueText={t(options.language)}
               choices={LANGUAGE_OPTIONS.map((lang) => ({ value: lang, text: t(lang) }))}
               onChange={(language) => onChange({ language })}
             />

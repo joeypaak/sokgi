@@ -39,6 +39,8 @@ import type {
   TranscriptMode,
   TranscriptSegment,
 } from '@sokgi/shared/session';
+import { transcribes } from '@sokgi/shared/session';
+import { person, SPEAKER_MODEL_ID } from '@sokgi/shared/speakers';
 
 const PLAYBACK_RATES = [1, 1.5, 2] as const;
 // The top bar's left half shares this width. The macOS window buttons, the
@@ -122,6 +124,7 @@ export function App() {
   );
   const [importTranscriptModeOverride, setImportTranscriptModeOverride] =
     useState<TranscriptMode | null>(null);
+  const [importConversationOverride, setImportConversationOverride] = useState<boolean | null>(null);
   const importingRef = useRef<boolean>(false);
   const importCancelledRef = useRef<boolean>(false);
   const [isRetranscribing, setIsRetranscribing] = useState<boolean>(false);
@@ -130,6 +133,7 @@ export function App() {
   const importLanguage = importLanguageOverride ?? settings.defaultLanguage;
   const importTranscriptMode =
     importTranscriptModeOverride ?? settings.defaultTranscriptMode;
+  const importConversation = importConversationOverride ?? settings.defaultConversation;
 
   const showError = useCallback((err: unknown) => {
     toast.error(String(err));
@@ -201,9 +205,65 @@ export function App() {
   );
 
   const hasInstalledModel = useMemo(
-    () => models.some((m) => !m.isVad && m.installed),
+    () => models.some((m) => transcribes(m) && m.installed),
     [models],
   );
+
+  const canRecognizeSpeakers = models.some((m) => m.isSpeakers && m.installed);
+  const speakerDownload = downloads[SPEAKER_MODEL_ID];
+
+  // Speakers are recognized while transcribing. This is for lines that are
+  // older than that: someone turned it on later, or the model wasn't there yet.
+  const [findingSpeakers, setFindingSpeakers] = useState<string | null>(null);
+  const triedSpeakersRef = useRef<Set<string>>(new Set());
+  const needsSpeakers =
+    native &&
+    canRecognizeSpeakers &&
+    activeSession?.conversation &&
+    activeSession.audioPath &&
+    activeSession.id !== recordingSessionId &&
+    activeSession.segments.length > 0 &&
+    !activeSession.segments.some((s) => s.speaker)
+      ? activeSession.id
+      : null;
+  useEffect(() => {
+    if (!needsSpeakers || triedSpeakersRef.current.has(needsSpeakers)) return;
+    const id = needsSpeakers;
+    triedSpeakersRef.current.add(id); // Once is enough if nobody is found.
+    setFindingSpeakers(id);
+    backend
+      .recognizeSpeakers(id)
+      .then(({ segments }) => {
+        const found = new Map(segments.map((s) => [s.id, s.speaker]));
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === id
+              ? {
+                  ...s,
+                  segments: s.segments.map((seg) => ({
+                    ...seg,
+                    speaker: seg.speaker ?? found.get(seg.id),
+                  })),
+                }
+              : s,
+          ),
+        );
+      })
+      .catch(showError)
+      .finally(() => setFindingSpeakers((now) => (now === id ? null : now)));
+  }, [needsSpeakers, showError]);
+
+  const speakerStatus = (sessionId: string | null, on: boolean): string | null => {
+    if (!on || !native) return null;
+    if (speakerDownload?.status === 'downloading') {
+      return t('Downloading the speaker model… {percent}%', {
+        percent: Math.round(speakerDownload.percent),
+      });
+    }
+    if (!canRecognizeSpeakers) return t("The speaker model isn't downloaded yet.");
+    if (sessionId && findingSpeakers === sessionId) return t('Finding out who speaks…');
+    return null;
+  };
 
   const [systemTheme, setSystemTheme] = useState<'dark' | 'light'>(() =>
     typeof window !== 'undefined' &&
@@ -482,6 +542,7 @@ export function App() {
               model: importModel,
               language: importLanguage,
               transcriptMode: importTranscriptMode,
+              conversation: importConversation,
             });
             setSessions((prev) => [created, ...prev]);
             lastCreated = created;
@@ -494,7 +555,7 @@ export function App() {
           }
         }
         if (importCancelledRef.current) {
-          toast('Import stopped');
+          toast(t('Import stopped'));
         }
         if (lastCreated) {
           selectSession(lastCreated.id, 'import');
@@ -512,6 +573,7 @@ export function App() {
       showError,
       importLanguage,
       importModel,
+      importConversation,
       importTranscriptMode,
     ],
   );
@@ -599,6 +661,8 @@ export function App() {
       audioPath: null,
       audioFormat: null,
       notes: '',
+      conversation: settings.defaultConversation,
+      speakerNames: {},
       segments: [],
     };
     setSessions((prev) => [created, ...prev]);
@@ -665,7 +729,7 @@ export function App() {
     liveTimestampRef.current = nextTs;
     setRecordingElapsedSec(target.durationSec);
     liveTextRef.current = '';
-    setLiveDraft({ sessionId: target.id, timestampSec: nextTs, text: '' });
+    setLiveDraft({ sessionId: target.id, timestampSec: nextTs, text: '', speaker: null });
     demoStateRef.current = { lineIndex: 0, wordIndex: 0 };
     setMode('live');
     setActiveLiveSessionId(target.id);
@@ -732,6 +796,22 @@ export function App() {
           );
           // What was said after the finished sentence stays live.
           setLiveDraft(ev.draft.text ? ev.draft : null);
+        }),
+      );
+      await register(
+        backend.onSpeakersCorrected((ev) => {
+          setSessions((prev) =>
+            prev.map((s) =>
+              s.id === ev.sessionId
+                ? {
+                    ...s,
+                    segments: s.segments.map((seg) =>
+                      ev.speakers[seg.id] ? { ...seg, speaker: ev.speakers[seg.id] } : seg,
+                    ),
+                  }
+                : s,
+            ),
+          );
         }),
       );
       await register(
@@ -833,6 +913,7 @@ export function App() {
           sessionId: recordingSessionId,
           timestampSec: liveTimestampRef.current,
           text: nextText,
+          speaker: null,
         });
         state.wordIndex += 1;
       } else {
@@ -855,7 +936,12 @@ export function App() {
         liveTextRef.current = '';
         const nextTs = ts + 3;
         liveTimestampRef.current = nextTs;
-        setLiveDraft({ sessionId: recordingSessionId, timestampSec: nextTs, text: '' });
+        setLiveDraft({
+          sessionId: recordingSessionId,
+          timestampSec: nextTs,
+          text: '',
+          speaker: null,
+        });
         state.lineIndex += 1;
         state.wordIndex = 0;
       }
@@ -928,13 +1014,61 @@ export function App() {
   const handleUpdateSessionMeta = (
     id: string,
     patch: Partial<
-      Pick<Session, 'model' | 'language' | 'transcriptMode' | 'audioSource'>
+      Pick<Session, 'model' | 'language' | 'transcriptMode' | 'audioSource' | 'conversation'>
     >,
   ) => {
     setSessions((prev) =>
       prev.map((s) => (s.id === id ? { ...s, ...patch } : s)),
     );
     if (native) void backend.updateSessionMeta(id, patch).catch(showError);
+    if (patch.conversation) downloadSpeakerModel();
+    if (patch.conversation === false) triedSpeakersRef.current.delete(id);
+  };
+
+  /** Speakers need a model of their own. Fetch it the first time. */
+  const downloadSpeakerModel = () => {
+    if (!native || canRecognizeSpeakers || speakerDownload?.status === 'downloading') return;
+    toast(t('Downloading the speaker model (104 MB)…'));
+    void handleDownloadModel(SPEAKER_MODEL_ID);
+  };
+
+  const handleRenameSpeaker = (sessionId: string, speaker: string, name: string) => {
+    const session = sessions.find((s) => s.id === sessionId);
+    if (!session) return;
+    // Several numbers can stand for one person; they all get the new name.
+    const numbers = new Set([speaker]);
+    for (const n of Object.keys(session.speakerNames)) {
+      if (person(n, session.speakerNames) === speaker) numbers.add(n);
+    }
+    const speakerNames = { ...session.speakerNames };
+    for (const n of numbers) {
+      if (name) speakerNames[n] = name;
+      else delete speakerNames[n];
+      if (native) void backend.renameSpeaker(sessionId, n, name).catch(showError);
+    }
+    setSessions((prev) => prev.map((s) => (s.id === sessionId ? { ...s, speakerNames } : s)));
+  };
+
+  const handleSetSpeaker = (sessionId: string, segmentIds: string[], speaker: string | null) => {
+    const session = sessions.find((s) => s.id === sessionId);
+    if (!session) return;
+    const taken = [
+      ...session.segments.map((s) => Number(s.speaker ?? 0)),
+      ...Object.keys(session.speakerNames).map(Number),
+    ];
+    const to = speaker ?? String(Math.max(0, ...taken) + 1);
+    const ids = new Set(segmentIds);
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === sessionId
+          ? {
+              ...s,
+              segments: s.segments.map((seg) => (ids.has(seg.id) ? { ...seg, speaker: to } : seg)),
+            }
+          : s,
+      ),
+    );
+    if (native) void backend.setSpeaker(sessionId, segmentIds, to).catch(showError);
   };
 
   const handleUpdateNotes = (id: string, notes: string) => {
@@ -990,6 +1124,7 @@ export function App() {
       if (native) void backend.updateSettings(next).catch(showError);
       return next;
     });
+    if (patch.defaultConversation) downloadSpeakerModel();
   };
 
   const handleDownloadModel = async (modelId: string, quant?: string) => {
@@ -1248,12 +1383,18 @@ export function App() {
           model: importModel,
           language: importLanguage,
           transcriptMode: importTranscriptMode,
+          conversation: importConversation,
         }}
+        importSpeakerStatus={speakerStatus(null, importConversation)}
         onUpdateImportOptions={(patch) => {
           if (patch.model !== undefined) setImportModelOverride(patch.model);
           if (patch.language !== undefined) setImportLanguageOverride(patch.language);
           if (patch.transcriptMode !== undefined) {
             setImportTranscriptModeOverride(patch.transcriptMode);
+          }
+          if (patch.conversation !== undefined) {
+            setImportConversationOverride(patch.conversation);
+            if (patch.conversation) downloadSpeakerModel();
           }
         }}
         models={models}
@@ -1334,6 +1475,8 @@ export function App() {
                   audioPath: null,
                   audioFormat: null,
                   notes: '',
+                  conversation: importConversation,
+                  speakerNames: {},
                   segments,
                 };
                 setSessions((prev) => [created, ...prev]);
@@ -1359,6 +1502,8 @@ export function App() {
                     ? liveDraft.timestampSec
                     : activeSession.durationSec
                 }
+                liveSpeaker={liveDraft?.sessionId === activeSession.id ? liveDraft.speaker : null}
+                canRecognizeSpeakers={canRecognizeSpeakers}
                 hasInstalledModel={hasInstalledModel}
                 hasSavedAudio={Boolean(audioUrl)}
                 currentPlaybackSec={currentTime}
@@ -1376,6 +1521,8 @@ export function App() {
                 onSeekAudio={handleSeekAudio}
                 onUpdateSegment={handleUpdateSegment}
                 onDeleteSegment={handleDeleteSegment}
+                onRenameSpeaker={handleRenameSpeaker}
+                onSetSpeaker={handleSetSpeaker}
               />
 
               {(activeSession.kind !== 'import' ||
@@ -1398,6 +1545,10 @@ export function App() {
                       onChange={(patch) => handleUpdateSessionMeta(activeSession.id, patch)}
                       session={activeSession}
                       models={models}
+                      speakerStatus={speakerStatus(
+                        activeSession.id,
+                        activeSession.conversation,
+                      )}
                       isRetranscribing={isRetranscribing}
                       onRetranscribe={() => void handleRetranscribe(activeSession.id)}
                       open={openPopover === 'sessionSettings'}

@@ -613,6 +613,151 @@ textarea:focus-visible {
   outline: none;
 }
 
+/* Speakers: a round picture, a name and a time, then what that person said.
+   The text begins where the name does. */
+.transcript-blocks,
+.speaker-block.is-live {
+  --avatar: 28px;
+  --avatar-gap: 14px;
+}
+
+.speaker-block {
+  margin-top: 26px;
+}
+
+.speaker-block:first-child {
+  margin-top: 0;
+}
+
+.speaker-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  margin-bottom: 1px;
+  user-select: none;
+}
+
+.speaker-who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--avatar-gap);
+  min-width: 0;
+  border-radius: var(--radius-sm);
+}
+
+.speaker-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--avatar, 22px);
+  height: var(--avatar, 22px);
+  border-radius: 50%;
+  color: #fff;
+  font-size: calc(var(--avatar, 22px) * 0.46);
+  font-weight: 650;
+  line-height: 1;
+}
+
+.speaker-avatar--new {
+  color: var(--text-secondary);
+  background-color: var(--bg-hover-raised);
+}
+
+.speaker-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--transcript-size) * 1px);
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+button.speaker-who:hover .speaker-name {
+  text-decoration: underline;
+  text-decoration-color: var(--text-tertiary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.speaker-time {
+  flex-shrink: 0;
+  font-size: calc(var(--transcript-size) * 0.9px);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  transition: color 120ms ease;
+}
+
+button.speaker-time:hover,
+.speaker-time.is-copied {
+  color: var(--accent-frost);
+}
+
+/* A person's lines follow each other like normal text. Each one's own time
+   shows under the picture while the mouse is on it. */
+.speaker-block .transcript-row {
+  grid-template-columns: var(--avatar) minmax(0, 1fr);
+  column-gap: var(--avatar-gap);
+  padding-block: 0;
+}
+
+.speaker-block .transcript-row.no-timestamps {
+  padding-left: calc(10px + var(--avatar) + var(--avatar-gap));
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.speaker-block .transcript-ts {
+  justify-self: end;
+  font-size: 10.5px;
+  white-space: nowrap;
+  top: calc((10.5 - var(--transcript-size)) * 0.364px);
+  opacity: 0;
+}
+
+.speaker-block .transcript-row:is(:hover, .is-playing, .is-editing) .transcript-ts,
+.speaker-block .transcript-ts:is(.is-copied, :focus-visible) {
+  opacity: 1;
+}
+
+/* What is said now joins the block above, until it turns out to be someone else. */
+.speaker-block.is-live {
+  margin-top: 0;
+}
+
+.speaker-block.is-live.is-new {
+  margin-top: 26px;
+}
+
+.speaker-block.is-live .transcript-live-row {
+  margin-top: 0;
+}
+
+.speaker-block.is-live .speaker-head {
+  animation: speaker-arrives var(--dur-base) var(--ease-out) both;
+}
+
+.speaker-block.is-live .transcript-ts {
+  opacity: 0 !important;
+}
+
+@keyframes speaker-arrives {
+  from {
+    opacity: 0;
+  }
+}
+
+.speaker-popup {
+  min-width: 232px;
+  max-height: var(--available-height);
+  overflow-y: auto;
+}
+
+.speaker-popup .ui-menu-item span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Live Incoming Line */
 .transcript-live-row {
   margin-top: 10px;
@@ -708,6 +853,10 @@ textarea:focus-visible {
 
 .transcript-idle-cue.no-timestamps {
   padding-left: 0;
+}
+
+.transcript-idle-cue.with-speakers {
+  padding-left: 42px;
 }
 
 /* Empty Session State */
@@ -1173,6 +1322,17 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+
+.popover-field--heading {
+  padding-top: 8px;
+  padding-bottom: 2px;
+}
+
+.popover-status {
+  width: 100%;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
 }
 
 .popover-label {

@@ -24,6 +24,16 @@
   --topbar-height: 43px;
   --scrollbar-width: 7px;
 
+  /* The round pictures of speakers. White letters are easy to read on all. */
+  --speaker-1: #c74872;
+  --speaker-2: #8c55e6;
+  --speaker-3: #2c78c2;
+  --speaker-4: #2b8553;
+  --speaker-5: #b95c1a;
+  --speaker-6: #12808a;
+  --speaker-7: #a8459a;
+  --speaker-8: #64748b;
+
   --radius-xs: 6px;
   --radius-sm: 8px;
   --radius-md: 11px;

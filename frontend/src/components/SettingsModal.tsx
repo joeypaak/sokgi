@@ -19,6 +19,7 @@ import {
   AUDIO_FORMAT_LABELS,
   formatBytes,
   getModelLabel,
+  transcribes,
   QUANT_TIER_LABELS,
   type AppSettings,
   type AudioFormat,
@@ -29,6 +30,7 @@ import {
 } from '@sokgi/shared/session';
 import type { UpdateStatus } from '../lib/useUpdater';
 import { NumberInput } from './ui/NumberInput';
+import { ModePicker } from './ModePicker';
 import { SlidingPill } from './ui/SlidingPill';
 import { Toggle } from './ui/Toggle';
 
@@ -103,7 +105,8 @@ export function SettingsModal({
   // Quant picked in a model row; falls back to the installed one, then Standard.
   const [pickedQuant, setPickedQuant] = useState<Record<string, string>>({});
 
-  const asrModels = models.filter((m) => !m.isVad);
+  const asrModels = models.filter(transcribes);
+  const listedModels = models.filter((m) => !m.isVad);
   const vadModel = models.find((m) => m.isVad);
 
   return (
@@ -283,9 +286,22 @@ export function SettingsModal({
 
                 <div className="setting-row">
                   <div>
+                    <div className="setting-label">{t('Default mode')}</div>
+                    <div className="setting-hint">
+                      {t('Conversation shows who says what. You can also change it per session.')}
+                    </div>
+                  </div>
+                  <ModePicker
+                    conversation={settings.defaultConversation}
+                    onChange={(defaultConversation) => onUpdateSettings({ defaultConversation })}
+                  />
+                </div>
+
+                <div className="setting-row">
+                  <div>
                     <div className="setting-label">{t('Global recording shortcut')}</div>
                     <div className="setting-hint">
-                      Opt-in system-wide toggle (e.g. CommandOrControl+Shift+R)
+                      {t('Opt-in system-wide toggle (e.g. CommandOrControl+Shift+R)')}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -370,7 +386,7 @@ export function SettingsModal({
                     onClick={onOpenDataFolder}
                   >
                     <FolderOpen size={14} strokeWidth={1.7} />
-                    <span>Open in {platform.fileManager}</span>
+                    <span>{t('Open in {app}', { app: platform.fileManager })}</span>
                   </button>
                 </div>
               </Tabs.Panel>
@@ -467,8 +483,9 @@ export function SettingsModal({
                               className="ui-menu-item"
                             >
                               <Select.ItemText>
-                                {m.name}
-                                {m.installed ? '' : ' (not downloaded)'}
+                                {m.installed
+                                  ? m.name
+                                  : t('{name} (not downloaded)', { name: m.name })}
                               </Select.ItemText>
                               <Select.ItemIndicator className="ui-check">
                                 <Check size={13} strokeWidth={1.9} />
@@ -482,7 +499,7 @@ export function SettingsModal({
                 </div>
 
                 <div className="models-list">
-                  {asrModels.map((m) => {
+                  {listedModels.map((m) => {
                     const dl = downloads[m.id];
                     const isDownloading = dl?.status === 'downloading';
                     const picked =
@@ -547,7 +564,7 @@ export function SettingsModal({
                                 className="dock-pill-btn"
                                 onClick={() => onCancelDownload(m.id)}
                               >
-                                Cancel ({Math.round(dl.percent)}%)
+                                {t('Cancel')} ({Math.round(dl.percent)}%)
                               </button>
                             ) : switching && pickedInfo ? (
                               <button

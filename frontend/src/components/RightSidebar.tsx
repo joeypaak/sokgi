@@ -80,7 +80,7 @@ export function RightSidebar({
             <span className="inspector-meta-value">
               {session.audioPath
                 ? (session.audioFormat ?? 'audio').toUpperCase()
-                : 'None'}
+                : t('None')}
             </span>
           </div>
         </div>
@@ -94,7 +94,7 @@ export function RightSidebar({
               onClick={() => onRetranscribe(session.id)}
             >
               <RotateCcw size={13} strokeWidth={1.7} />
-              <span>{isRetranscribing ? t('Re-transcribing...') : 'Re-transcribe'}</span>
+              <span>{isRetranscribing ? t('Re-transcribing...') : t('Re-transcribe')}</span>
             </button>
             <button
               type="button"

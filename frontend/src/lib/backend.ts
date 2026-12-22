@@ -51,6 +51,8 @@ export interface LiveDraft {
   sessionId: string;
   timestampSec: number;
   text: string;
+  /** null when it isn't known (yet) who speaks. */
+  speaker: string | null;
 }
 
 export const backend = {
@@ -79,7 +81,13 @@ export const backend = {
   deleteSession: (id: string) => cast<void>(Service.DeleteSession(id)),
   updateSessionMeta: (
     id: string,
-    patch: { language?: string; model?: string; transcriptMode?: string; audioSource?: string },
+    patch: {
+      language?: string;
+      model?: string;
+      transcriptMode?: string;
+      audioSource?: string;
+      conversation?: boolean;
+    },
   ) =>
     cast<void>(
       Service.UpdateSessionMeta(id, {
@@ -87,6 +95,7 @@ export const backend = {
         model: patch.model ?? null,
         transcriptMode: patch.transcriptMode ?? null,
         audioSource: patch.audioSource ?? null,
+        conversation: patch.conversation ?? null,
       }),
     ),
   updateSessionNotes: (id: string, notes: string) => cast<void>(Service.UpdateSessionNotes(id, notes)),
@@ -94,6 +103,12 @@ export const backend = {
     cast<void>(Service.UpdateSegment(sessionId, segmentId, text)),
   deleteSegment: (sessionId: string, segmentId: string) =>
     cast<void>(Service.DeleteSegment(sessionId, segmentId)),
+  /** Says who spoke the lines a session already has. Leaves the text alone. */
+  recognizeSpeakers: (sessionId: string) => cast<Session>(Service.RecognizeSpeakers(sessionId)),
+  renameSpeaker: (sessionId: string, speaker: string, name: string) =>
+    cast<void>(Service.RenameSpeaker(sessionId, speaker, name)),
+  setSpeaker: (sessionId: string, segmentIds: string[], speaker: string) =>
+    cast<void>(Service.SetSpeaker(sessionId, segmentIds, speaker)),
   searchSessions: (query: string) => cast<SearchHit[]>(Service.SearchSessions(query)),
 
   getSettings: () => cast<AppSettings>(Service.GetSettings()),
@@ -124,13 +139,19 @@ export const backend = {
   retranscribeSession: (sessionId: string) => cast<Session>(Service.RetranscribeSession(sessionId)),
   transcribeAudioFile: (
     filePath: string,
-    options?: { model?: string; language?: string; transcriptMode?: string },
+    options?: {
+      model?: string;
+      language?: string;
+      transcriptMode?: string;
+      conversation?: boolean;
+    },
   ) =>
     cast<Session>(
       Service.TranscribeAudioFile(filePath, {
         model: options?.model ?? '',
         language: options?.language ?? '',
         transcriptMode: options?.transcriptMode ?? '',
+        conversation: options?.conversation ?? null,
       }),
     ),
   cancelImportTranscription: () => cast<void>(Service.CancelImportTranscription()),
@@ -157,6 +178,10 @@ export const backend = {
       durationSec: number;
     }) => void,
   ) => listen('recording-stopped', cb),
+  /** After a recording, the model listens again and corrects some speakers. */
+  onSpeakersCorrected: (
+    cb: (p: { sessionId: string; speakers: Record<string, string> }) => void,
+  ) => listen('speakers-corrected', cb),
   onUpdateProgress: (cb: (p: { written: number; total: number }) => void) =>
     listen('wails:updater:download-progress', cb),
   onModelDownloadProgress: (cb: (p: DownloadProgress) => void) => listen('model-download-progress', cb),

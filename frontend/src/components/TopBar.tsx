@@ -40,6 +40,7 @@ interface TopBarProps {
   session: Session | null;
   importOptions: TranscribeOptions;
   onUpdateImportOptions: (patch: Partial<TranscribeOptions>) => void;
+  importSpeakerStatus: string | null;
   models: ModelInfo[];
   onRenameSession: (id: string, title: string) => void;
   onTogglePinSession: (id: string) => void;
@@ -64,6 +65,7 @@ export function TopBar({
   session,
   importOptions,
   onUpdateImportOptions,
+  importSpeakerStatus,
   models,
   onRenameSession,
   onTogglePinSession,
@@ -273,6 +275,7 @@ export function TopBar({
               onChange={onUpdateImportOptions}
               session={null}
               models={models}
+              speakerStatus={importSpeakerStatus}
               open={openPopover === 'sessionSettings'}
               onOpenChange={(open) => onSetOpenPopover(open ? 'sessionSettings' : null)}
             />
@@ -326,7 +329,7 @@ export function TopBar({
             </Menu.Root>
           )}
 
-          <Tooltip label={t('Toggle right sidebar (⌘⇧\)')}>
+          <Tooltip label={t('Toggle right sidebar (⌘⇧\\)')}>
             <button
               type="button"
               className={clsx('icon-btn', rightSidebarOpen && 'is-active')}

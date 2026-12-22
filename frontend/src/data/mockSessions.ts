@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   audioFormat: 'm4a',
   globalShortcut: null,
   autoCheckUpdates: true,
+  defaultConversation: false,
 };
 
 export const MOCK_MODELS: ModelInfo[] = [
@@ -30,6 +31,7 @@ export const MOCK_MODELS: ModelInfo[] = [
     localPath: null,
     supportsCleanMode: true,
     isVad: false,
+    isSpeakers: false,
     isCustom: false,
     recommended: true,
     quants: [
@@ -59,6 +61,7 @@ export const MOCK_MODELS: ModelInfo[] = [
     localPath: null,
     supportsCleanMode: true,
     isVad: false,
+    isSpeakers: false,
     isCustom: false,
     recommended: false,
     quants: [
@@ -87,6 +90,7 @@ export const MOCK_MODELS: ModelInfo[] = [
     localPath: null,
     supportsCleanMode: false,
     isVad: true,
+    isSpeakers: false,
     isCustom: false,
     recommended: false,
     quants: [
@@ -102,9 +106,68 @@ export const MOCK_MODELS: ModelInfo[] = [
       license: 'MIT',
     },
   },
+  {
+    id: 'nemotron-3-diarization',
+    name: 'Nemotron 3 Diarization',
+    description: 'Tells up to 8 speakers apart, in any language. Used in Conversation mode.',
+    filename: 'Nemotron-3-Diarization-Q8_0.gguf',
+    downloadUrl: '',
+    approxSizeMb: 109,
+    installed: true,
+    installedSizeBytes: 108_664_384,
+    localPath: null,
+    supportsCleanMode: false,
+    isVad: false,
+    isSpeakers: true,
+    isCustom: false,
+    recommended: false,
+    quants: [
+      { quant: 'Q8_0', tier: 'standard', filename: 'Nemotron-3-Diarization-Q8_0.gguf', downloadUrl: '', sizeBytes: 108664384, sha256: '', installed: true },
+    ],
+    installedQuant: 'Q8_0',
+    source: {
+      originalModel: 'nvidia/Nemotron-3-Diarization',
+      originalUrl: 'https://huggingface.co/nvidia/Nemotron-3-Diarization',
+      ggufRepo: 'handy-computer/Nemotron-3-Diarization-gguf',
+      ggufUrl: 'https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf',
+      revision: 'dfb4385f5adcd8a108821404b787dbf3835b4590',
+      license: 'OpenMDW-1.1',
+    },
+  },
 ];
 
 export const INITIAL_SESSIONS: Session[] = [
+  {
+    id: 'case-conference',
+    kind: 'live',
+    title: '사례 회의',
+    pinned: true,
+    createdAt: 'Today, 9:00 AM',
+    updatedAt: 'Today, 9:05 AM',
+    durationSec: 300,
+    language: 'Korean',
+    model: 'cohere-transcribe-2-nano',
+    transcriptMode: 'clean',
+    audioSource: 'mic',
+    audioPath: null,
+    audioFormat: null,
+    notes: '',
+    conversation: true,
+    speakerNames: { '1': '발표자', '2': '위원장' },
+    segments: [
+      { id: 'cc-1', timestampSec: 253, speaker: '1', text: '구조 계산서와 발전 사업 허가증입니다. 수리 계산서입니다.' },
+      {
+        id: 'cc-2',
+        timestampSec: 259,
+        speaker: '1',
+        text: '유인 명제 또는 지형을 고려해가지고 부지 상류 쪽에 있는 산지 지형을 고려해서 유형 면적표를 작성해 보았습니다.',
+      },
+      { id: 'cc-3', timestampSec: 271, speaker: '1', text: '관련 부서의 변형은 보시는 바와 같습니다. 이상입니다.' },
+      { id: 'cc-4', timestampSec: 280, speaker: '2', text: '네 수고하셨고 다음은 본건에 대한 검토 의견을 듣도록 하겠습니다.' },
+      { id: 'cc-5', timestampSec: 285, speaker: '2', text: '공항 도시 개발 과장님께서는 검토 의견을 말씀해 주시기 바랍니다.' },
+      { id: 'cc-6', timestampSec: 292, speaker: '3', text: '네, 검토한 내용을 말씀드리겠습니다.' },
+    ],
+  },
   {
     id: 'coagulation-lab-04',
     kind: 'live',
@@ -120,6 +183,8 @@ export const INITIAL_SESSIONS: Session[] = [
     audioPath: null,
     audioFormat: null,
     notes: 'Key exam point: aPTT monitors unfractionated heparin (target 1.5–2.5x normal).',
+    conversation: false,
+    speakerNames: {},
     segments: [
       {
         id: 'cl-1',
@@ -153,6 +218,8 @@ export const INITIAL_SESSIONS: Session[] = [
     audioPath: null,
     audioFormat: null,
     notes: '',
+    conversation: false,
+    speakerNames: {},
     segments: [
       { id: 'hp-1', timestampSec: 0, text: 'Harry Potter is a fictional, fantasy' },
       { id: 'hp-2', timestampSec: 2, text: 'novel written by J.K. Rowling.' },

@@ -25,6 +25,7 @@ export interface TranscriptSegment {
   id: string;
   timestampSec: number;
   endSec?: number | null;
+  /** "1", "2", … or null when it isn't known who spoke. */
   speaker?: string | null;
   text: string;
 }
@@ -44,6 +45,9 @@ export interface Session {
   audioPath: string | null;
   audioFormat: AudioFormat | null;
   notes: string;
+  /** The mode: true shows who says what, false only the text. */
+  conversation: boolean;
+  speakerNames: Record<string, string>;
   segments: TranscriptSegment[];
 }
 
@@ -63,6 +67,8 @@ export interface AppSettings {
   audioFormat: AudioFormat;
   globalShortcut: string | null;
   autoCheckUpdates: boolean;
+  /** The mode of new sessions. */
+  defaultConversation: boolean;
 }
 
 /** One downloadable precision level of a model (see GLOSSARY.md: Quant). */
@@ -108,6 +114,8 @@ export interface ModelInfo {
   localPath: string | null;
   supportsCleanMode: boolean;
   isVad: boolean;
+  /** Tells voices apart; writes no text. */
+  isSpeakers: boolean;
   isCustom: boolean;
   recommended: boolean;
   /** Downloadable Quants, Standard first. Empty for imported models. */
@@ -162,6 +170,9 @@ export const LANGUAGE_OPTIONS = [
   'English',
   'Japanese',
 ] as const;
+
+/** False for the models that only help: pause detection and speakers. */
+export const transcribes = (m: ModelInfo) => !m.isVad && !m.isSpeakers;
 
 export function getModelLabel(modelId: string, models?: ModelInfo[]): string {
   const fromCatalog = models?.find((m) => m.id === modelId);
