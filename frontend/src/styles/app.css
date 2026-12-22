@@ -346,7 +346,6 @@ textarea:focus-visible {
 }
 
 .mode-toggle-btn.is-active {
-  background-color: var(--bg-active);
   color: var(--accent-frost);
 }
 
@@ -1270,7 +1269,6 @@ textarea:focus-visible {
 }
 
 .segmented-option.is-active {
-  background-color: var(--bg-active);
   color: var(--text-primary);
 }
 
@@ -1606,6 +1604,7 @@ textarea:focus-visible {
   text-decoration: underline;
 }
 
+.model-quant-picker:has(:disabled) .sliding-pill,
 .model-quant-picker .segmented-option:disabled {
   opacity: 0.55;
   cursor: default;
@@ -1838,14 +1837,40 @@ textarea:focus-visible {
   position: relative;
 }
 
+/* The background of the chosen option. It is one element that slides from
+   option to option (components/ui/SlidingPill.tsx sets its left and width). */
 .sliding-pill {
-  display: none;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 5px;
+  background-color: var(--bg-active);
+}
+
+/* The options sit on top of the pill. */
+.mode-toggle-btn,
+.segmented-option {
+  position: relative;
+}
+
+/* Switches can be dragged (lib/drag.ts), so dragging must not select text.
+   pan-y: on a touchscreen, up and down still scrolls the page. */
+.mode-toggle,
+.segmented-control,
+.toggle-switch {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+:is(.mode-toggle, .segmented-control, .toggle-switch)[data-dragging],
+:is(.mode-toggle, .segmented-control)[data-dragging] button {
+  cursor: grabbing;
 }
 
 /* Base UI Tabs & Switch states */
 .segmented-option[data-active],
 .segmented-option[aria-selected='true'] {
-  background-color: var(--bg-active);
   color: var(--text-primary);
 }
 

@@ -105,25 +105,8 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-/* In a switch, one raised pill slides behind the chosen option
-   (components/ui/SlidingPill.tsx sets its left and width). */
-[data-design='soft'] .sliding-pill:not([hidden]) {
-  display: block;
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 5px;
+[data-design='soft'] .sliding-pill {
   background-color: var(--raised);
-}
-
-/* The options sit on top of the pill, so they need no background. */
-[data-design='soft'] :is(.mode-toggle-btn, .segmented-option) {
-  position: relative;
-}
-
-[data-design='soft'] .mode-toggle-btn.is-active,
-[data-design='soft'] .segmented-option:is(.is-active, [data-active], [aria-selected='true']) {
-  background-color: transparent;
 }
 
 /* ---- Floating: a lit top edge, plus the shadow they have in Flat ---- */

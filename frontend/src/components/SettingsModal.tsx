@@ -3,7 +3,6 @@ import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Select } from '@base-ui/react/select';
-import { Switch } from '@base-ui/react/switch';
 import { Tabs } from '@base-ui/react/tabs';
 import clsx from 'clsx';
 import {
@@ -31,6 +30,7 @@ import {
 } from '@sokgi/shared/session';
 import type { UpdateStatus } from '../lib/useUpdater';
 import { SlidingPill } from './ui/SlidingPill';
+import { Toggle } from './ui/Toggle';
 
 export type SettingsTab = 'general' | 'audio' | 'models' | 'shortcuts';
 
@@ -267,16 +267,11 @@ export function SettingsModal({
                     <div className="setting-label">{t('Show timestamps')}</div>
                     <div className="setting-hint">{t('Tabular timecodes beside each line')}</div>
                   </div>
-                  <Switch.Root
+                  <Toggle
                     checked={settings.showTimestamps}
-                    onCheckedChange={(checked) =>
-                      onUpdateSettings({ showTimestamps: checked })
-                    }
-                    className="toggle-switch"
-                    aria-label={t('Show timestamps')}
-                  >
-                    <Switch.Thumb className="toggle-knob" />
-                  </Switch.Root>
+                    onChange={(showTimestamps) => onUpdateSettings({ showTimestamps })}
+                    label={t('Show timestamps')}
+                  />
                 </div>
 
                 <div className="setting-row">
@@ -284,16 +279,11 @@ export function SettingsModal({
                     <div className="setting-label">{t('Auto-scroll live transcript')}</div>
                     <div className="setting-hint">{t('Follow new words while recording')}</div>
                   </div>
-                  <Switch.Root
+                  <Toggle
                     checked={settings.autoScroll}
-                    onCheckedChange={(checked) =>
-                      onUpdateSettings({ autoScroll: checked })
-                    }
-                    className="toggle-switch"
-                    aria-label={t('Auto-scroll live transcript')}
-                  >
-                    <Switch.Thumb className="toggle-knob" />
-                  </Switch.Root>
+                    onChange={(autoScroll) => onUpdateSettings({ autoScroll })}
+                    label={t('Auto-scroll live transcript')}
+                  />
                 </div>
 
                 <div className="setting-row">
@@ -336,16 +326,11 @@ export function SettingsModal({
                       {t('Checks GitHub Releases at launch and once a day')}
                     </div>
                   </div>
-                  <Switch.Root
+                  <Toggle
                     checked={settings.autoCheckUpdates}
-                    onCheckedChange={(checked) =>
-                      onUpdateSettings({ autoCheckUpdates: checked })
-                    }
-                    className="toggle-switch"
-                    aria-label={t('Check for updates automatically')}
-                  >
-                    <Switch.Thumb className="toggle-knob" />
-                  </Switch.Root>
+                    onChange={(autoCheckUpdates) => onUpdateSettings({ autoCheckUpdates })}
+                    label={t('Check for updates automatically')}
+                  />
                 </div>
 
                 <div className="setting-row">
