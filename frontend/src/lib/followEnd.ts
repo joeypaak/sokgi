@@ -3,10 +3,12 @@ import { reducedMotion } from './motion';
 
 const NEAR = 80; // px from the end that still count as being at the end
 
-/** The rows on screen, or about to be, when all rows are moved by `push`. */
+/** The rows on screen, or about to be, when all rows are moved by `push`. The
+    names of speakers stand between the rows, so they count as rows too. */
 function visibleRows(page: HTMLElement, push: number): Element[] {
-  const rows = page.getElementsByClassName('transcript-row');
-  const top = page.getBoundingClientRect().top;
+  const rows = page.querySelectorAll('.transcript-row, .speaker-head');
+  // One more screen above, in case you scroll up while the rows are moving.
+  const top = page.getBoundingClientRect().top - page.clientHeight;
   const visible: Element[] = [];
   for (let i = rows.length - 1; i >= 0; i--) {
     if (rows[i].getBoundingClientRect().bottom + push < top) break;
@@ -48,7 +50,11 @@ export function useFollowEnd(
   useEffect(() => {
     const page = scroller.current!;
     const onScroll = () => {
-      atEnd.current = endOf(page) - page.scrollTop < NEAR;
+      const left = endOf(page) - page.scrollTop;
+      // Scrolling up means that you want to read, even if it's only a little.
+      // If the page got shorter it also moves up, but then it is at its end.
+      const up = page.scrollTop < lastTop.current;
+      atEnd.current = left < (up ? 2 : NEAR);
       lastTop.current = page.scrollTop;
     };
     onScroll();
