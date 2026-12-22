@@ -150,6 +150,31 @@ func TestSettingsDefaultsAndPartialJSON(t *testing.T) {
 	}
 }
 
+func TestSettingsFontSize(t *testing.T) {
+	s := openTemp(t)
+	tests := []struct {
+		saved any
+		want  float64
+	}{
+		{"compact", 14}, // the words are from version 2.0
+		{"default", 15.5},
+		{"large", 17},
+		{18, 18},
+		{13.5, 13.5},
+	}
+	for _, tt := range tests {
+		// "theme" comes after "fontSize", so this also checks that a word there
+		// doesn't stop the rest from loading.
+		if err := s.SetJSON(settingsKey, map[string]any{"fontSize": tt.saved, "theme": "light"}); err != nil {
+			t.Fatal(err)
+		}
+		got, err := s.Settings()
+		if err != nil || got.FontSize != tt.want || got.Theme != "light" {
+			t.Errorf("saved %v: got size %v, theme %q, err %v; want size %v", tt.saved, got.FontSize, got.Theme, err, tt.want)
+		}
+	}
+}
+
 func TestMigrationsAreRecorded(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "m.db")
 	s, err := Open(path)

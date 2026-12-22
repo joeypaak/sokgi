@@ -25,10 +25,10 @@ import {
   type DownloadProgress,
   type Animations,
   type Design,
-  type FontSize,
   type ModelInfo,
 } from '@sokgi/shared/session';
 import type { UpdateStatus } from '../lib/useUpdater';
+import { NumberInput } from './ui/NumberInput';
 import { SlidingPill } from './ui/SlidingPill';
 import { Toggle } from './ui/Toggle';
 
@@ -247,19 +247,14 @@ export function SettingsModal({
                     <div className="setting-label">{t('Transcript text size')}</div>
                     <div className="setting-hint">{t('Adjust reading comfort')}</div>
                   </div>
-                  <div className="segmented-control">
-                    <SlidingPill />
-                    {(['compact', 'default', 'large'] as FontSize[]).map((size) => (
-                      <button
-                        key={size}
-                        type="button"
-                        className={clsx('segmented-option', settings.fontSize === size && 'is-active')}
-                        onClick={() => onUpdateSettings({ fontSize: size })}
-                      >
-                        {size.charAt(0).toUpperCase() + size.slice(1)}
-                      </button>
-                    ))}
-                  </div>
+                  <NumberInput
+                    value={settings.fontSize}
+                    onChange={(fontSize) => onUpdateSettings({ fontSize })}
+                    min={12}
+                    max={28}
+                    step={0.5}
+                    label={t('Transcript text size')}
+                  />
                 </div>
 
                 <div className="setting-row">

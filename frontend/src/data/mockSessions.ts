@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoScroll: true,
   design: 'soft',
   animations: 'vivid',
-  fontSize: 'default',
+  fontSize: 15.5,
   defaultModel: 'cohere-transcribe-2-nano',
   defaultLanguage: 'Auto-detect',
   defaultTranscriptMode: 'clean',

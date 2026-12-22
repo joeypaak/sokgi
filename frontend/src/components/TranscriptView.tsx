@@ -6,7 +6,6 @@ import { reducedMotion } from '../lib/motion';
 import { LiveWords } from './LiveWords';
 import {
   formatTimestamp,
-  type FontSize,
   type Session,
   type TranscriptSegment,
 } from '@sokgi/shared/session';
@@ -14,7 +13,7 @@ import {
 interface TranscriptViewProps {
   session: Session;
   showTimestamps: boolean;
-  fontSize: FontSize;
+  fontSize: number;
   autoScroll: boolean;
   isRecording: boolean;
   liveText: string;
@@ -157,7 +156,10 @@ export function TranscriptView({
 
   return (
     <div className="transcript-scroll" ref={scrollRef}>
-      <div className={`transcript-column font-${fontSize}`}>
+      <div
+        className="transcript-column"
+        style={{ '--transcript-size': fontSize } as React.CSSProperties}
+      >
         {isEmpty ? (
           <div className="empty-session">
             {session.kind === 'import' ? (

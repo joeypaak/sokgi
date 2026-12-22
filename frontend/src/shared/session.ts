@@ -15,7 +15,6 @@ export type LocalModel =
   | 'qwen3-asr-1.7b'
   | (string & {});
 
-export type FontSize = 'compact' | 'default' | 'large';
 /** 'soft' = raised buttons lit by the mouse; 'flat' = the original look. */
 export type Design = 'soft' | 'flat';
 export type Animations = 'vivid' | 'reduced';
@@ -56,7 +55,8 @@ export interface AppSettings {
   autoScroll: boolean;
   design: Design;
   animations: Animations;
-  fontSize: FontSize;
+  /** Of the transcript, in px. */
+  fontSize: number;
   defaultModel: LocalModel;
   defaultLanguage: string;
   defaultTranscriptMode: TranscriptMode;

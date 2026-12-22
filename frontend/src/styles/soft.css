@@ -49,7 +49,7 @@
 }
 
 /* Text fields and trays keep their own colors. */
-[data-design='soft'] :is(.popover-input, .inspector-notes, .model-row, .setting-note, .import-card) {
+[data-design='soft'] :is(.popover-input, .number-field, .inspector-notes, .model-row, .setting-note, .import-card) {
   box-shadow: var(--look-sunken);
 }
 

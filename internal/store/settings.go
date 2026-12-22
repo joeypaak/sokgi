@@ -14,7 +14,7 @@ type Settings struct {
 	UILanguage            string  `json:"uiLanguage"` // "system", "ko", "en", "zh-Hans" or "ja"
 	ShowTimestamps        bool    `json:"showTimestamps"`
 	AutoScroll            bool    `json:"autoScroll"`
-	FontSize              string  `json:"fontSize"` // "compact", "default" or "large"
+	FontSize              float64 `json:"fontSize"` // of the transcript, in px
 	DefaultModel          string  `json:"defaultModel"`
 	DefaultLanguage       string  `json:"defaultLanguage"`
 	DefaultTranscriptMode string  `json:"defaultTranscriptMode"`
@@ -34,7 +34,7 @@ func DefaultSettings() Settings {
 		UILanguage:            "system",
 		ShowTimestamps:        true,
 		AutoScroll:            true,
-		FontSize:              "default",
+		FontSize:              15.5,
 		DefaultModel:          "",
 		DefaultLanguage:       "Auto-detect",
 		DefaultTranscriptMode: "clean",
@@ -50,7 +50,25 @@ const settingsKey = "settings"
 // unreadable JSON falls back to the defaults instead of failing.
 func (s *Store) Settings() (Settings, error) {
 	out := DefaultSettings()
-	err := s.GetJSON(settingsKey, &out)
+	if err := s.GetJSON(settingsKey, &out); err != nil {
+		return out, err
+	}
+
+	// Version 2.0 saved the text size as a word. json.Unmarshal can't put a word
+	// into a number, so it left the default there; translate the word instead.
+	//
+	// Go note: `any` accepts whatever type the JSON has. Comparing it with a
+	// string is false, not an error, when it holds a number.
+	var old struct {
+		FontSize any `json:"fontSize"`
+	}
+	err := s.GetJSON(settingsKey, &old)
+	switch old.FontSize {
+	case "compact":
+		out.FontSize = 14
+	case "large":
+		out.FontSize = 17
+	}
 	return out, err
 }
 

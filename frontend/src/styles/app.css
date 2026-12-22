@@ -515,18 +515,14 @@ textarea:focus-visible {
   padding: 36px 32px 136px;
 }
 
+/* --transcript-size is the text size from the settings, in px but without a
+   unit, so that it can also be used for the line height. */
 .transcript-column {
-  --transcript-size: 15.5px;
+  /* Bigger text gets a little more room between its lines: 1.65 times its size
+     at 14px, 1.72 at 15.5px, and never more than 1.76. */
+  --transcript-line: min(1.65 + (var(--transcript-size) - 14) * 0.07 / 1.5, 1.76);
   max-width: 700px;
   margin: 0 auto;
-}
-
-.transcript-column.font-compact {
-  --transcript-size: 14px;
-}
-
-.transcript-column.font-large {
-  --transcript-size: 17px;
 }
 
 .transcript-list {
@@ -569,7 +565,7 @@ textarea:focus-visible {
      row's box. Lift it until the middles match: digits are 0.727em tall, and
      half of the difference is what's missing. */
   position: relative;
-  top: calc((12.5px - var(--transcript-size)) * 0.364);
+  top: calc((12.5 - var(--transcript-size)) * 0.364px);
   user-select: none;
   transition: color 120ms ease;
 }
@@ -585,8 +581,8 @@ textarea:focus-visible {
 .transcript-text {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--transcript-size);
-  line-height: 1.72;
+  font-size: calc(var(--transcript-size) * 1px);
+  line-height: var(--transcript-line);
   max-width: 64ch;
   word-break: break-word;
   white-space: pre-wrap;
@@ -610,21 +606,11 @@ textarea:focus-visible {
      shape when you click a line, and long lines could wrap differently. */
   font-feature-settings: inherit;
   word-break: break-word;
-  font-size: var(--transcript-size);
-  line-height: 1.72;
+  font-size: calc(var(--transcript-size) * 1px);
+  line-height: var(--transcript-line);
   resize: none;
   overflow: hidden;
   outline: none;
-}
-
-.transcript-column.font-compact .transcript-text,
-.transcript-column.font-compact .transcript-editor {
-  line-height: 1.65;
-}
-
-.transcript-column.font-large .transcript-text,
-.transcript-column.font-large .transcript-editor {
-  line-height: 1.76;
 }
 
 /* Live Incoming Line */
@@ -1270,6 +1256,49 @@ textarea:focus-visible {
 
 .segmented-option.is-active {
   color: var(--text-primary);
+}
+
+/* A number with a minus and a plus button (ui/NumberInput.tsx). */
+.number-field {
+  display: inline-flex;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.number-field:has(input:focus-visible) {
+  border-color: var(--accent-frost);
+}
+
+.number-field-input {
+  width: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.number-field-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  color: var(--text-secondary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.number-field-btn:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.number-field-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .toggle-switch {
