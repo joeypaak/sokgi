@@ -1,13 +1,13 @@
 import { Switch } from '@base-ui/react/switch';
 import { useEffect, useRef } from 'react';
 import { draggable } from '../../lib/drag';
-import { Jelly, jellyShape } from '../../lib/jelly';
+import { Jelly, stretched } from '../../lib/jelly';
 import { reducedMotion } from '../../lib/motion';
 
 // In px. The first two are the same as in app.css.
 const TRAVEL = 16; // how far the knob moves between off and on
 const SIZE = 14; // the knob's width
-const STRETCH = 6; // how far it may stretch while dragged
+const STRETCH = 4; // how far it may stretch while dragged
 
 interface ToggleProps {
   checked: boolean;
@@ -26,10 +26,10 @@ export function Toggle({ checked, onChange, label }: ToggleProps) {
     const draw = (x: number, stretch: number) => {
       const walls = { min: 0, max: TRAVEL + SIZE };
       const inside = Math.min(TRAVEL, Math.max(0, x));
-      const shape = jellyShape(inside, SIZE, stretch, walls);
+      const shape = stretched(inside, SIZE, stretch, walls);
       knob.style.transition = 'none'; // follow the pointer, don't trail it
       knob.style.width = `${shape.width}px`;
-      knob.style.transform = `translateX(${shape.left}px) scaleY(${shape.height})`;
+      knob.style.transform = `translateX(${shape.left}px)`;
     };
     // Give the knob back to the stylesheet.
     const release = () => {

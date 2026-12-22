@@ -93,7 +93,7 @@
 
 /* The knob of an on/off switch lands softly. */
 [data-motion='vivid'] .toggle-knob {
-  transition: transform 240ms cubic-bezier(0.3, 1.2, 0.5, 1);
+  transition: transform 220ms cubic-bezier(0.3, 0.8, 0.4, 1);
 }
 
 /* Buttons give a little when pressed. An icon button keeps its size and only

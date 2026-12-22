@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { draggable } from '../../lib/drag';
-import { Jelly, jellyShape } from '../../lib/jelly';
+import { Jelly, stretched } from '../../lib/jelly';
 import { reducedMotion } from '../../lib/motion';
 
 /** How each kind of switch marks its chosen option. */
 const CHOSEN = ".is-active, [aria-selected='true']";
 
-/** How far the pill may stretch, in px. Being dragged shakes it up more. */
+/** How far the pill may stretch, in px. A bit more while it is dragged. */
 const stretchLimit = (width: number, dragged: boolean) =>
-  dragged ? 6 + width * 0.12 : 2 + width * 0.04;
+  dragged ? 4 + width * 0.08 : 2 + width * 0.04;
 
 /** Where an option is inside its switch: exactly what the pill has to cover. */
 function measure(option: HTMLElement) {
@@ -36,7 +36,7 @@ function blend(stops: Stop[], center: number) {
 /**
  * The pill behind the chosen option of a switch. Put it first inside the
  * switch. When the choice changes, it slides over from the old option. It can
- * also be dragged to another option. lib/jelly.ts makes it wobble.
+ * also be dragged to another option. lib/jelly.ts makes it stretch.
  */
 export function SlidingPill() {
   const ref = useRef<HTMLSpanElement>(null);
@@ -51,11 +51,10 @@ export function SlidingPill() {
     const inside = Math.min(last.center, Math.max(all[0].center, center));
     const { left, width } = blend(all, inside);
     const walls = { min: all[0].left, max: last.left + last.width };
-    const shape = jellyShape(left, width, stretch, walls);
+    const shape = stretched(left, width, stretch, walls);
     const style = ref.current!.style;
     style.left = `${shape.left}px`;
     style.width = `${shape.width}px`;
-    style.transform = stretch ? `scaleY(${shape.height})` : '';
   }, []);
 
   const measureAll = useCallback(() => {
@@ -85,7 +84,6 @@ export function SlidingPill() {
     jelly.current!.reset(center);
     pill.style.left = `${left}px`;
     pill.style.width = `${width}px`;
-    pill.style.transform = '';
   }, [measureAll]);
 
   // After every render: the parent re-renders when its choice changes. A

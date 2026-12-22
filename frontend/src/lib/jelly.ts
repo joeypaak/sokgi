@@ -1,27 +1,21 @@
 /**
- * Moves something as if it were made of jelly.
+ * Moves something that stretches a little on the way, like soft jelly.
  *
  * Two points do the work. The `center` goes where it should: under the pointer
- * while dragging, or to a target after that. The `tail` hangs on the center by
- * a loose spring. So it falls behind when things move and swings past when they
- * stop, and the distance between the two is how far the jelly stretches.
+ * while dragging, or to a target after that. The `tail` follows the center and
+ * never passes it. The distance between the two is how far it stretches, so it
+ * is longer while it moves and gets its own size back when it stops. Nothing
+ * swings back and forth.
  */
-const CENTER = { pull: 20, damping: 0.9 }; // arrives without swinging past
-const TAIL = { pull: 26, damping: 0.3 }; // swings back and forth a few times
+const PULL = 20; // how strongly the center is pulled to its target
+const CATCH_UP = 18; // how quickly the tail follows; higher = less stretch
 
-const STEP = 1 / 240; // seconds; small steps keep the springs stable
-
-/** One step of a spring that pulls `at` toward `to`. Returns the new speed. */
-function spring(kind: typeof CENTER, at: number, speed: number, to: number): number {
-  const force = kind.pull ** 2 * (to - at) - 2 * kind.damping * kind.pull * speed;
-  return speed + force * STEP;
-}
+const STEP = 1 / 240; // seconds; small steps keep the movement exact
 
 export class Jelly {
   private center = 0;
-  private speed = 0;
+  private speed = 0; // px per second
   private tail = 0;
-  private tailSpeed = 0;
   private goal = 0;
   private held = false;
   private limit = 0; // px; the stretch gets close to this but never past it
@@ -31,7 +25,7 @@ export class Jelly {
   constructor(
     /** Called for every frame. `stretch` is positive when moving right. */
     private readonly draw: (center: number, stretch: number) => void,
-    /** Called when it has arrived and stopped wobbling. */
+    /** Called when it has arrived. */
     private readonly onRest: () => void,
   ) {}
 
@@ -44,7 +38,7 @@ export class Jelly {
   reset(center: number) {
     this.stop();
     this.center = this.tail = this.goal = center;
-    this.speed = this.tailSpeed = 0;
+    this.speed = 0;
   }
 
   /** The pointer has it, and is here now. */
@@ -60,6 +54,12 @@ export class Jelly {
     this.held = false;
     this.goal = goal;
     this.limit = limit;
+    // Any faster than this and it would shoot past the goal and come back.
+    const fastest = PULL * (goal - this.center);
+    this.speed =
+      fastest > 0
+        ? Math.min(fastest, Math.max(0, this.speed))
+        : Math.max(fastest, Math.min(0, this.speed));
     this.start();
   }
 
@@ -91,22 +91,19 @@ export class Jelly {
       if (this.held) {
         this.center = from + ((this.goal - from) * i) / steps;
       } else {
-        this.speed = spring(CENTER, this.center, this.speed, this.goal);
+        // A spring with just enough braking to stop at the goal without a bounce.
+        const force = PULL ** 2 * (this.goal - this.center) - 2 * PULL * this.speed;
+        this.speed += force * STEP;
         this.center += this.speed * STEP;
       }
-      this.tailSpeed = spring(TAIL, this.tail, this.tailSpeed, this.center);
-      this.tail += this.tailSpeed * STEP;
+      this.tail += (this.center - this.tail) * CATCH_UP * STEP;
     }
 
     const lag = this.center - this.tail;
     // tanh: small lags count fully, big ones level off at the limit.
     this.draw(this.center, this.limit * Math.tanh(lag / this.limit));
 
-    const still =
-      Math.abs(this.goal - this.center) < 0.1 &&
-      Math.abs(lag) < 0.1 &&
-      Math.abs(this.tailSpeed) < 4;
-    if (!still) {
+    if (Math.abs(this.goal - this.center) > 0.1 || Math.abs(lag) > 0.1) {
       this.frame = requestAnimationFrame(this.tick);
       return;
     }
@@ -118,23 +115,15 @@ export class Jelly {
   };
 }
 
-/**
- * The shape of a stretched piece of jelly inside walls. It gets flatter when it
- * is long. Where a wall is in the way, it is squeezed: shorter and taller.
- */
-export function jellyShape(
+/** Where the stretched thing is. The side that trails behind gets longer, but
+    never past the walls it moves between. */
+export function stretched(
   left: number,
   width: number,
   stretch: number,
   walls: { min: number; max: number },
 ) {
-  // Moving right (positive), the left side trails behind, and the other way round.
-  let l = left - Math.max(0, stretch);
-  let r = left + width + Math.max(0, -stretch);
-  const blockedLeft = Math.max(0, walls.min - l);
-  const blockedRight = Math.max(0, r - walls.max);
-  l = Math.max(l, walls.min) + blockedRight * 0.6;
-  r = Math.min(r, walls.max) - blockedLeft * 0.6;
-  const height = Math.min(1.08, 1 - 0.45 * ((r - l) / width - 1));
-  return { left: l, width: r - l, height };
+  const l = Math.max(walls.min, left - Math.max(0, stretch));
+  const r = Math.min(walls.max, left + width + Math.max(0, -stretch));
+  return { left: l, width: r - l };
 }
