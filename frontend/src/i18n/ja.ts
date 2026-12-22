@@ -75,8 +75,8 @@ export const ja: Record<string, string> = {
   'Downloading the speaker model (104 MB)…': '話者認識モデルをダウンロード中… (104 MB)',
   'Downloading the speaker model… {percent}%': '話者認識モデルをダウンロード中… {percent}%',
   'Downloading…': 'ダウンロード中…',
-  'Drag & drop a WAV, MP3, M4A, FLAC, OGG, or AIFF file here, or choose from your {device}. Decoded and transcribed 100% on your device.':
-    'WAV、MP3、M4A、FLAC、OGG、AIFFファイルをここにドラッグ＆ドロップするか、{device}から選択してください。読み込みから文字起こしまで、すべてこのデバイス上で行われます。',
+  'Drag & drop a WAV, MP3, M4A, FLAC, or OGG file here, or choose from your {device}. Decoded and transcribed 100% on your device.':
+    'WAV、MP3、M4A、FLAC、OGGファイルをここにドラッグ＆ドロップするか、{device}から選択してください。読み込みから文字起こしまで、すべてこのデバイス上で行われます。',
   'Drop audio files to transcribe': '文字起こしするオーディオファイルをドロップ',
   Duration: '長さ',
   'Empty session': '空のセッション',
@@ -247,8 +247,8 @@ export const ja: Record<string, string> = {
   'Transcription mode': '文字起こしモード',
   'Try sample audio': 'サンプル音声を試す',
   'Unpin session': 'セッションの固定を解除',
-  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, or MP4 file.':
-    '未対応の形式です。WAV、MP3、M4A、FLAC、OGG、AAC、AIFF、MP4 ファイルをドロップしてください。',
+  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or MP4 file.':
+    '未対応の形式です。WAV、MP3、M4A、FLAC、OGG、AAC、MP4 ファイルをドロップしてください。',
   'Used for new live sessions and imported files': '新しいライブセッションと読み込んだファイルに使用',
   'Welcome to Sokgi': 'Sokgi へようこそ',
   'Where exported transcripts and audio are saved': '書き出した文字起こしと音声の保存先',

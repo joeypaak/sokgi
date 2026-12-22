@@ -74,8 +74,8 @@ export const zhHans: Record<string, string> = {
   'Downloading the speaker model (104 MB)…': '正在下载说话人识别模型… (104 MB)',
   'Downloading the speaker model… {percent}%': '正在下载说话人识别模型… {percent}%',
   'Downloading…': '正在下载…',
-  'Drag & drop a WAV, MP3, M4A, FLAC, OGG, or AIFF file here, or choose from your {device}. Decoded and transcribed 100% on your device.':
-    '将 WAV、MP3、M4A、FLAC、OGG 或 AIFF 文件拖放到此处，或从你的{device}中选择。解码和转写全部在本设备上完成。',
+  'Drag & drop a WAV, MP3, M4A, FLAC, or OGG file here, or choose from your {device}. Decoded and transcribed 100% on your device.':
+    '将 WAV、MP3、M4A、FLAC 或 OGG 文件拖放到此处，或从你的{device}中选择。解码和转写全部在本设备上完成。',
   'Drop audio files to transcribe': '拖放要转写的音频文件',
   Duration: '时长',
   'Empty session': '空会话',
@@ -245,8 +245,8 @@ export const zhHans: Record<string, string> = {
   'Transcription mode': '转写模式',
   'Try sample audio': '试用示例音频',
   'Unpin session': '取消置顶',
-  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, or MP4 file.':
-    '不支持的格式。请拖放 WAV、MP3、M4A、FLAC、OGG、AAC、AIFF 或 MP4 文件。',
+  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or MP4 file.':
+    '不支持的格式。请拖放 WAV、MP3、M4A、FLAC、OGG、AAC 或 MP4 文件。',
   'Used for new live sessions and imported files': '用于新的实时会话和导入的文件',
   'Welcome to Sokgi': '欢迎使用 Sokgi',
   'Where exported transcripts and audio are saved': '导出的转写和音频的保存位置',

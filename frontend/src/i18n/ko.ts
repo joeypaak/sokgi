@@ -77,8 +77,8 @@ export const ko: Record<string, string> = {
   'Downloading the speaker model (104 MB)…': '화자 구분 모델을 내려받는 중… (104 MB)',
   'Downloading the speaker model… {percent}%': '화자 구분 모델 내려받는 중… {percent}%',
   'Downloading…': '내려받는 중…',
-  'Drag & drop a WAV, MP3, M4A, FLAC, OGG, or AIFF file here, or choose from your {device}. Decoded and transcribed 100% on your device.':
-    'WAV, MP3, M4A, FLAC, OGG, AIFF 파일을 여기에 끌어다 놓거나 {device}에서 고르세요. 파일을 읽고 받아쓰는 일은 모두 이 기기 안에서만 해요.',
+  'Drag & drop a WAV, MP3, M4A, FLAC, or OGG file here, or choose from your {device}. Decoded and transcribed 100% on your device.':
+    'WAV, MP3, M4A, FLAC, OGG 파일을 여기에 끌어다 놓거나 {device}에서 고르세요. 파일을 읽고 받아쓰는 일은 모두 이 기기 안에서만 해요.',
   'Drop audio files to transcribe': '받아쓸 오디오 파일을 놓으세요',
   Duration: '길이',
   'Empty session': '빈 세션',
@@ -249,8 +249,8 @@ export const ko: Record<string, string> = {
   'Transcription mode': '받아쓰기 모드',
   'Try sample audio': '예시 오디오로 해 보기',
   'Unpin session': '세션 고정 해제',
-  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, or MP4 file.':
-    '지원하지 않는 형식이에요. WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, MP4 파일을 놓아 주세요.',
+  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or MP4 file.':
+    '지원하지 않는 형식이에요. WAV, MP3, M4A, FLAC, OGG, AAC, MP4 파일을 놓아 주세요.',
   'Used for new live sessions and imported files': '새 실시간 세션과 가져온 파일에 써요',
   'Welcome to Sokgi': 'Sokgi에 오신 걸 환영해요',
   'Where exported transcripts and audio are saved': '내보낸 받아쓰기와 오디오를 저장할 곳',

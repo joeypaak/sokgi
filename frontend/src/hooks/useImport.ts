@@ -48,7 +48,7 @@ export function useImport({ settings, isOpen, onStart, onCreated, onDone }: Impo
     const supported = paths.filter(isSupportedAudioPath);
     if (supported.length === 0) {
       showError(
-        t('Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, AIFF, or MP4 file.'),
+        t('Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or MP4 file.'),
       );
       return;
     }

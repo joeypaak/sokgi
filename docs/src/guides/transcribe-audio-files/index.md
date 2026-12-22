@@ -13,7 +13,7 @@ Sokgi transcribes files on your computer without sending them anywhere.
 2. Click **Choose audio file** and pick one or more files, or drop them onto the window.
 3. Wait while Sokgi reads the file (**Decoding audio...**) and transcribes it (**Transcribing locally...**).
 
-Sokgi reads WAV, MP3, M4A, AAC, FLAC, OGG, AIFF, and CAF files, and the sound of MP4 and MOV videos.
+Sokgi reads WAV, MP3, M4A, AAC, FLAC, and OGG files, and the sound of MP4 and MOV videos. On a Mac, it also reads AIFF and CAF.
 
 When it finishes, Sokgi opens the new session. You can search it, correct it, or export it with `⌘E`.
 

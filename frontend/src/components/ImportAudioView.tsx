@@ -126,7 +126,7 @@ export function ImportAudioView({
           {isDragging ? t('Drop audio files to transcribe') : t('Transcribe local audio files')}
         </h2>
         <p className="import-desc">
-          {t('Drag & drop a WAV, MP3, M4A, FLAC, OGG, or AIFF file here, or choose from your {device}. Decoded and transcribed 100% on your device.', { device: platform.device })}
+          {t('Drag & drop a WAV, MP3, M4A, FLAC, or OGG file here, or choose from your {device}. Decoded and transcribed 100% on your device.', { device: platform.device })}
         </p>
 
         <input
