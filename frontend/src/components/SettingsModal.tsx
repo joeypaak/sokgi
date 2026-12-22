@@ -1,5 +1,5 @@
 import { LOCALES, resolveLocale, t } from '../i18n';
-import { LegacyImportSettingsRow } from './LegacyImportSettingsRow';
+import { LegacyImportSettingsRow, useLegacyStatus } from './LegacyImportSettingsRow';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -89,6 +89,7 @@ export function SettingsModal({
   onCheckForUpdates,
 }: SettingsModalProps) {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
+  const [legacyStatus, setLegacyStatus] = useLegacyStatus(open);
   const [shortcutDraft, setShortcutDraft] = useState(
     settings.globalShortcut ?? '',
   );
@@ -345,7 +346,7 @@ export function SettingsModal({
                   </button>
                 </div>
 
-                <LegacyImportSettingsRow />
+                <LegacyImportSettingsRow status={legacyStatus} onStatusChange={setLegacyStatus} />
               </Tabs.Panel>
 
               <Tabs.Panel value="audio" className="settings-tab-panel">

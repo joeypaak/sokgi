@@ -4,15 +4,29 @@ import { ArrowDownToLine } from 'lucide-react';
 import { toast } from 'sonner';
 import { backend, isNative, type LegacyStatus } from '../lib/backend';
 
-/** Settings → General: bring over Sokgi 1 after dismissing the banner. */
-export function LegacyImportSettingsRow() {
+/**
+ * Looks up the Sokgi 1 folder when the app starts, and again each time
+ * Settings opens. The answer is kept while Settings is closed, so the row
+ * below is there from the first frame. If the row asked for it itself, it
+ * would pop in a moment late and make the bottom of General flicker.
+ */
+export function useLegacyStatus(settingsOpen: boolean) {
   const [status, setStatus] = useState<LegacyStatus | null>(null);
-  const [busy, setBusy] = useState(false);
-
   useEffect(() => {
     if (!isNative()) return;
     backend.legacyImportStatus().then(setStatus).catch(() => {});
-  }, []);
+  }, [settingsOpen]);
+  return [status, setStatus] as const;
+}
+
+interface LegacyImportSettingsRowProps {
+  status: LegacyStatus | null;
+  onStatusChange: (status: LegacyStatus) => void;
+}
+
+/** Settings → General: bring over Sokgi 1 after dismissing the banner. */
+export function LegacyImportSettingsRow({ status, onStatusChange }: LegacyImportSettingsRowProps) {
+  const [busy, setBusy] = useState(false);
 
   if (!status?.found) return null;
 
@@ -21,7 +35,7 @@ export function LegacyImportSettingsRow() {
     try {
       const res = await backend.runLegacyImport();
       toast.success(t('Brought over {sessions} sessions and {models} models.', { sessions: res.sessions, models: res.models }));
-      setStatus({ ...status, done: true, available: false });
+      onStatusChange({ ...status, done: true, available: false });
     } catch (err) {
       toast.error(t('Could not bring over Sokgi 1'), { description: String(err) });
     } finally {
