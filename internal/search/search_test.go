@@ -130,14 +130,13 @@ func TestKoreanOnlyInTitles(t *testing.T) {
 		{ID: "other", Title: "나무 의자"},
 	})
 	for query, want := range map[string]string{
-		"노":     "title",
-		"녹으":    "title",
-		"녹음":    "title content",
-		"ㄴㅇ":    "title other", // 녹음, and 나무 의자 with one in between.
-		"ㄴㅇㅅㅈ":  "title",       // The space may be left out.
-		"ㄴㅇ ㅅㅈ": "title",
-		"ㅏ":     "",
-		"늑":     "",
+		"노":  "title",
+		"녹으": "title",
+		"녹음": "title content",
+		"ㄴ":  "title other", // The first key of 녹음 and of 나무.
+		"ㄴㅇ": "",            // First consonants only: not a search.
+		"ㅏ":  "",
+		"늑":  "",
 	} {
 		if got := ids(x.Find(query)); got != want {
 			t.Errorf("%q found %q, want %q", query, got, want)
@@ -147,22 +146,19 @@ func TestKoreanOnlyInTitles(t *testing.T) {
 	if fmt.Sprint(hit.TitleMarks) != "[0 1]" {
 		t.Error(hit.TitleMarks)
 	}
-	if got := x.Find("ㄱㅅ"); len(got) != len(x.Find("ㄳ")) {
-		t.Error("ㄳ is not ㄱㅅ")
-	}
 }
 
 // Imported file names often have Korean as separate letters.
 func TestSeparateLetters(t *testing.T) {
 	apart := norm.NFD.String("여성 강의")
 	x := NewIndex([]Item{{ID: "yes", Title: apart, Lines: []string{norm.NFD.String("간호 기록")}}})
-	for _, query := range []string{"ㅇㅅ", "여", "여서", "여성", "강의", "기록", apart} {
+	for _, query := range []string{"ㅇ", "여", "여서", "여성", "강의", "기록", apart} {
 		hits := x.Find(query)
 		if len(hits) != 1 || hits[0].Title != "여성 강의" {
 			t.Errorf("%q found %+v", query, hits)
 		}
 	}
-	if got := fmt.Sprint(x.Find("ㅇㅅ")[0].TitleMarks); got != "[0 1]" {
+	if got := fmt.Sprint(x.Find("여성")[0].TitleMarks); got != "[0 1]" {
 		t.Error(got)
 	}
 }

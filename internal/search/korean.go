@@ -9,17 +9,14 @@ import (
 )
 
 // To fzf, a Korean syllable is one letter: "녹음" has two, and "녹으", which you
-// pass while typing it, isn't in there. This file finds titles by syllables
-// that are only half typed, and by their first consonants ("ㄴㅇ").
+// pass while typing it, isn't in there. This file finds titles by a word whose
+// last syllable is only half typed.
 
 // The keys that are pressed for each part of a syllable, in Unicode's order.
 var (
 	firsts = strings.Split("ㄱ ㄲ ㄴ ㄷ ㄸ ㄹ ㅁ ㅂ ㅃ ㅅ ㅆ ㅇ ㅈ ㅉ ㅊ ㅋ ㅌ ㅍ ㅎ", " ")
 	vowels = strings.Split("ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ", " ")
 	lasts  = strings.Split(" ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ", " ")
-
-	// Two consonants in a row may arrive as one letter.
-	pairs = strings.NewReplacer("ㄳ", "ㄱㅅ", "ㄵ", "ㄴㅈ", "ㄶ", "ㄴㅎ", "ㄺ", "ㄹㄱ", "ㄻ", "ㄹㅁ", "ㄼ", "ㄹㅂ", "ㄽ", "ㄹㅅ", "ㄾ", "ㄹㅌ", "ㄿ", "ㄹㅍ", "ㅀ", "ㄹㅎ", "ㅄ", "ㅂㅅ")
 )
 
 // split takes a syllable apart: 녹 is ㄴ, ㅗ and ㄱ. Unicode numbers all 11,172
@@ -40,26 +37,12 @@ func keys(r rune) string {
 	return string(r)
 }
 
-func isConsonant(r rune) bool { return r >= 'ㄱ' && r <= 'ㅎ' }
-
-// korean matches a half-typed word, or first consonants, in a title.
+// korean matches a half-typed word in a title.
 func (m *matcher) korean(title *util.Chars, t term) (score int, marks []int) {
 	if !slices.ContainsFunc(t.letters, func(r rune) bool { return unicode.Is(unicode.Hangul, r) }) {
 		return 0, nil
 	}
 	letters := title.ToRunes()
-
-	if !slices.ContainsFunc(t.letters, func(r rune) bool { return !isConsonant(r) }) {
-		only := make([]rune, len(letters)) // 녹음 시작 becomes ㄴㅇ ㅅㅈ.
-		for i, r := range letters {
-			only[i] = r
-			if first, _, _, ok := split(r); ok {
-				only[i] = []rune(first)[0]
-			}
-		}
-		text := util.RunesToChars(only)
-		return m.fuzzy(&text, term{[]rune(pairs.Replace(string(t.letters))), t.perfect}, minPercentTitle)
-	}
 
 	// Only the last syllable can be half typed. A consonant at its end may
 	// also belong to the next one: "한" is on the way to "하나".
