@@ -46,12 +46,24 @@ button:disabled {
   opacity: 0.36;
 }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
+/* Focus. The ring shows which control the keyboard is on, so it only appears
+   once someone moves with Tab or the arrow keys (lib/keyboardNav.ts sets
+   data-keyboard-nav), not every time the app moves focus by itself. */
+:focus-visible {
+  outline: none;
+}
+
+[data-keyboard-nav]
+  :is(button, a, select, [role='button'], [role='switch'], .transcript-text--editable):focus-visible {
   outline: 2px solid var(--accent-frost);
   outline-offset: 1px;
+}
+
+/* Text fields always show where you are typing, but quietly: their own
+   border turns blue. Fields without a border just have the caret. */
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent-frost);
 }
 
 /* Custom subtle scrollbars */
@@ -536,10 +548,6 @@ textarea:focus-visible {
   line-height: 1.72;
   resize: none;
   overflow: hidden;
-  outline: none;
-}
-
-.transcript-editor:focus-visible {
   outline: none;
 }
 
@@ -1263,13 +1271,6 @@ textarea:focus-visible {
   font-size: 15.5px;
   letter-spacing: -0.005em;
   color: var(--text-primary);
-}
-
-/* No focus ring here: this field always has focus while Search is open, and
-   the caret shows it. It needs :focus-visible to outweigh the app-wide
-   input:focus-visible ring. */
-.search-input:focus-visible {
-  outline: none;
 }
 
 .search-input::placeholder {
