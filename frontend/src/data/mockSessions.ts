@@ -5,6 +5,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   uiLanguage: 'system',
   showTimestamps: true,
   autoScroll: true,
+  design: 'soft',
   fontSize: 'default',
   defaultModel: 'cohere-transcribe-2-nano',
   defaultLanguage: 'Auto-detect',

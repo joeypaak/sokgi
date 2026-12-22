@@ -9,6 +9,7 @@ import (
 // Settings are the user's preferences. They are stored as one JSON value.
 type Settings struct {
 	Theme                 string  `json:"theme"`      // "system", "dark" or "light"
+	Design                string  `json:"design"`     // "soft" or "flat"
 	UILanguage            string  `json:"uiLanguage"` // "system", "ko", "en", "zh-Hans" or "ja"
 	ShowTimestamps        bool    `json:"showTimestamps"`
 	AutoScroll            bool    `json:"autoScroll"`
@@ -27,6 +28,7 @@ type Settings struct {
 func DefaultSettings() Settings {
 	return Settings{
 		Theme:                 "system",
+		Design:                "soft",
 		UILanguage:            "system",
 		ShowTimestamps:        true,
 		AutoScroll:            true,

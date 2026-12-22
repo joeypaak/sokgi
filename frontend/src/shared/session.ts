@@ -16,6 +16,8 @@ export type LocalModel =
   | (string & {});
 
 export type FontSize = 'compact' | 'default' | 'large';
+/** 'soft' = raised buttons lit by the mouse; 'flat' = the original look. */
+export type Design = 'soft' | 'flat';
 
 export type ThemePreference = 'system' | 'dark' | 'light';
 
@@ -51,6 +53,7 @@ export interface AppSettings {
   uiLanguage: string;
   showTimestamps: boolean;
   autoScroll: boolean;
+  design: Design;
   fontSize: FontSize;
   defaultModel: LocalModel;
   defaultLanguage: string;

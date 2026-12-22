@@ -1,0 +1,67 @@
+/* The "Soft 3D" design (Settings > General > Design).
+ *
+ * It sits on top of app.css and only applies while <html data-design="soft">
+ * is set. The "Flat" design is app.css alone, so nothing here can change it.
+ *
+ * Shadows always fall straight down. Only the light moves: when the mouse is
+ * near, lib/mouseLight.ts sets these on the element:
+ *   --light-x, --light-y   where the pointer is, measured from the element
+ *   --light                how close it is: 0 = too far, 1 = on the element
+ */
+[data-design='soft'] {
+  --groove: rgba(0, 0, 0, 0.28);
+  --raised: #3d3b37;
+  --edge-light: rgba(255, 250, 240, 0.08);
+  --shade: rgba(0, 0, 0, 0.32);
+  --shade-groove: rgba(0, 0, 0, 0.28);
+  /* The light's color (red green blue) and strength. */
+  --glow: 255 244 224;
+  --glow-strength: 0.16;
+}
+
+[data-design='soft'][data-theme='light'] {
+  --groove: #ebe8e1;
+  --raised: #ffffff;
+  --edge-light: rgba(255, 255, 255, 0.8);
+  --shade: rgba(70, 58, 38, 0.16);
+  --shade-groove: rgba(70, 58, 38, 0.1);
+  --glow: 255 252 244;
+  --glow-strength: 0.85;
+}
+
+/* Switches and tabs: a shallow groove... */
+[data-design='soft'] :is(.mode-toggle, .segmented-control) {
+  background-color: var(--groove);
+  border-color: transparent;
+  box-shadow: inset 0 1px 2px var(--shade-groove);
+}
+
+/* ...with the chosen option slightly raised. */
+[data-design='soft'] .mode-toggle-btn.is-active,
+[data-design='soft'] .segmented-option:is(.is-active, [data-active], [aria-selected='true']) {
+  background-color: var(--raised);
+}
+
+[data-design='soft'] .mode-toggle-btn.is-active,
+[data-design='soft'] .segmented-option:is(.is-active, [data-active], [aria-selected='true']),
+[data-design='soft'] :is(.primary-btn, .ui-select-trigger, .dock-record-btn) {
+  box-shadow: inset 0 1px 0 var(--edge-light), 0 1px 2px var(--shade);
+}
+
+/* White can't get any brighter, so on white the light shows as a warm tint. */
+[data-design='soft'][data-theme='light']
+  :is(.mode-toggle-btn, .segmented-option, .primary-btn, .ui-select-trigger) {
+  --glow: 255 205 120;
+  --glow-strength: 0.24;
+}
+
+/* The pool of light under the pointer. */
+[data-design='soft']
+  :is(.mode-toggle, .segmented-control, .mode-toggle-btn.is-active, .primary-btn, .ui-select-trigger, .dock-record-btn),
+[data-design='soft'] .segmented-option:is(.is-active, [data-active], [aria-selected='true']) {
+  background-image: radial-gradient(
+    circle 80px at var(--light-x, 0) var(--light-y, 0),
+    rgb(var(--glow) / calc(var(--light, 0) * var(--glow-strength))),
+    transparent
+  );
+}

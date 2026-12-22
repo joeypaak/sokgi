@@ -56,6 +56,7 @@ export const ja: Record<string, string> = {
   'Delete audio': '音声を削除',
   'Delete model': 'モデルを削除',
   'Delete session': 'セッションを削除',
+  Design: 'デザイン',
   Download: 'ダウンロード',
   'Download {tier}, then remove the installed file': '{tier} をダウンロードし、インストール済みのファイルを削除',
   'Download a local model to begin': 'ローカルモデルをダウンロードして始めましょう',
@@ -70,6 +71,7 @@ export const ja: Record<string, string> = {
   'Export transcript': '文字起こしを書き出す',
   'Export transcript (⌘E)': '文字起こしを書き出す (⌘E)',
   'Exported {name}': '{name} を書き出しました',
+  Flat: 'フラット',
   'Follow new words while recording': '録音中は新しい言葉を追いかけます',
   'Follow the system, or always use dark or light': 'システムに合わせるか、常にダーク/ライトを使用',
   'Format used when saving session audio to disk': 'セッションの音声を保存する形式',
@@ -158,6 +160,9 @@ export const ja: Record<string, string> = {
   'Settings (⌘,)': '設定 (⌘,)',
   'Show timestamps': 'タイムスタンプを表示',
   'Skipped {n} unsupported files.': '未対応のファイル {n} 件をスキップしました。',
+  'Soft 3D': '立体',
+  'Soft 3D adds gentle shadows and a light that follows the mouse':
+    '立体は、やわらかな影とマウスを追う光を加えます',
   'Software update': 'ソフトウェアアップデート',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi はこの {device} 上で音声を認識します。Cohere Transcribe 2 Nano(約 500 MB)をダウンロードすると、韓国語と英語のライブ文字起こしを始められます。',

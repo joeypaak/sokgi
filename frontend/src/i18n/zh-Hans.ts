@@ -55,6 +55,7 @@ export const zhHans: Record<string, string> = {
   'Delete audio': '删除音频',
   'Delete model': '删除模型',
   'Delete session': '删除会话',
+  Design: '设计',
   Download: '下载',
   'Download {tier}, then remove the installed file': '下载 {tier} 版本,然后删除已安装的文件',
   'Download a local model to begin': '下载本地模型即可开始',
@@ -69,6 +70,7 @@ export const zhHans: Record<string, string> = {
   'Export transcript': '导出转写',
   'Export transcript (⌘E)': '导出转写 (⌘E)',
   'Exported {name}': '已导出 {name}',
+  Flat: '平面',
   'Follow new words while recording': '录音时跟随新内容',
   'Follow the system, or always use dark or light': '跟随系统,或始终使用深色或浅色',
   'Format used when saving session audio to disk': '保存会话音频时使用的格式',
@@ -156,6 +158,9 @@ export const zhHans: Record<string, string> = {
   'Settings (⌘,)': '设置 (⌘,)',
   'Show timestamps': '显示时间戳',
   'Skipped {n} unsupported files.': '已跳过 {n} 个不支持的文件。',
+  'Soft 3D': '立体',
+  'Soft 3D adds gentle shadows and a light that follows the mouse':
+    '立体会加入柔和的阴影和跟随鼠标的光',
   'Software update': '软件更新',
   'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
     'Sokgi 直接在这台 {device} 上识别语音。下载 Cohere Transcribe 2 Nano(约 500 MB)即可开始实时转写韩语和英语。',

@@ -22,6 +22,7 @@ import {
   MOCK_MODELS,
 } from './data/mockSessions';
 import { backend, isNative } from './lib/backend';
+import { startMouseLight } from './lib/mouseLight';
 import { useUpdater } from './lib/useUpdater';
 import type {
   AppMode,
@@ -228,6 +229,13 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', resolvedTheme);
   }, [resolvedTheme]);
+
+  // Sync the design too. Soft 3D also needs the light that follows the mouse;
+  // React calls the returned function to stop it when the design changes.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-design', settings.design);
+    if (settings.design === 'soft') return startMouseLight();
+  }, [settings.design]);
 
   // Sync sidebar width CSS variable so topbar-left and sidebar resize in lockstep
   useEffect(() => {

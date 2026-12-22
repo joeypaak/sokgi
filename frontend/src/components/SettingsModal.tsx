@@ -24,6 +24,7 @@ import {
   type AppSettings,
   type AudioFormat,
   type DownloadProgress,
+  type Design,
   type FontSize,
   type ModelInfo,
 } from '@sokgi/shared/session';
@@ -187,6 +188,27 @@ export function SettingsModal({
                     >
                       {t('Light')}
                     </button>
+                  </div>
+                </div>
+
+                <div className="setting-row">
+                  <div>
+                    <div className="setting-label">{t('Design')}</div>
+                    <div className="setting-hint">
+                      {t('Soft 3D adds gentle shadows and a light that follows the mouse')}
+                    </div>
+                  </div>
+                  <div className="segmented-control">
+                    {(['soft', 'flat'] as Design[]).map((design) => (
+                      <button
+                        key={design}
+                        type="button"
+                        className={clsx('segmented-option', settings.design === design && 'is-active')}
+                        onClick={() => onUpdateSettings({ design })}
+                      >
+                        {design === 'soft' ? t('Soft 3D') : t('Flat')}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
