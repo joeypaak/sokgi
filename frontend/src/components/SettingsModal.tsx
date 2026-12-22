@@ -136,7 +136,7 @@ export function SettingsModal({
               </Dialog.Close>
             </div>
 
-            <div className="modal-body" style={{ maxHeight: '68vh', overflowY: 'auto' }}>
+            <div className="modal-body settings-body">
               <Tabs.Panel value="general" className="settings-tab-panel">
                 <div className="setting-row">
                   <div>

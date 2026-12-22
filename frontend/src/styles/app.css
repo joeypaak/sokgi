@@ -1685,6 +1685,20 @@ textarea:focus-visible {
   max-width: 560px;
 }
 
+/* The settings body scrolls when a tab (General) is taller than the
+   window. Our scrollbars are 7px wide and take layout space, so without
+   this the scrolling tab loses 7px on the right only, and the padding
+   jumps when you switch between a tall and a short tab. "stable
+   both-edges" reserves the same 7px on both sides on every tab, so the
+   side padding below (9px + 7px gutter = 16px) is always even. */
+.settings-body {
+  max-height: 68vh;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
 .settings-tab-panel {
   display: flex;
   flex-direction: column;
