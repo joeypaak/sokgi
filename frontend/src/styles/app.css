@@ -121,7 +121,6 @@ textarea:focus-visible {
 }
 
 .topbar-left {
-  width: var(--sidebar-width);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -132,7 +131,10 @@ textarea:focus-visible {
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
+/* As wide as the sidebar only while it's open, so the title moves over to
+   the buttons when the sidebar is hidden. */
 .topbar-left.sidebar-open {
+  width: var(--sidebar-width);
   background-color: var(--bg-sidebar);
   border-right-color: var(--border-subtle);
 }
