@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe } from 'lucide-react';
+import { Globe, SpellCheck } from 'lucide-react';
 import { takesWords, type ModelInfo, type Session } from '../domain/session';
 import { splitList, type Word } from '../domain/words';
 import type { Words } from '../hooks/useWords';
@@ -88,8 +88,9 @@ export function MyWords({ session, models, words }: MyWordsProps) {
       </form>
 
       {session.segments.length > 0 && list.some((w) => w.heardAs.length > 0) && (
-        <button type="button" className="dock-pill-btn words-correct" onClick={words.correct}>
-          {t('Correct this session')}
+        <button type="button" className="primary-btn words-correct" onClick={words.correct}>
+          <SpellCheck size={14} strokeWidth={1.7} />
+          <span>{t('Correct this session')}</span>
         </button>
       )}
     </div>

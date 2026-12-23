@@ -93,11 +93,14 @@
   margin: -4px -10px -6px;
 }
 
-.words-done,
-.words-correct {
+.words-done {
   color: var(--text-primary);
 }
 
 .words-correct {
-  margin: 6px 0 0 -10px;
+  justify-content: center;
+  width: 100%;
+  height: 32px;
+  margin-top: 8px;
+  font-size: 13px;
 }
