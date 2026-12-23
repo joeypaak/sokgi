@@ -72,7 +72,7 @@ interface SettingsModalProps {
   onSetGlobalShortcut: (shortcut: string | null) => void;
   onOpenDataFolder: () => void;
   /** null while recording. */
-  onShowIntroduction: (() => void) | null;
+  onShowOnboarding: (() => void) | null;
   onPickDownloadFolder: () => void;
   onDownloadModel: (modelId: string, quant?: string) => void;
   onCancelDownload: (modelId: string) => void;
@@ -93,7 +93,7 @@ export function SettingsModal({
   onUpdateSettings,
   onSetGlobalShortcut,
   onOpenDataFolder,
-  onShowIntroduction,
+  onShowOnboarding,
   onPickDownloadFolder,
   onDownloadModel,
   onCancelDownload,
@@ -463,15 +463,15 @@ export function SettingsModal({
 
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">{t('Introduction')}</div>
+                    <div className="setting-label">{t('Onboarding')}</div>
                     <div className="setting-hint">{t('The steps from the first start, and the tips')}</div>
                   </div>
                   <button
                     type="button"
                     className="primary-btn"
                     style={{ height: 32 }}
-                    disabled={!onShowIntroduction}
-                    onClick={() => onShowIntroduction?.()}
+                    disabled={!onShowOnboarding}
+                    onClick={() => onShowOnboarding?.()}
                   >
                     {t('Show again')}
                   </button>

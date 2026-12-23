@@ -56,8 +56,8 @@ export function useSoundCheck() {
 
 export type SoundCheck = ReturnType<typeof useSoundCheck>;
 
-/** The introduction: when it shows, and the session of the first recording. */
-export function useIntroduction({
+/** The onboarding: when it shows, and the session of the first recording. */
+export function useOnboarding({
   sessions,
   settings,
   updateSettings,
@@ -81,7 +81,7 @@ export function useIntroduction({
     start: (saved: { sessions: Session[]; settings: AppSettings; models: ModelInfo[] }) => {
       const isNew =
         saved.sessions.length === 0 && !saved.models.some((m) => transcribes(m) && m.installed);
-      if (isNew && !saved.settings.introduced) setOpen(true);
+      if (isNew && !saved.settings.onboarded) setOpen(true);
     },
     /** Shows it once more, and the tips too. */
     showAgain: () => {
@@ -97,7 +97,7 @@ export function useIntroduction({
       return created;
     },
     finish: () => {
-      if (!settings.introduced) updateSettings({ introduced: true });
+      if (!settings.onboarded) updateSettings({ onboarded: true });
       if (session) openSession(session.id);
       setOpen(false);
     },

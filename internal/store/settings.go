@@ -27,8 +27,8 @@ type Settings struct {
 	Device                string  `json:"device"`              // That speech models run on, see asr.Automatic.
 	DownloadLocation      string  `json:"downloadLocation"`    // For exports: "" (the Downloads folder), AskForLocation or a folder.
 
-	Introduced bool     `json:"introduced"` // The introduction was finished or skipped.
-	SeenTips   []string `json:"seenTips"`   // Tips show once. The page knows which there are.
+	Onboarded bool     `json:"onboarded"` // The onboarding was finished or skipped.
+	SeenTips  []string `json:"seenTips"`  // Tips show once. The page knows which there are.
 }
 
 // LayoutLargePaper is the Layout whose sheet includes the top bar.
@@ -39,7 +39,7 @@ const AskForLocation = "ask"
 
 // DefaultSettings are used until the user changes something.
 // DefaultModel is empty on purpose: there is no Default model until the
-// user picks one in the Introduction (see GLOSSARY.md).
+// user picks one in the Onboarding (see GLOSSARY.md).
 func DefaultSettings() Settings {
 	return Settings{
 		Theme:                 "system",

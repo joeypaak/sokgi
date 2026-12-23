@@ -80,7 +80,7 @@
 
 /* The bar moves the window, but what you can click in it doesn't. Its upper
    edge doesn't either: it resizes the window. */
-[data-titlebar='windows'] :is(.topbar-left, .topbar-main, .intro-bar) {
+[data-titlebar='windows'] :is(.topbar-left, .topbar-main, .onboarding-bar) {
   app-region: drag;
 }
 

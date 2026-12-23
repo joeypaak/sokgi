@@ -264,10 +264,10 @@ export const zhHans: Record<string, string> = {
   'The graphics card had a problem, so the processor is used for now': '显卡出现问题，暂时使用处理器',
   'Sokgi closed while using the graphics card, so the processor is used now': 'Sokgi 在使用显卡时退出，因此现在使用处理器',
 
-  // The introduction and the tips.
+  // The onboarding and the tips.
   'Audio source': '音频来源',
   'What new sessions listen to. You can also change it per session.': '新会话要听取的声音。也可以在每个会话中单独更改。',
-  'Introduction': '入门引导',
+  'Onboarding': '新手引导',
   'The steps from the first start, and the tips': '首次启动时的步骤和提示',
   'Show again': '再次显示',
   'First recording': '第一次录音',

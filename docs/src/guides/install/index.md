@@ -19,7 +19,7 @@ Or install it with [Homebrew](https://brew.sh):
 brew install --cask joeypaak/tap/sokgi
 ```
 
-On first run, a short introduction helps you download a speech model and check your microphone. For the models, see [Choose a model](/guides/models-and-gguf/).
+On first run, a short onboarding helps you download a speech model and check your microphone. For the models, see [Choose a model](/guides/models-and-gguf/).
 
 ### If macOS says Sokgi is damaged
 

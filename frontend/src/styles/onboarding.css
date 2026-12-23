@@ -1,9 +1,9 @@
-/* The introduction (components/Introduction.tsx) and the tips (Tip.tsx).
+/* The onboarding (components/Onboarding.tsx) and the tips (Tip.tsx).
  *
- * The introduction covers the whole window. Its column has a fixed height, so
+ * The onboarding covers the whole window. Its column has a fixed height, so
  * the title and the buttons stay in place from step to step.
  */
-.intro {
+.onboarding {
   position: fixed;
   inset: 0;
   z-index: 60; /* over the app, under its dialogs and Windows' buttons */
@@ -13,18 +13,18 @@
   background-color: var(--bg-canvas);
 }
 
-.intro-bar {
+.onboarding-bar {
   position: sticky;
   top: 0;
   flex-shrink: 0;
   height: var(--topbar-height);
 }
 
-[data-titlebar='mac'] .intro-bar {
+[data-titlebar='mac'] .onboarding-bar {
   --wails-draggable: drag;
 }
 
-.intro-column {
+.onboarding-column {
   display: flex;
   flex-direction: column;
   width: min(460px, 100vw - 48px);
@@ -34,13 +34,13 @@
   padding-bottom: var(--topbar-height); /* as much as the bar above */
 }
 
-.intro-steps {
+.onboarding-steps {
   display: flex;
   gap: 5px;
   margin-bottom: 26px;
 }
 
-.intro-step {
+.onboarding-step {
   width: 18px;
   height: 3px;
   border-radius: 999px;
@@ -48,33 +48,33 @@
   transition: background-color 260ms ease;
 }
 
-.intro-step.is-done {
+.onboarding-step.is-done {
   background-color: var(--accent-frost);
 }
 
-.intro-page {
+.onboarding-page {
   flex: 1;
-  animation: intro-page 260ms var(--ease-out);
+  animation: onboarding-page 260ms var(--ease-out);
 }
 
-@keyframes intro-page {
+@keyframes onboarding-page {
   from {
     opacity: 0;
     translate: 10px 0;
   }
 }
 
-[data-motion='reduced'] .intro-page {
-  animation-name: intro-page-fade;
+[data-motion='reduced'] .onboarding-page {
+  animation-name: onboarding-page-fade;
 }
 
-@keyframes intro-page-fade {
+@keyframes onboarding-page-fade {
   from {
     opacity: 0;
   }
 }
 
-.intro-title {
+.onboarding-title {
   margin: 0 0 8px;
   font-size: 22px;
   font-weight: 600;
@@ -83,7 +83,7 @@
   color: var(--text-primary);
 }
 
-.intro-text {
+.onboarding-text {
   margin: 0 0 22px;
   font-size: 14px;
   line-height: 1.6;
@@ -91,12 +91,12 @@
   color: var(--text-secondary);
 }
 
-.intro :is(.intro-title, .intro-text, .intro-choice-text, .intro-note):lang(ko),
+.onboarding :is(.onboarding-title, .onboarding-text, .onboarding-choice-text, .onboarding-note):lang(ko),
 .tip:lang(ko) {
   word-break: keep-all;
 }
 
-.intro-field {
+.onboarding-field {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -104,12 +104,12 @@
   margin-top: 18px;
 }
 
-.intro-label {
+.onboarding-label {
   font-size: 13.5px;
   color: var(--text-primary);
 }
 
-.intro-note {
+.onboarding-note {
   margin: 12px 0 0;
   font-size: 12.5px;
   color: var(--text-tertiary);
@@ -117,13 +117,13 @@
 
 /* ---- Choices ---- */
 
-.intro-choices {
+.onboarding-choices {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.intro-choice {
+.onboarding-choice {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -136,21 +136,21 @@
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 
-.intro-choice:hover {
+.onboarding-choice:hover {
   background-color: var(--bg-hover);
 }
 
-.intro-choice[aria-checked='true'] {
+.onboarding-choice[aria-checked='true'] {
   border-color: var(--accent-frost);
   background-color: var(--accent-frost-soft);
 }
 
-.intro-choice-icon {
+.onboarding-choice-icon {
   flex-shrink: 0;
   color: var(--text-secondary);
 }
 
-.intro-choice-words {
+.onboarding-choice-words {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -158,7 +158,7 @@
   gap: 2px;
 }
 
-.intro-choice-title {
+.onboarding-choice-title {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -167,20 +167,20 @@
   color: var(--text-primary);
 }
 
-.intro-choice-text {
+.onboarding-choice-text {
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--text-secondary);
 }
 
-.intro-choice-side {
+.onboarding-choice-side {
   flex-shrink: 0;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
 
-.intro-choice-check {
+.onboarding-choice-check {
   flex-shrink: 0;
   display: flex;
   width: 14px;
@@ -189,7 +189,7 @@
 
 /* ---- Sound check and first recording ---- */
 
-.intro-check {
+.onboarding-check {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -198,11 +198,11 @@
   margin-top: 14px;
 }
 
-.intro-check .primary-btn {
+.onboarding-check .primary-btn {
   height: 32px;
 }
 
-.intro-check-text {
+.onboarding-check-text {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -210,22 +210,22 @@
   color: var(--text-secondary);
 }
 
-.intro-check-text.is-heard {
+.onboarding-check-text.is-heard {
   color: var(--text-primary);
 }
 
-.intro-check-text > svg {
+.onboarding-check-text > svg {
   color: var(--accent-frost);
 }
 
-.intro-waveform {
+.onboarding-waveform {
   display: block;
   width: 168px;
   height: 26px;
   color: var(--text-secondary);
 }
 
-.intro-sheet {
+.onboarding-sheet {
   height: 148px;
   overflow-y: auto;
   padding: 14px 18px;
@@ -234,39 +234,39 @@
   background-color: var(--bg-elevated);
 }
 
-.intro-sheet .transcript-column {
+.onboarding-sheet .transcript-column {
   width: auto;
   max-width: none;
   margin: 0;
   padding: 0;
 }
 
-.intro-sheet .transcript-row {
+.onboarding-sheet .transcript-row {
   padding-inline: 0;
   margin-inline: 0;
 }
 
-.intro-sheet .transcript-row:hover {
+.onboarding-sheet .transcript-row:hover {
   background: none;
 }
 
-.intro-sheet .transcript-live-row:first-child {
+.onboarding-sheet .transcript-live-row:first-child {
   margin-top: 0;
 }
 
-.intro-sheet .is-written {
+.onboarding-sheet .is-written {
   color: var(--text-primary);
   transition: color 620ms ease;
 }
 
-.intro-sheet-hint {
+.onboarding-sheet-hint {
   margin: 0;
   font-size: 15.5px;
   line-height: 1.7;
   color: var(--text-tertiary);
 }
 
-.intro-record {
+.onboarding-record {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -276,18 +276,18 @@
 
 /* ---- Footer ---- */
 
-.intro-footer {
+.onboarding-footer {
   margin-top: 20px;
 }
 
-.intro-download {
+.onboarding-download {
   height: 48px;
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
 }
 
-.intro-buttons {
+.onboarding-buttons {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -295,19 +295,19 @@
 }
 
 /* These have no outline, so their words line up with the column instead. */
-.intro-buttons > .dock-pill-btn:first-child {
+.onboarding-buttons > .dock-pill-btn:first-child {
   margin-left: -10px;
 }
 
-.intro-buttons > .dock-pill-btn:last-child {
+.onboarding-buttons > .dock-pill-btn:last-child {
   margin-right: -10px;
 }
 
-.intro-buttons > :disabled {
+.onboarding-buttons > :disabled {
   opacity: 0.4;
 }
 
-.intro-space {
+.onboarding-space {
   flex: 1;
 }
 

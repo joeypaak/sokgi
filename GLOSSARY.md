@@ -49,15 +49,15 @@ _Avoid_: Lite, small, Q4
 **Default model**:
 The **Model** a new session transcribes with unless the user picks another. There is none until the first **Model** is downloaded, which then becomes the **Default model**.
 
-**Introduction**:
+**Onboarding**:
 The four steps a new user sees at the first start: welcome, choosing a **Model**, a **Sound check** and a first recording. Someone without a **Model** who skipped it is offered one in an empty **Session**.
-_Avoid_: Onboarding, setup wizard, tutorial
+_Avoid_: Introduction, setup wizard, tutorial
 
 **Sound check**:
 Listening without recording, to show that sound arrives.
 
 **Tip**:
-A short explanation next to what it is about. Each one shows once, and only to users who saw the **Introduction**.
+A short explanation next to what it is about. Each one shows once, and only to users who saw the **Onboarding**.
 _Avoid_: Coach mark, tour
 
 ## Transcription

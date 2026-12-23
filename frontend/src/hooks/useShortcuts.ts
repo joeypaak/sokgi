@@ -5,7 +5,7 @@ import { closePopups, isPopupOpen, togglePopup } from '../lib/popups';
 import type { Playback } from './usePlayback';
 
 interface ShortcutActions {
-  /** The introduction covers everything they could act on. */
+  /** The onboarding covers everything they could act on. */
   off: boolean;
   createNew: () => void;
   goBack: () => void;

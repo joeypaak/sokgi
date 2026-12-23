@@ -13,7 +13,7 @@ On Windows, press `Ctrl` instead of `⌘`, and `Shift` instead of `⇧`.
 
 Download Sokgi and open it. See [Install Sokgi](/guides/install/) for the file to choose and what to do if macOS or Windows warns about it.
 
-## 2. Follow the introduction
+## 2. Follow the onboarding
 
 The first time, Sokgi leads you through four short steps. You can skip each of them.
 
@@ -22,7 +22,7 @@ The first time, Sokgi leads you through four short steps. You can skip each of t
 3. **What should Sokgi listen to?** Keep **Microphone** and click **Check the sound**. If macOS asks for microphone access, click **Allow**. Say something: Sokgi shows whether it hears you. Nothing is recorded yet.
 4. **Try it:** when the model is there, click **Record**, say a sentence, and click **Stop**. **Open the recording** shows it in the app.
 
-Once the models are installed, you can record and transcribe offline. To see the steps again, open **Settings** (`⌘,`) → **General** → **Introduction**.
+Once the models are installed, you can record and transcribe offline. To see the steps again, open **Settings** (`⌘,`) → **General** → **Onboarding** and click **Show again**.
 
 If you skipped the model, click **New Session**, then **Download Cohere Transcribe 2 Nano**.
 

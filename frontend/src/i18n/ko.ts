@@ -268,7 +268,7 @@ export const ko: Record<string, string> = {
   'The graphics card had a problem, so the processor is used for now': '그래픽 카드에 문제가 생겨서 지금은 프로세서를 써요',
   'Sokgi closed while using the graphics card, so the processor is used now': '그래픽 카드를 쓰다가 Sokgi가 종료돼서 이제 프로세서를 써요',
 
-  // The introduction and the tips.
+  // The onboarding and the tips.
   'Sokgi writes down what is said, while it is being said. Your recordings and texts stay on this {device}.': 'Sokgi는 말하는 내용을 실시간으로 받아 적어요. 녹음과 텍스트는 이 {device}에만 저장돼요.',
   'Today we will look at how the heart pumps blood through the body.':
     '오늘은 심장이 온몸으로 피를 보내는 과정을 알아볼게요.',
@@ -306,7 +306,7 @@ export const ko: Record<string, string> = {
   'Click the words to change them. Click the time to listen from there.': '글자를 클릭하면 고칠 수 있고, 시간을 클릭하면 거기부터 들을 수 있어요.',
   'Audio source': '오디오 소스',
   'What new sessions listen to. You can also change it per session.': '새 세션이 받아 적을 소리예요. 세션마다 바꿀 수도 있어요.',
-  'Introduction': '처음 안내',
+  'Onboarding': '온보딩',
   'The steps from the first start, and the tips': '처음 시작할 때 나온 단계와 도움말',
   'Show again': '다시 보기',
   'First recording': '첫 녹음',

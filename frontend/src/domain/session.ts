@@ -84,8 +84,8 @@ export interface AppSettings {
   device: string;
   /** Where exports go: '' (the Downloads folder), 'ask' (every time) or a folder. */
   downloadLocation: string;
-  /** The introduction was finished or skipped. */
-  introduced: boolean;
+  /** The onboarding was finished or skipped. */
+  onboarded: boolean;
   /** The tips that were shown (components/Tips.tsx). */
   seenTips: string[];
 }

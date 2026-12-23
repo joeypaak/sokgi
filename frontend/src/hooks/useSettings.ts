@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   defaultConversation: false,
   device: '',
   downloadLocation: '',
-  introduced: true,
+  onboarded: true,
   seenTips: [],
 };
 

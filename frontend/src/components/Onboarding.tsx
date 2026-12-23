@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { Check, Laptop, Layers2, Mic } from 'lucide-react';
-import { useSoundCheck } from '../hooks/useIntroduction';
+import { useSoundCheck } from '../hooks/useOnboarding';
 import { LOCALES, resolveLocale, t } from '../i18n';
 import {
   AUDIO_SOURCE_LABELS,
@@ -21,7 +21,7 @@ import { RecordButton, type RecordingChange } from './RecordButton';
 import { Dropdown } from './ui/Dropdown';
 
 const STEPS = ['welcome', 'model', 'sound', 'try'] as const;
-type IntroductionStep = (typeof STEPS)[number];
+type OnboardingStep = (typeof STEPS)[number];
 
 /** The models to choose from here, in plain words. Settings has all of them. */
 const OFFERED: Record<string, string> = {
@@ -60,10 +60,10 @@ function SampleLine({ text }: { text: string }) {
   );
 }
 
-/** The transcript in the introduction. */
+/** The transcript in the onboarding. */
 function Sheet({ children }: { children: ReactNode }) {
   return (
-    <div className="intro-sheet">
+    <div className="onboarding-sheet">
       <div className="transcript-column has-lines" style={{ '--transcript-size': 15.5 } as React.CSSProperties}>
         {children}
       </div>
@@ -84,23 +84,23 @@ function Choices<T extends string>({
   choices: { value: T; title: ReactNode; text: string; icon?: ReactNode; side?: ReactNode }[];
 }) {
   return (
-    <div className="intro-choices" role="radiogroup" aria-label={label}>
+    <div className="onboarding-choices" role="radiogroup" aria-label={label}>
       {choices.map((c) => (
         <button
           key={c.value}
           type="button"
           role="radio"
           aria-checked={value === c.value}
-          className="intro-choice"
+          className="onboarding-choice"
           onClick={() => onChange(c.value)}
         >
           {c.icon}
-          <span className="intro-choice-words">
-            <span className="intro-choice-title">{c.title}</span>
-            <span className="intro-choice-text">{c.text}</span>
+          <span className="onboarding-choice-words">
+            <span className="onboarding-choice-title">{c.title}</span>
+            <span className="onboarding-choice-text">{c.text}</span>
           </span>
-          {c.side && <span className="intro-choice-side">{c.side}</span>}
-          <span className="intro-choice-check" aria-hidden="true">
+          {c.side && <span className="onboarding-choice-side">{c.side}</span>}
+          <span className="onboarding-choice-check" aria-hidden="true">
             {value === c.value && <Check size={14} strokeWidth={2} />}
           </span>
         </button>
@@ -109,7 +109,7 @@ function Choices<T extends string>({
   );
 }
 
-interface IntroductionProps {
+interface OnboardingProps {
   uiLanguage: string;
   onChangeUiLanguage: (language: string) => void;
   models: ModelInfo[];
@@ -129,7 +129,7 @@ interface IntroductionProps {
 }
 
 /** What Sokgi shows when it is opened for the first time: four short steps. */
-export function Introduction({
+export function Onboarding({
   uiLanguage,
   onChangeUiLanguage,
   models,
@@ -144,8 +144,8 @@ export function Introduction({
   recordingChange,
   onToggleRecording,
   onDone,
-}: IntroductionProps) {
-  const [step, setStep] = useState<IntroductionStep>('welcome');
+}: OnboardingProps) {
+  const [step, setStep] = useState<OnboardingStep>('welcome');
   const soundCheck = useSoundCheck();
   // Someone who opens this again may use another model. Keep it.
   const isMine = (m: ModelInfo) => m.id === defaultModel && m.installed;
@@ -179,11 +179,11 @@ export function Introduction({
     })),
   ];
 
-  const pages: Record<IntroductionStep, ReactNode> = {
+  const pages: Record<OnboardingStep, ReactNode> = {
     welcome: (
       <>
-        <h1 className="intro-title">{t('Welcome to Sokgi')}</h1>
-        <p className="intro-text">
+        <h1 className="onboarding-title">{t('Welcome to Sokgi')}</h1>
+        <p className="onboarding-text">
           {t('Sokgi writes down what is said, while it is being said. Your recordings and texts stay on this {device}.', { device: platform.device })}
         </p>
         <Sheet>
@@ -192,8 +192,8 @@ export function Introduction({
             text={t('Today we will look at how the heart pumps blood through the body.')}
           />
         </Sheet>
-        <div className="intro-field">
-          <span className="intro-label">{t('App language')}</span>
+        <div className="onboarding-field">
+          <span className="onboarding-label">{t('App language')}</span>
           <Dropdown
             value={uiLanguage}
             valueText={languages.find((l) => l.value === uiLanguage)?.text ?? resolveLocale(uiLanguage)}
@@ -207,8 +207,8 @@ export function Introduction({
     ),
     model: (
       <>
-        <h1 className="intro-title">{t('Choose a speech model')}</h1>
-        <p className="intro-text">
+        <h1 className="onboarding-title">{t('Choose a speech model')}</h1>
+        <p className="onboarding-text">
           {t('It turns speech into text and is downloaded once. After that, Sokgi also works without internet.')}
         </p>
         <Choices
@@ -227,13 +227,13 @@ export function Introduction({
             side: m.installed ? t('Installed') : m.quants[0] && formatBytes(m.quants[0].sizeBytes),
           }))}
         />
-        <p className="intro-note">{t('You can add others later in Settings → Models.')}</p>
+        <p className="onboarding-note">{t('You can add others later in Settings → Models.')}</p>
       </>
     ),
     sound: (
       <>
-        <h1 className="intro-title">{t('What should Sokgi listen to?')}</h1>
-        <p className="intro-text">{t('You can change this for each session.')}</p>
+        <h1 className="onboarding-title">{t('What should Sokgi listen to?')}</h1>
+        <p className="onboarding-text">{t('You can change this for each session.')}</p>
         <Choices
           label={t('What should Sokgi listen to?')}
           value={audioSource}
@@ -247,15 +247,15 @@ export function Introduction({
               value: source,
               title: t(AUDIO_SOURCE_LABELS[source]),
               text: t(SOURCE_HINTS[source]),
-              icon: <Icon size={17} strokeWidth={1.65} className="intro-choice-icon" />,
+              icon: <Icon size={17} strokeWidth={1.65} className="onboarding-choice-icon" />,
             };
           })}
         />
-        <div className="intro-check">
+        <div className="onboarding-check">
           {soundCheck.state !== 'off' ? (
             <>
-              <LiveWaveform className="intro-waveform" />
-              <span className={clsx('intro-check-text', hears && 'is-heard')} aria-live="polite">
+              <LiveWaveform className="onboarding-waveform" />
+              <span className={clsx('onboarding-check-text', hears && 'is-heard')} aria-live="polite">
                 {hears && <Check size={14} strokeWidth={2} />}
                 {hears
                   ? t(audioSource === 'system' ? 'Sokgi hears it' : 'Sokgi hears you')
@@ -266,7 +266,7 @@ export function Introduction({
             </>
           ) : (
             <>
-              <span className="intro-check-text">
+              <span className="onboarding-check-text">
                 {t('Your {device} may ask for permission.', { device: platform.device })}
               </span>
               <button type="button" className="primary-btn" onClick={() => soundCheck.start(audioSource)}>
@@ -276,7 +276,7 @@ export function Introduction({
           )}
         </div>
         {soundCheck.state === 'silent' && (
-          <p className="intro-note">
+          <p className="onboarding-note">
             {audioSource === 'system'
               ? t('No sound yet. Play a video, for example.')
               : t('No sound yet. Is Sokgi allowed to use the microphone? Look in {place}.', {
@@ -288,8 +288,8 @@ export function Introduction({
     ),
     try: (
       <>
-        <h1 className="intro-title">{t(hasRecorded ? 'That’s it' : 'Try it')}</h1>
-        <p className="intro-text">
+        <h1 className="onboarding-title">{t(hasRecorded ? 'That’s it' : 'Try it')}</h1>
+        <p className="onboarding-text">
           {hasRecorded
             ? t('Your first recording is saved. You can listen to it, correct it and export it.')
             : t('Press Record and say a sentence or two. Press Stop when you are done.')}
@@ -314,11 +314,11 @@ export function Introduction({
               )}
             </>
           ) : (
-            <p className="intro-sheet-hint">{t('Your words will appear here.')}</p>
+            <p className="onboarding-sheet-hint">{t('Your words will appear here.')}</p>
           )}
         </Sheet>
         {!hasRecorded && (
-          <div className="intro-record">
+          <div className="onboarding-record">
             {chosen?.installed ? (
               <>
                 <RecordButton
@@ -330,7 +330,7 @@ export function Introduction({
                 {isRecording && <LiveWaveform />}
               </>
             ) : downloading ? (
-              <span className="intro-check-text">
+              <span className="onboarding-check-text">
                 {t('You can record as soon as the model is here.')}
               </span>
             ) : (
@@ -345,21 +345,21 @@ export function Introduction({
   };
 
   return (
-    <div className="intro">
-      <div className="intro-bar" />
-      <main className="intro-column">
-        <div className="intro-steps" aria-label={t('Step {n} of {count}', { n: at + 1, count: STEPS.length })}>
+    <div className="onboarding">
+      <div className="onboarding-bar" />
+      <main className="onboarding-column">
+        <div className="onboarding-steps" aria-label={t('Step {n} of {count}', { n: at + 1, count: STEPS.length })}>
           {STEPS.map((s, i) => (
-            <span key={s} className={clsx('intro-step', i <= at && 'is-done')} />
+            <span key={s} className={clsx('onboarding-step', i <= at && 'is-done')} />
           ))}
         </div>
 
-        <div key={step} className="intro-page">
+        <div key={step} className="onboarding-page">
           {pages[step]}
         </div>
 
-        <footer className="intro-footer">
-          <div className="intro-download" aria-live="polite">
+        <footer className="onboarding-footer">
+          <div className="onboarding-download" aria-live="polite">
             {downloading && step !== 'model' && (
               <>
                 <span>
@@ -371,13 +371,13 @@ export function Introduction({
               </>
             )}
           </div>
-          <div className="intro-buttons">
+          <div className="onboarding-buttons">
             {at > 0 && !hasRecorded && (
               <button type="button" className="dock-pill-btn" disabled={isRecording} onClick={() => go(at - 1)}>
                 {t('Back')}
               </button>
             )}
-            <span className="intro-space" />
+            <span className="onboarding-space" />
             {!hasRecorded && (
               <button type="button" className="dock-pill-btn" disabled={isRecording} onClick={finish}>
                 {t(step === 'try' ? 'Later' : 'Skip')}

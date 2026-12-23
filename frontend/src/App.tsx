@@ -9,7 +9,7 @@ import { SearchModal } from './components/SearchModal';
 import { SessionSettings } from './components/SessionSettings';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
-import { Introduction } from './components/Introduction';
+import { Onboarding } from './components/Onboarding';
 import { Tips } from './components/Tips';
 import { TopBar } from './components/TopBar';
 import { WindowButtons } from './components/WindowButtons';
@@ -19,7 +19,7 @@ import { demoSession } from './demo/sessions';
 import type { AudioSource, Session, TranscribeOptions } from './domain/session';
 import { useAppearance } from './hooks/useAppearance';
 import { useImport } from './hooks/useImport';
-import { useIntroduction } from './hooks/useIntroduction';
+import { useOnboarding } from './hooks/useOnboarding';
 import { useModels } from './hooks/useModels';
 import { useNavigation } from './hooks/useNavigation';
 import { usePlayback } from './hooks/usePlayback';
@@ -76,7 +76,7 @@ export function App() {
   // The words that are being said, if they belong to the session on the page.
   const draft = session && recording.draft?.sessionId === session.id ? recording.draft : null;
 
-  const introduction = useIntroduction({
+  const onboarding = useOnboarding({
     sessions: sessions.all,
     settings,
     updateSettings,
@@ -115,7 +115,7 @@ export function App() {
       models.setModels(data.models);
       const first = data.sessions.find((s) => s.kind !== 'import');
       if (first) page.start(first.id);
-      introduction.start(data);
+      onboarding.start(data);
       if (status.isRecording) recording.resume(status);
     },
     onChange: (data) => {
@@ -133,7 +133,7 @@ export function App() {
     setSettingsOpen(true);
   };
 
-  /** For the introduction: uses this model for new sessions, and fetches it. */
+  /** For the onboarding: uses this model for new sessions, and fetches it. */
   const chooseModel = (id: string) => {
     if (settings.defaultModel !== id) updateSettings({ defaultModel: id });
     const installed = models.all.some((m) => m.id === id && m.installed);
@@ -157,7 +157,7 @@ export function App() {
   };
 
   useShortcuts({
-    off: introduction.open,
+    off: onboarding.open,
     createNew: () => (page.mode === 'import' ? page.openNewImport() : void createSession()),
     goBack: page.goBack,
     goForward: page.goForward,
@@ -178,8 +178,8 @@ export function App() {
         style={{ '--sidebar-width': `${sidebars.left.width}px` } as React.CSSProperties}
       >
         {isWindows && <WindowButtons />}
-        {introduction.open ? (
-          <Introduction
+        {onboarding.open ? (
+          <Onboarding
             uiLanguage={settings.uiLanguage || 'system'}
             onChangeUiLanguage={(uiLanguage) => updateSettings({ uiLanguage })}
             models={models.all}
@@ -188,12 +188,12 @@ export function App() {
             onChooseModel={chooseModel}
             audioSource={settings.defaultAudioSource}
             onChangeAudioSource={(defaultAudioSource) => updateSettings({ defaultAudioSource })}
-            session={introduction.session}
-            liveText={(recording.draft && recording.draft.sessionId === introduction.session?.id && recording.draft.text) || ''}
+            session={onboarding.session}
+            liveText={(recording.draft && recording.draft.sessionId === onboarding.session?.id && recording.draft.text) || ''}
             isRecording={recording.sessionId !== null}
             recordingChange={recording.change}
-            onToggleRecording={() => recording.toggleIn(introduction.recordInto)}
-            onDone={introduction.finish}
+            onToggleRecording={() => recording.toggleIn(onboarding.recordInto)}
+            onDone={onboarding.finish}
           />
         ) : (
           <>
@@ -385,7 +385,7 @@ export function App() {
 
         <Tips
           session={session}
-          quiet={introduction.open || !settings.introduced || recording.sessionId !== null || recording.change !== null}
+          quiet={onboarding.open || !settings.onboarded || recording.sessionId !== null || recording.change !== null}
           seen={settings.seenTips}
           onSeen={(seenTips) => updateSettings({ seenTips })}
         />
@@ -407,12 +407,12 @@ export function App() {
           onOpenDataFolder={() => {
             if (isNative()) void backend.openDataFolder().catch(showError);
           }}
-          onShowIntroduction={
+          onShowOnboarding={
             recording.sessionId || recording.change
               ? null
               : () => {
                   setSettingsOpen(false);
-                  introduction.showAgain();
+                  onboarding.showAgain();
                 }
           }
           onPickDownloadFolder={pickDownloadFolder}

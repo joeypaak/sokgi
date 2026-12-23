@@ -266,10 +266,10 @@ export const ja: Record<string, string> = {
   'The graphics card had a problem, so the processor is used for now': 'グラフィックカードに問題が発生したため、現在はプロセッサを使用しています',
   'Sokgi closed while using the graphics card, so the processor is used now': 'グラフィックカードの使用中にSokgiが終了したため、プロセッサを使用しています',
 
-  // The introduction and the tips.
+  // The onboarding and the tips.
   'Audio source': 'オーディオ入力元',
   'What new sessions listen to. You can also change it per session.': '新しいセッションで聞き取る音です。セッションごとに変更もできます。',
-  'Introduction': 'はじめの案内',
+  'Onboarding': 'オンボーディング',
   'The steps from the first start, and the tips': '初回起動時の手順とヒント',
   'Show again': 'もう一度見る',
   'First recording': 'はじめての録音',
