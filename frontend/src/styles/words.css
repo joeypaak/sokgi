@@ -116,6 +116,11 @@
   color: var(--text-primary);
 }
 
+/* In line with the word on the button below it. */
+.words-card-row > span {
+  padding-left: 10px;
+}
+
 .words-done {
   color: var(--text-primary);
 }
