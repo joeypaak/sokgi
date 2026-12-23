@@ -165,7 +165,7 @@ function WordCard({ word, sessionId, onSave, onRemove, onDone }: WordCardProps) 
           label={t('Use in all sessions')}
         />
       </div>
-      <div className="words-card-row words-card-buttons">
+      <div className="words-card-row">
         <button type="button" className="dock-pill-btn popover-item--danger" onClick={onRemove}>
           {t('Remove')}
         </button>

@@ -88,11 +88,6 @@
   color: var(--text-primary);
 }
 
-/* These have no outline, so their words line up with the fields instead. */
-.words-card-buttons {
-  margin: -4px -10px -6px;
-}
-
 .words-done {
   color: var(--text-primary);
 }
