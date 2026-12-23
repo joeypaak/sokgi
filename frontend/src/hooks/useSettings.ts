@@ -16,12 +16,15 @@ const DEFAULT_SETTINGS: AppSettings = {
   defaultModel: 'cohere-transcribe-2-nano',
   defaultLanguage: 'Auto-detect',
   defaultTranscriptMode: 'clean',
+  defaultAudioSource: 'mic',
   audioFormat: 'm4a',
   globalShortcut: null,
   autoCheckUpdates: true,
   defaultConversation: false,
   device: '',
   downloadLocation: '',
+  introduced: true,
+  seenTips: [],
 };
 
 /** The settings, and the ways to change them. */

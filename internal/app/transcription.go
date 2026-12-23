@@ -120,6 +120,18 @@ func request(language, transcriptMode string) asr.Request {
 	return asr.Request{Language: language, Clean: transcriptMode != "verbatim"}
 }
 
+// StartSoundCheck listens to an Audio source without recording, and reports how
+// loud it is. The system asks for permission when it isn't given yet.
+func (s *Service) StartSoundCheck(audioSource string) error {
+	sources, err := s.sources(audioSource)
+	if err != nil {
+		return err
+	}
+	return s.recorder.StartCheck(sources)
+}
+
+func (s *Service) StopSoundCheck() { s.recorder.StopCheck() }
+
 // sources maps an Audio source setting to capture sources.
 func (s *Service) sources(kind string) ([]recorder.Source, error) {
 	if kind != "system" && kind != "both" {

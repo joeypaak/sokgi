@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import {
   AUDIO_FORMAT_LABELS,
+  AUDIO_SOURCE_LABELS,
+  AUDIO_SOURCES,
   formatBytes,
   getModelLabel,
   transcribes,
@@ -69,6 +71,8 @@ interface SettingsModalProps {
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onSetGlobalShortcut: (shortcut: string | null) => void;
   onOpenDataFolder: () => void;
+  /** null while recording. */
+  onShowIntroduction: (() => void) | null;
   onPickDownloadFolder: () => void;
   onDownloadModel: (modelId: string, quant?: string) => void;
   onCancelDownload: (modelId: string) => void;
@@ -89,6 +93,7 @@ export function SettingsModal({
   onUpdateSettings,
   onSetGlobalShortcut,
   onOpenDataFolder,
+  onShowIntroduction,
   onPickDownloadFolder,
   onDownloadModel,
   onCancelDownload,
@@ -455,9 +460,44 @@ export function SettingsModal({
                     <span>{t('Open in {app}', { app: platform.fileManager })}</span>
                   </button>
                 </div>
+
+                <div className="setting-row">
+                  <div>
+                    <div className="setting-label">{t('Introduction')}</div>
+                    <div className="setting-hint">{t('The steps from the first start, and the tips')}</div>
+                  </div>
+                  <button
+                    type="button"
+                    className="primary-btn"
+                    style={{ height: 32 }}
+                    disabled={!onShowIntroduction}
+                    onClick={() => onShowIntroduction?.()}
+                  >
+                    {t('Show again')}
+                  </button>
+                </div>
               </Tabs.Panel>
 
               <Tabs.Panel value="audio" className="settings-tab-panel">
+                <div className="setting-row">
+                  <div>
+                    <div className="setting-label">{t('Audio source')}</div>
+                    <div className="setting-hint">
+                      {t('What new sessions listen to. You can also change it per session.')}
+                    </div>
+                  </div>
+                  <Dropdown
+                    label={t('Audio source')}
+                    width={224}
+                    value={settings.defaultAudioSource}
+                    valueText={t(AUDIO_SOURCE_LABELS[settings.defaultAudioSource])}
+                    choices={AUDIO_SOURCES.map((source) => ({
+                      value: source,
+                      text: t(AUDIO_SOURCE_LABELS[source]),
+                    }))}
+                    onChange={(defaultAudioSource) => onUpdateSettings({ defaultAudioSource })}
+                  />
+                </div>
                 <div className="setting-row">
                   <div>
                     <div className="setting-label">{t('Saved recording format')}</div>

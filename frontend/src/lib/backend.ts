@@ -187,6 +187,9 @@ export const backend = {
       draft: LiveDraft;
     }) => void,
   ) => listen('transcript-committed', cb),
+  /** Listens without recording. The levels come with an empty sessionId. */
+  startSoundCheck: (source: string) => cast<void>(Service.StartSoundCheck(source)),
+  stopSoundCheck: () => cast<void>(Service.StopSoundCheck()),
   onRecordingLevel: (
     cb: (p: { sessionId: string; level: number; peaks: number[] | null; elapsedSec: number }) => void,
   ) => listen('recording-level', cb),

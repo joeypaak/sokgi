@@ -13,16 +13,23 @@ On Windows, press `Ctrl` instead of `⌘`, and `Shift` instead of `⇧`.
 
 Download Sokgi and open it. See [Install Sokgi](/guides/install/) for the file to choose and what to do if macOS or Windows warns about it.
 
-## 2. Download a speech model
+## 2. Follow the introduction
 
-Click **New Session**, then **Download Cohere Transcribe 2 Nano**. Allow about 500 MB for the download. Sokgi also installs a small model that detects pauses in speech.
+The first time, Sokgi leads you through four short steps. You can skip each of them.
 
-Wait for **Ready to transcribe locally**. Once the models are installed, you can record and transcribe offline.
+1. **Welcome:** choose the language of the app.
+2. **Choose a speech model:** keep **Cohere Transcribe 2 Nano** and click **Download and continue**. Allow about 500 MB. Sokgi also installs a small model that detects pauses in speech.
+3. **What should Sokgi listen to?** Keep **Microphone** and click **Check the sound**. If macOS asks for microphone access, click **Allow**. Say something: Sokgi shows whether it hears you. Nothing is recorded yet.
+4. **Try it:** when the model is there, click **Record**, say a sentence, and click **Stop**. **Open the recording** shows it in the app.
+
+Once the models are installed, you can record and transcribe offline. To see the steps again, open **Settings** (`⌘,`) → **General** → **Introduction**.
+
+If you skipped the model, click **New Session**, then **Download Cohere Transcribe 2 Nano**.
 
 ## 3. Record a voice memo
 
-1. Press `⌘1` and select **Microphone** at the bottom of the window.
-2. Click **Start recording** or press `⌘⇧R`. If macOS asks for microphone access, click **Allow**.
+1. Press `⌘N` for a new session and check that **Microphone** is selected at the bottom of the window.
+2. Click **Start recording** or press `⌘⇧R`.
 3. Say “Call the print shop tomorrow.” Pause briefly, then say “Ask when the posters will be ready.” Watch the sentences settle into separate lines.
 4. Press `⌘⇧R` again to stop. Sokgi saves the audio and transcript on your computer.
 

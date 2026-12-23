@@ -30,7 +30,7 @@ import (
 
 // Version is the app version shown in Settings. When it changes, change it in
 // build/config.yml, frontend/package.json and the files under build/ too.
-var Version = "2.1.0"
+var Version = "2.1.1"
 
 // Platform hooks that internal/desktop fills in, so this package does not depend
 // on Wails directly (and its tests run without a window).
@@ -124,6 +124,7 @@ func (s *Service) ServiceShutdown() error {
 
 // close stops recording and closes the database.
 func (s *Service) close() {
+	s.recorder.StopCheck()
 	s.recorder.Stop()
 	s.engine.Unload("")
 	s.closeDiarizer()
@@ -176,7 +177,7 @@ func (s *Service) CreateSession(in CreateSessionInput) (store.Session, error) {
 		Language:       or(in.Language, set.DefaultLanguage),
 		Model:          or(in.Model, set.DefaultModel),
 		TranscriptMode: or(in.TranscriptMode, set.DefaultTranscriptMode),
-		AudioSource:    or(in.AudioSource, "mic"),
+		AudioSource:    or(in.AudioSource, set.DefaultAudioSource),
 
 		Conversation: set.DefaultConversation,
 	})

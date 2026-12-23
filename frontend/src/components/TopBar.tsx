@@ -231,7 +231,7 @@ export function TopBar({
               <Tooltip label={t('Export (⌘E)')}>
                 <Menu.Trigger
                   className={clsx(
-                    'icon-btn',
+                    'icon-btn export-btn',
                     exportOpen && 'is-active',
                   )}
                   aria-label={t('Export')}

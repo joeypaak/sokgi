@@ -39,17 +39,17 @@ export function useSessions() {
   const add = (session: Session) => setSessions((prev) => [session, ...prev]);
 
   /** Makes an empty session with the default settings. Returns null if that fails. */
-  const create = async (settings: AppSettings): Promise<Session | null> => {
+  const create = async (settings: AppSettings, title?: string): Promise<Session | null> => {
     const untitled = sessions.filter(
       (s) => s.kind !== 'import' && s.title.startsWith('Untitled Session'),
     ).length;
     const fields = {
-      title: untitled === 0 ? 'Untitled Session' : `Untitled Session ${untitled + 1}`,
+      title: title ?? (untitled === 0 ? 'Untitled Session' : `Untitled Session ${untitled + 1}`),
       kind: 'live',
       language: settings.defaultLanguage,
       model: settings.defaultModel,
       transcriptMode: settings.defaultTranscriptMode,
-      audioSource: 'mic',
+      audioSource: settings.defaultAudioSource,
     } as const;
     try {
       const created = native

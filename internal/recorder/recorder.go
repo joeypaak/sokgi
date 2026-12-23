@@ -132,6 +132,7 @@ type Recorder struct {
 
 	mu     sync.Mutex
 	active *recording
+	check  *soundCheck
 }
 
 type recording struct {
@@ -170,6 +171,7 @@ func (r *Recorder) Start(p Params) (Status, error) {
 	if len(p.Sources) == 0 {
 		return Status{}, errors.New("no audio source")
 	}
+	r.stopCheck()
 
 	// One channel per source, so "Both" can be mixed sample by sample.
 	// The buffer lets a source hand over audio even if the worker is busy
@@ -300,7 +302,7 @@ func (w *worker) process(chunk []float32) {
 	w.newSamples += len(chunk)
 	now := w.now()
 
-	level := min(asr.RMS(chunk)*6.5, 1)
+	level := loudness(chunk)
 	w.peaks = append(w.peaks, level)
 	if time.Since(w.lastLevel) >= levelEvery {
 		w.lastLevel = time.Now()

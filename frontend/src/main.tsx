@@ -6,6 +6,7 @@ import './styles/soft.css';
 import './styles/layout.css';
 import './styles/motion.css';
 import './styles/windows.css';
+import './styles/intro.css';
 import { App } from './App';
 import { startContextMenus } from './lib/contextMenu';
 import { trackKeyboardNav } from './lib/keyboardNav';

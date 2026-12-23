@@ -19,12 +19,16 @@ type Settings struct {
 	DefaultModel          string  `json:"defaultModel"`
 	DefaultLanguage       string  `json:"defaultLanguage"`
 	DefaultTranscriptMode string  `json:"defaultTranscriptMode"`
+	DefaultAudioSource    string  `json:"defaultAudioSource"` // "mic", "system" or "both"
 	AudioFormat           string  `json:"audioFormat"`
 	GlobalShortcut        *string `json:"globalShortcut"`
 	AutoCheckUpdates      bool    `json:"autoCheckUpdates"`
 	DefaultConversation   bool    `json:"defaultConversation"` // For new Sessions.
 	Device                string  `json:"device"`              // That speech models run on, see asr.Automatic.
 	DownloadLocation      string  `json:"downloadLocation"`    // For exports: "" (the Downloads folder), AskForLocation or a folder.
+
+	Introduced bool     `json:"introduced"` // The introduction was finished or skipped.
+	SeenTips   []string `json:"seenTips"`   // Tips show once. The page knows which there are.
 }
 
 // LayoutLargePaper is the Layout whose sheet includes the top bar.
@@ -35,7 +39,7 @@ const AskForLocation = "ask"
 
 // DefaultSettings are used until the user changes something.
 // DefaultModel is empty on purpose: there is no Default model until the
-// user picks one during Model onboarding (see GLOSSARY.md).
+// user picks one in the Introduction (see GLOSSARY.md).
 func DefaultSettings() Settings {
 	return Settings{
 		Theme:                 "system",
@@ -49,8 +53,10 @@ func DefaultSettings() Settings {
 		DefaultModel:          "",
 		DefaultLanguage:       "Auto-detect",
 		DefaultTranscriptMode: "clean",
+		DefaultAudioSource:    "mic",
 		AudioFormat:           "m4a",
 		AutoCheckUpdates:      true,
+		SeenTips:              []string{},
 	}
 }
 

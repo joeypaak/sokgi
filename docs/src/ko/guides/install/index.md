@@ -19,7 +19,7 @@ Sokgi 2는 macOS 13 이상을 사용하는 Apple Silicon Mac(M1 이후)과 Windo
 brew install --cask joeypaak/tap/sokgi
 ```
 
-처음 실행하면 음성 인식 모델을 내려받으라는 안내가 나타납니다. [음성 인식 모델 선택](/ko/guides/models-and-gguf/)을 참고하세요.
+처음 실행하면 음성 인식 모델을 내려받고 마이크를 확인하는 짧은 안내가 나타납니다. 모델은 [음성 인식 모델 선택](/ko/guides/models-and-gguf/)을 참고하세요.
 
 ### “Sokgi”이(가) 손상되었다는 메시지가 나타나면
 

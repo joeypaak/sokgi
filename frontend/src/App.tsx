@@ -9,6 +9,8 @@ import { SearchModal } from './components/SearchModal';
 import { SessionSettings } from './components/SessionSettings';
 import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
+import { Introduction } from './components/Introduction';
+import { Tips } from './components/Tips';
 import { TopBar } from './components/TopBar';
 import { WindowButtons } from './components/WindowButtons';
 import { isWindows } from './platform';
@@ -17,6 +19,7 @@ import { demoSession } from './demo/sessions';
 import type { AudioSource, Session, TranscribeOptions } from './domain/session';
 import { useAppearance } from './hooks/useAppearance';
 import { useImport } from './hooks/useImport';
+import { useIntroduction } from './hooks/useIntroduction';
 import { useModels } from './hooks/useModels';
 import { useNavigation } from './hooks/useNavigation';
 import { usePlayback } from './hooks/usePlayback';
@@ -73,6 +76,14 @@ export function App() {
   // The words that are being said, if they belong to the session on the page.
   const draft = session && recording.draft?.sessionId === session.id ? recording.draft : null;
 
+  const introduction = useIntroduction({
+    sessions: sessions.all,
+    settings,
+    updateSettings,
+    createSession: (title) => sessions.create(settings, title),
+    openSession: (id) => page.openSession(id, 'live'),
+  });
+
   const speakers = useSpeakers({
     session,
     isRecording: isRecordingHere,
@@ -104,6 +115,7 @@ export function App() {
       models.setModels(data.models);
       const first = data.sessions.find((s) => s.kind !== 'import');
       if (first) page.start(first.id);
+      introduction.start(data);
       if (status.isRecording) recording.resume(status);
     },
     onChange: (data) => {
@@ -121,6 +133,15 @@ export function App() {
     setSettingsOpen(true);
   };
 
+  /** For the introduction: uses this model for new sessions, and fetches it. */
+  const chooseModel = (id: string) => {
+    if (settings.defaultModel !== id) updateSettings({ defaultModel: id });
+    const installed = models.all.some((m) => m.id === id && m.installed);
+    if (!installed && models.downloads[id]?.status !== 'downloading') {
+      void models.download(id, undefined, true); // The page shows it already.
+    }
+  };
+
   const deleteSession = (id: string) => {
     sessions.remove(id);
     page.leave(id);
@@ -136,6 +157,7 @@ export function App() {
   };
 
   useShortcuts({
+    off: introduction.open,
     createNew: () => (page.mode === 'import' ? page.openNewImport() : void createSession()),
     goBack: page.goBack,
     goForward: page.goForward,
@@ -156,189 +178,217 @@ export function App() {
         style={{ '--sidebar-width': `${sidebars.left.width}px` } as React.CSSProperties}
       >
         {isWindows && <WindowButtons />}
-        <TopBar
-          sidebarOpen={sidebars.left.open}
-          sidebarToggleDisabled={sidebars.compact}
-          onToggleSidebar={sidebars.left.toggle}
-          onSidebarToggleMouseEnter={sidebars.left.enter}
-          onSidebarToggleMouseLeave={sidebars.left.leave}
-          onToggleRightSidebar={sidebars.right.toggle}
-          onRightSidebarToggleMouseEnter={sidebars.right.enter}
-          onRightSidebarToggleMouseLeave={sidebars.right.leave}
-          mode={page.mode}
-          onChangeMode={page.setMode}
-          session={session}
-          importOptions={importing.options}
-          importSpeakerStatus={speakers.status(importing.options)}
-          onUpdateImportOptions={(patch) => {
-            importing.changeOptions(patch);
-            if (patch.conversation) models.downloadSpeakerModel();
-          }}
-          models={models.all}
-          onRenameSession={sessions.rename}
-          onTogglePinSession={sessions.togglePin}
-          onDeleteSession={deleteSession}
-        />
+        {introduction.open ? (
+          <Introduction
+            uiLanguage={settings.uiLanguage || 'system'}
+            onChangeUiLanguage={(uiLanguage) => updateSettings({ uiLanguage })}
+            models={models.all}
+            defaultModel={settings.defaultModel}
+            downloads={models.downloads}
+            onChooseModel={chooseModel}
+            audioSource={settings.defaultAudioSource}
+            onChangeAudioSource={(defaultAudioSource) => updateSettings({ defaultAudioSource })}
+            session={introduction.session}
+            liveText={(recording.draft && recording.draft.sessionId === introduction.session?.id && recording.draft.text) || ''}
+            isRecording={recording.sessionId !== null}
+            recordingChange={recording.change}
+            onToggleRecording={() => recording.toggleIn(introduction.recordInto)}
+            onDone={introduction.finish}
+          />
+        ) : (
+          <>
+            <TopBar
+              sidebarOpen={sidebars.left.open}
+              sidebarToggleDisabled={sidebars.compact}
+              onToggleSidebar={sidebars.left.toggle}
+              onSidebarToggleMouseEnter={sidebars.left.enter}
+              onSidebarToggleMouseLeave={sidebars.left.leave}
+              onToggleRightSidebar={sidebars.right.toggle}
+              onRightSidebarToggleMouseEnter={sidebars.right.enter}
+              onRightSidebarToggleMouseLeave={sidebars.right.leave}
+              mode={page.mode}
+              onChangeMode={page.setMode}
+              session={session}
+              importOptions={importing.options}
+              importSpeakerStatus={speakers.status(importing.options)}
+              onUpdateImportOptions={(patch) => {
+                importing.changeOptions(patch);
+                if (patch.conversation) models.downloadSpeakerModel();
+              }}
+              models={models.all}
+              onRenameSession={sessions.rename}
+              onTogglePinSession={sessions.togglePin}
+              onDeleteSession={deleteSession}
+            />
 
-        <div className="app-body">
-          <div
-            className={clsx(
-              'panel-slot panel-slot--left',
-              sidebars.left.open && 'is-open',
-              sidebars.left.fromPeek && 'from-peek',
-            )}
-          >
-            {sidebars.left.show && (
-              <Sidebar
-                mode={page.mode}
-                onChangeMode={page.setMode}
-                sessions={page.listed}
-                activeSessionId={session?.id ?? null}
-                recordingSessionId={recording.sessionId}
-                isFloating={sidebars.left.floating}
-                isResizing={sidebars.left.resizing}
-                onMouseEnter={sidebars.left.enter}
-                onMouseLeave={sidebars.left.leave}
-                onStartResize={sidebars.left.startResize}
-                onResetWidth={sidebars.left.resetWidth}
-                onSelectSession={(id) => page.openSession(id, page.mode)}
-                onCreateSession={() => void createSession()}
-                onNewImport={page.openNewImport}
-                onOpenSearch={() => setSearchOpen(true)}
-                onOpenSettings={() => openSettings()}
-                onTogglePinSession={sessions.togglePin}
-                onDeleteSession={deleteSession}
-              />
-            )}
-          </div>
-
-          <main className="main-workspace">
-            {session ? (
-              <>
-                <TranscriptView
-                  key={session.id}
-                  session={session}
-                  showTimestamps={settings.showTimestamps}
-                  fontSize={settings.fontSize}
-                  autoScroll={settings.autoScroll}
-                  isRecording={isRecordingHere}
-                  liveText={(isRecordingHere && draft?.text) || ''}
-                  liveTimestampSec={draft?.timestampSec ?? session.durationSec}
-                  liveSpeaker={draft?.speaker ?? null}
-                  canRecognizeSpeakers={models.canRecognizeSpeakers}
-                  hasInstalledModel={models.hasInstalledModel}
-                  hasSavedAudio={playback.hasAudio}
-                  currentPlaybackSec={playback.currentTime}
-                  isPlaying={playback.isPlaying}
-                  isStarting={recording.change === 'starting'}
-                  onStartRecording={recording.toggle}
-                  onDownloadStarterModel={() => {
-                    openSettings('models');
-                    void models.download('cohere-transcribe-2-nano');
-                  }}
-                  onOpenModelsSettings={() => openSettings('models')}
-                  onSeekAudio={playback.seek}
-                  onUpdateSegment={sessions.changeLine}
-                  onDeleteSegment={sessions.removeLine}
-                  onRenameSpeaker={sessions.renameSpeaker}
-                  onSetSpeaker={sessions.setSpeaker}
-                />
-
-                {(session.kind !== 'import' || playback.hasAudio || recording.sessionId) && (
-                  <BottomDock
-                    isImportSession={session.kind === 'import'}
-                    isRecordingThisSession={isRecordingHere}
-                    recordingSessionTitle={
-                      sessions.all.find((s) => s.id === recording.sessionId)?.title ?? null
-                    }
-                    recordingElapsedSec={recording.elapsedSec}
-                    recordingLevel={recording.level}
-                    recordingChange={recording.change}
-                    audioSource={session.audioSource}
-                    model={session.model}
-                    models={models.all}
-                    settings={
-                      <SessionSettings
-                        key={session.id}
-                        side="top"
-                        options={session}
-                        onChange={(patch) => changeOptions(session, patch)}
-                        session={session}
-                        models={models.all}
-                        speakerStatus={speakers.status(session)}
-                        isRetranscribing={sessions.isRetranscribing}
-                        onRetranscribe={() => void sessions.retranscribe(session.id)}
-                      />
-                    }
-                    hasInstalledModel={models.hasInstalledModel}
-                    hasSavedAudio={playback.hasAudio}
-                    isPlaying={playback.isPlaying}
-                    currentTime={playback.currentTime}
-                    audioDuration={playback.duration}
-                    playbackRate={playback.rate}
-                    onTogglePlay={playback.toggle}
-                    onSeek={playback.seek}
-                    onCyclePlaybackRate={playback.nextRate}
-                    onChangeAudioSource={(audioSource) => changeOptions(session, { audioSource })}
-                    onOpenSessionSettings={() => showPopup('sessionSettings')}
-                    onOpenModelsSettings={() => openSettings('models')}
-                    onJumpToRecordingSession={() => {
-                      if (recording.sessionId) page.openSession(recording.sessionId, 'live');
-                    }}
-                    onToggleRecord={recording.toggle}
+            <div className="app-body">
+              <div
+                className={clsx(
+                  'panel-slot panel-slot--left',
+                  sidebars.left.open && 'is-open',
+                  sidebars.left.fromPeek && 'from-peek',
+                )}
+              >
+                {sidebars.left.show && (
+                  <Sidebar
+                    mode={page.mode}
+                    onChangeMode={page.setMode}
+                    sessions={page.listed}
+                    activeSessionId={session?.id ?? null}
+                    recordingSessionId={recording.sessionId}
+                    isFloating={sidebars.left.floating}
+                    isResizing={sidebars.left.resizing}
+                    onMouseEnter={sidebars.left.enter}
+                    onMouseLeave={sidebars.left.leave}
+                    onStartResize={sidebars.left.startResize}
+                    onResetWidth={sidebars.left.resetWidth}
+                    onSelectSession={(id) => page.openSession(id, page.mode)}
+                    onCreateSession={() => void createSession()}
+                    onNewImport={page.openNewImport}
+                    onOpenSearch={() => setSearchOpen(true)}
+                    onOpenSettings={() => openSettings()}
+                    onTogglePinSession={sessions.togglePin}
+                    onDeleteSession={deleteSession}
                   />
                 )}
-              </>
-            ) : page.mode === 'import' ? (
-              <ImportAudioView
-                importProgress={importing.progress}
-                busy={importing.busy}
-                stopping={importing.stopping}
-                onPickNativeFiles={importing.pickFiles}
-                onCancelImport={importing.cancel}
-                onMockImportComplete={(title, segments) => {
-                  const created = demoSession({
-                    ...importing.options,
-                    kind: 'import',
-                    title,
-                    segments,
-                    durationSec: 10,
-                  });
-                  sessions.add(created);
-                  page.openSession(created.id, 'import');
-                }}
-              />
-            ) : (
-              <div className="transcript-scroll">
-                <div className="empty-session">
-                  <h2 className="empty-session-title">{t('Welcome to Sokgi')}</h2>
-                  <p className="empty-session-desc">
-                    {t('Create a session to start local live transcription on your {device}.', { device: platform.device })}
-                  </p>
-                  <button type="button" className="primary-btn" onClick={() => void createSession()}>
-                    <span>{t('New Session')}</span>
-                  </button>
-                </div>
               </div>
-            )}
-          </main>
 
-          <div className={clsx('panel-slot panel-slot--right', sidebars.right.open && 'is-open')}>
-            {sidebars.right.show && (
-              <RightSidebar
-                session={session}
-                models={models.all}
-                isRetranscribing={sessions.isRetranscribing}
-                isFloating={sidebars.right.floating}
-                onMouseEnter={sidebars.right.enter}
-                onMouseLeave={sidebars.right.leave}
-                onUpdateNotes={sessions.changeNotes}
-                onDeleteAudio={sessions.removeAudio}
-                onRetranscribe={(id) => void sessions.retranscribe(id)}
-              />
-            )}
-          </div>
-        </div>
+              <main className="main-workspace">
+                {session ? (
+                  <>
+                    <TranscriptView
+                      key={session.id}
+                      session={session}
+                      showTimestamps={settings.showTimestamps}
+                      fontSize={settings.fontSize}
+                      autoScroll={settings.autoScroll}
+                      isRecording={isRecordingHere}
+                      liveText={(isRecordingHere && draft?.text) || ''}
+                      liveTimestampSec={draft?.timestampSec ?? session.durationSec}
+                      liveSpeaker={draft?.speaker ?? null}
+                      canRecognizeSpeakers={models.canRecognizeSpeakers}
+                      hasInstalledModel={models.hasInstalledModel}
+                      hasSavedAudio={playback.hasAudio}
+                      currentPlaybackSec={playback.currentTime}
+                      isPlaying={playback.isPlaying}
+                      isStarting={recording.change === 'starting'}
+                      onStartRecording={recording.toggle}
+                      onDownloadStarterModel={() => {
+                        openSettings('models');
+                        void models.download('cohere-transcribe-2-nano');
+                      }}
+                      onOpenModelsSettings={() => openSettings('models')}
+                      onSeekAudio={playback.seek}
+                      onUpdateSegment={sessions.changeLine}
+                      onDeleteSegment={sessions.removeLine}
+                      onRenameSpeaker={sessions.renameSpeaker}
+                      onSetSpeaker={sessions.setSpeaker}
+                    />
+
+                    {(session.kind !== 'import' || playback.hasAudio || recording.sessionId) && (
+                      <BottomDock
+                        isImportSession={session.kind === 'import'}
+                        isRecordingThisSession={isRecordingHere}
+                        recordingSessionTitle={
+                          sessions.all.find((s) => s.id === recording.sessionId)?.title ?? null
+                        }
+                        recordingElapsedSec={recording.elapsedSec}
+                        recordingLevel={recording.level}
+                        recordingChange={recording.change}
+                        audioSource={session.audioSource}
+                        model={session.model}
+                        models={models.all}
+                        settings={
+                          <SessionSettings
+                            key={session.id}
+                            side="top"
+                            options={session}
+                            onChange={(patch) => changeOptions(session, patch)}
+                            session={session}
+                            models={models.all}
+                            speakerStatus={speakers.status(session)}
+                            isRetranscribing={sessions.isRetranscribing}
+                            onRetranscribe={() => void sessions.retranscribe(session.id)}
+                          />
+                        }
+                        hasInstalledModel={models.hasInstalledModel}
+                        hasSavedAudio={playback.hasAudio}
+                        isPlaying={playback.isPlaying}
+                        currentTime={playback.currentTime}
+                        audioDuration={playback.duration}
+                        playbackRate={playback.rate}
+                        onTogglePlay={playback.toggle}
+                        onSeek={playback.seek}
+                        onCyclePlaybackRate={playback.nextRate}
+                        onChangeAudioSource={(audioSource) => changeOptions(session, { audioSource })}
+                        onOpenSessionSettings={() => showPopup('sessionSettings')}
+                        onOpenModelsSettings={() => openSettings('models')}
+                        onJumpToRecordingSession={() => {
+                          if (recording.sessionId) page.openSession(recording.sessionId, 'live');
+                        }}
+                        onToggleRecord={recording.toggle}
+                      />
+                    )}
+                  </>
+                ) : page.mode === 'import' ? (
+                  <ImportAudioView
+                    importProgress={importing.progress}
+                    busy={importing.busy}
+                    stopping={importing.stopping}
+                    onPickNativeFiles={importing.pickFiles}
+                    onCancelImport={importing.cancel}
+                    onMockImportComplete={(title, segments) => {
+                      const created = demoSession({
+                        ...importing.options,
+                        kind: 'import',
+                        title,
+                        segments,
+                        durationSec: 10,
+                      });
+                      sessions.add(created);
+                      page.openSession(created.id, 'import');
+                    }}
+                  />
+                ) : (
+                  <div className="transcript-scroll">
+                    <div className="empty-session">
+                      <h2 className="empty-session-title">{t('Welcome to Sokgi')}</h2>
+                      <p className="empty-session-desc">
+                        {t('Create a session to start local live transcription on your {device}.', { device: platform.device })}
+                      </p>
+                      <button type="button" className="primary-btn" onClick={() => void createSession()}>
+                        <span>{t('New Session')}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </main>
+
+              <div className={clsx('panel-slot panel-slot--right', sidebars.right.open && 'is-open')}>
+                {sidebars.right.show && (
+                  <RightSidebar
+                    session={session}
+                    models={models.all}
+                    isRetranscribing={sessions.isRetranscribing}
+                    isFloating={sidebars.right.floating}
+                    onMouseEnter={sidebars.right.enter}
+                    onMouseLeave={sidebars.right.leave}
+                    onUpdateNotes={sessions.changeNotes}
+                    onDeleteAudio={sessions.removeAudio}
+                    onRetranscribe={(id) => void sessions.retranscribe(id)}
+                  />
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        <Tips
+          session={session}
+          quiet={introduction.open || !settings.introduced || recording.sessionId !== null || recording.change !== null}
+          seen={settings.seenTips}
+          onSeen={(seenTips) => updateSettings({ seenTips })}
+        />
 
         {playback.hasAudio && <audio {...playback.audio} />}
 
@@ -357,6 +407,14 @@ export function App() {
           onOpenDataFolder={() => {
             if (isNative()) void backend.openDataFolder().catch(showError);
           }}
+          onShowIntroduction={
+            recording.sessionId || recording.change
+              ? null
+              : () => {
+                  setSettingsOpen(false);
+                  introduction.showAgain();
+                }
+          }
           onPickDownloadFolder={pickDownloadFolder}
           onDownloadModel={(id, quant) => void models.download(id, quant)}
           onCancelDownload={models.cancelDownload}

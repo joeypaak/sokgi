@@ -21,14 +21,22 @@ export function useModels() {
     }
   });
 
-  const download = async (id: string, quant?: string) => {
+  /** quiet: without a message when it is done. */
+  const download = async (id: string, quant?: string, quiet = false) => {
     if (!native) return;
     const switching = models.some((m) => m.id === id && m.installed);
+    const show = (status: string) =>
+      setDownloads((prev) => ({
+        ...prev,
+        [id]: { modelId: id, downloadedBytes: 0, totalBytes: null, percent: 0, status },
+      }));
+    show('downloading'); // Until Go reports, which takes a moment.
     try {
       await backend.downloadModel(id, quant);
       setModels(await backend.listModels());
-      toast.success(switching ? t('Model quality switched') : t('Model downloaded'));
+      if (!quiet) toast.success(switching ? t('Model quality switched') : t('Model downloaded'));
     } catch (err) {
+      show('failed');
       showError(err);
     }
   };

@@ -71,6 +71,8 @@ export interface AppSettings {
   defaultModel: LocalModel;
   defaultLanguage: string;
   defaultTranscriptMode: TranscriptMode;
+  /** What new sessions listen to. */
+  defaultAudioSource: AudioSource;
   audioFormat: AudioFormat;
   globalShortcut: string | null;
   autoCheckUpdates: boolean;
@@ -82,6 +84,10 @@ export interface AppSettings {
   device: string;
   /** Where exports go: '' (the Downloads folder), 'ask' (every time) or a folder. */
   downloadLocation: string;
+  /** The introduction was finished or skipped. */
+  introduced: boolean;
+  /** The tips that were shown (components/Tips.tsx). */
+  seenTips: string[];
 }
 
 /** The graphics chips that models can run on. */

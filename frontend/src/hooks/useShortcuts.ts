@@ -5,6 +5,8 @@ import { closePopups, isPopupOpen, togglePopup } from '../lib/popups';
 import type { Playback } from './usePlayback';
 
 interface ShortcutActions {
+  /** The introduction covers everything they could act on. */
+  off: boolean;
   createNew: () => void;
   goBack: () => void;
   goForward: () => void;
@@ -61,6 +63,7 @@ export function useShortcuts(actions: ShortcutActions) {
       closePopups({ cancelled: true });
       return;
     }
+    if (actions.off) return;
     const run =
       e.metaKey || e.ctrlKey ? commandFor(e, actions) : playbackFor(e, actions.playback);
     if (!run) return;

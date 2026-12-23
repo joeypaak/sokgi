@@ -1,0 +1,340 @@
+/* The introduction (components/Introduction.tsx) and the tips (Tip.tsx).
+ *
+ * The introduction covers the whole window. Its column has a fixed height, so
+ * the title and the buttons stay in place from step to step.
+ */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60; /* over the app, under its dialogs and Windows' buttons */
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background-color: var(--bg-canvas);
+}
+
+.intro-bar {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  height: var(--topbar-height);
+}
+
+[data-titlebar='mac'] .intro-bar {
+  --wails-draggable: drag;
+}
+
+.intro-column {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100vw - 48px);
+  /* As tall as the highest step, or as the smallest window. */
+  min-height: min(552px, 100vh - var(--topbar-height));
+  margin: auto;
+  padding-bottom: var(--topbar-height); /* as much as the bar above */
+}
+
+.intro-steps {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 26px;
+}
+
+.intro-step {
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background-color: var(--bg-active);
+  transition: background-color 260ms ease;
+}
+
+.intro-step.is-done {
+  background-color: var(--accent-frost);
+}
+
+.intro-page {
+  flex: 1;
+  animation: intro-page 260ms var(--ease-out);
+}
+
+@keyframes intro-page {
+  from {
+    opacity: 0;
+    translate: 10px 0;
+  }
+}
+
+[data-motion='reduced'] .intro-page {
+  animation-name: intro-page-fade;
+}
+
+@keyframes intro-page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.intro-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.intro-text {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: var(--text-secondary);
+}
+
+.intro :is(.intro-title, .intro-text, .intro-choice-text, .intro-note):lang(ko),
+.tip:lang(ko) {
+  word-break: keep-all;
+}
+
+.intro-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.intro-label {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.intro-note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
+
+/* ---- Choices ---- */
+
+.intro-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.intro-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-elevated);
+  text-align: left;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.intro-choice:hover {
+  background-color: var(--bg-hover);
+}
+
+.intro-choice[aria-checked='true'] {
+  border-color: var(--accent-frost);
+  background-color: var(--accent-frost-soft);
+}
+
+.intro-choice-icon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.intro-choice-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.intro-choice-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.intro-choice-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.intro-choice-side {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.intro-choice-check {
+  flex-shrink: 0;
+  display: flex;
+  width: 14px;
+  color: var(--accent-frost);
+}
+
+/* ---- Sound check and first recording ---- */
+
+.intro-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  height: 34px;
+  margin-top: 14px;
+}
+
+.intro-check .primary-btn {
+  height: 32px;
+}
+
+.intro-check-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.intro-check-text.is-heard {
+  color: var(--text-primary);
+}
+
+.intro-check-text > svg {
+  color: var(--accent-frost);
+}
+
+.intro-waveform {
+  display: block;
+  width: 168px;
+  height: 26px;
+  color: var(--text-secondary);
+}
+
+.intro-sheet {
+  height: 148px;
+  overflow-y: auto;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+}
+
+.intro-sheet .transcript-column {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.intro-sheet .transcript-row {
+  padding-inline: 0;
+  margin-inline: 0;
+}
+
+.intro-sheet .transcript-row:hover {
+  background: none;
+}
+
+.intro-sheet .transcript-live-row:first-child {
+  margin-top: 0;
+}
+
+.intro-sheet .is-written {
+  color: var(--text-primary);
+  transition: color 620ms ease;
+}
+
+.intro-sheet-hint {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text-tertiary);
+}
+
+.intro-record {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 34px;
+  margin-top: 14px;
+}
+
+/* ---- Footer ---- */
+
+.intro-footer {
+  margin-top: 20px;
+}
+
+.intro-download {
+  height: 48px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.intro-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+}
+
+/* These have no outline, so their words line up with the column instead. */
+.intro-buttons > .dock-pill-btn:first-child {
+  margin-left: -10px;
+}
+
+.intro-buttons > .dock-pill-btn:last-child {
+  margin-right: -10px;
+}
+
+.intro-buttons > :disabled {
+  opacity: 0.4;
+}
+
+.intro-space {
+  flex: 1;
+}
+
+/* ---- Tips ---- */
+
+.tip {
+  width: 268px;
+  padding: 13px 14px 10px;
+}
+
+.tip-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tip-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--text-secondary);
+}
+
+.tip-button {
+  display: flex;
+  margin: 6px -6px 0 auto;
+  color: var(--text-primary);
+}

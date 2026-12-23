@@ -8,6 +8,8 @@ import { showError } from '../lib/errors';
 import { useBackendEvent } from './useBackendEvent';
 import type { Sessions } from './useSessions';
 
+type MakeSession = () => Promise<Session | null>;
+
 interface RecordingOptions {
   /** Where the words go, or null if there is no session yet. */
   session: Session | null;
@@ -49,8 +51,8 @@ export function useRecording({
     setLevel(0);
   };
 
-  const start = async () => {
-    const target = session ?? (await createSession());
+  const start = async (makeSession?: MakeSession) => {
+    const target = makeSession ? await makeSession() : (session ?? (await createSession()));
     if (!target) return;
     try {
       if (native) {
@@ -80,12 +82,12 @@ export function useRecording({
   // the search window and the menu bar. The ref knows about the first click at
   // once, so a second one before React has redrawn the button does nothing.
   const changing = useRef(false);
-  const toggle = async () => {
+  const toggle = async (makeSession?: MakeSession) => {
     if (changing.current) return;
     changing.current = true;
     setChange(sessionId ? 'stopping' : 'starting');
     try {
-      await (sessionId ? stop() : start());
+      await (sessionId ? stop() : start(makeSession));
     } finally {
       changing.current = false;
       setChange(null);
@@ -102,6 +104,7 @@ export function useRecording({
 
   useBackendEvent(backend.onRecordingLevel, (ev) => {
     pushPeaks(ev.peaks, ev.level);
+    if (!ev.sessionId) return; // A sound check, not a recording.
     setLevel(ev.level);
     setElapsedSec(ev.elapsedSec);
   });
@@ -126,6 +129,8 @@ export function useRecording({
     elapsedSec,
     level,
     toggle: () => void toggle(),
+    /** The same, but records into this session instead of the one on the page. */
+    toggleIn: (makeSession: MakeSession) => void toggle(makeSession),
     resume,
   };
 }

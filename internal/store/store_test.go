@@ -118,7 +118,7 @@ func TestSearchItems(t *testing.T) {
 func TestSettingsDefaultsAndPartialJSON(t *testing.T) {
 	s := openTemp(t)
 	got, err := s.Settings()
-	if err != nil || got != DefaultSettings() {
+	if err != nil || !reflect.DeepEqual(got, DefaultSettings()) {
 		t.Fatalf("defaults: %+v %v", got, err)
 	}
 	// A value saved by an older version lacks newer fields; they keep defaults.
