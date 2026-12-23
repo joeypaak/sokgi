@@ -339,4 +339,5 @@ export const ja: Record<string, string> = {
   'Use {model}': '{model} を使う',
   '{model} is ready': '{model} の準備ができました',
   '{model} isn’t downloaded. Using {other}.': '{model} は未ダウンロードのため、{other} を使用します。',
+  'Deleted “{word}”': '「{word}」を削除しました',
 };

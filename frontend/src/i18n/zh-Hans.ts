@@ -337,4 +337,5 @@ export const zhHans: Record<string, string> = {
   'Use {model}': '使用 {model}',
   '{model} is ready': '{model} 已就绪',
   '{model} isn’t downloaded. Using {other}.': '{model} 尚未下载，将使用 {other}。',
+  'Deleted “{word}”': '已删除“{word}”',
 };

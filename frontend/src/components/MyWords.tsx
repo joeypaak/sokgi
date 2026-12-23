@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe, SpellCheck } from 'lucide-react';
+import { Globe, Pencil, SpellCheck, Trash2 } from 'lucide-react';
 import { takesWords, type ModelInfo, type Session } from '../domain/session';
 import { splitList, type Word } from '../domain/words';
 import type { Words } from '../hooks/useWords';
@@ -52,21 +52,43 @@ export function MyWords({ session, models, words }: MyWordsProps) {
                 word={word}
                 sessionId={session.id}
                 onSave={(to) => void words.save(to)}
-                onRemove={() => words.remove(word.id)}
+                onRemove={() => words.remove(word)}
                 onDone={() => setOpenId(null)}
               />
             ) : (
-              <button key={word.id} type="button" className="words-row" onClick={() => setOpenId(word.id)}>
-                <span className="words-row-text">
+              <div key={word.id} className="words-row">
+                <button type="button" className="words-row-text" onClick={() => setOpenId(word.id)}>
                   <span>{word.text}</span>
                   {word.heardAs.length > 0 && <span className="words-row-heard">{word.heardAs.join(', ')}</span>}
-                </span>
+                </button>
+                <div className="words-row-actions">
+                  <Tooltip label={t('Edit')}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={t('Edit')}
+                      onClick={() => setOpenId(word.id)}
+                    >
+                      <Pencil size={13} strokeWidth={1.7} />
+                    </button>
+                  </Tooltip>
+                  <Tooltip label={t('Delete')}>
+                    <button
+                      type="button"
+                      className="icon-btn popover-item--danger"
+                      aria-label={t('Delete')}
+                      onClick={() => words.remove(word)}
+                    >
+                      <Trash2 size={13} strokeWidth={1.7} />
+                    </button>
+                  </Tooltip>
+                </div>
                 {word.sessionId === null && (
                   <Tooltip label={t('In all sessions')}>
                     <Globe size={13} strokeWidth={1.7} aria-label={t('In all sessions')} />
                   </Tooltip>
                 )}
-              </button>
+              </div>
             ),
           )}
         </div>

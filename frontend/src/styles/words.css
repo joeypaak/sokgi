@@ -22,11 +22,10 @@
 .words-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
+  min-height: 32px;
+  padding-right: 8px;
   border-radius: var(--radius-sm);
   font-size: 13px;
-  text-align: left;
   color: var(--text-primary);
   transition: background-color 120ms ease;
 }
@@ -42,11 +41,40 @@
 
 .words-row-text {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 1px;
+  padding: 6px 8px;
+  text-align: left;
   overflow-wrap: anywhere;
+}
+
+/* The buttons show for the pointer, and for the Tab key. */
+.words-row-actions {
+  --bg-hover: var(--bg-active);
+  display: none;
+  gap: 2px;
+}
+
+.words-row:is(:hover, :focus-within) .words-row-actions {
+  display: flex;
+}
+
+.words-row-actions .icon-btn {
+  width: 24px;
+  height: 24px;
+}
+
+/* As far from the side as from the top of a row with one line. */
+.words-row-actions:last-child {
+  margin-right: -4px;
+}
+
+.words-row-actions + svg {
+  margin-left: 6px;
 }
 
 .words-row-heard {

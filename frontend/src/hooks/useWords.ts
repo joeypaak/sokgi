@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { Session } from '../domain/session';
 import type { Word } from '../domain/words';
@@ -18,29 +18,31 @@ export function useWords(session: Session | null, sessions: Sessions) {
   const [loaded, setLoaded] = useState<{ sessionId: string; list: Word[] } | null>(null);
   const list = loaded && loaded.sessionId === sessionId ? loaded.list : NO_WORDS;
 
+  // An answer from Go, or a click on Undo, can come when another session shows.
+  const shown = useRef(sessionId);
+
   const change = (to: (list: Word[]) => Word[]) => {
-    if (sessionId) setLoaded({ sessionId, list: to(list) });
+    if (!sessionId || shown.current !== sessionId) return;
+    setLoaded((prev) => ({ sessionId, list: to(prev?.sessionId === sessionId ? prev.list : NO_WORDS) }));
   };
 
-  const load = useEffectEvent((id: string, isCurrent: () => boolean) => {
-    if (!native) return;
+  /** Reads the words of the session on the page. */
+  const load = () => {
+    const id = shown.current;
+    if (!native || !id) return;
     backend
       .listWords(id)
       .then((words) => {
-        if (isCurrent()) setLoaded({ sessionId: id, list: words });
+        if (shown.current === id) setLoaded({ sessionId: id, list: words });
       })
       .catch(showError);
-  });
+  };
+  const loadFirst = useEffectEvent(load);
   useEffect(() => {
-    let current = true;
-    if (sessionId) load(sessionId, () => current);
-    return () => {
-      current = false;
-    };
+    shown.current = sessionId;
+    loadFirst();
   }, [sessionId]);
-  useBackendEvent(backend.onDataChanged, () => {
-    if (sessionId) load(sessionId, () => true);
-  });
+  useBackendEvent(backend.onDataChanged, load);
 
   /** Adds a word, or changes the one with the same id. */
   const save = async (word: Word): Promise<Word | null> => {
@@ -56,9 +58,18 @@ export function useWords(session: Session | null, sessions: Sessions) {
     }
   };
 
-  const remove = (id: string) => {
-    change((all) => all.filter((w) => w.id !== id));
-    if (native) void backend.deleteWord(id).catch(showError);
+  const remove = async (word: Word) => {
+    change((all) => all.filter((w) => w.id !== word.id));
+    try {
+      if (native) await backend.deleteWord(word.id);
+      toast(t('Deleted “{word}”', { word: word.text }), {
+        // A word for all sessions belongs in the list of another one, too.
+        action: { label: t('Undo'), onClick: () => void save(word).then(load) },
+      });
+    } catch (err) {
+      load(); // It is still there.
+      showError(err);
+    }
   };
 
   /** Replaces the wrong spellings in the text that is already there. */
@@ -85,7 +96,7 @@ export function useWords(session: Session | null, sessions: Sessions) {
     }
   };
 
-  return { list, save, remove, correct: () => void correct() };
+  return { list, save, remove: (word: Word) => void remove(word), correct: () => void correct() };
 }
 
 export type Words = ReturnType<typeof useWords>;

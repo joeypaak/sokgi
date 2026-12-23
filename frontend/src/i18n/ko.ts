@@ -342,4 +342,5 @@ export const ko: Record<string, string> = {
   'Use {model}': '{model} 사용',
   '{model} is ready': '{model} 모델이 준비됐어요',
   '{model} isn’t downloaded. Using {other}.': '{model} 모델을 내려받지 않아서 {other} 모델을 사용해요.',
+  'Deleted “{word}”': '‘{word}’ 단어를 삭제했어요',
 };
