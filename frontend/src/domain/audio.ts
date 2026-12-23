@@ -1,4 +1,4 @@
-export const SUPPORTED_AUDIO_EXTENSIONS = [
+const SUPPORTED_AUDIO_EXTENSIONS = [
   'wav',
   'mp3',
   'm4a',

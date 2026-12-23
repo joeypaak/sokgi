@@ -2,7 +2,7 @@ package recorder
 
 import (
 	"errors"
-	"fmt"
+	"slices"
 	"time"
 
 	"github.com/joeypaak/sokgi/internal/asr"
@@ -26,13 +26,8 @@ func (r *Recorder) StartCheck(sources []Source) error {
 	r.stopCheck()
 
 	in := make(chan []float32, 512) // The sources share it: only loudness matters.
-	for i, src := range sources {
-		if err := src.Start(in); err != nil {
-			for _, started := range sources[:i] {
-				started.Stop()
-			}
-			return fmt.Errorf("start audio: %w", err)
-		}
+	if err := startSources(sources, slices.Repeat([]chan []float32{in}, len(sources))); err != nil {
+		return err
 	}
 	c := &soundCheck{sources: sources, stop: make(chan struct{}), done: make(chan struct{})}
 	r.check = c

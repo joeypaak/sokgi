@@ -58,3 +58,12 @@ export function useT(): typeof t {
   );
   return t;
 }
+
+/** The choices for the language of the app. */
+export const languageChoices = () => [
+  { value: 'system', text: t('Same as system') },
+  ...LOCALES.map((l) => ({
+    value: l.id as string,
+    text: l.machine ? `${l.label} (${t('machine-translated')})` : l.label,
+  })),
+];

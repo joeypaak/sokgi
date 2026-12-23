@@ -304,7 +304,6 @@ export const ko: Record<string, string> = {
   'Got it': '알겠어요',
   'Click a line to correct it': '줄을 클릭해서 고치기',
   'Click the words to change them. Click the time to listen from there.': '글자를 클릭하면 고칠 수 있고, 시간을 클릭하면 거기부터 들을 수 있어요.',
-  'Audio source': '오디오 소스',
   'What new sessions listen to. You can also change it per session.': '새 세션이 받아 적을 소리예요. 세션마다 바꿀 수도 있어요.',
   'Onboarding': '온보딩',
   'The steps from the first start, and the tips': '처음 시작할 때 나온 단계와 도움말',

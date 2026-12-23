@@ -1,4 +1,4 @@
-import { LOCALES, resolveLocale, t } from '../i18n';
+import { languageChoices, LOCALES, resolveLocale, t } from '../i18n';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -122,13 +122,6 @@ export function SettingsModal({
   const chosenFolder =
     settings.downloadLocation === 'ask' ? undefined : settings.downloadLocation || undefined;
 
-  const languages = [
-    { value: 'system', text: t('Same as system') },
-    ...LOCALES.map((l) => ({
-      value: l.id as string,
-      text: l.machine ? `${l.label} (${t('machine-translated')})` : l.label,
-    })),
-  ];
   const folders = [
     { value: '', text: t('Downloads') },
     ...(chosenFolder
@@ -187,8 +180,7 @@ export function SettingsModal({
                     label={t('Language')}
                     width={224}
                     value={settings.uiLanguage || 'system'}
-                    valueText={languages.find((l) => l.value === (settings.uiLanguage || 'system'))?.text ?? ''}
-                    choices={languages}
+                    choices={languageChoices()}
                     onChange={(uiLanguage) => onUpdateSettings({ uiLanguage })}
                   />
                 </div>
@@ -434,7 +426,6 @@ export function SettingsModal({
                     title={chosenFolder}
                     width={224}
                     value={settings.downloadLocation}
-                    valueText={folders.find((f) => f.value === settings.downloadLocation)?.text ?? ''}
                     choices={folders}
                     onChange={(downloadLocation) => {
                       if (downloadLocation === 'choose') onPickDownloadFolder();
@@ -481,16 +472,15 @@ export function SettingsModal({
               <Tabs.Panel value="audio" className="settings-tab-panel">
                 <div className="setting-row">
                   <div>
-                    <div className="setting-label">{t('Audio source')}</div>
+                    <div className="setting-label">{t('Audio input')}</div>
                     <div className="setting-hint">
                       {t('What new sessions listen to. You can also change it per session.')}
                     </div>
                   </div>
                   <Dropdown
-                    label={t('Audio source')}
+                    label={t('Audio input')}
                     width={224}
                     value={settings.defaultAudioSource}
-                    valueText={t(AUDIO_SOURCE_LABELS[settings.defaultAudioSource])}
                     choices={AUDIO_SOURCES.map((source) => ({
                       value: source,
                       text: t(AUDIO_SOURCE_LABELS[source]),

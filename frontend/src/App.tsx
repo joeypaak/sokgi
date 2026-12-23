@@ -73,6 +73,8 @@ export function App() {
     onSaved: playback.reload,
   });
   const isRecordingHere = session !== null && recording.sessionId === session.id;
+  // A recording is starting, running or stopping, in whichever session.
+  const isRecordingBusy = recording.sessionId !== null || recording.change !== null;
   // The words that are being said, if they belong to the session on the page.
   const draft = session && recording.draft?.sessionId === session.id ? recording.draft : null;
 
@@ -103,7 +105,7 @@ export function App() {
     // Wait for saved settings so an opted-out user never triggers a check.
     enabled: settingsLoaded && settings.autoCheckUpdates,
     busy:
-      Boolean(recording.sessionId || recording.change) ||
+      isRecordingBusy ||
       importing.busy ||
       sessions.isRetranscribing,
   });
@@ -138,7 +140,7 @@ export function App() {
     if (settings.defaultModel !== id) updateSettings({ defaultModel: id });
     const installed = models.all.some((m) => m.id === id && m.installed);
     if (!installed && models.downloads[id]?.status !== 'downloading') {
-      void models.download(id, undefined, true); // The page shows it already.
+      void models.download(id, { quiet: true }); // The page shows it already.
     }
   };
 
@@ -385,7 +387,7 @@ export function App() {
 
         <Tips
           session={session}
-          quiet={onboarding.open || !settings.onboarded || recording.sessionId !== null || recording.change !== null}
+          quiet={onboarding.open || !settings.onboarded || isRecordingBusy}
           seen={settings.seenTips}
           onSeen={(seenTips) => updateSettings({ seenTips })}
         />
@@ -408,7 +410,7 @@ export function App() {
             if (isNative()) void backend.openDataFolder().catch(showError);
           }}
           onShowOnboarding={
-            recording.sessionId || recording.change
+            isRecordingBusy
               ? null
               : () => {
                   setSettingsOpen(false);
@@ -416,7 +418,7 @@ export function App() {
                 }
           }
           onPickDownloadFolder={pickDownloadFolder}
-          onDownloadModel={(id, quant) => void models.download(id, quant)}
+          onDownloadModel={(id, quant) => void models.download(id, { quant })}
           onCancelDownload={models.cancelDownload}
           onDeleteModel={(id) => void models.remove(id)}
           onOpenModelPage={models.openPage}

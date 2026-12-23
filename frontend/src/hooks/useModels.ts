@@ -22,7 +22,7 @@ export function useModels() {
   });
 
   /** quiet: without a message when it is done. */
-  const download = async (id: string, quant?: string, quiet = false) => {
+  const download = async (id: string, { quant, quiet }: { quant?: string; quiet?: boolean } = {}) => {
     if (!native) return;
     const switching = models.some((m) => m.id === id && m.installed);
     const show = (status: string) =>

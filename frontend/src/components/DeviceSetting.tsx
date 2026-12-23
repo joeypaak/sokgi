@@ -52,7 +52,6 @@ export function DeviceSetting({ device, onChange }: DeviceSettingProps) {
         label={t('Run models on')}
         width={252}
         value={value}
-        valueText={choices.find((c) => c.value === value)?.text ?? ''}
         choices={choices}
         onChange={onChange}
       />

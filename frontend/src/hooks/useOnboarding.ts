@@ -1,60 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  transcribes,
-  type AppSettings,
-  type AudioSource,
-  type ModelInfo,
-  type Session,
-} from '../domain/session';
+import { useState } from 'react';
+import { transcribes, type AppSettings, type ModelInfo, type Session } from '../domain/session';
 import { t } from '../i18n';
-import { backend, isNative } from '../lib/backend';
-import { showError } from '../lib/errors';
-import { useBackendEvent } from './useBackendEvent';
-
-const HEARD = 0.1; // Louder than a quiet room, softer than speech.
-const NOTHING_YET = 6000; // ms after which to say what may be wrong
-
-/** Listens without recording, to show whether sound arrives. */
-export function useSoundCheck() {
-  /** hearing = sound has arrived; silent = none for a while. */
-  const [state, setState] = useState<'off' | 'listening' | 'silent' | 'hearing'>('off');
-  // Counts the starts and stops, so that a late answer to an old start is ignored.
-  const run = useRef(0);
-
-  const stop = () => {
-    run.current++;
-    setState('off');
-    if (isNative()) void backend.stopSoundCheck().catch(() => {});
-  };
-
-  const start = async (source: AudioSource) => {
-    const mine = ++run.current;
-    try {
-      // The first time, this waits until the user has answered the system.
-      if (isNative()) await backend.startSoundCheck(source);
-      if (run.current === mine) setState('listening');
-      // Went on to the next page in the meantime.
-      else if (isNative()) void backend.stopSoundCheck().catch(() => {});
-    } catch (err) {
-      if (run.current === mine) showError(err);
-    }
-  };
-
-  useEffect(() => {
-    if (state !== 'listening') return;
-    const timer = setTimeout(() => setState('silent'), NOTHING_YET);
-    return () => clearTimeout(timer);
-  }, [state]);
-
-  // useRecording passes the same event on to the waveform.
-  useBackendEvent(backend.onRecordingLevel, (ev) => {
-    if (!ev.sessionId && ev.level > HEARD) setState((s) => (s === 'off' ? s : 'hearing'));
-  });
-
-  return { state, start: (source: AudioSource) => void start(source), stop };
-}
-
-export type SoundCheck = ReturnType<typeof useSoundCheck>;
 
 /** The onboarding: when it shows, and the session of the first recording. */
 export function useOnboarding({

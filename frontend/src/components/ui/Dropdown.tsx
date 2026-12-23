@@ -4,8 +4,8 @@ import { usePopup } from '../../lib/popups';
 
 export interface DropdownProps<T extends string> {
   value: T;
-  /** What the button says. */
-  valueText: string;
+  /** What the button says, if the value may be missing from the choices. */
+  valueText?: string;
   choices: { value: T; text: string }[];
   onChange: (value: T) => void;
   /** In px. Without it, the button is as wide as what it is in. */
@@ -19,6 +19,7 @@ export interface DropdownProps<T extends string> {
 /** A button that opens a list to choose from. */
 export function Dropdown<T extends string>({ value, valueText, choices, onChange, width, label, title }: DropdownProps<T>) {
   const [open, setOpen] = usePopup({ layer: 'list' });
+  const text = valueText ?? choices.find((c) => c.value === value)?.text ?? '';
 
   return (
     <Select.Root
@@ -33,10 +34,10 @@ export function Dropdown<T extends string>({ value, valueText, choices, onChange
       <Select.Trigger
         className="ui-select-trigger"
         style={width ? { width, flexShrink: 0 } : undefined}
-        aria-label={label && `${label}: ${valueText}`}
+        aria-label={label && `${label}: ${text}`}
         title={title}
       >
-        <Select.Value>{valueText}</Select.Value>
+        <Select.Value>{text}</Select.Value>
         <Select.Icon>
           <ChevronDown size={width ? 14 : 13} strokeWidth={1.7} />
         </Select.Icon>

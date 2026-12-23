@@ -133,7 +133,6 @@ export function SessionSettings({
               <DropdownField
                 label={t('Audio input')}
                 value={session.audioSource}
-                valueText={t(AUDIO_SOURCE_LABELS[session.audioSource])}
                 choices={AUDIO_SOURCES.map((key) => ({
                   value: key,
                   text: t(AUDIO_SOURCE_LABELS[key]),

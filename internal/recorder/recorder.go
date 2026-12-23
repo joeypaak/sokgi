@@ -177,14 +177,11 @@ func (r *Recorder) Start(p Params) (Status, error) {
 	// The buffer lets a source hand over audio even if the worker is busy
 	// transcribing for a moment.
 	inputs := make([]chan []float32, len(p.Sources))
-	for i, src := range p.Sources {
+	for i := range inputs {
 		inputs[i] = make(chan []float32, 512)
-		if err := src.Start(inputs[i]); err != nil {
-			for _, started := range p.Sources[:i] {
-				started.Stop()
-			}
-			return Status{}, fmt.Errorf("start audio: %w", err)
-		}
+	}
+	if err := startSources(p.Sources, inputs); err != nil {
+		return Status{}, err
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -207,6 +204,20 @@ func (r *Recorder) Start(p Params) (Status, error) {
 
 	id := p.SessionID
 	return Status{IsRecording: true, SessionID: &id, ElapsedSec: p.InitialDuration}, nil
+}
+
+// startSources starts each source with its own input. If one fails, it stops
+// those that are already running, so either all of them listen or none.
+func startSources(sources []Source, inputs []chan []float32) error {
+	for i, src := range sources {
+		if err := src.Start(inputs[i]); err != nil {
+			for _, started := range sources[:i] {
+				started.Stop()
+			}
+			return fmt.Errorf("start audio: %w", err)
+		}
+	}
+	return nil
 }
 
 // Stop ends the recording and waits until its audio is saved. It returns

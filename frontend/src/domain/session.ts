@@ -189,7 +189,7 @@ export interface SearchResults {
   commands: SearchHit[];
 }
 
-export const MODEL_LABELS: Record<string, string> = {
+const MODEL_LABELS: Record<string, string> = {
   'cohere-transcribe-2-nano': 'Cohere Transcribe 2 Nano',
   'cohere-transcribe-2': 'Cohere Transcribe 2',
   'qwen3-asr-0.6b': 'Qwen3-ASR 0.6B',

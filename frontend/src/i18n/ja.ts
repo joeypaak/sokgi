@@ -267,7 +267,6 @@ export const ja: Record<string, string> = {
   'Sokgi closed while using the graphics card, so the processor is used now': 'グラフィックカードの使用中にSokgiが終了したため、プロセッサを使用しています',
 
   // The onboarding and the tips.
-  'Audio source': 'オーディオ入力元',
   'What new sessions listen to. You can also change it per session.': '新しいセッションで聞き取る音です。セッションごとに変更もできます。',
   'Onboarding': 'オンボーディング',
   'The steps from the first start, and the tips': '初回起動時の手順とヒント',
