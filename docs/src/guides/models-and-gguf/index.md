@@ -38,6 +38,12 @@ Only one quality of each model is installed at a time.
 3. To change the quality of an installed model, choose the other option and click **Switch to Compact** (or **Switch to Standard**). Sokgi removes the old file only after the new one has downloaded and been verified, so a cancelled switch keeps your current model working. Your sessions and default model are unaffected.
 4. To reclaim disk space, click **Delete** next to an installed model.
 
+### If the chosen model isn't downloaded
+
+When you transcribe a file or re-transcribe a session with a model that isn't on your computer, Sokgi asks whether to download it or to use one you have. If you leave that window open during the download, Sokgi goes on by itself afterwards.
+
+A recording starts right away with a model you have, so that nothing is lost, and Sokgi tells you which one.
+
 ## Use a graphics card on Windows
 
 A graphics card runs the models much faster than the processor, above all the larger ones. Sokgi works with cards from NVIDIA, AMD, and Intel that support Vulkan; an up-to-date driver is all you need.

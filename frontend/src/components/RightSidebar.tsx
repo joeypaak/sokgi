@@ -22,7 +22,7 @@ interface RightSidebarProps {
   onMouseLeave?: () => void;
   onUpdateNotes: (id: string, notes: string) => void;
   onDeleteAudio: (id: string) => void;
-  onRetranscribe: (id: string) => void;
+  onRetranscribe: (session: Session) => void;
 }
 
 /** A field of this sidebar that someone is typing in. */
@@ -121,7 +121,7 @@ export function RightSidebar({
               type="button"
               className="dock-pill-btn"
               disabled={isRetranscribing}
-              onClick={() => onRetranscribe(session.id)}
+              onClick={() => onRetranscribe(session)}
             >
               <RotateCcw size={13} strokeWidth={1.7} />
               <span>{isRetranscribing ? t('Re-transcribing...') : t('Re-transcribe')}</span>

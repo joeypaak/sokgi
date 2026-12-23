@@ -330,4 +330,11 @@ export const zhHans: Record<string, string> = {
   'Nothing to correct': '没有需要更正的内容',
   'Lines corrected: {count}': '已更正 {count} 行',
   'Undo': '撤销',
+  'Download {model}?': '要下载 {model} 吗？',
+  'This model isn’t on your {device} yet. Download size: {size}.': '这台 {device} 上还没有这个模型。下载大小：{size}',
+  'Sokgi goes on by itself when the download is done. You can also close this and do something else.': '下载完成后会自动继续。你也可以关闭此窗口，先做别的事。',
+  'Cancel download': '取消下载',
+  'Use {model}': '使用 {model}',
+  '{model} is ready': '{model} 已就绪',
+  '{model} isn’t downloaded. Using {other}.': '{model} 尚未下载，将使用 {other}。',
 };

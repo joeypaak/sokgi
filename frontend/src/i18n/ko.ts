@@ -335,4 +335,11 @@ export const ko: Record<string, string> = {
   'Nothing to correct': '고칠 부분이 없어요',
   'Lines corrected: {count}': '{count}줄을 고쳤어요',
   'Undo': '실행 취소',
+  'Download {model}?': '{model} 모델을 내려받을까요?',
+  'This model isn’t on your {device} yet. Download size: {size}.': '아직 이 {device}에 없는 모델이에요. 다운로드 용량: {size}',
+  'Sokgi goes on by itself when the download is done. You can also close this and do something else.': '내려받기가 끝나면 바로 이어서 진행해요. 이 창을 닫고 다른 일을 해도 괜찮아요.',
+  'Cancel download': '내려받기 취소',
+  'Use {model}': '{model} 사용',
+  '{model} is ready': '{model} 모델이 준비됐어요',
+  '{model} isn’t downloaded. Using {other}.': '{model} 모델을 내려받지 않아서 {other} 모델을 사용해요.',
 };

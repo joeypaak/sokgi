@@ -15,6 +15,8 @@ interface RecordingOptions {
   session: Session | null;
   createSession: () => Promise<Session | null>;
   showSession: (id: string) => void;
+  /** Runs before a recording starts in this session. */
+  prepare: (session: Session) => Promise<void>;
   sessions: Sessions;
   /** The audio of the recording is saved now. */
   onSaved: () => void;
@@ -28,6 +30,7 @@ export function useRecording({
   session,
   createSession,
   showSession,
+  prepare,
   sessions,
   onSaved,
 }: RecordingOptions) {
@@ -56,6 +59,7 @@ export function useRecording({
     if (!target) return;
     try {
       if (native) {
+        await prepare(target);
         resume(await backend.startRecording(target.id));
         setDraft(null);
       } else {

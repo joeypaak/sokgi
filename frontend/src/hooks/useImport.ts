@@ -6,11 +6,14 @@ import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
 import { showError } from '../lib/errors';
 import { useBackendEvent } from './useBackendEvent';
+import type { ModelTask } from './useMissingModel';
 
 interface ImportOptions {
   settings: AppSettings;
   /** The Import screen shows, so dropped files are for us. */
   isOpen: boolean;
+  /** Asks first if the model isn't downloaded. */
+  withModel: (model: string, task: ModelTask) => void;
   /** Before the first file. */
   onStart: () => void;
   onCreated: (session: Session) => void;
@@ -19,7 +22,7 @@ interface ImportOptions {
 }
 
 /** Turns audio files into sessions, one after the other. */
-export function useImport({ settings, isOpen, onStart, onCreated, onDone }: ImportOptions) {
+export function useImport({ settings, isOpen, withModel, onStart, onCreated, onDone }: ImportOptions) {
   const native = isNative();
   const [progress, setProgress] = useState<{
     filename: string;
@@ -42,7 +45,7 @@ export function useImport({ settings, isOpen, onStart, onCreated, onDone }: Impo
     ...changed,
   };
 
-  const transcribe = async (paths: string[]) => {
+  const transcribe = (paths: string[]) => {
     if (running.current || paths.length === 0) return;
 
     const supported = paths.filter(isSupportedAudioPath);
@@ -55,6 +58,14 @@ export function useImport({ settings, isOpen, onStart, onCreated, onDone }: Impo
     const skipped = paths.length - supported.length;
     if (skipped > 0) toast.warning(t('Skipped {n} unsupported files.', { n: skipped }));
 
+    withModel(options.model, {
+      label: t('Import Audio'),
+      run: (model) => void start(supported, model),
+    });
+  };
+
+  const start = async (paths: string[], model: string) => {
+    if (running.current) return; // Another import began in the meantime.
     running.current = true;
     cancelled.current = false;
     setBusy(true);
@@ -62,10 +73,10 @@ export function useImport({ settings, isOpen, onStart, onCreated, onDone }: Impo
     onStart();
 
     let newest: Session | null = null;
-    for (const path of supported) {
+    for (const path of paths) {
       if (cancelled.current) break;
       try {
-        newest = await backend.transcribeAudioFile(path, options);
+        newest = await backend.transcribeAudioFile(path, { ...options, model });
         onCreated(newest);
       } catch (err) {
         if (String(err).includes('Cancelled')) cancelled.current = true;
@@ -88,7 +99,7 @@ export function useImport({ settings, isOpen, onStart, onCreated, onDone }: Impo
   // highlight is pure CSS: Wails adds the class "file-drop-target-active" while
   // a file is over it.
   useBackendEvent(backend.onFilesDropped, (paths) => {
-    if (isOpen) void transcribe(paths);
+    if (isOpen) transcribe(paths);
   });
 
   return {

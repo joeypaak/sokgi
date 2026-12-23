@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -269,5 +270,28 @@ func TestMenuPickSaysWhichMenu(t *testing.T) {
 	svc.ShowMenu(7, []string{"Copy", "", "Edit"}, 10, 20)
 	if want := []any{"menu-picked", MenuPick{Menu: 7, Item: 2}}; !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+// Choosing a Model that isn't downloaded must not end in another one's text.
+func TestNoOtherModelQuietly(t *testing.T) {
+	svc, _ := newTestService(t)
+	const missing = models.Qwen17BID
+	audioFile := filepath.Join(t.TempDir(), "any.wav")
+	if _, err := svc.TranscribeAudioFile(audioFile, ImportOptions{Model: missing}); !errors.Is(err, models.ErrNotInstalled) {
+		t.Errorf("import: %v", err)
+	}
+	sess, err := svc.store.CreateSession(store.NewSession{Title: "x", Kind: "live", Model: missing})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.store.SetAudio(sess.ID, &audioFile, nil, 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.RetranscribeSession(sess.ID); !errors.Is(err, models.ErrNotInstalled) {
+		t.Errorf("re-transcribe: %v", err)
+	}
+	if after, _ := svc.store.GetSession(sess.ID); after.Model != missing {
+		t.Errorf("the model changed to %q", after.Model)
 	}
 }

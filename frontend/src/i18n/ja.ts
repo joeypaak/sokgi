@@ -332,4 +332,11 @@ export const ja: Record<string, string> = {
   'Nothing to correct': '直すところはありません',
   'Lines corrected: {count}': '{count} 行を直しました',
   'Undo': '元に戻す',
+  'Download {model}?': '{model} をダウンロードしますか？',
+  'This model isn’t on your {device} yet. Download size: {size}.': 'このモデルはまだこの {device} にありません。ダウンロードサイズ：{size}',
+  'Sokgi goes on by itself when the download is done. You can also close this and do something else.': 'ダウンロードが終わると自動で続行します。このウインドウを閉じて別の作業をしてもかまいません。',
+  'Cancel download': 'ダウンロードをキャンセル',
+  'Use {model}': '{model} を使う',
+  '{model} is ready': '{model} の準備ができました',
+  '{model} isn’t downloaded. Using {other}.': '{model} は未ダウンロードのため、{other} を使用します。',
 };

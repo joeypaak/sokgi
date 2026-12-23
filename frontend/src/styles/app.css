@@ -2064,7 +2064,8 @@ button.speaker-time:hover,
 
 /* Base UI Dialog centered positioning */
 .settings-dialog-popup,
-.cmdk-dialog-popup {
+.cmdk-dialog-popup,
+.question-dialog-popup {
   position: fixed;
   top: 12vh;
   left: 50%;
@@ -2075,6 +2076,53 @@ button.speaker-time:hover,
 
 .settings-dialog-popup {
   max-width: 560px;
+}
+
+/* A short question with its answers. */
+.question-dialog-popup {
+  max-width: 440px;
+  padding: 20px;
+}
+
+.question-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.question-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.question-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.question-progress .import-progress-bar {
+  flex: 1;
+}
+
+.question-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.question-buttons > button {
+  height: 32px;
+  font-size: 13px;
 }
 
 /* The settings body scrolls when a tab (General) is taller than the

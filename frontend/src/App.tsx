@@ -4,6 +4,7 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { Toaster } from 'sonner';
 import { BottomDock } from './components/BottomDock';
 import { ImportAudioView } from './components/ImportAudioView';
+import { MissingModelDialog } from './components/MissingModelDialog';
 import { RightSidebar } from './components/RightSidebar';
 import { SearchModal } from './components/SearchModal';
 import { SessionSettings } from './components/SessionSettings';
@@ -19,6 +20,7 @@ import { demoSession } from './demo/sessions';
 import type { AudioSource, Session, TranscribeOptions } from './domain/session';
 import { useAppearance } from './hooks/useAppearance';
 import { useImport } from './hooks/useImport';
+import { useMissingModel } from './hooks/useMissingModel';
 import { useOnboarding } from './hooks/useOnboarding';
 import { useModels } from './hooks/useModels';
 import { useNavigation } from './hooks/useNavigation';
@@ -66,10 +68,13 @@ export function App() {
     return created;
   };
 
+  const missingModel = useMissingModel({ models, defaultModel: settings.defaultModel, sessions });
+
   const recording = useRecording({
     session: page.liveSession,
     createSession,
     showSession: (id) => page.show({ mode: 'live', sessionId: id }),
+    prepare: missingModel.replaceIn,
     sessions,
     onSaved: playback.reload,
   });
@@ -99,6 +104,7 @@ export function App() {
   const importing = useImport({
     settings,
     isOpen: page.mode === 'import',
+    withModel: missingModel.withModel,
     onStart: () => page.show({ mode: 'import', sessionId: null }),
     onCreated: sessions.add,
     onDone: (created) => page.openSession(created.id, 'import'),
@@ -146,6 +152,12 @@ export function App() {
       void models.download(id, { quiet: true }); // The page shows it already.
     }
   };
+
+  const retranscribe = ({ id, model }: Session) =>
+    missingModel.withModel(model, {
+      label: t('Re-transcribe'),
+      run: (chosen) => void sessions.retranscribe(id, chosen),
+    });
 
   const deleteSession = (id: string) => {
     sessions.remove(id);
@@ -313,7 +325,7 @@ export function App() {
                             models={models.all}
                             speakerStatus={speakers.status(session)}
                             isRetranscribing={sessions.isRetranscribing}
-                            onRetranscribe={() => void sessions.retranscribe(session.id)}
+                            onRetranscribe={() => retranscribe(session)}
                           />
                         }
                         hasInstalledModel={models.hasInstalledModel}
@@ -381,7 +393,7 @@ export function App() {
                     onMouseLeave={sidebars.right.leave}
                     onUpdateNotes={sessions.changeNotes}
                     onDeleteAudio={sessions.removeAudio}
-                    onRetranscribe={(id) => void sessions.retranscribe(id)}
+                    onRetranscribe={retranscribe}
                   />
                 )}
               </div>
@@ -430,6 +442,8 @@ export function App() {
           updateStatus={updater.status}
           onCheckForUpdates={() => void updater.checkForUpdates()}
         />
+
+        <MissingModelDialog {...missingModel.dialog} />
 
         <SearchModal
           open={searchOpen}

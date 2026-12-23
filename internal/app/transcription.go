@@ -233,6 +233,9 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 		cancel()
 	}()
 
+	if err := s.checkInstalled(opts.Model); err != nil {
+		return store.Session{}, err
+	}
 	progress(2, "decoding")
 	model, vad, err := s.loadModel(or(opts.Model, set.DefaultModel))
 	if err != nil {
@@ -296,6 +299,9 @@ func (s *Service) RetranscribeSession(sessionID string) (store.Session, error) {
 	}
 	if sess.AudioPath == nil {
 		return store.Session{}, errors.New("this session has no saved audio to transcribe again")
+	}
+	if err := s.checkInstalled(sess.Model); err != nil {
+		return store.Session{}, err
 	}
 	vad, err := s.loadModelOf(sess)
 	if err != nil {

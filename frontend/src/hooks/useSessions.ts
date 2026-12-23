@@ -156,10 +156,13 @@ export function useSessions() {
     });
   };
 
-  const retranscribe = async (id: string) => {
+  const retranscribe = async (id: string, model: string) => {
     if (!native) return;
     setIsRetranscribing(true);
     try {
+      // Usually it has this model already. Go has to know before it starts.
+      update(id, { model });
+      await backend.updateSessionMeta(id, { model });
       update(id, await backend.retranscribeSession(id));
       toast.success(t('Re-transcription complete'));
     } catch (err) {

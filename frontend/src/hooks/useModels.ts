@@ -21,9 +21,9 @@ export function useModels() {
     }
   });
 
-  /** quiet: without a message when it is done. */
+  /** quiet: without a message when it is done. Returns whether it worked. */
   const download = async (id: string, { quant, quiet }: { quant?: string; quiet?: boolean } = {}) => {
-    if (!native) return;
+    if (!native) return false;
     const switching = models.some((m) => m.id === id && m.installed);
     const show = (status: string) =>
       setDownloads((prev) => ({
@@ -35,9 +35,12 @@ export function useModels() {
       await backend.downloadModel(id, quant);
       setModels(await backend.listModels());
       if (!quiet) toast.success(switching ? t('Model quality switched') : t('Model downloaded'));
+      return true;
     } catch (err) {
-      show('failed');
-      showError(err);
+      const cancelled = String(err).includes('context canceled'); // Go's words for it.
+      show(cancelled ? 'cancelled' : 'failed');
+      if (!cancelled) showError(err);
+      return false;
     }
   };
 

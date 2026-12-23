@@ -445,6 +445,19 @@ func (s *Service) loadModel(want string) (id string, vad *asr.VAD, err error) {
 	return id, s.sharedVAD(), nil
 }
 
+// checkInstalled says what is wrong if the user chose a Model that isn't there.
+// The window asks about it before; this makes sure that no other Model is used
+// quietly. "" is no choice, and fine.
+func (s *Service) checkInstalled(id string) error {
+	if id == "" {
+		return nil
+	}
+	if _, err := s.models.Path(id); err != nil {
+		return fmt.Errorf("%w. Open Settings → Models to download it", err)
+	}
+	return nil
+}
+
 // loadModelOf does the same for a Session, and saves the Model in it if
 // another one is used.
 func (s *Service) loadModelOf(sess store.Session) (*asr.VAD, error) {
