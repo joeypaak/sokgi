@@ -321,7 +321,6 @@ export const ja: Record<string, string> = {
   'This model can’t use the list. Add how a word is misheard, and Sokgi corrects it.': 'このモデルは単語リストを参照できません。誤った表記を追加すると、Sokgi が直します。',
   'Word': '単語',
   'Heard as': '誤った表記',
-  'Wrong spellings, with commas': 'カンマ区切り',
   '“{word}” is very short. It may also replace other words.': '「{word}」は短すぎるため、ほかの言葉も置き換える可能性があります。',
   'Use in all sessions': 'すべてのセッションで使う',
   'In all sessions': 'すべてのセッションで使用中',

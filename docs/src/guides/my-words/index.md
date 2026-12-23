@@ -11,7 +11,7 @@ Names, products, and technical terms are often misspelled. Write them down once,
 
 1. Open the right sidebar (`⌘⇧\`, or `Ctrl+Shift+\` on Windows) and find **My words**.
 2. On the left, type the wrong spelling that you see in your transcripts, such as “Dockling”. On the right, type the correct word, “Docling”, and press `Return` (`Enter`). Sokgi replaces the wrong spelling from now on.
-3. Click a word in the list to change it. If it gets misheard in several ways, separate them with commas under **Heard as**: “Dockling, docking”.
+3. Click a word in the list to change it. If it gets misheard in several ways, separate them with commas on the left: “Dockling, docking”.
 
 You can leave the left field empty for a word that hasn't been misheard yet. Only some models can use such a word; see the table below.
 
@@ -26,7 +26,7 @@ You can add words before or during a recording. For a file that you import, only
 | Qwen3-ASR 0.6B and 1.7B | Yes | Yes |
 | Cohere Transcribe 2 Nano and 2 | No | Yes |
 
-With a Cohere model, a word does nothing until you fill in **Heard as**.
+With a Cohere model, a word does nothing until you add a wrong spelling.
 
 ## Correct text that is already there
 

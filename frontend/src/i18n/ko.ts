@@ -324,7 +324,6 @@ export const ko: Record<string, string> = {
   'This model can’t use the list. Add how a word is misheard, and Sokgi corrects it.': '이 모델은 단어 목록을 참고하지 못해요. 잘못 적히는 표기를 추가하면 Sokgi가 고쳐요.',
   'Word': '단어',
   'Heard as': '잘못 적히는 표기',
-  'Wrong spellings, with commas': '쉼표로 구분',
   '“{word}” is very short. It may also replace other words.': '‘{word}’은(는) 너무 짧아서 다른 말까지 바꿀 수 있어요.',
   'Use in all sessions': '모든 세션에서 사용',
   'In all sessions': '모든 세션에서 사용 중',

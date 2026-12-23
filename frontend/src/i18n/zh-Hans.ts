@@ -319,7 +319,6 @@ export const zhHans: Record<string, string> = {
   'This model can’t use the list. Add how a word is misheard, and Sokgi corrects it.': '此模型无法参考词语列表。添加常见的错误写法，Sokgi 会自动更正。',
   'Word': '词语',
   'Heard as': '错误写法',
-  'Wrong spellings, with commas': '用逗号分隔',
   '“{word}” is very short. It may also replace other words.': '“{word}”太短，可能会误改其他词语。',
   'Use in all sessions': '用于所有会话',
   'In all sessions': '用于所有会话',

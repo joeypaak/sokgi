@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, Globe, Pencil, SpellCheck, Trash2 } from 'lucide-react';
+import { useRef, useState, type RefObject } from 'react';
+import { ArrowRight, Globe, Pencil, SpellCheck, Trash2 } from 'lucide-react';
 import { takesWords, type ModelInfo, type Session } from '../domain/session';
 import { splitList, type Word } from '../domain/words';
 import type { Words } from '../hooks/useWords';
@@ -86,28 +86,18 @@ export function MyWords({ session, models, words }: MyWordsProps) {
       )}
 
       <form
-        className="words-pair"
         onSubmit={(e) => {
           e.preventDefault();
           void add();
         }}
       >
-        <input
-          ref={wrongField}
-          className="popover-input"
-          value={wrong}
-          onChange={(e) => setWrong(e.target.value)}
-          placeholder={t('Wrong')}
-          aria-label={t('Heard as')}
-        />
-        <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
-        <input
-          ref={rightField}
-          className="popover-input"
-          value={right}
-          onChange={(e) => setRight(e.target.value)}
-          placeholder={t('Correct')}
-          aria-label={t('Word')}
+        <WordFields
+          wrong={wrong}
+          right={right}
+          onWrong={setWrong}
+          onRight={setRight}
+          wrongRef={wrongField}
+          rightRef={rightField}
         />
         {/* With two fields, Return only works if there is a button. */}
         <button type="submit" className="sr-only" tabIndex={-1}>
@@ -127,6 +117,45 @@ export function MyWords({ session, models, words }: MyWordsProps) {
 
 /** A spelling so short that it is probably part of other words. */
 const tooShort = (heardAs: string[]) => heardAs.find((w) => [...w].length === 1);
+
+interface WordFieldsProps {
+  wrong: string;
+  right: string;
+  onWrong: (text: string) => void;
+  onRight: (text: string) => void;
+  onBlur?: () => void;
+  autoFocus?: boolean;
+  wrongRef?: RefObject<HTMLInputElement | null>;
+  rightRef?: RefObject<HTMLInputElement | null>;
+}
+
+/** Two fields, wrong → right: for a new word, and to change one. */
+function WordFields({ wrong, right, onWrong, onRight, onBlur, autoFocus, wrongRef, rightRef }: WordFieldsProps) {
+  return (
+    <div className="words-pair">
+      <input
+        ref={wrongRef}
+        className="popover-input"
+        value={wrong}
+        onChange={(e) => onWrong(e.target.value)}
+        onBlur={onBlur}
+        placeholder={t('Wrong')}
+        aria-label={t('Heard as')}
+        autoFocus={autoFocus}
+      />
+      <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
+      <input
+        ref={rightRef}
+        className="popover-input"
+        value={right}
+        onChange={(e) => onRight(e.target.value)}
+        onBlur={onBlur}
+        placeholder={t('Correct')}
+        aria-label={t('Word')}
+      />
+    </div>
+  );
+}
 
 interface WordRowProps {
   word: Word;
@@ -222,28 +251,17 @@ function WordCard({ word, sessionId, onSave, onRemove, onDone }: WordCardProps) 
         }
       }}
     >
-      <label>
-        <span className="words-card-label">{t('Heard as')}</span>
-        <input
-          className="popover-input"
-          value={heardAs}
-          onChange={(e) => setHeardAs(e.target.value)}
-          onBlur={save}
-          placeholder={t('Wrong spellings, with commas')}
-          autoFocus
-        />
-      </label>
+      <WordFields
+        wrong={heardAs}
+        right={text}
+        onWrong={setHeardAs}
+        onRight={setText}
+        onBlur={save}
+        autoFocus
+      />
       {short && (
         <p className="words-hint">{t('“{word}” is very short. It may also replace other words.', { word: short })}</p>
       )}
-      <ArrowDown className="words-card-arrow" size={14} strokeWidth={1.8} aria-hidden="true" />
-      <input
-        className="popover-input"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={save}
-        aria-label={t('Word')}
-      />
       <div className="words-card-row">
         <span>{t('Use in all sessions')}</span>
         <Toggle
