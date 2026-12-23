@@ -33,7 +33,7 @@ go test ./...
 go test -race ./internal/recorder/ ./internal/segmenter/
 ```
 
-Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. The test for Conversation mode also needs `Nemotron-3-Diarization-Q8_0.gguf` there. They synthesize speech with macOS `say`.
+Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. The test for Conversation mode also needs `Nemotron-3-Diarization-Q8_0.gguf` there, and the one for My words `Qwen3-ASR-0.6B-Q8_0.gguf`. They synthesize speech with macOS `say`.
 
 ## Release it
 

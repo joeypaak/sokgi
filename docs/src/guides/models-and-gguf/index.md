@@ -7,6 +7,8 @@ description: Compare Sokgi's speech models and choose Standard or Compact qualit
 
 Start with **Cohere Transcribe 2 Nano** for Korean or English meetings. If names or technical terms often come out wrong, [try the same recording again](/guides/transcribe-audio-files/) with the larger **Cohere Transcribe 2**. For other languages, try **Qwen3-ASR**, which covers 30.
 
+If the same few names or terms keep coming out wrong, [teach Sokgi your words](/guides/my-words/). That works with every model.
+
 ## Compare models
 
 | Model | Standard download | Compact download | Clean / Verbatim | Best for |

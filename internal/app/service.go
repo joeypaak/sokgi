@@ -435,9 +435,9 @@ func (s *Service) loadModel(want string) (id string, vad *asr.VAD, err error) {
 	if id == "" {
 		return "", nil, errors.New("download a model first (Settings → Models)")
 	}
-	path, err := s.models.Path(id)
+	path, err := s.modelPath(id)
 	if err != nil {
-		return "", nil, fmt.Errorf("%w. Open Settings → Models to download it", err)
+		return "", nil, err
 	}
 	if err := s.engine.Load(id, path); err != nil {
 		return "", nil, err
@@ -452,10 +452,16 @@ func (s *Service) checkInstalled(id string) error {
 	if id == "" {
 		return nil
 	}
-	if _, err := s.models.Path(id); err != nil {
-		return fmt.Errorf("%w. Open Settings → Models to download it", err)
+	_, err := s.modelPath(id)
+	return err
+}
+
+func (s *Service) modelPath(id string) (string, error) {
+	path, err := s.models.Path(id)
+	if err != nil {
+		return "", fmt.Errorf("%w. Open Settings → Models to download it", err)
 	}
-	return nil
+	return path, nil
 }
 
 // loadModelOf does the same for a Session, and saves the Model in it if

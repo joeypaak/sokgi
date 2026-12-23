@@ -44,13 +44,22 @@ export function useWords(session: Session | null, sessions: Sessions) {
   }, [sessionId]);
   useBackendEvent(backend.onDataChanged, load);
 
-  /** Adds a word, or changes the one with the same id. */
+  // One change after the other. Clicking Remove also leaves the field and saves
+  // it; if that came last in Go, the word would be back.
+  const last = useRef<Promise<unknown>>(Promise.resolve());
+  const inOrder = <T,>(call: () => Promise<T>): Promise<T> => {
+    const next = last.current.then(call);
+    last.current = next.catch(() => {});
+    return next;
+  };
+
+  /** Adds a word (without an id), or changes one. */
   const save = async (word: Word): Promise<Word | null> => {
     try {
-      const saved = native ? await backend.saveWord(word) : { ...word, id: word.id || `word-${Date.now()}` };
-      change((all) =>
-        all.some((w) => w.id === saved.id) ? all.map((w) => (w.id === saved.id ? saved : w)) : [...all, saved],
-      );
+      const saved = native
+        ? await inOrder(() => backend.saveWord(word))
+        : { ...word, id: word.id || `word-${Date.now()}` };
+      change((all) => (word.id ? all.map((w) => (w.id === saved.id ? saved : w)) : [...all, saved]));
       return saved;
     } catch (err) {
       showError(err);
@@ -61,10 +70,16 @@ export function useWords(session: Session | null, sessions: Sessions) {
   const remove = async (word: Word) => {
     change((all) => all.filter((w) => w.id !== word.id));
     try {
-      if (native) await backend.deleteWord(word.id);
+      if (native) await inOrder(() => backend.deleteWord(word.id));
       toast(t('Deleted “{word}”', { word: word.text }), {
-        // A word for all sessions belongs in the list of another one, too.
-        action: { label: t('Undo'), onClick: () => void save(word).then(load) },
+        action: {
+          label: t('Undo'),
+          onClick: () => {
+            change((all) => [...all, word]);
+            // A word for all sessions belongs in the list of another one, too.
+            void save(word).then(load);
+          },
+        },
       });
     } catch (err) {
       load(); // It is still there.

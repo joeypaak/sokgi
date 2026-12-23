@@ -51,14 +51,13 @@ export function MyWords({ session, models, words }: MyWordsProps) {
   return (
     <div>
       <h3 className="inspector-section-title">{t('My words')}</h3>
-      {!canHint ? (
+      {!canHint && (
         <p className="words-hint">
           {t('This model can’t use the list. Add how a word is misheard, and Sokgi corrects it.')}
         </p>
-      ) : (
-        list.length === 0 && (
-          <p className="words-hint">{t('Add names and terms, and Sokgi tries to spell them right.')}</p>
-        )
+      )}
+      {canHint && list.length === 0 && (
+        <p className="words-hint">{t('Add names and terms, and Sokgi tries to spell them right.')}</p>
       )}
 
       {list.length > 0 && (
@@ -70,7 +69,10 @@ export function MyWords({ session, models, words }: MyWordsProps) {
                 word={word}
                 sessionId={session.id}
                 onSave={(to) => void words.save(to)}
-                onRemove={() => words.remove(word)}
+                onRemove={() => {
+                  setOpenId(null);
+                  words.remove(word);
+                }}
                 onDone={() => setOpenId(null)}
               />
             ) : (
@@ -230,10 +232,11 @@ function WordCard({ word, sessionId, onSave, onRemove, onDone }: WordCardProps) 
   const wrong = splitList(heardAs);
   const short = tooShort(wrong);
 
+  // The word as it is in the fields. An empty name doesn't count.
+  const edited = { ...word, text: text.trim() || word.text, heardAs: wrong };
   const save = () => {
-    const to = { ...word, text: text.trim() || word.text, heardAs: wrong };
-    setText(to.text);
-    if (to.text !== word.text || wrong.join() !== word.heardAs.join()) onSave(to);
+    setText(edited.text);
+    if (edited.text !== word.text || wrong.join() !== word.heardAs.join()) onSave(edited);
   };
 
   return (
@@ -266,7 +269,7 @@ function WordCard({ word, sessionId, onSave, onRemove, onDone }: WordCardProps) 
         <span>{t('Use in all sessions')}</span>
         <Toggle
           checked={word.sessionId === null}
-          onChange={(all) => onSave({ ...word, sessionId: all ? null : sessionId })}
+          onChange={(all) => onSave({ ...edited, sessionId: all ? null : sessionId })}
           label={t('Use in all sessions')}
         />
       </div>

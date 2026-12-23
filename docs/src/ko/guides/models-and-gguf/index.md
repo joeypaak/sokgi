@@ -7,6 +7,8 @@ description: Sokgi의 음성 인식 모델을 비교하고 표준과 경량 중 
 
 한국어나 영어로 회의를 기록할 때는 **Cohere Transcribe 2 Nano**부터 써 보세요. 이름이나 전문 용어가 자주 틀린다면 같은 녹음을 더 큰 **Cohere Transcribe 2**로 [다시 받아써서 비교하세요](/ko/guides/transcribe-audio-files/). 다른 언어로 된 녹음이라면 30개 언어를 지원하는 **Qwen3-ASR**을 사용하세요.
 
+같은 이름이나 용어가 계속 틀린다면 [내 단어에 추가하세요](/ko/guides/my-words/). 모든 모델에서 쓸 수 있습니다.
+
 ## 모델 비교
 
 | 모델 | 표준 용량 | 경량 용량 | 깔끔하게 / 그대로 | 추천 용도 |

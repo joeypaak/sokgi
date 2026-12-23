@@ -15,12 +15,12 @@ Sokgi transcribes files on your computer without sending them anywhere. On Windo
 
 Sokgi reads WAV, MP3, M4A, AAC, FLAC, and OGG files, and the sound of MP4 and MOV videos. On a Mac, it also reads AIFF and CAF.
 
-When it finishes, Sokgi opens the new session. You can search it, correct it, or export it with `⌘E`.
+When it finishes, Sokgi opens the new session. You can search it, correct it, or export it with `⌘E`. If names or terms are often wrong, [teach Sokgi your words](/guides/my-words/).
 
 ## Transcribe a session again
 
 If a session still has its audio, you can run it through another model, language, or transcript style. The new text replaces the old one, so export any edits you want to keep with `⌘E` first.
 
 1. Open the session, then open **Session settings** in the bar at the bottom.
-2. Change the **Model**, the **Language**, or, for Cohere models, the **Transcript style**. In [conversation mode](/guides/conversation-mode/), speakers keep their names.
-3. Click **Re-transcribe audio**, then **Confirm**.
+2. Change the **Local model**, the **Language**, or, for Cohere models, the **Transcript style**. In [conversation mode](/guides/conversation-mode/), speakers keep their names.
+3. Click **Re-transcribe audio**, then **Confirm**. If the model isn't on your computer yet, Sokgi offers to download it.

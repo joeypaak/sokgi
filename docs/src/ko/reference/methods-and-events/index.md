@@ -41,11 +41,11 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `GetRecordingStatus()` | `Status` | 녹음 중인지, 어떤 세션인지, 얼마나 지났는지 반환합니다. |
 | `StartSoundCheck(audioSource)` | — | 녹음하지 않고 듣기만 하면서 `sessionId`가 빈 `recording-level`을 보냅니다. 녹음을 시작하면 끝납니다. |
 | `StopSoundCheck()` | — | 소리 확인을 끝냅니다. |
-| `StartRecording(sessionId)` | `Status` | 모델을 불러오고 세션에 녹음을 시작합니다. |
+| `StartRecording(sessionId)` | `Status` | 모델을 불러오고 세션에 녹음을 시작합니다. 내려받지 않은 모델이면 다른 모델을 쓰고 세션에 저장합니다. |
 | `StopRecording()` | `string` | 녹음을 멈추고 오디오를 저장한 뒤 세션 ID를 반환합니다. |
-| `TranscribeAudioFile(path, options)` | `Session` | 파일을 새 세션으로 가져옵니다. |
+| `TranscribeAudioFile(path, options)` | `Session` | 파일을 새 세션으로 가져옵니다. 선택한 모델을 내려받지 않았으면 오류를 반환합니다. |
 | `CancelImportTranscription()` | `void` | 진행 중인 가져오기나 다시 받아쓰기를 멈춥니다. |
-| `RetranscribeSession(sessionId)` | `Session` | 저장된 오디오를 다시 받아써 텍스트를 바꿉니다. |
+| `RetranscribeSession(sessionId)` | `Session` | 저장된 오디오를 다시 받아써 텍스트를 바꿉니다. 세션의 모델을 내려받지 않았으면 오류를 반환합니다. |
 | `GetPlayableAudioURL(sessionId)` | `string` | 오디오 플레이어가 쓰는 주소를 반환합니다. 오디오가 없으면 `""`입니다. |
 | `DeleteSessionAudio(sessionId)` | `void` | 녹음 파일만 삭제하고 텍스트는 남깁니다. |
 | `ExportAudio(sessionId)` | `string` | 오디오의 사본을 저장하고 경로를 반환합니다. 취소하면 `""`입니다. |

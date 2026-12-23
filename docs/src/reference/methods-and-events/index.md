@@ -41,11 +41,11 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `GetRecordingStatus()` | `Status` | Whether something is recording, which session, and for how long. |
 | `StartSoundCheck(audioSource)` | — | Listens without recording and sends `recording-level` with an empty `sessionId`. Starting a recording ends it. |
 | `StopSoundCheck()` | — | Ends the sound check. |
-| `StartRecording(sessionId)` | `Status` | Loads the model and starts recording into the session. |
+| `StartRecording(sessionId)` | `Status` | Loads the model and starts recording into the session. If the model isn't downloaded, it uses another one and saves that in the session. |
 | `StopRecording()` | `string` | Stops, saves the audio, and returns the session ID. |
-| `TranscribeAudioFile(path, options)` | `Session` | Imports a file as a new session. |
+| `TranscribeAudioFile(path, options)` | `Session` | Imports a file as a new session. Fails if the chosen model isn't downloaded. |
 | `CancelImportTranscription()` | `void` | Stops the running import or re-transcription. |
-| `RetranscribeSession(sessionId)` | `Session` | Transcribes the saved audio again and replaces the text. |
+| `RetranscribeSession(sessionId)` | `Session` | Transcribes the saved audio again and replaces the text. Fails if the session's model isn't downloaded. |
 | `GetPlayableAudioURL(sessionId)` | `string` | The address the audio player uses, or `""` if there is no audio. |
 | `DeleteSessionAudio(sessionId)` | `void` | Deletes the audio file and keeps the text. |
 | `ExportAudio(sessionId)` | `string` | Saves a copy of the audio and returns its path, or `""` if the user cancelled. |
