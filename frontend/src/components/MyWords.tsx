@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Globe, Pencil, SpellCheck, Trash2 } from 'lucide-react';
 import { takesWords, type ModelInfo, type Session } from '../domain/session';
 import { splitList, type Word } from '../domain/words';
@@ -17,17 +17,35 @@ interface MyWordsProps {
 export function MyWords({ session, models, words }: MyWordsProps) {
   const { list } = words;
   const [openId, setOpenId] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
+  const [wrong, setWrong] = useState('');
+  const [right, setRight] = useState('');
+  const wrongField = useRef<HTMLInputElement>(null);
+  const rightField = useRef<HTMLInputElement>(null);
   const canHint = takesWords(session.model, models);
 
   const add = async () => {
-    const text = draft.trim();
-    if (!text) return;
-    setDraft('');
+    const text = right.trim();
+    const heardAs = splitList(wrong);
+    if (!text) {
+      if (heardAs.length > 0) rightField.current?.focus(); // Half done.
+      return;
+    }
+    setWrong('');
+    setRight('');
+    wrongField.current?.focus(); // For the next word.
     const existing = list.find((w) => w.text === text);
-    const word = existing ?? (await words.save({ id: '', sessionId: session.id, text, heardAs: [] }));
-    // Without hints, a word alone does nothing. So ask how it is misheard.
-    if (word && (existing || !canHint)) setOpenId(word.id);
+    const word =
+      existing && heardAs.length === 0
+        ? existing
+        : await words.save({
+            ...(existing ?? { id: '', sessionId: session.id, text }),
+            heardAs: [...new Set([...(existing?.heardAs ?? []), ...heardAs])],
+          });
+    if (!word) return;
+    // Without hints, a word alone does nothing, so ask how it is misheard. Also
+    // open a word that was there already, or that needs the warning.
+    const alone = heardAs.length === 0 && (existing || !canHint);
+    if (alone || tooShort(heardAs)) setOpenId(word.id);
   };
 
   return (
@@ -56,62 +74,45 @@ export function MyWords({ session, models, words }: MyWordsProps) {
                 onDone={() => setOpenId(null)}
               />
             ) : (
-              <div key={word.id} className="words-row">
-                <button type="button" className="words-row-text" onClick={() => setOpenId(word.id)}>
-                  {word.heardAs.length > 0 && (
-                    <>
-                      <span className="words-row-heard">{word.heardAs.join(', ')}</span>
-                      <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
-                    </>
-                  )}
-                  <span className="words-row-right">{word.text}</span>
-                </button>
-                <div className="words-row-actions">
-                  <Tooltip label={t('Edit')}>
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      aria-label={t('Edit')}
-                      onClick={() => setOpenId(word.id)}
-                    >
-                      <Pencil size={13} strokeWidth={1.7} />
-                    </button>
-                  </Tooltip>
-                  <Tooltip label={t('Delete')}>
-                    <button
-                      type="button"
-                      className="icon-btn popover-item--danger"
-                      aria-label={t('Delete')}
-                      onClick={() => words.remove(word)}
-                    >
-                      <Trash2 size={13} strokeWidth={1.7} />
-                    </button>
-                  </Tooltip>
-                </div>
-                {word.sessionId === null && (
-                  <Tooltip label={t('In all sessions')}>
-                    <Globe size={13} strokeWidth={1.7} aria-label={t('In all sessions')} />
-                  </Tooltip>
-                )}
-              </div>
+              <WordRow
+                key={word.id}
+                word={word}
+                onOpen={() => setOpenId(word.id)}
+                onRemove={() => words.remove(word)}
+              />
             ),
           )}
         </div>
       )}
 
       <form
+        className="words-pair"
         onSubmit={(e) => {
           e.preventDefault();
           void add();
         }}
       >
         <input
+          ref={wrongField}
           className="popover-input"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder={t('Add a word…')}
-          aria-label={t('Add a word…')}
+          value={wrong}
+          onChange={(e) => setWrong(e.target.value)}
+          placeholder={t('Wrong')}
+          aria-label={t('Heard as')}
         />
+        <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
+        <input
+          ref={rightField}
+          className="popover-input"
+          value={right}
+          onChange={(e) => setRight(e.target.value)}
+          placeholder={t('Correct')}
+          aria-label={t('Word')}
+        />
+        {/* With two fields, Return only works if there is a button. */}
+        <button type="submit" className="sr-only" tabIndex={-1}>
+          {t('Add')}
+        </button>
       </form>
 
       {session.segments.length > 0 && list.some((w) => w.heardAs.length > 0) && (
@@ -120,6 +121,64 @@ export function MyWords({ session, models, words }: MyWordsProps) {
           <span>{t('Correct this session')}</span>
         </button>
       )}
+    </div>
+  );
+}
+
+/** A spelling so short that it is probably part of other words. */
+const tooShort = (heardAs: string[]) => heardAs.find((w) => [...w].length === 1);
+
+interface WordRowProps {
+  word: Word;
+  onOpen: () => void;
+  onRemove: () => void;
+}
+
+/** One word of the list: wrong → right. */
+function WordRow({ word, onOpen, onRemove }: WordRowProps) {
+  const heardAs = word.heardAs.join(', ');
+  const right = (
+    <span className="words-row-right">
+      {word.sessionId === null && (
+        <Tooltip label={t('In all sessions')}>
+          <Globe size={12} strokeWidth={1.7} aria-label={t('In all sessions')} />
+        </Tooltip>
+      )}
+      <span title={word.text}>{word.text}</span>
+    </span>
+  );
+
+  return (
+    // A click anywhere opens the word. With the keyboard, the Edit button does.
+    <div className="words-row words-pair" onClick={onOpen}>
+      {heardAs ? (
+        <span className="words-row-heard" title={heardAs}>
+          {heardAs}
+        </span>
+      ) : (
+        right
+      )}
+      <div className="words-row-middle">
+        {heardAs && <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />}
+        <div className="words-row-actions" onClick={(e) => e.stopPropagation()}>
+          <Tooltip label={t('Edit')}>
+            <button type="button" className="icon-btn" aria-label={t('Edit')} onClick={onOpen}>
+              <Pencil size={13} strokeWidth={1.7} />
+            </button>
+          </Tooltip>
+          <Tooltip label={t('Delete')}>
+            <button
+              type="button"
+              className="icon-btn popover-item--danger"
+              aria-label={t('Delete')}
+              onClick={onRemove}
+            >
+              <Trash2 size={13} strokeWidth={1.7} />
+            </button>
+          </Tooltip>
+        </div>
+      </div>
+      {heardAs && right}
     </div>
   );
 }
@@ -140,7 +199,7 @@ function WordCard({ word, sessionId, onSave, onRemove, onDone }: WordCardProps) 
   const [text, setText] = useState(word.text);
   const [heardAs, setHeardAs] = useState(word.heardAs.join(', '));
   const wrong = splitList(heardAs);
-  const short = wrong.find((w) => [...w].length === 1);
+  const short = tooShort(wrong);
 
   const save = () => {
     const to = { ...word, text: text.trim() || word.text, heardAs: wrong };

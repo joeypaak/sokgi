@@ -319,7 +319,6 @@ export const ja: Record<string, string> = {
   'My words': 'マイ単語',
   'Add names and terms, and Sokgi tries to spell them right.': '名前や用語を追加すると、Sokgi はその表記で書き起こそうとします。',
   'This model can’t use the list. Add how a word is misheard, and Sokgi corrects it.': 'このモデルは単語リストを参照できません。誤った表記を追加すると、Sokgi が直します。',
-  'Add a word…': '単語を追加…',
   'Word': '単語',
   'Heard as': '誤った表記',
   'Wrong spellings, with commas': 'カンマ区切り',
@@ -340,4 +339,7 @@ export const ja: Record<string, string> = {
   '{model} is ready': '{model} の準備ができました',
   '{model} isn’t downloaded. Using {other}.': '{model} は未ダウンロードのため、{other} を使用します。',
   'Deleted “{word}”': '「{word}」を削除しました',
+  'Wrong': '誤った表記',
+  'Correct': '正しい表記',
+  'Add': '追加',
 };

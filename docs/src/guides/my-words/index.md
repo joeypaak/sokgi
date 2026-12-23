@@ -10,8 +10,10 @@ Names, products, and technical terms are often misspelled. Write them down once,
 ## Add a word
 
 1. Open the right sidebar (`⌘⇧\`, or `Ctrl+Shift+\` on Windows) and find **My words**.
-2. Type a word the way it should be written, such as “Docling”, and press `Return` (`Enter`).
-3. Click the word to change it. Under **Heard as**, add the wrong spellings that you see in your transcripts, separated by commas: “Dockling, docking”. Sokgi replaces them from now on.
+2. On the left, type the wrong spelling that you see in your transcripts, such as “Dockling”. On the right, type the correct word, “Docling”, and press `Return` (`Enter`). Sokgi replaces the wrong spelling from now on.
+3. Click a word in the list to change it. If it gets misheard in several ways, separate them with commas under **Heard as**: “Dockling, docking”.
+
+You can leave the left field empty for a word that hasn't been misheard yet. Only some models can use such a word; see the table below.
 
 A word counts only for this session. For words you always need, such as your own name, turn on **Use in all sessions**. They have a globe next to them.
 

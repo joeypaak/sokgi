@@ -322,7 +322,6 @@ export const ko: Record<string, string> = {
   'My words': '내 단어',
   'Add names and terms, and Sokgi tries to spell them right.': '이름이나 용어를 추가해 두면 Sokgi가 그 표기대로 받아쓰려고 해요.',
   'This model can’t use the list. Add how a word is misheard, and Sokgi corrects it.': '이 모델은 단어 목록을 참고하지 못해요. 잘못 적히는 표기를 추가하면 Sokgi가 고쳐요.',
-  'Add a word…': '단어 추가…',
   'Word': '단어',
   'Heard as': '잘못 적히는 표기',
   'Wrong spellings, with commas': '쉼표로 구분',
@@ -343,4 +342,7 @@ export const ko: Record<string, string> = {
   '{model} is ready': '{model} 모델이 준비됐어요',
   '{model} isn’t downloaded. Using {other}.': '{model} 모델을 내려받지 않아서 {other} 모델을 사용해요.',
   'Deleted “{word}”': '‘{word}’ 단어를 삭제했어요',
+  'Wrong': '틀린 표기',
+  'Correct': '맞는 표기',
+  'Add': '추가',
 };

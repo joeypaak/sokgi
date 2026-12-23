@@ -317,7 +317,6 @@ export const zhHans: Record<string, string> = {
   'My words': '我的词语',
   'Add names and terms, and Sokgi tries to spell them right.': '添加人名和术语，Sokgi 会尽量按此写法转写。',
   'This model can’t use the list. Add how a word is misheard, and Sokgi corrects it.': '此模型无法参考词语列表。添加常见的错误写法，Sokgi 会自动更正。',
-  'Add a word…': '添加词语…',
   'Word': '词语',
   'Heard as': '错误写法',
   'Wrong spellings, with commas': '用逗号分隔',
@@ -338,4 +337,7 @@ export const zhHans: Record<string, string> = {
   '{model} is ready': '{model} 已就绪',
   '{model} isn’t downloaded. Using {other}.': '{model} 尚未下载，将使用 {other}。',
   'Deleted “{word}”': '已删除“{word}”',
+  'Wrong': '错误写法',
+  'Correct': '正确写法',
+  'Add': '添加',
 };

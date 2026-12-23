@@ -11,22 +11,33 @@
   word-break: keep-all;
 }
 
-/* The highlight of a row reaches past the text, so that the text itself lines
-   up with everything else in the sidebar. */
+/* Wrong → right, with the arrow in the middle: the rows and the new word. */
+.words-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.words-pair svg {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
 .words-list {
   display: flex;
   flex-direction: column;
-  margin: -4px -8px 8px;
+  margin: -4px 0 6px;
 }
 
+/* The text begins and ends where it does in the fields below. */
 .words-row {
-  display: flex;
-  align-items: center;
   min-height: 32px;
-  padding-right: 8px;
+  padding: 0 9px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--text-primary);
+  cursor: default;
   transition: background-color 120ms ease;
 }
 
@@ -34,58 +45,52 @@
   background-color: var(--bg-hover);
 }
 
-.words-row > svg {
-  flex-shrink: 0;
-  color: var(--text-tertiary);
-}
-
-.words-row-text {
-  flex: 1;
-  align-self: stretch;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  text-align: left;
-}
-
-.words-row-text > svg {
-  flex-shrink: 0;
-  color: var(--text-tertiary);
-}
-
-/* If there isn't enough room, the wrong spellings are cut off first. */
 .words-row-heard,
-.words-row-right {
+.words-row-right > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .words-row-heard {
-  min-width: 2.5em;
   color: var(--text-tertiary);
 }
 
 .words-row-right {
-  flex-shrink: 0;
-  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
 
-.words-row-heard ~ .words-row-right {
-  max-width: 65%;
+.words-row-right:last-child {
+  justify-content: flex-end;
 }
 
-/* The buttons show for the pointer, and for the Tab key. */
+.words-row-middle {
+  position: relative;
+  display: flex;
+}
+
+/* The buttons take the place of the arrow, so that the words stay where they
+   are. Until then they are invisible, but the Tab key finds them. */
 .words-row-actions {
   --bg-hover: var(--bg-active);
-  display: none;
+  position: absolute;
+  display: flex;
   gap: 2px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .words-row:is(:hover, :focus-within) .words-row-actions {
-  display: flex;
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.words-row:is(:hover, :focus-within) .words-row-middle > svg {
+  display: none;
 }
 
 .words-row-actions .icon-btn {
@@ -93,28 +98,15 @@
   height: 24px;
 }
 
-/* As far from the side as from the top of a row with one line. */
-.words-row-actions:last-child {
-  margin-right: -4px;
-}
-
-.words-row-actions + svg {
-  margin-left: 6px;
-}
-
-.words-row-heard {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--text-tertiary);
+.words-row-actions .icon-btn svg {
+  color: inherit;
 }
 
 .words-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 4px 8px;
+  margin: 4px 0;
   padding: 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
