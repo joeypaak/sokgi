@@ -44,12 +44,37 @@
   align-self: stretch;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
+  align-items: center;
+  gap: 6px;
   padding: 6px 8px;
   text-align: left;
-  overflow-wrap: anywhere;
+}
+
+.words-row-text > svg {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+/* If there isn't enough room, the wrong spellings are cut off first. */
+.words-row-heard,
+.words-row-right {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.words-row-heard {
+  min-width: 2.5em;
+  color: var(--text-tertiary);
+}
+
+.words-row-right {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.words-row-heard ~ .words-row-right {
+  max-width: 65%;
 }
 
 /* The buttons show for the pointer, and for the Tab key. */
@@ -98,6 +123,12 @@
 
 .words-card .words-hint {
   margin: -4px 0 0;
+}
+
+.words-card-arrow {
+  align-self: center;
+  margin: -3px 0;
+  color: var(--text-tertiary);
 }
 
 .words-card-label {

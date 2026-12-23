@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe, Pencil, SpellCheck, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowRight, Globe, Pencil, SpellCheck, Trash2 } from 'lucide-react';
 import { takesWords, type ModelInfo, type Session } from '../domain/session';
 import { splitList, type Word } from '../domain/words';
 import type { Words } from '../hooks/useWords';
@@ -58,8 +58,13 @@ export function MyWords({ session, models, words }: MyWordsProps) {
             ) : (
               <div key={word.id} className="words-row">
                 <button type="button" className="words-row-text" onClick={() => setOpenId(word.id)}>
-                  <span>{word.text}</span>
-                  {word.heardAs.length > 0 && <span className="words-row-heard">{word.heardAs.join(', ')}</span>}
+                  {word.heardAs.length > 0 && (
+                    <>
+                      <span className="words-row-heard">{word.heardAs.join(', ')}</span>
+                      <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
+                    </>
+                  )}
+                  <span className="words-row-right">{word.text}</span>
                 </button>
                 <div className="words-row-actions">
                   <Tooltip label={t('Edit')}>
@@ -158,13 +163,6 @@ function WordCard({ word, sessionId, onSave, onRemove, onDone }: WordCardProps) 
         }
       }}
     >
-      <input
-        className="popover-input"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={save}
-        aria-label={t('Word')}
-      />
       <label>
         <span className="words-card-label">{t('Heard as')}</span>
         <input
@@ -179,6 +177,14 @@ function WordCard({ word, sessionId, onSave, onRemove, onDone }: WordCardProps) 
       {short && (
         <p className="words-hint">{t('“{word}” is very short. It may also replace other words.', { word: short })}</p>
       )}
+      <ArrowDown className="words-card-arrow" size={14} strokeWidth={1.8} aria-hidden="true" />
+      <input
+        className="popover-input"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={save}
+        aria-label={t('Word')}
+      />
       <div className="words-card-row">
         <span>{t('Use in all sessions')}</span>
         <Toggle
