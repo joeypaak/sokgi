@@ -13,6 +13,7 @@ export function sections(lang: string) {
         page('/tutorials/first-live-session/', 'Your first recording', '첫 녹음 시작하기'),
         page('/guides/system-audio-macos/', 'Record a meeting', '온라인 회의 녹음'),
         page('/guides/conversation-mode/', 'See who says what', '누가 말했는지 보기'),
+        page('/guides/my-words/', 'Teach Sokgi your words', '내 단어 알려 주기'),
         page('/guides/transcribe-audio-files/', 'Transcribe a file', '오디오 파일 받아쓰기'),
         page('/guides/models-and-gguf/', 'Choose a model', '음성 인식 모델 선택'),
         page('/explanation/clean-vs-verbatim/', 'Clean or verbatim?', '깔끔하게와 그대로 비교'),

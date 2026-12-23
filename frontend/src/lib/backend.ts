@@ -18,6 +18,7 @@ import type {
   SessionKind,
   TranscriptSegment,
 } from '../domain/session';
+import type { Word } from '../domain/words';
 
 /** True inside the Sokgi app; false in a plain browser (`bun run dev` without Go). */
 export function isNative(): boolean {
@@ -112,6 +113,12 @@ export const backend = {
     cast<void>(Service.RenameSpeaker(sessionId, speaker, name)),
   setSpeaker: (sessionId: string, segmentIds: string[], speaker: string) =>
     cast<void>(Service.SetSpeaker(sessionId, segmentIds, speaker)),
+  /** The user's words that count for a session: its own, then those for all. */
+  listWords: (sessionId: string) => cast<Word[]>(Service.ListWords(sessionId)),
+  saveWord: (word: Word) => cast<Word>(Service.SaveWord(word)),
+  deleteWord: (id: string) => cast<void>(Service.DeleteWord(id)),
+  /** Returns the new text of the lines that it changed, by id. */
+  correctSession: (sessionId: string) => cast<Record<string, string>>(Service.CorrectSession(sessionId)),
   /** Loads the text of all sessions, so that search answers at once. */
   openSearch: () => cast<void>(Service.OpenSearch()),
   search: (query: string, commands: SearchItem[]) =>

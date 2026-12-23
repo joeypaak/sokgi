@@ -73,6 +73,10 @@ _Avoid_: Participant, user, voice ID
 **Turn**:
 A stretch of time in which one **Speaker** talks. **Turns** can overlap. They come from the speaker model and are not saved; a **Segment** gets the **Speaker** who talks most during it.
 
+**My words**:
+The names and terms the user wants spelled right, each for one **Session** or for all. Some **Models** get them as hints. **Heard as** lists the wrong spellings of a word, which are replaced with every **Model**.
+_Avoid_: Dictionary, vocabulary, custom words, prompt
+
 **Clean mode**:
 A transcript style that drops filler words and false starts. Only some **Models** support it; the opposite is **Verbatim**.
 

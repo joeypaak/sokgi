@@ -141,6 +141,8 @@ export interface ModelInfo {
   installedSizeBytes: number | null;
   localPath: string | null;
   supportsCleanMode: boolean;
+  /** Can be told the user's words in advance. */
+  takesWords: boolean;
   isVad: boolean;
   /** Tells voices apart; writes no text. */
   isSpeakers: boolean;
@@ -230,6 +232,10 @@ export function supportsCleanMode(modelId: string, models?: ModelInfo[]): boolea
   const fromCatalog = models?.find((m) => m.id === modelId);
   if (fromCatalog) return fromCatalog.supportsCleanMode;
   return modelId.toLowerCase().includes('cohere');
+}
+
+export function takesWords(modelId: string, models: ModelInfo[]): boolean {
+  return models.find((m) => m.id === modelId)?.takesWords ?? false;
 }
 
 export function formatTimestamp(seconds: number): string {

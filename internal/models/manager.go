@@ -95,6 +95,7 @@ func (m *Manager) List() ([]Info, error) {
 			Filename: name, ApproxSizeMB: size / (1 << 20),
 			Installed: true, InstalledSizeBytes: &size, LocalPath: &path,
 			SupportsCleanMode: strings.Contains(strings.ToLower(name), "cohere"),
+			TakesWords:        strings.Contains(strings.ToLower(name), "qwen3-asr"),
 			IsCustom:          true, Quants: []Quant{},
 		})
 	}

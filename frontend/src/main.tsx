@@ -7,6 +7,7 @@ import './styles/layout.css';
 import './styles/motion.css';
 import './styles/windows.css';
 import './styles/onboarding.css';
+import './styles/words.css';
 import { App } from './App';
 import { startContextMenus } from './lib/contextMenu';
 import { trackKeyboardNav } from './lib/keyboardNav';

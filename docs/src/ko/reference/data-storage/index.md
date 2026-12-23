@@ -69,6 +69,17 @@ Sokgi 1은 `~/Library/Application Support/com.sokgi.app/`(Windows에서는 `%APP
 | `conversation` | `INTEGER` | 대화 모드면 `1`, 받아쓰기 모드면 `0` |
 | `names` | `TEXT` | 이름을 담은 JSON(예: `{"1": "김 선생님"}`). 이름이 없는 화자는 빠짐 |
 
+### `words`
+
+**내 단어**에 추가한 이름과 용어를 저장합니다. 2.2에서 추가했습니다.
+
+| 열 | 자료형 | 설명 |
+| --- | --- | --- |
+| `id` | `TEXT` | 기본 키 |
+| `session_id` | `TEXT` | 속한 세션. 모든 세션에서 쓰면 `NULL` |
+| `text` | `TEXT` | 올바른 표기 |
+| `heard_as` | `TEXT` | 틀린 표기 목록(JSON) |
+
 ### `search_index`
 
 제목, 메모, 받아쓴 내용을 검색하는 전체 텍스트 인덱스(FTS5)입니다. 트리거가 항상 최신 상태로 유지합니다. 세 글자씩 잘라 색인하는 `trigram` 방식을 쓰므로 한국어에서도 단어의 일부만으로 검색할 수 있습니다. 검색 창은 이제 이 인덱스를 쓰지 않습니다. [결정 기록 0012(영어)](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0012-search-like-fzf.md)를 참고하세요.

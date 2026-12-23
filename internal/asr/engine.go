@@ -28,6 +28,9 @@ var ErrCancelled = errors.New("transcription cancelled")
 type Request struct {
 	Language string // "Korean", "ko", "Auto-detect", ...
 	Clean    bool   // Clean mode (drop fillers) when the model supports it.
+	// Words are names and terms that may be said. Models that can take hints
+	// prefer these spellings; the others ignore them.
+	Words []string
 }
 
 // Chunk is one piece of transcribed text with its time range, in seconds
@@ -55,6 +58,7 @@ type Engine struct {
 	abort         *C.atomic_bool
 	timestamps    C.transcribe_timestamp_kind
 	supportsStyle bool
+	takesWords    bool
 
 	placed   string // The choice that the loaded model was loaded with.
 	graphics bool   // The loaded model is on a graphics card.
@@ -184,6 +188,7 @@ func (e *Engine) loadOnLocked(device *GraphicsDevice, modelID, path string) erro
 	e.graphics, e.proven = device != nil, false
 	e.timestamps = ts
 	e.supportsStyle = bool(C.transcribe_model_supports(model, C.TRANSCRIBE_FEATURE_TRANSCRIPT_STYLE))
+	e.takesWords = bool(C.transcribe_model_supports(model, C.TRANSCRIBE_FEATURE_VOCABULARY))
 	return nil
 }
 
@@ -280,6 +285,20 @@ func (e *Engine) runLocked(ctx context.Context, pcm []float32, req Request) ([]C
 		if req.Clean {
 			params.transcript_style = C.TRANSCRIBE_TRANSCRIPT_STYLE_CLEAN
 		}
+	}
+
+	if e.takesWords && len(req.Words) > 0 {
+		// C wants an array of pointers to texts, all in memory that Go doesn't
+		// manage.
+		list := (**C.char)(C.malloc(C.size_t(len(req.Words)) * C.size_t(unsafe.Sizeof((*C.char)(nil)))))
+		defer C.free(unsafe.Pointer(list))
+		pointers := unsafe.Slice(list, len(req.Words))
+		for i, word := range req.Words {
+			pointers[i] = C.CString(word)
+			defer C.free(unsafe.Pointer(pointers[i]))
+		}
+		params.vocabulary = list
+		params.n_vocabulary = C.int32_t(len(req.Words))
 	}
 
 	// &pcm[0] is a pointer to the first sample. Passing Go memory to C is

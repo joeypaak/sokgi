@@ -108,3 +108,23 @@ func TestVAD(t *testing.T) {
 		t.Fatalf("range %d..%d of %d is not tight around the speech", start, end, len(padded))
 	}
 }
+
+// It only shows that hints reach the model, not how well they work (see ADR 0014).
+// Without this one, it writes 프로 세미드.
+func TestWordsAsHints(t *testing.T) {
+	if testing.Short() {
+		t.Skip("slow")
+	}
+	path := modelFile(t, "Qwen3-ASR-0.6B-Q8_0.gguf")
+	pcm := speech(t, "푸로세미드를 주고 소변량을 기록하세요.")
+
+	e := NewEngine()
+	defer e.Unload("")
+	if err := e.Load("qwen3-asr-0.6b", path); err != nil {
+		t.Fatal(err)
+	}
+	chunks, err := e.Transcribe(context.Background(), pcm, Request{Language: "Korean", Words: []string{"푸로세미드"}})
+	if err != nil || len(chunks) != 1 || !strings.Contains(chunks[0].Text, "푸로세미드를") {
+		t.Fatalf("got %v %v", chunks, err)
+	}
+}

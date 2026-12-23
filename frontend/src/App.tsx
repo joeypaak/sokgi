@@ -30,6 +30,7 @@ import { useSettings } from './hooks/useSettings';
 import { useShortcuts } from './hooks/useShortcuts';
 import { useSidebars } from './hooks/useSidebars';
 import { useSpeakers } from './hooks/useSpeakers';
+import { useWords } from './hooks/useWords';
 import { useUpdater } from './hooks/useUpdater';
 import { t, useT } from './i18n';
 import { backend, isNative } from './lib/backend';
@@ -85,6 +86,8 @@ export function App() {
     createSession: (title) => sessions.create(settings, title),
     openSession: (id) => page.openSession(id, 'live'),
   });
+
+  const words = useWords(session, sessions);
 
   const speakers = useSpeakers({
     session,
@@ -371,6 +374,7 @@ export function App() {
                   <RightSidebar
                     session={session}
                     models={models.all}
+                    words={words}
                     isRetranscribing={sessions.isRetranscribing}
                     isFloating={sidebars.right.floating}
                     onMouseEnter={sidebars.right.enter}

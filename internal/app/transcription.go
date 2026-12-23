@@ -43,7 +43,7 @@ func (s *Service) StartRecording(sessionID string) (recorder.Status, error) {
 	params := recorder.Params{
 		SessionID:       sess.ID,
 		Sources:         sources,
-		Engine:          s.engine,
+		Engine:          s.transcriber(sess.ID),
 		VAD:             vad,
 		Req:             request(sess.Language, sess.TranscriptMode),
 		Format:          audio.ParseFormat(set.AudioFormat),
@@ -239,7 +239,7 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 		return store.Session{}, err
 	}
 	total, _ := audio.Duration(filePath) // 0 when unknown; progress then stays coarse.
-	f := &transcribe.File{Engine: s.engine, VAD: vad, KeepPCM: true,
+	f := &transcribe.File{Engine: s.transcriber(""), VAD: vad, KeepPCM: true,
 		Req: request(lang, mode)}
 	if d := s.speakerModel(conversation); d != nil {
 		f.Speakers = d
@@ -301,7 +301,7 @@ func (s *Service) RetranscribeSession(sessionID string) (store.Session, error) {
 	if err != nil {
 		return store.Session{}, err
 	}
-	f := &transcribe.File{Engine: s.engine, VAD: vad,
+	f := &transcribe.File{Engine: s.transcriber(sess.ID), VAD: vad,
 		Req: request(sess.Language, sess.TranscriptMode)}
 	if d := s.speakerModel(sess.Conversation); d != nil {
 		f.Speakers, f.Earlier = d, speakerLines(sess)

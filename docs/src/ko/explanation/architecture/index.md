@@ -68,6 +68,7 @@ M4A / FLAC / WAV → audio/<session_id>.<ext>
 | `internal/transcribe` | 파일 가져오기와 다시 받아쓰기 |
 | `internal/segmenter` | 줄이 끝나는 지점 판단 |
 | `internal/speakers` | 누가 말하는지 구분 |
+| `internal/words` | 내 단어: 모델에 줄 힌트와 표기 고치기 |
 | `internal/asr` | 음성 인식 엔진, Silero VAD, 화자 구분 모델 |
 | `internal/audio` | 녹음, 파일 읽기와 저장 |
 | `internal/models` | 모델 목록과 다운로드 |

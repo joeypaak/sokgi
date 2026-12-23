@@ -27,6 +27,10 @@ To generate the functions again after changing a method, run `wails3 generate bi
 | `RenameSpeaker(sessionId, speaker, name)` | `void` | Names a speaker (`"1"`, `"2"`, …). An empty name removes it. |
 | `SetSpeaker(sessionId, segmentIds, speaker)` | `void` | Says that these lines were spoken by someone else. |
 | `RecognizeSpeakers(sessionId)` | `Session` | Finds out who said the lines that have no speaker yet. Keeps the text. |
+| `ListWords(sessionId)` | `Word[]` | The user's words that count for a session: its own, then those for all sessions. |
+| `SaveWord(word)` | `Word` | Adds a word (with an empty `id`) or changes one. |
+| `DeleteWord(id)` | `void` | Deletes a word. |
+| `CorrectSession(sessionId)` | `{id: text}` | Replaces the wrong spellings in existing lines and returns the changed ones. |
 | `OpenSearch()` | `void` | Loads all text into memory for `Search`. Called when the search window opens. |
 | `Search(query, commands)` | `SearchResults` | Finds sessions and commands like fzf, best first, with the letters to highlight. |
 

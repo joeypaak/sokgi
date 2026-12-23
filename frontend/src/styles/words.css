@@ -1,0 +1,103 @@
+/* The list of the user's words in the right sidebar (components/MyWords.tsx). */
+.words-hint {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--text-tertiary);
+}
+
+.words-hint:lang(ko) {
+  word-break: keep-all;
+}
+
+/* The highlight of a row reaches past the text, so that the text itself lines
+   up with everything else in the sidebar. */
+.words-list {
+  display: flex;
+  flex-direction: column;
+  margin: -4px -8px 8px;
+}
+
+.words-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  text-align: left;
+  color: var(--text-primary);
+  transition: background-color 120ms ease;
+}
+
+.words-row:hover {
+  background-color: var(--bg-hover);
+}
+
+.words-row > svg {
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+.words-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+
+.words-row-heard {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.words-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 8px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+}
+
+.words-card .words-hint {
+  margin: -4px 0 0;
+}
+
+.words-card-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.words-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+/* These have no outline, so their words line up with the fields instead. */
+.words-card-buttons {
+  margin: -4px -10px -6px;
+}
+
+.words-done,
+.words-correct {
+  color: var(--text-primary);
+}
+
+.words-correct {
+  margin: 6px 0 0 -10px;
+}

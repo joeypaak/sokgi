@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import type { FocusEvent } from 'react';
 import clsx from 'clsx';
 import { t } from '../i18n';
 import { RotateCcw, Trash2 } from 'lucide-react';
@@ -9,10 +9,13 @@ import {
   type ModelInfo,
   type Session,
 } from '../domain/session';
+import type { Words } from '../hooks/useWords';
+import { MyWords } from './MyWords';
 
 interface RightSidebarProps {
   session: Session | null;
   models: ModelInfo[];
+  words: Words;
   isRetranscribing: boolean;
   isFloating?: boolean;
   onMouseEnter?: () => void;
@@ -22,9 +25,13 @@ interface RightSidebarProps {
   onRetranscribe: (id: string) => void;
 }
 
+/** A field of this sidebar that someone is typing in. */
+const WRITING = '.inspector :is(input, textarea)';
+
 export function RightSidebar({
   session,
   models,
+  words,
   isRetranscribing,
   isFloating = false,
   onMouseEnter,
@@ -33,14 +40,18 @@ export function RightSidebar({
   onDeleteAudio,
   onRetranscribe,
 }: RightSidebarProps) {
-  const notesRef = useRef<HTMLTextAreaElement>(null);
   const panel = {
     className: clsx('inspector', isFloating && 'is-floating'),
     'aria-label': t('Session details'),
     onMouseEnter: isFloating ? onMouseEnter : undefined,
-    // Stay open while someone writes notes, wherever the pointer is.
+    // Stay open while someone writes in it, wherever the pointer is.
     onMouseLeave: () => {
-      if (isFloating && document.activeElement !== notesRef.current) onMouseLeave?.();
+      if (isFloating && !document.activeElement?.matches(WRITING)) onMouseLeave?.();
+    },
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      // Switching to another app also blurs, but the field stays active.
+      const stays = document.activeElement === e.target || e.relatedTarget?.closest('.inspector');
+      if (isFloating && !stays && !e.currentTarget.matches(':hover')) onMouseLeave?.();
     },
   };
 
@@ -127,17 +138,12 @@ export function RightSidebar({
         )}
       </div>
 
+      <MyWords key={session.id} session={session} models={models} words={words} />
+
       <div>
         <h3 className="inspector-section-title">{t('Session notes')}</h3>
         <textarea
-          ref={notesRef}
           className="inspector-notes"
-          onBlur={(e) => {
-            // Switching to another app also blurs, but the notes stay active.
-            const switchedApp = document.activeElement === e.currentTarget;
-            const pointerInside = e.currentTarget.closest('.inspector')?.matches(':hover');
-            if (isFloating && !switchedApp && !pointerInside) onMouseLeave?.();
-          }}
           value={session.notes}
           onChange={(e) => onUpdateNotes(session.id, e.target.value)}
           placeholder={t('Add notes, key terms, or follow-ups for this session...')}

@@ -40,6 +40,7 @@ type Info struct {
 	InstalledSizeBytes *int64  `json:"installedSizeBytes"`
 	LocalPath          *string `json:"localPath"`
 	SupportsCleanMode  bool    `json:"supportsCleanMode"`
+	TakesWords         bool    `json:"takesWords"` // Can be told the user's words in advance.
 	IsVAD              bool    `json:"isVad"`
 	IsSpeakers         bool    `json:"isSpeakers"` // Tells voices apart; writes no text.
 	IsCustom           bool    `json:"isCustom"`
@@ -77,7 +78,7 @@ type spec struct {
 	license                     string
 	stem                        string // Files are named {stem}-{quant}.gguf.
 	cleanMode, vad, recommended bool
-	speakers                    bool
+	speakers, takesWords        bool
 	quants                      []quantSpec
 }
 
@@ -112,7 +113,7 @@ var specs = []spec{
 		description: "Compact multilingual model for 30 languages including Korean and English. Timestamps per passage, no Clean mode.",
 		repo:        "Qwen3-ASR-0.6B-gguf", commit: "7e7c69a577fa2725dfedbe34b5e999336e30a19b",
 		original: "Qwen/Qwen3-ASR-0.6B", originalURL: "https://huggingface.co/Qwen/Qwen3-ASR-0.6B",
-		license: "Apache-2.0", stem: "Qwen3-ASR-0.6B",
+		license: "Apache-2.0", stem: "Qwen3-ASR-0.6B", takesWords: true,
 		quants: []quantSpec{
 			{Standard, "Q8_0", 850423456, "f081b2d5e23bd669d92cc331d722a8a0681943b8e6f34b48996fd5c319b5acd8"},
 			{Compact, "Q6_K", 690417824, "3b051f108f03c0c91bbe1a3b2c1ee15e3ed51e4caec2a48751b01f2a21441cc3"},
@@ -123,7 +124,7 @@ var specs = []spec{
 		description: "Accurate multilingual model for 30 languages including Korean and English. Timestamps per passage, no Clean mode.",
 		repo:        "Qwen3-ASR-1.7B-gguf", commit: "0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f",
 		original: "Qwen/Qwen3-ASR-1.7B", originalURL: "https://huggingface.co/Qwen/Qwen3-ASR-1.7B",
-		license: "Apache-2.0", stem: "Qwen3-ASR-1.7B",
+		license: "Apache-2.0", stem: "Qwen3-ASR-1.7B", takesWords: true,
 		quants: []quantSpec{
 			{Standard, "Q8_0", 2185030624, "9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7"},
 			{Compact, "Q4_K_M", 1319830496, "b7afe3674f653fa84f712ed2440353c6e7cf7f93697fef76b05a26538b24844e"},
@@ -166,7 +167,7 @@ func Catalog() []Info {
 		}
 		info := Info{
 			ID: sp.id, Name: sp.name, Description: sp.description,
-			SupportsCleanMode: sp.cleanMode, IsVAD: sp.vad, IsSpeakers: sp.speakers, Recommended: sp.recommended,
+			SupportsCleanMode: sp.cleanMode, TakesWords: sp.takesWords, IsVAD: sp.vad, IsSpeakers: sp.speakers, Recommended: sp.recommended,
 			Quants: quants,
 			Source: &Source{
 				OriginalModel: sp.original, OriginalURL: sp.originalURL,

@@ -30,7 +30,7 @@ import (
 
 // Version is the app version shown in Settings. When it changes, change it in
 // build/config.yml, frontend/package.json and the files under build/ too.
-var Version = "2.1.1"
+var Version = "2.2.0"
 
 // Platform hooks that internal/desktop fills in, so this package does not depend
 // on Wails directly (and its tests run without a window).

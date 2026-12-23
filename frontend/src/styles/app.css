@@ -1281,8 +1281,10 @@ button.speaker-time:hover,
   flex-direction: column;
   background-color: var(--bg-sidebar);
   border-left: 1px solid var(--border-subtle);
-  overflow-y: auto;
-  padding: 16px;
+  /* The scrollbar always has its place, so both margins are 16px wide with and
+     without it. */
+  overflow-y: scroll;
+  padding: 16px calc(16px - var(--scrollbar-width)) 16px 16px;
   gap: 20px;
 }
 

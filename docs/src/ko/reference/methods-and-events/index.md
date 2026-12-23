@@ -27,6 +27,10 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `RenameSpeaker(sessionId, speaker, name)` | `void` | 화자(`"1"`, `"2"` 등)에게 이름을 붙입니다. 이름이 비어 있으면 지웁니다. |
 | `SetSpeaker(sessionId, segmentIds, speaker)` | `void` | 이 줄들을 말한 사람을 바꿉니다. |
 | `RecognizeSpeakers(sessionId)` | `Session` | 아직 화자가 없는 줄을 누가 말했는지 찾습니다. 텍스트는 그대로 둡니다. |
+| `ListWords(sessionId)` | `Word[]` | 세션에 적용되는 내 단어를 반환합니다. 그 세션의 단어가 먼저, 모든 세션에서 쓰는 단어가 다음입니다. |
+| `SaveWord(word)` | `Word` | 단어를 추가하거나(`id`가 빈 값일 때) 바꿉니다. |
+| `DeleteWord(id)` | `void` | 단어를 삭제합니다. |
+| `CorrectSession(sessionId)` | `{id: text}` | 이미 있는 줄의 틀린 표기를 바꾸고, 바뀐 줄을 반환합니다. |
 | `OpenSearch()` | `void` | `Search`에 쓸 모든 텍스트를 메모리로 읽습니다. 검색 창이 열릴 때 호출합니다. |
 | `Search(query, commands)` | `SearchResults` | fzf처럼 세션과 명령을 찾아 가장 잘 맞는 것부터, 강조할 글자 위치와 함께 반환합니다. |
 

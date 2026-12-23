@@ -92,4 +92,11 @@ var additions = []string{
 		conversation INTEGER NOT NULL DEFAULT 0,           -- 0 or 1: the Mode
 		names        TEXT NOT NULL DEFAULT '{}'            -- JSON
 	)`,
+	// Added in 2.2: the names and terms that Sokgi should spell right.
+	`CREATE TABLE IF NOT EXISTS words (
+		id         TEXT PRIMARY KEY,
+		session_id TEXT REFERENCES sessions(id) ON DELETE CASCADE, -- NULL: for all Sessions
+		text       TEXT NOT NULL,
+		heard_as   TEXT NOT NULL DEFAULT '[]'                      -- JSON: wrong spellings
+	)`,
 }

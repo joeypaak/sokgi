@@ -68,6 +68,7 @@ The system's own tools read and write audio, AudioToolbox on macOS and Media Fou
 | `internal/transcribe` | Import and re-transcribe |
 | `internal/segmenter` | Decides where lines end |
 | `internal/speakers` | Who says what |
+| `internal/words` | The user's words: hints for the model, and corrections |
 | `internal/asr` | The speech engine, Silero VAD, and the speaker model |
 | `internal/audio` | Capture, reading, and saving |
 | `internal/models` | The model catalog and downloads |

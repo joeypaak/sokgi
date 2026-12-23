@@ -69,6 +69,17 @@ The mode of a session and its speakers' names. A session that never left transcr
 | `conversation` | `INTEGER` | `1` in conversation mode, `0` in transcription mode. |
 | `names` | `TEXT` | JSON, such as `{"1": "Dr. Kim"}`. Speakers without a name are missing. |
 
+### `words`
+
+The names and terms from **My words**. Added in 2.2.
+
+| Column | Type | Description |
+| --- | --- | --- |
+| `id` | `TEXT` | Primary key. |
+| `session_id` | `TEXT` | The session it belongs to. `NULL` means all sessions. |
+| `text` | `TEXT` | The right spelling. |
+| `heard_as` | `TEXT` | The wrong spellings, as a JSON list. |
+
 ### `search_index`
 
 A full-text index (FTS5) over titles, notes, and segments. Triggers keep it up to date. It uses the `trigram` tokenizer, which indexes every three characters, so searching for part of a word works in Korean and other languages too. The search window no longer uses it: see [decision 0012](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0012-search-like-fzf.md).
