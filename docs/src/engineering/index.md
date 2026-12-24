@@ -1,13 +1,13 @@
 ---
 title: Run Sokgi from source
-description: Build Sokgi 2 on a Mac with Go, Wails, and Bun, and trace a recording from the microphone to the database.
+description: Build Sokgi 2 on a Mac or a Windows PC with Go, Wails, and Bun, and trace a recording from the microphone to the database.
 ---
 
 # Run Sokgi from source
 
-To try the released app, see [Install Sokgi](/guides/install/). To work on it, you need a Mac with Apple silicon.
+To try the released app, see [Install Sokgi](/guides/install/). To work on it, you need a Mac with Apple silicon, or a Windows PC with an Intel or AMD processor.
 
-## Start the app
+## Start the app on a Mac
 
 Install [Go](https://go.dev) 1.26 or later, [Bun](https://bun.sh), CMake, Ninja, and the Xcode Command Line Tools. Then:
 
@@ -23,9 +23,23 @@ wails3 dev
 
 To build a copy you can keep, run `wails3 package`. It writes `bin/Sokgi.app`.
 
-## Build for Windows
+## Start the app on Windows
 
-Sokgi for Windows is built on the Mac too:
+Install [Git for Windows](https://git-scm.com/downloads/win). Then, in PowerShell:
+
+```powershell
+git clone https://github.com/joeypaak/sokgi.git C:\sokgi
+cd C:\sokgi
+powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1   # once
+```
+
+The script installs Go, Bun, Wails, and a C++ compiler (MSYS2), then builds the speech engine. When it is done, quit Sokgi if it is installed and running, open a new terminal in `C:\sokgi`, and run `wails3 dev`.
+
+The development app shows the same sessions as the installed one.
+
+## Build the Windows installer
+
+The installer is built on a Mac:
 
 ```bash
 brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
@@ -54,6 +68,8 @@ go vet ./...
 go test ./...
 cd frontend && bun run build
 ```
+
+On Windows, run `wails3 task windows:test` instead of `go test ./...`.
 
 Tests that need a real model use Cohere Transcribe 2 Nano from Sokgi's models folder, or from `$SOKGI_MODELS_DIR`, and are skipped when it isn't there. For audio changes, repeat the recording above too.
 

@@ -1,13 +1,13 @@
 ---
 title: 소스 코드로 실행하기
-description: Mac에서 Go, Wails, Bun으로 Sokgi 2를 빌드하고, 녹음이 마이크에서 데이터베이스까지 처리되는 과정을 확인합니다.
+description: Mac이나 Windows PC에서 Go, Wails, Bun으로 Sokgi 2를 빌드하고, 녹음이 마이크에서 데이터베이스까지 처리되는 과정을 확인합니다.
 ---
 
 # 소스 코드로 실행하기
 
-배포된 앱을 사용하려면 [Sokgi 설치하기](/ko/guides/install/)를 참고하세요. 앱을 개발하려면 Apple Silicon Mac이 필요합니다.
+배포된 앱을 사용하려면 [Sokgi 설치하기](/ko/guides/install/)를 참고하세요. 앱을 개발하려면 Apple Silicon Mac이나 Intel 또는 AMD 프로세서를 쓰는 Windows PC가 필요합니다.
 
-## 앱 실행하기
+## Mac에서 앱 실행하기
 
 [Go](https://go.dev) 1.26 이상, [Bun](https://bun.sh), CMake, Ninja, Xcode 명령어 라인 도구를 설치한 뒤 다음 명령을 실행하세요.
 
@@ -23,9 +23,23 @@ wails3 dev
 
 계속 쓸 앱을 만들려면 `wails3 package`를 실행하세요. `bin/Sokgi.app`이 만들어집니다.
 
-## Windows용으로 빌드하기
+## Windows에서 앱 실행하기
 
-Windows용 Sokgi도 Mac에서 빌드합니다.
+[Git for Windows](https://git-scm.com/downloads/win)를 설치한 뒤 PowerShell에서 다음 명령을 실행하세요.
+
+```powershell
+git clone https://github.com/joeypaak/sokgi.git C:\sokgi
+cd C:\sokgi
+powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1   # 처음 한 번
+```
+
+이 스크립트는 Go, Bun, Wails, C++ 컴파일러(MSYS2)를 설치하고 음성 인식 엔진을 빌드합니다. 끝나면 설치된 Sokgi가 켜져 있는지 확인해 종료하고, `C:\sokgi`에서 새 터미널을 열어 `wails3 dev`를 실행하세요.
+
+개발 중인 앱에는 설치된 앱과 같은 세션이 보입니다.
+
+## Windows 설치 파일 만들기
+
+설치 파일은 Mac에서 빌드합니다.
 
 ```bash
 brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
@@ -54,6 +68,8 @@ go vet ./...
 go test ./...
 cd frontend && bun run build
 ```
+
+Windows에서는 `go test ./...` 대신 `wails3 task windows:test`를 실행하세요.
 
 실제 모델이 필요한 테스트는 Sokgi의 모델 폴더나 `$SOKGI_MODELS_DIR`에 있는 Cohere Transcribe 2 Nano를 사용하며, 모델이 없으면 건너뜁니다. 오디오 관련 코드를 수정했다면 위의 녹음 테스트도 반복하세요.
 

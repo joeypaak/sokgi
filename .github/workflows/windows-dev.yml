@@ -1,0 +1,55 @@
+name: Windows development
+
+# Checks that a PC can be set up for working on Sokgi: from nothing to
+# `wails3 dev`. It is slow, so it only runs when the files behind it change.
+on:
+  push:
+    paths:
+      - .github/workflows/windows-dev.yml
+      - scripts/build-native.sh
+      - scripts/setup-windows.ps1
+      - build/config.yml
+      - build/Taskfile.yml
+      - build/windows/Taskfile.yml
+      - Taskfile.yml
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1
+      # GitHub's steps don't notice a changed PATH by themselves; a new terminal does.
+      - name: Read the new PATH
+        shell: powershell
+        run: |
+          [Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ } | Add-Content $env:GITHUB_PATH -Encoding utf8
+      - name: Run the tests
+        shell: powershell
+        run: wails3 task windows:test
+      - name: Open Sokgi with wails3 dev
+        shell: powershell
+        run: |
+          $dev = Start-Process wails3 dev -PassThru -NoNewWindow -RedirectStandardOutput dev.log -RedirectStandardError dev-errors.log
+          foreach ($i in 1..180) {
+            Start-Sleep 1
+            $app = Get-Process Sokgi -ErrorAction SilentlyContinue
+            if ($app -or $dev.HasExited) { break }
+          }
+          Start-Sleep 15 # Long enough to notice when it closes by itself.
+          Get-Content dev.log, dev-errors.log
+          if (-not (Get-Process Sokgi -ErrorAction SilentlyContinue)) { throw 'Sokgi is not running' }
+          $page = Invoke-WebRequest http://127.0.0.1:9245 -UseBasicParsing
+          if ($page.StatusCode -ne 200) { throw 'The page does not load' }
+          taskkill /PID $dev.Id /T /F

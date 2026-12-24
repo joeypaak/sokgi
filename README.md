@@ -17,7 +17,15 @@ wails3 build                     # → bin/sokgi
 wails3 package                   # → bin/Sokgi.app
 ```
 
-Sokgi for Windows is built on the Mac too:
+To work on Sokgi on a Windows PC with an Intel or AMD processor, install [Git](https://git-scm.com/downloads/win), clone this repository into a folder such as `C:\sokgi`, and run this in it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1   # once: installs the tools, builds the engine
+wails3 dev                                                          # in a new terminal
+wails3 task windows:test                                            # the Go tests
+```
+
+The Windows installer is built on the Mac:
 
 ```sh
 brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
@@ -25,6 +33,8 @@ GOOS=windows GOARCH=amd64 ./scripts/build-native.sh   # once
 wails3 task windows:package                           # → bin/Sokgi-setup.exe
 wails3 task windows:test                              # → bin/tests, to run on a PC
 ```
+
+Coding agents find the project's rules in [AGENTS.md](AGENTS.md).
 
 ## Test it
 
