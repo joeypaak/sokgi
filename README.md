@@ -17,12 +17,12 @@ wails3 build                     # → bin/sokgi
 wails3 package                   # → bin/Sokgi.app
 ```
 
-To work on Sokgi on a Windows PC with an Intel or AMD processor, install [Git](https://git-scm.com/downloads/win), clone this repository into a folder such as `C:\sokgi`, and run this in it:
+To work on Sokgi on a Windows PC with an Intel or AMD processor, use [WSL](https://learn.microsoft.com/windows/wsl/install) with Ubuntu 26.04 or later. Clone this repository into WSL's own home folder, not under `/mnt/c`. The code and the tools stay in WSL; the app opens on Windows.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1   # once: installs the tools, builds the engine
-wails3 dev                                                          # in a new terminal
-wails3 task windows:test                                            # the Go tests
+```sh
+./scripts/wsl.sh setup           # once: installs the tools, builds the engine
+./scripts/wsl.sh dev             # run with hot reload
+./scripts/wsl.sh test            # the Go tests, on Windows
 ```
 
 The Windows installer is built on the Mac:

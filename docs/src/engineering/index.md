@@ -1,6 +1,6 @@
 ---
 title: Run Sokgi from source
-description: Build Sokgi 2 on a Mac or a Windows PC with Go, Wails, and Bun, and trace a recording from the microphone to the database.
+description: Build Sokgi 2 on a Mac or in WSL with Go, Wails, and Bun, and trace a recording from the microphone to the database.
 ---
 
 # Run Sokgi from source
@@ -25,17 +25,16 @@ To build a copy you can keep, run `wails3 package`. It writes `bin/Sokgi.app`.
 
 ## Start the app on Windows
 
-Install [Git for Windows](https://git-scm.com/downloads/win). Then, in PowerShell:
+The code and the tools are in [WSL](https://learn.microsoft.com/windows/wsl/install), Linux inside Windows, and Sokgi opens as a normal Windows app. Install WSL with Ubuntu 26.04 or later. Then, in the Ubuntu terminal:
 
-```powershell
-git clone https://github.com/joeypaak/sokgi.git C:\sokgi
-cd C:\sokgi
-powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1   # once
+```bash
+git clone https://github.com/joeypaak/sokgi.git ~/sokgi
+cd ~/sokgi
+./scripts/wsl.sh setup   # once: installs the tools and builds the speech engine
+./scripts/wsl.sh dev
 ```
 
-The script installs Go, Bun, Wails, and a C++ compiler (MSYS2), then builds the speech engine. When it is done, quit Sokgi if it is installed and running, open a new terminal in `C:\sokgi`, and run `wails3 dev`.
-
-The development app shows the same sessions as the installed one.
+Keep the project in WSL's own home folder: under `/mnt/c`, builds are slow. The setup installs its tools with APT and asks for your Ubuntu password. If Sokgi is also installed on Windows, quit it first, because only one can run. Both show the same sessions.
 
 ## Build the Windows installer
 
@@ -69,7 +68,7 @@ go test ./...
 cd frontend && bun run build
 ```
 
-On Windows, run `wails3 task windows:test` instead of `go test ./...`.
+In WSL, run `./scripts/wsl.sh test` instead of `go test ./...`.
 
 Tests that need a real model use Cohere Transcribe 2 Nano from Sokgi's models folder, or from `$SOKGI_MODELS_DIR`, and are skipped when it isn't there. For audio changes, repeat the recording above too.
 

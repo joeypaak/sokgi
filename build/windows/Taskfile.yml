@@ -3,9 +3,8 @@ version: '3'
 includes:
   common: ../Taskfile.yml
 
-# To work on Sokgi on a PC: scripts/setup-windows.ps1 (once), then `wails3 dev`.
-#
-# The installer is built on a Mac, with the MinGW-w64 compiler:
+# Sokgi for Windows is built on a Mac or in WSL (scripts/wsl.sh), with the MinGW-w64
+# compiler. On a Mac:
 #   brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
 #   GOOS=windows GOARCH=amd64 ./scripts/build-native.sh    (once)
 #   wails3 task windows:package
@@ -24,14 +23,14 @@ tasks:
             ref: .DEV
     preconditions:
       - sh: test -f "{{.ENGINE_DIR}}/libtranscribe.dll"
-        msg: 'Build the speech engine first. On a PC: powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1. On a Mac: GOOS=windows GOARCH=amd64 ./scripts/build-native.sh'
+        msg: 'Build the speech engine first: GOOS=windows GOARCH=amd64 ./scripts/build-native.sh'
     cmds:
       # The icon, the version and the manifest. Go picks up .syso files by itself.
       - cd build && wails3 generate syso -arch amd64 -icon windows/icon.ico -manifest windows/wails.exe.manifest -info windows/info.json -out ../wails_windows_amd64.syso
-      - defer: '{{if eq OS "windows"}}powershell -NoProfile -Command "Remove-Item wails_windows_amd64.syso"{{else}}rm -f wails_windows_amd64.syso{{end}}'
+      - defer: rm -f wails_windows_amd64.syso
       - cmd: go build {{.GO_FLAGS}} -buildvcs=false -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe"
     vars:
-      # Development builds keep a console window, for messages, and compile faster.
+      # A development build shows its messages in the terminal, and compiles faster.
       GO_FLAGS: '{{if eq .DEV "true"}}-gcflags=all="-l" -ldflags="-extldflags=-static"{{else}}-tags production -trimpath -ldflags="-w -s -H windowsgui -extldflags=-static {{.EXTRA_LDFLAGS}}"{{end}}'
     env:
       GOOS: windows
@@ -40,27 +39,10 @@ tasks:
       CC: x86_64-w64-mingw32-gcc
       CXX: x86_64-w64-mingw32-g++
 
-  engine:
-    summary: Copies the engine's DLLs next to the program in FOLDER, where Windows looks for them
-    internal: true
-    label: engine ({{.FOLDER}})
-    sources:
-      - native/windows-amd64/bin/*.dll
-    generates:
-      - '{{.FOLDER}}/libtranscribe.dll'
-    cmds:
-      - cmd: mkdir -p "{{.FOLDER}}" && cp native/windows-amd64/bin/*.dll "{{.FOLDER}}/"
-        platforms: [darwin, linux]
-      - cmd: powershell -NoProfile -Command "New-Item -ItemType Directory -Force '{{.FOLDER}}' | Out-Null; Copy-Item native/windows-amd64/bin/*.dll '{{.FOLDER}}'"
-        platforms: [windows]
-
   run:
-    summary: Runs bin/Sokgi.exe (`wails3 dev` uses this)
-    deps:
-      - task: engine
-        vars: {FOLDER: '{{.BIN_DIR}}'}
+    summary: Opens bin/Sokgi.exe on Windows, from WSL
     cmds:
-      - '{{.BIN_DIR}}/{{.APP_NAME}}.exe'
+      - ./scripts/wsl.sh run
 
   package:
     summary: Builds the installer, bin/Sokgi-setup.exe
@@ -75,18 +57,12 @@ tasks:
       - makensis -V2 -DARG_WAILS_AMD64_BINARY="{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" -DENGINE_DIR="{{.ENGINE_DIR}}" project.nsi
 
   test:
-    summary: Builds the tests, and runs them if this is a PC (they need the engine's DLLs next to them)
-    deps:
-      - task: engine
-        vars: {FOLDER: '{{.BIN_DIR}}/tests'}
-    vars:
-      PACKAGES: app asr audio desktop models paths recorder search segmenter speakers store transcribe words
+    summary: Builds the tests, to run them on a PC (they need the engine's DLLs next to them)
     cmds:
-      - for: {var: PACKAGES}
+      - mkdir -p "{{.BIN_DIR}}/tests"
+      - for: [app, asr, audio, desktop, models, paths, recorder, search, segmenter, speakers, store, transcribe, words]
         cmd: go test -c -ldflags="-extldflags=-static" -o "{{.BIN_DIR}}/tests/{{.ITEM}}.test.exe" ./internal/{{.ITEM}}
-      - for: {var: PACKAGES}
-        cmd: cd "{{.BIN_DIR}}/tests" && ./{{.ITEM}}.test.exe -test.timeout=5m
-        platforms: [windows]
+      - cp "{{.ENGINE_DIR}}"/*.dll "{{.BIN_DIR}}/tests/"
     env:
       GOOS: windows
       GOARCH: amd64

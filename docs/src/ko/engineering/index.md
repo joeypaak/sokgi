@@ -1,6 +1,6 @@
 ---
 title: 소스 코드로 실행하기
-description: Mac이나 Windows PC에서 Go, Wails, Bun으로 Sokgi 2를 빌드하고, 녹음이 마이크에서 데이터베이스까지 처리되는 과정을 확인합니다.
+description: Mac이나 WSL에서 Go, Wails, Bun으로 Sokgi 2를 빌드하고, 녹음이 마이크에서 데이터베이스까지 처리되는 과정을 확인합니다.
 ---
 
 # 소스 코드로 실행하기
@@ -25,17 +25,16 @@ wails3 dev
 
 ## Windows에서 앱 실행하기
 
-[Git for Windows](https://git-scm.com/downloads/win)를 설치한 뒤 PowerShell에서 다음 명령을 실행하세요.
+코드와 도구는 Windows 안의 Linux인 [WSL](https://learn.microsoft.com/ko-kr/windows/wsl/install)에 두고, Sokgi는 일반 Windows 앱으로 엽니다. WSL과 Ubuntu 26.04 이상을 설치한 뒤, Ubuntu 터미널에서 다음 명령을 실행하세요.
 
-```powershell
-git clone https://github.com/joeypaak/sokgi.git C:\sokgi
-cd C:\sokgi
-powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1   # 처음 한 번
+```bash
+git clone https://github.com/joeypaak/sokgi.git ~/sokgi
+cd ~/sokgi
+./scripts/wsl.sh setup   # 처음 한 번: 도구를 설치하고 음성 인식 엔진을 빌드
+./scripts/wsl.sh dev
 ```
 
-이 스크립트는 Go, Bun, Wails, C++ 컴파일러(MSYS2)를 설치하고 음성 인식 엔진을 빌드합니다. 끝나면 설치된 Sokgi가 켜져 있는지 확인해 종료하고, `C:\sokgi`에서 새 터미널을 열어 `wails3 dev`를 실행하세요.
-
-개발 중인 앱에는 설치된 앱과 같은 세션이 보입니다.
+프로젝트는 WSL의 홈 폴더에 두세요. `/mnt/c` 아래에서는 빌드가 느립니다. 처음 설정할 때는 APT로 도구를 설치하므로 Ubuntu 비밀번호를 입력해야 합니다. Windows에 Sokgi가 설치되어 있다면 먼저 종료하세요. 한 번에 하나만 실행할 수 있습니다. 두 앱에는 같은 세션이 보입니다.
 
 ## Windows 설치 파일 만들기
 
@@ -69,7 +68,7 @@ go test ./...
 cd frontend && bun run build
 ```
 
-Windows에서는 `go test ./...` 대신 `wails3 task windows:test`를 실행하세요.
+WSL에서는 `go test ./...` 대신 `./scripts/wsl.sh test`를 실행하세요.
 
 실제 모델이 필요한 테스트는 Sokgi의 모델 폴더나 `$SOKGI_MODELS_DIR`에 있는 Cohere Transcribe 2 Nano를 사용하며, 모델이 없으면 건너뜁니다. 오디오 관련 코드를 수정했다면 위의 녹음 테스트도 반복하세요.
 

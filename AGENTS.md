@@ -4,16 +4,18 @@ Sokgi is a local-first live transcription app for Mac and Windows, in Go + Wails
 
 ## Set up and run
 
-| | Mac (Apple silicon) | Windows (Intel or AMD) |
+| | Mac (Apple silicon) | Windows (Intel or AMD), in WSL |
 | --- | --- | --- |
-| Once | `./scripts/build-native.sh` | `powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1` |
-| Run, reloads on changes | `wails3 dev` | `wails3 dev` |
-| Go tests | `go test ./...` | `wails3 task windows:test` |
+| Once | `./scripts/build-native.sh` | `./scripts/wsl.sh setup` |
+| Run, reloads on changes | `wails3 dev` | `./scripts/wsl.sh dev` |
+| Go tests | `go test ./...` | `./scripts/wsl.sh test` |
 | Types and page | `cd frontend && bun run build` | the same |
 
 - `native/` (the speech engine, transcribe.cpp) and `frontend/bindings` (generated) are not in Git. If they are missing, run the setup again.
-- On Windows, the setup installs programs with winget, so tell the user before you run it. Open a new terminal afterwards. Plain `go test ./...` can't find the engine's DLLs there.
-- On Windows only one Sokgi can run: quit the installed one, also in the tray, before `wails3 dev`.
+- On Windows, the code and all tools stay in WSL, and only the app runs on Windows. Don't install development tools on Windows or write PowerShell scripts: the owner doesn't want that.
+- `scripts/wsl.sh setup` installs tools with `sudo apt-get`, which asks for the owner's Ubuntu password. If you can't answer that, ask the owner to run it.
+- In WSL, use `scripts/wsl.sh`, not plain `wails3 dev` or `go test`: those would build for Linux.
+- Only one Sokgi can run on Windows: the installed one has to be closed first.
 - The development app uses the same data as the installed app: `~/Library/Application Support/sh.paak.sokgi` or `%APPDATA%\sh.paak.sokgi`. Those are the user's real recordings. Never change or delete them.
 - A change to a `.go` file restarts the development app and ends a running recording. Ask first if the user may be recording.
 - `cd frontend && bun run dev` shows the page in a browser with pretend data (`src/demo`), without Go.
