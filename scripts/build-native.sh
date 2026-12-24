@@ -74,8 +74,9 @@ cmake --install "$BUILD" --config Release
 if [ "$OS" = windows ]; then
   # The DLLs share the C++ runtime of the compiler, so it has to come along.
   for dll in libstdc++-6 libgcc_s_seh-1 libwinpthread-1; do
-    file="$(x86_64-w64-mingw32-gcc -print-file-name="$dll.dll")" # Only the name, if it doesn't know.
-    [ -f "$file" ] || file="$(find -L "$TOOLS/x86_64-w64-mingw32" "$TOOLS/opt/mingw-w64" -name "$dll.dll" -path '*x86_64*' 2>/dev/null | sed -n 1p)"
+    file="$(x86_64-w64-mingw32-gcc -print-file-name="$dll.dll")"
+    # Homebrew's compiler doesn't know where all of them are, and then gives only the name.
+    [ -f "$file" ] || file="$(find -L "$(brew --prefix mingw-w64)" -name "$dll.dll" -path '*x86_64*' 2>/dev/null | sed -n 1p)"
     x86_64-w64-mingw32-strip -o "$PREFIX/bin/$dll.dll" "$file"
   done
 fi
