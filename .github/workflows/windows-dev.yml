@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - .github/workflows/windows-dev.yml
+      - .github/open-from-wsl.sh
       - scripts/build-native.sh
       - scripts/windows-toolchain.cmake
       - scripts/wsl.sh
@@ -32,6 +33,7 @@ jobs:
     defaults:
       run:
         # Every step below runs in Ubuntu, as a normal user, in the project's folder.
+        # Only one line each: GitHub writes them with Windows line endings.
         shell: wsl.exe -d Ubuntu-26.04 -u dev -- bash -leo pipefail -c "cd ~/sokgi && source $(wslpath '{0}')"
     steps:
       - uses: actions/checkout@v4
@@ -54,16 +56,4 @@ jobs:
       - name: Run the tests on Windows
         run: ./scripts/wsl.sh test
       - name: Open Sokgi, and change a file
-        run: |
-          ./scripts/wsl.sh dev > dev.log 2>&1 &
-          app() { tasklist.exe /FI "IMAGENAME eq Sokgi-dev.exe" /FO CSV /NH | grep Sokgi-dev | cut -d'"' -f4; }
-          open() { for _ in $(seq 180); do id="$(app || true)"; [ -n "$id" ] && [ "$id" != "${1:-}" ] && return; sleep 1; done; cat dev.log; exit 1; }
-          open; first="$id"; sleep 15 # Long enough to notice when it closes by itself.
-          [ "$(app)" = "$first" ] || { cat dev.log; exit 1; }
-          curl.exe -sf http://localhost:9245 > /dev/null
-          echo "// A change, to see if Sokgi opens again." >> main.go
-          open "$first"
-          echo "Opened as $first, and after a change as $id"
-          cat dev.log
-          kill %1; wait || true
-          sleep 3; [ -z "$(app || true)" ]
+        run: bash .github/open-from-wsl.sh
