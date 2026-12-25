@@ -507,8 +507,7 @@ export function SettingsModal({
                   />
                 </div>
                 <p className="setting-note">
-                  <strong>M4A</strong> is small and opens in any audio player.
-                  Choose <strong>FLAC</strong> to keep every detail.
+                  {t('M4A is small and opens in any audio player. Choose FLAC to keep every detail.')}
                 </p>
               </Tabs.Panel>
 

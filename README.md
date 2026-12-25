@@ -41,13 +41,15 @@ Coding agents find the project's rules in [AGENTS.md](AGENTS.md).
 ```sh
 go test ./...
 go test -race ./internal/recorder/ ./internal/segmenter/
+# On Windows in WSL:
+./scripts/wsl.sh test
 ```
 
-Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. The test for Conversation mode also needs `Nemotron-3-Diarization-Q8_0.gguf` there, and the one for My words `Qwen3-ASR-0.6B-Q8_0.gguf`. They synthesize speech with macOS `say`.
+Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. The test for Conversation mode also needs `Nemotron-3-Diarization-Q8_0.gguf` there, and the one for My words `Qwen3-ASR-0.6B-Q8_0.gguf`. On macOS they synthesize speech with `say`; on Windows the graphics test can use a pre-recorded file via `$SOKGI_TEST_SPEECH`.
 
 ## Release it
 
-1. Set the version in `internal/app/service.go`, `build/config.yml`, `build/darwin/Info.plist`, `build/windows/info.json`, `build/windows/nsis/wails_tools.nsh`, `build/windows/wails.exe.manifest` and `frontend/package.json`.
+1. Set the version in `internal/app/service.go`, `build/config.yml`, `build/darwin/Info.plist`, `build/darwin/Info.dev.plist`, `build/windows/info.json`, `build/windows/nsis/wails_tools.nsh`, `build/windows/wails.exe.manifest`, `build/linux/nfpm/nfpm.yaml` and `frontend/package.json`.
 2. Push a tag such as `v2.1.0`. GitHub builds the app for Mac and Windows into a draft release.
 3. Try the draft, write its notes, and publish it. Installed copies then offer the update, and the Homebrew cask follows.
 
@@ -62,7 +64,9 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 | `internal/search` | The search window: finds Sessions and commands with fzf's matching |
 | `internal/models` | Model catalog, downloads with SHA-256 checks |
 | `internal/asr` | cgo bridge to transcribe.cpp, Silero VAD, speaker model |
-| `internal/audio` | Decode/encode (AudioToolbox on macOS, pure-Go WAV/Ogg), mic (miniaudio), system audio (ScreenCaptureKit) |
+| `internal/audio` | Decode/encode (AudioToolbox on macOS, Media Foundation on Windows, pure-Go WAV/Ogg), mic (miniaudio), system audio (ScreenCaptureKit on macOS, WASAPI loopback on Windows) |
+| `internal/paths` | OS-specific data, model, and cache folders |
+| `internal/words` | My words: hints for the model and spelling replacements |
 | `internal/segmenter` | Cuts speech into Segments where sentences end |
 | `internal/speakers` | Who says what: follows voices, keeps their numbers |
 | `internal/recorder` | Live pipeline: drafts, commits, saves audio |

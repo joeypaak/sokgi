@@ -72,6 +72,8 @@ M4A / FLAC / WAV → audio/<session_id>.<ext>
 | `internal/asr` | 음성 인식 엔진, Silero VAD, 화자 구분 모델 |
 | `internal/audio` | 녹음, 파일 읽기와 저장 |
 | `internal/models` | 모델 목록과 다운로드 |
+| `internal/search` | 검색 창: fzf 방식으로 세션과 명령 찾기 |
+| `internal/paths` | 운영체제별 데이터·모델·캐시 폴더 |
 | `internal/store` | [데이터베이스](/ko/reference/data-storage/) |
 
 Wails를 사용하는 코드는 `internal/desktop`과 `internal/app`뿐입니다. `internal/app`은 창과 관련된 기능을 `Platform` 구조체로 전달받으므로 창 없이도 테스트할 수 있습니다.

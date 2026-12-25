@@ -341,4 +341,6 @@ export const ja: Record<string, string> = {
   'Wrong': '誤った表記',
   'Correct': '正しい表記',
   'Add': '追加',
+  'Recording in': '録音中:',
+  'M4A is small and opens in any audio player. Choose FLAC to keep every detail.': 'M4A は容量が小さく、どのオーディオプレーヤーでも開けます。細部までそのまま残すには FLAC を選んでください。',
 };

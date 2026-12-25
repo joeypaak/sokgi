@@ -2,8 +2,11 @@ package audio
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"math"
+	"runtime"
+	"strings"
 	"sync"
 	"time"
 
@@ -26,7 +29,27 @@ func NewSystemAudio() *SystemAudio { return &SystemAudio{} }
 func (s *SystemAudio) Start(out chan<- []float32) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	ctx, err := malgo.InitContext([]malgo.Backend{malgo.BackendWasapi}, malgo.ContextConfig{}, nil)
+	// Windows audio (COM/WASAPI) expects InitContext and InitDevice to run on
+	// the same OS thread; without this, Go may move the goroutine in between.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+
+	var logMu sync.Mutex
+	var lastLog string
+	onLog := func(msg string) {
+		if msg = strings.TrimSpace(msg); msg != "" {
+			logMu.Lock()
+			lastLog = msg
+			logMu.Unlock()
+		}
+	}
+	logDetail := func() string {
+		logMu.Lock()
+		defer logMu.Unlock()
+		return lastLog
+	}
+
+	ctx, err := malgo.InitContext([]malgo.Backend{malgo.BackendWasapi}, malgo.ContextConfig{}, onLog)
 	if err != nil {
 		return fmt.Errorf("audio system: %w", err)
 	}
@@ -47,16 +70,29 @@ func (s *SystemAudio) Start(out chan<- []float32) error {
 		},
 	})
 	if err != nil {
+		detail := logDetail()
+		devs, devErr := ctx.Devices(malgo.Playback)
 		ctx.Uninit()
 		ctx.Free()
+		if devErr == nil && len(devs) == 0 {
+			return errors.New("no output device found")
+		}
+		if detail != "" {
+			return fmt.Errorf("open system audio: %w (%s)", err, detail)
+		}
 		return fmt.Errorf("open system audio: %w", err)
 	}
 	if err := dev.Start(); err != nil {
+		detail := logDetail()
 		dev.Uninit()
 		ctx.Uninit()
 		ctx.Free()
+		if detail != "" {
+			return fmt.Errorf("start system audio: %w (%s)", err, detail)
+		}
 		return fmt.Errorf("start system audio: %w", err)
 	}
+	ctx.SetLogProc(nil)
 	s.ctx, s.device, s.stop = ctx, dev, make(chan struct{})
 	go clock.run(s.stop)
 	return nil

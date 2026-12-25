@@ -34,10 +34,11 @@ var ErrBusy = errors.New("the speaker model is busy")
 // two take turns: mu lets only one of them compute at a time. A long file takes
 // seconds, which a recording can't wait for, so Begin and Feed return ErrBusy.
 type Diarizer struct {
-	mu    sync.Mutex
-	model *C.struct_transcribe_model
-	live  *C.struct_transcribe_diarize_session // The stream, or nil.
-	abort *C.atomic_bool                       // Stops Turns.
+	mu      sync.Mutex
+	model   *C.struct_transcribe_model
+	live    *C.struct_transcribe_diarize_session // The stream, or nil.
+	abortMu sync.Mutex                           // Guards abort against racing with Close.
+	abort   *C.atomic_bool                       // Stops Turns.
 }
 
 // LoadDiarizer loads the speaker model stored at path.
@@ -60,11 +61,17 @@ func (d *Diarizer) newSession() (*C.struct_transcribe_diarize_session, error) {
 	return session, nil
 }
 
+func (d *Diarizer) setAbort(v bool) {
+	d.abortMu.Lock()
+	if d.abort != nil {
+		C.sokgi_flag_set(d.abort, C.bool(v))
+	}
+	d.abortMu.Unlock()
+}
+
 // Close frees the model.
 func (d *Diarizer) Close() {
-	if d.abort != nil {
-		C.sokgi_flag_set(d.abort, true) // Don't wait for Turns to finish.
-	}
+	d.setAbort(true) // Don't wait for Turns to finish.
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.model == nil {
@@ -74,8 +81,11 @@ func (d *Diarizer) Close() {
 		C.transcribe_diarize_session_free(d.live)
 	}
 	C.transcribe_model_free(d.model)
+	d.abortMu.Lock()
 	C.free(unsafe.Pointer(d.abort))
-	d.live, d.model, d.abort = nil, nil, nil
+	d.abort = nil
+	d.abortMu.Unlock()
+	d.live, d.model = nil, nil
 }
 
 // Turns listens to a whole recording at once. This is more accurate than a
@@ -92,8 +102,8 @@ func (d *Diarizer) Turns(ctx context.Context, pcm []float32) ([]Turn, error) {
 		return nil, nil
 	}
 	C.sokgi_set_diarize_abort(session, d.abort)
-	C.sokgi_flag_set(d.abort, false)
-	stop := context.AfterFunc(ctx, func() { C.sokgi_flag_set(d.abort, true) })
+	d.setAbort(false)
+	stop := context.AfterFunc(ctx, func() { d.setAbort(true) })
 	defer stop()
 	st := C.transcribe_diarize_run(session, (*C.float)(unsafe.Pointer(&pcm[0])), C.int(len(pcm)), nil)
 	if ctx.Err() != nil {

@@ -68,7 +68,7 @@ go test ./...
 cd frontend && bun run build
 ```
 
-WSL에서는 `go test ./...` 대신 `./scripts/wsl.sh test`를 실행하세요.
+WSL에서는 `go test ./...` 대신 `./scripts/wsl.sh test`를 실행하고, `go vet ./...` 앞에는 `GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++`를 붙이세요.
 
 실제 모델이 필요한 테스트는 Sokgi의 모델 폴더나 `$SOKGI_MODELS_DIR`에 있는 Cohere Transcribe 2 Nano를 사용하며, 모델이 없으면 건너뜁니다. 오디오 관련 코드를 수정했다면 위의 녹음 테스트도 반복하세요.
 

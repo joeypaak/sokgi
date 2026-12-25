@@ -68,7 +68,7 @@ go test ./...
 cd frontend && bun run build
 ```
 
-In WSL, run `./scripts/wsl.sh test` instead of `go test ./...`.
+In WSL, run `./scripts/wsl.sh test` instead of `go test ./...`, and pass `GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++` before `go vet ./...`.
 
 Tests that need a real model use Cohere Transcribe 2 Nano from Sokgi's models folder, or from `$SOKGI_MODELS_DIR`, and are skipped when it isn't there. For audio changes, repeat the recording above too.
 

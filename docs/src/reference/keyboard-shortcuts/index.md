@@ -16,7 +16,7 @@ On Windows, press `Ctrl` instead of `⌘`, and `Shift` instead of `⇧`.
 | Start or stop recording | `⌘` `⇧` `R` |
 | Back to the previous session | `⌘` `[` |
 | Forward again | `⌘` `]` |
-| Show or hide the left sidebar | `⌘` `B` |
+| Show or hide the left sidebar | `⌘` `B` or `⌘` `\` |
 | Show or hide the right sidebar | `⌘` `⇧` `\` |
 | Live transcribe / Import audio files | `⌘` `1` / `⌘` `2` |
 | Export | `⌘` `E` |

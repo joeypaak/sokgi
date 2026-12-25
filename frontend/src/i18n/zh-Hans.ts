@@ -339,4 +339,6 @@ export const zhHans: Record<string, string> = {
   'Wrong': '错误写法',
   'Correct': '正确写法',
   'Add': '添加',
+  'Recording in': '正在录制：',
+  'M4A is small and opens in any audio player. Choose FLAC to keep every detail.': 'M4A 体积小，几乎任何音频播放器都能打开。想保留所有细节请选择 FLAC。',
 };

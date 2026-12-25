@@ -72,6 +72,8 @@ The system's own tools read and write audio, AudioToolbox on macOS and Media Fou
 | `internal/asr` | The speech engine, Silero VAD, and the speaker model |
 | `internal/audio` | Capture, reading, and saving |
 | `internal/models` | The model catalog and downloads |
+| `internal/search` | The search window: finds sessions and commands like fzf |
+| `internal/paths` | OS-specific data, model, and cache folders |
 | `internal/store` | The [database](/reference/data-storage/) |
 
 Only `internal/desktop` and `internal/app` know about Wails. `internal/app` gets the window's features through a `Platform` struct, so tests run without a window.

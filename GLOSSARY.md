@@ -5,7 +5,7 @@ Sokgi turns speech from the microphone, system audio, or audio files into text o
 ## Apps
 
 **Sokgi**:
-The windowed app for macOS, Linux and Windows. Version 2 is written in Go with Wails.
+The windowed app for macOS and Windows. Version 2 is written in Go with Wails.
 
 **Sokgi 1**:
 The earlier Tauri + Rust app (identifier `com.sokgi.app`). Sokgi does not read its data.

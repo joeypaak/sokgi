@@ -137,7 +137,7 @@ export function BottomDock({
                 <span className="wave-bar" />
               </span>
               <span className="dock-status dock-status--text">
-                <span className="dock-recording-label">Recording in </span>
+                <span className="dock-recording-label">{t('Recording in')} </span>
                 <strong>{recordingSessionTitle}</strong>
               </span>
               <span className="dock-timer">

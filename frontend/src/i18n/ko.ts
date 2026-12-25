@@ -344,4 +344,6 @@ export const ko: Record<string, string> = {
   'Wrong': '틀린 표기',
   'Correct': '맞는 표기',
   'Add': '추가',
+  'Recording in': '녹음 중:',
+  'M4A is small and opens in any audio player. Choose FLAC to keep every detail.': 'M4A는 용량이 작고 어느 오디오 플레이어에서나 열려요. 모든 디테일을 그대로 남기려면 FLAC을 선택하세요.',
 };

@@ -41,4 +41,4 @@ Sokgi is a local-first live transcription app for Mac and Windows, in Go + Wails
 
 ## Before you call it done
 
-Run the Go tests, `go vet ./...` and the page build. Try the change in the running app, or say that you couldn't. If behavior changed, update the guides in `docs/src` in English and Korean (`docs/src/ko`).
+Run the Go tests, `go vet ./...` (in WSL, with `GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++`) and the page build. Try the change in the running app, or say that you couldn't. If behavior changed, update the guides in `docs/src` in English and Korean (`docs/src/ko`).

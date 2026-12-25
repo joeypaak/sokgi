@@ -113,12 +113,9 @@ export function TopBar({
 
   return (
     <header className="topbar">
-      <div
-        className={clsx('topbar-left', sidebarOpen && 'sidebar-open')}
-        data-tauri-drag-region=""
-      >
+      <div className={clsx('topbar-left', sidebarOpen && 'sidebar-open')}>
         {isMac && (nativeMac ? (
-          <div className="traffic-lights-spacer" data-tauri-drag-region="" />
+          <div className="traffic-lights-spacer" />
         ) : (
           <div className="traffic-lights" aria-hidden="true">
             <span className="traffic-dot traffic-dot--close" />
@@ -148,7 +145,7 @@ export function TopBar({
         <ModeSwitch mode={mode} onChangeMode={onChangeMode} hidden={!sidebarOpen} />
       </div>
 
-      <div className="topbar-main" data-tauri-drag-region="">
+      <div className="topbar-main">
         <div className="topbar-title-wrap">
           {mode === 'import' && !session ? (
             <span className="topbar-title-text">{t('Import audio files')}</span>
