@@ -2,8 +2,11 @@ package audio
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"math"
+	"runtime"
+	"strings"
 	"sync"
 
 	"github.com/gen2brain/malgo"
@@ -25,7 +28,27 @@ func NewMic() *Mic { return &Mic{} }
 func (m *Mic) Start(out chan<- []float32) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	ctx, err := malgo.InitContext(nil, malgo.ContextConfig{}, nil)
+	// Windows audio (COM/WASAPI) expects InitContext and InitDevice to run on
+	// the same OS thread; without this, Go may move the goroutine in between.
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+
+	var logMu sync.Mutex
+	var lastLog string
+	onLog := func(msg string) {
+		if msg = strings.TrimSpace(msg); msg != "" {
+			logMu.Lock()
+			lastLog = msg
+			logMu.Unlock()
+		}
+	}
+	logDetail := func() string {
+		logMu.Lock()
+		defer logMu.Unlock()
+		return lastLog
+	}
+
+	ctx, err := malgo.InitContext(nil, malgo.ContextConfig{}, onLog)
 	if err != nil {
 		return fmt.Errorf("audio system: %w", err)
 	}
@@ -49,16 +72,31 @@ func (m *Mic) Start(out chan<- []float32) error {
 	}
 	dev, err := malgo.InitDevice(ctx.Context, cfg, malgo.DeviceCallbacks{Data: onData})
 	if err != nil {
+		// Windows returns an unmapped error ("Unknown error") when no microphone is
+		// connected or enabled; check the device list so we can say so plainly.
+		detail := logDetail()
+		devs, devErr := ctx.Devices(malgo.Capture)
 		ctx.Uninit()
 		ctx.Free()
+		if devErr == nil && len(devs) == 0 {
+			return errors.New("no microphone found")
+		}
+		if detail != "" {
+			return fmt.Errorf("open microphone: %w (%s)", err, detail)
+		}
 		return fmt.Errorf("open microphone: %w", err)
 	}
 	if err := dev.Start(); err != nil {
+		detail := logDetail()
 		dev.Uninit()
 		ctx.Uninit()
 		ctx.Free()
+		if detail != "" {
+			return fmt.Errorf("start microphone: %w (%s)", err, detail)
+		}
 		return fmt.Errorf("start microphone: %w", err)
 	}
+	ctx.SetLogProc(nil)
 	m.ctx, m.device = ctx, dev
 	return nil
 }
