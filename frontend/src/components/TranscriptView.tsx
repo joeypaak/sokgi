@@ -11,7 +11,7 @@ import { PlayingMark } from './PlayingMark';
 import { SpeakerAvatar } from './SpeakerMenu';
 import { TranscriptLines, type LineActions } from './TranscriptLines';
 import { formatTimestamp, type Session } from '../domain/session';
-import { hasSpeakers, person, speakerBlocks, speakerName } from '../domain/speakers';
+import { person, speakerName } from '../domain/speakers';
 
 interface TranscriptViewProps {
   session: Session;
@@ -150,12 +150,19 @@ export function TranscriptView({
 
   // With speakers, each block has a name on top, like in a chat.
   const names = session.speakerNames;
-  const withSpeakers =
-    hasSpeakers(session) || (isRecording && session.conversation && canRecognizeSpeakers);
+  const lastSpeaker = useMemo(() => {
+    // A line without a speaker belongs to the previous speaker's block.
+    for (let i = session.segments.length - 1; i >= 0; i--) {
+      const speaker = session.segments[i].speaker;
+      if (speaker) return person(speaker, names);
+    }
+    return null;
+  }, [session.segments, names]);
+  const withSpeakers = session.conversation && (lastSpeaker !== null || (isRecording && canRecognizeSpeakers));
   // The live line gets a name too when it isn't the person who spoke last.
   const speakingNow = person(liveSpeaker, names);
   const newVoice =
-    withSpeakers && liveText && speakingNow && speakingNow !== speakerBlocks(session).at(-1)?.speaker
+    withSpeakers && liveText && speakingNow && speakingNow !== lastSpeaker
       ? speakingNow
       : null;
 

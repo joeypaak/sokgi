@@ -77,8 +77,7 @@ func TestMarks(t *testing.T) {
 	}
 }
 
-// 100 hours of transcripts. This once took the app seconds for each letter.
-func TestFindIsFast(t *testing.T) {
+func hundredHours() *Index {
 	var items []Item
 	for i := range 100 {
 		item := Item{ID: fmt.Sprint(i), Title: fmt.Sprint("Lecture ", i)}
@@ -87,7 +86,24 @@ func TestFindIsFast(t *testing.T) {
 		}
 		items = append(items, item)
 	}
-	x := NewIndex(items)
+	return NewIndex(items)
+}
+
+func BenchmarkFind(b *testing.B) {
+	x := hundredHours()
+	for _, query := range []string{"patient", "환자", "stngs"} {
+		b.Run(query, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				x.Find(query)
+			}
+		})
+	}
+}
+
+// 100 hours of transcripts. This once took the app seconds for each letter.
+func TestFindIsFast(t *testing.T) {
+	x := hundredHours()
 	for i := range len("Settings") {
 		query := "Settings"[:i+1]
 		start := time.Now()

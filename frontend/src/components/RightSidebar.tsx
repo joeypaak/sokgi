@@ -1,4 +1,4 @@
-import type { FocusEvent } from 'react';
+import { useMemo, type FocusEvent } from 'react';
 import clsx from 'clsx';
 import { t } from '../i18n';
 import { RotateCcw, Trash2 } from 'lucide-react';
@@ -55,6 +55,12 @@ export function RightSidebar({
     },
   };
 
+  const segments = session?.segments;
+  const wordCount = useMemo(() => segments?.reduce(
+    (sum, seg) => sum + (seg.text.match(/\S+/g)?.length ?? 0),
+    0,
+  ) ?? 0, [segments]);
+
   if (!session) {
     return (
       <aside {...panel}>
@@ -62,11 +68,6 @@ export function RightSidebar({
       </aside>
     );
   }
-
-  const wordCount = session.segments.reduce(
-    (sum, seg) => sum + seg.text.trim().split(/\s+/).filter(Boolean).length,
-    0,
-  );
 
   return (
     <aside {...panel}>

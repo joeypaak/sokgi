@@ -69,9 +69,9 @@ func chars(text string) util.Chars { return util.ToChars([]byte(norm.NFC.String(
 func NewIndex(items []Item) *Index {
 	x := &Index{items: make([]indexed, len(items))}
 	for i, item := range items {
-		x.items[i] = indexed{id: item.ID, title: chars(item.Title)}
-		for _, line := range item.Lines {
-			x.items[i].lines = append(x.items[i].lines, chars(line))
+		x.items[i] = indexed{id: item.ID, title: chars(item.Title), lines: make([]util.Chars, len(item.Lines))}
+		for j, line := range item.Lines {
+			x.items[i].lines[j] = chars(line)
 		}
 	}
 	return x
@@ -86,8 +86,9 @@ type term struct {
 // matcher does the work of one goroutine. slab is memory that fzf uses again
 // for every line, so each goroutine needs its own.
 type matcher struct {
-	terms []term
-	slab  *util.Slab
+	terms     []term
+	slab      *util.Slab
+	highlight bool // Only the displayed hits need letter positions.
 }
 
 func newMatcher(terms []term) *matcher {
@@ -116,8 +117,11 @@ func parse(query string) []term {
 // always scores higher than its letters with others in between.
 func (m *matcher) match(text *util.Chars, t term, isTitle bool) (score int, marks []int) {
 	if r, _ := algo.ExactMatchNaive(false, true, true, text, t.letters, false, m.slab); r.Start >= 0 {
-		for i := r.Start; i < r.End; i++ {
-			marks = append(marks, i)
+		if m.highlight {
+			marks = make([]int, r.End-r.Start)
+			for i := range marks {
+				marks[i] = r.Start + i
+			}
 		}
 		return t.perfect + r.Score, marks
 	}
@@ -157,11 +161,14 @@ func (m *matcher) match(text *util.Chars, t term, isTitle bool) (score int, mark
 
 // fuzzy is a match of the letters in the right order, with others in between.
 func (m *matcher) fuzzy(text *util.Chars, t term, minPercent int) (score int, marks []int) {
-	r, places := algo.FuzzyMatchV2(false, true, true, text, t.letters, true, m.slab)
+	r, places := algo.FuzzyMatchV2(false, true, true, text, t.letters, m.highlight, m.slab)
 	if r.Start < 0 || r.Score*100 < t.perfect*minPercent {
 		return 0, nil
 	}
-	return r.Score, *places
+	if places != nil {
+		marks = *places
+	}
+	return r.Score, marks
 }
 
 // rank scores an Item. Every term has to be somewhere in it. It is best when
@@ -233,6 +240,7 @@ func (x *Index) Find(query string) []Hit {
 	slices.SortStableFunc(all, func(a, b ranked) int { return cmp.Compare(b.score, a.score) })
 
 	m := newMatcher(terms)
+	m.highlight = true
 	for _, r := range all[:min(len(all), maxHits)] {
 		item := &x.items[r.item]
 		hit := Hit{ID: item.id, Title: item.title.ToString(), TitleMarks: m.marks(&item.title, true), SnippetMarks: []int{}, Score: r.score}

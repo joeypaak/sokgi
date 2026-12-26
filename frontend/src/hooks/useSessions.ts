@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { demoSession, INITIAL_SESSIONS } from '../demo/sessions';
 import type {
@@ -110,17 +110,26 @@ export function useSessions() {
     save(() => backend.deleteSegment(id, segmentId));
   };
 
-  /** Adds lines that Go has saved already. It can send the same line twice. */
-  const addLines = (id: string, segments: TranscriptSegment[], durationSec: number) =>
-    update(id, (s) => {
-      const known = new Set(s.segments.map((seg) => seg.id));
-      const fresh = segments.filter((seg) => !known.has(seg.id));
-      if (fresh.length === 0) return {};
-      return {
-        durationSec: Math.max(s.durationSec, durationSec),
-        segments: [...s.segments, ...fresh],
-      };
+  // Only one session is recording. Remember its committed IDs across events,
+  // including lines deleted by hand, so a replay cannot bring them back.
+  const committed = useRef<{ id: string; ids: Set<string> } | null>(null);
+  const addLines = (id: string, segments: TranscriptSegment[], durationSec: number) => {
+    if (committed.current?.id !== id) {
+      const earlier = sessions.find((s) => s.id === id)?.segments ?? [];
+      committed.current = { id, ids: new Set(earlier.map((seg) => seg.id)) };
+    }
+    const { ids } = committed.current;
+    const fresh = segments.filter((seg) => {
+      if (ids.has(seg.id)) return false;
+      ids.add(seg.id);
+      return true;
     });
+    if (!fresh.length) return;
+    update(id, (s) => ({
+      durationSec: Math.max(s.durationSec, durationSec),
+      segments: [...s.segments, ...fresh],
+    }));
+  };
 
   const renameSpeaker = (id: string, speaker: string, name: string) => {
     const session = sessions.find((s) => s.id === id);
@@ -195,7 +204,10 @@ export function useSessions() {
 
   return {
     all: sessions,
-    setSessions,
+    setSessions: (saved: Session[]) => {
+      committed.current = null;
+      setSessions(saved);
+    },
     add,
     update,
     create,

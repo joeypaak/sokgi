@@ -27,6 +27,7 @@ const backend = {
   onImportProgress: subscribe,
   onFilesDropped: subscribe,
   pickAudioFiles: mock(async () => ['sample.wav']),
+  getAppInfo: mock(async () => ({ importExtensions: ['wav', 'mp4'] })),
   transcribeAudioFile: mock(async () => INITIAL_SESSIONS[0]),
   startRecording: mock(async (id: string) => ({ sessionId: id, elapsedSec: 0 })),
   updateSessionNotes: mock(async (_id: string, _notes: string) => {}),
@@ -191,4 +192,28 @@ test('a busy engine stops the batch after one warning', async () => {
   expect(backend.transcribeAudioFile).toHaveBeenCalledTimes(1);
   expect(errors).toHaveBeenCalledTimes(1);
   expect(importing.busy).toBe(false);
+});
+
+test('import accepts Mac-only formats only when offered by the native decoder', async () => {
+  backend.pickAudioFiles.mockResolvedValueOnce(['/tmp/녹음.AIFF']);
+  await act(async () => importing.pickFiles());
+  expect(backend.transcribeAudioFile).not.toHaveBeenCalled();
+  backend.getAppInfo.mockResolvedValueOnce({ importExtensions: ['wav', 'aiff', 'caf'] });
+  backend.pickAudioFiles.mockResolvedValueOnce(['/tmp/녹음.AIFF']);
+  await act(async () => importing.pickFiles());
+  expect(backend.transcribeAudioFile).toHaveBeenCalledTimes(1);
+});
+
+test('duplicate commits are ignored within a batch, between events and after a reload', async () => {
+  const first = { id: 'one', timestampSec: 1, text: 'first' };
+  const second = { id: 'two', timestampSec: 2, text: 'second' };
+  await act(async () => sessions.setSessions([{ ...a, segments: [] }]));
+  await act(async () => {
+    sessions.addLines('a', [first, first], 1);
+    sessions.addLines('a', [first, second], 2);
+  });
+  expect(sessions.all[0].segments).toEqual([first, second]);
+  await act(async () => sessions.setSessions([{ ...a, segments: [second] }]));
+  await act(async () => sessions.addLines('a', [second, first], 3));
+  expect(sessions.all[0].segments).toEqual([second, first]);
 });

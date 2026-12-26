@@ -17,6 +17,8 @@ Sokgi runs one transcription at a time. Finish your live recording or the curren
 
 Sokgi reads WAV, MP3, M4A, AAC, FLAC, and OGG files, and the sound of MP4 and MOV videos. On a Mac, it also reads AIFF and CAF.
 
+If none of the files you drop are supported, Sokgi lists the formats available on your computer.
+
 When it finishes, Sokgi opens the new session. You can search it, correct it, or export it with `⌘E`. If names or terms are often wrong, [teach Sokgi your words](/guides/my-words/).
 
 If Sokgi saves only the transcript, keep your original file. You can still search and edit the text. To restore playback, check free disk space and import the original again.

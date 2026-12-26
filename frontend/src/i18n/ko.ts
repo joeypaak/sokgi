@@ -255,8 +255,7 @@ export const ko: Record<string, string> = {
   'Transcription mode': '받아쓰기 모드',
   'Try sample audio': '예시 오디오로 해 보기',
   'Unpin session': '세션 고정 해제',
-  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or MP4 file.':
-    '지원하지 않는 형식이에요. WAV, MP3, M4A, FLAC, OGG, AAC, MP4 파일을 놓아 주세요.',
+  'Unsupported audio format. Supported formats: {formats}.': '지원하지 않는 오디오 형식이에요. 지원하는 형식: {formats}.',
   'Used for new live sessions and imported files': '새 실시간 세션과 가져온 파일에 써요',
   'Welcome to Sokgi': 'Sokgi에 오신 걸 환영해요',
   'Where exported transcripts and audio are saved': '내보낸 받아쓰기와 오디오를 저장할 곳',

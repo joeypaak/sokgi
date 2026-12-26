@@ -46,13 +46,16 @@ export function useImport({ settings, isOpen, withModel, onStart, onCreated, onD
     ...changed,
   };
 
-  const transcribe = (paths: string[]) => {
+  const transcribe = async (paths: string[]) => {
     if (running.current || paths.length === 0) return;
 
-    const supported = paths.filter(isSupportedAudioPath);
+    const { importExtensions } = await backend.getAppInfo();
+    const supported = paths.filter((path) => isSupportedAudioPath(path, importExtensions));
     if (supported.length === 0) {
       showError(
-        t('Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or MP4 file.'),
+        t('Unsupported audio format. Supported formats: {formats}.', {
+          formats: importExtensions.join(', ').toUpperCase(),
+        }),
       );
       return;
     }
@@ -109,7 +112,7 @@ export function useImport({ settings, isOpen, withModel, onStart, onCreated, onD
   // highlight is pure CSS: Wails adds the class "file-drop-target-active" while
   // a file is over it.
   useBackendEvent(backend.onFilesDropped, (paths) => {
-    if (isOpen) transcribe(paths);
+    if (isOpen) void transcribe(paths).catch(showError);
   });
 
   return {

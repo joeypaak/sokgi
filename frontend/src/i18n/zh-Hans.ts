@@ -251,8 +251,7 @@ export const zhHans: Record<string, string> = {
   'Transcription mode': '转写模式',
   'Try sample audio': '试用示例音频',
   'Unpin session': '取消置顶',
-  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or MP4 file.':
-    '不支持的格式。请拖放 WAV、MP3、M4A、FLAC、OGG、AAC 或 MP4 文件。',
+  'Unsupported audio format. Supported formats: {formats}.': '不支持此音频格式。支持的格式：{formats}。',
   'Used for new live sessions and imported files': '用于新的实时会话和导入的文件',
   'Welcome to Sokgi': '欢迎使用 Sokgi',
   'Where exported transcripts and audio are saved': '导出的转写和音频的保存位置',

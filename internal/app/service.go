@@ -53,6 +53,7 @@ var errNotAvailable = errors.New("not available")
 // Service holds everything the app needs while running.
 type Service struct {
 	searchIndex atomic.Pointer[search.Index] // What Search looks through; see OpenSearch.
+	searchMu    sync.Mutex                   // An older rebuild must not finish after a newer one.
 	dirs        paths.Dirs
 	store       *store.Store
 	models      *models.Manager
@@ -255,6 +256,8 @@ type SearchResults struct {
 // OpenSearch loads all text into memory, so that Search is fast for every
 // letter typed. The frontend calls it when the search window opens.
 func (s *Service) OpenSearch() error {
+	s.searchMu.Lock()
+	defer s.searchMu.Unlock()
 	items, err := s.store.SearchItems()
 	if err != nil {
 		return err
@@ -344,13 +347,15 @@ func (s *Service) SetGlobalShortcut(shortcut *string) error {
 
 // AppInfo tells the frontend about the app and computer.
 type AppInfo struct {
-	Version  string `json:"version"`
-	Platform string `json:"platform"` // "darwin", "windows" or "linux"
-	DataDir  string `json:"dataDir"`
+	Version          string   `json:"version"`
+	Platform         string   `json:"platform"` // "darwin", "windows" or "linux"
+	DataDir          string   `json:"dataDir"`
+	ImportExtensions []string `json:"importExtensions"`
 }
 
 func (s *Service) GetAppInfo() AppInfo {
-	return AppInfo{Version: Version, Platform: runtime.GOOS, DataDir: s.dirs.Data}
+	return AppInfo{Version: Version, Platform: runtime.GOOS, DataDir: s.dirs.Data,
+		ImportExtensions: audio.SupportedImportExtensions}
 }
 
 // ------------------------------------------------------------------ Models

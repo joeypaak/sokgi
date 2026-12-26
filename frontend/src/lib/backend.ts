@@ -49,6 +49,7 @@ export interface AppInfo {
   version: string;
   platform: 'darwin' | 'windows' | 'linux';
   dataDir: string;
+  importExtensions: string[];
 }
 
 /** The text that is still changing while someone speaks. */

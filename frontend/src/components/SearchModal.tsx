@@ -17,6 +17,7 @@ import type { SearchHit, SearchItem, SearchResults, Session } from '../domain/se
 import { backend, isNative } from '../lib/backend';
 import { showError } from '../lib/errors';
 import { find } from '../lib/search';
+import { saves } from '../lib/saves';
 
 interface SearchModalProps {
   open: boolean;
@@ -76,9 +77,15 @@ function SearchBody({
   const [found, setFound] = useState<SearchResults | null>(null);
   const [chosen, setChosen] = useState('');
   const lastSearch = useRef(0);
+  const ready = useRef<Promise<boolean> | null>(null);
 
   useEffect(() => {
-    if (isNative()) backend.openSearch().catch(showError);
+    if (isNative()) {
+      ready.current = saves.idle().then(() => backend.openSearch()).then(
+        () => true,
+        (err) => { showError(err); return false; },
+      );
+    }
   }, []);
 
   const commands: AppCommand[] = [
@@ -121,6 +128,8 @@ function SearchBody({
     let results: SearchResults | null = null;
     if (text.trim()) {
       try {
+        if (ready.current && !(await ready.current)) return;
+        if (search !== lastSearch.current) return;
         results = await find(text, sessions, commands.map(({ id, title, lines }) => ({ id, title, lines })));
       } catch (err) {
         showError(err);

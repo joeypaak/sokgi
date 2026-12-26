@@ -253,8 +253,7 @@ export const ja: Record<string, string> = {
   'Transcription mode': '文字起こしモード',
   'Try sample audio': 'サンプル音声を試す',
   'Unpin session': 'セッションの固定を解除',
-  'Unsupported audio format. Drop a WAV, MP3, M4A, FLAC, OGG, AAC, or MP4 file.':
-    '未対応の形式です。WAV、MP3、M4A、FLAC、OGG、AAC、MP4 ファイルをドロップしてください。',
+  'Unsupported audio format. Supported formats: {formats}.': '未対応の音声形式です。対応形式：{formats}。',
   'Used for new live sessions and imported files': '新しいライブセッションと読み込んだファイルに使用',
   'Welcome to Sokgi': 'Sokgi へようこそ',
   'Where exported transcripts and audio are saved': '書き出した文字起こしと音声の保存先',
