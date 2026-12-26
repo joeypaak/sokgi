@@ -2,6 +2,7 @@ package recorder
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -213,6 +214,106 @@ func TestOnlyOneRecordingAtATime(t *testing.T) {
 	_, err := h.rec.Start(Params{SessionID: "other", Sources: []Source{&fakeSource{}}, Engine: fakeEngine{}})
 	if err == nil {
 		t.Fatal("second Start should fail")
+	}
+}
+
+func TestCannotContinueTruncatedAudio(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "test.wav")
+	if err := audio.Encode(tone(1), audio.WAV, path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Truncate(path, 1024); err != nil {
+		t.Fatal(err)
+	}
+	src := &fakeSource{}
+	rec := New(nil, func(string, any) {})
+	_, err := rec.Start(Params{SessionID: "test", AudioDir: dir, Format: audio.WAV,
+		ExistingAudio: path, Sources: []Source{src}, Engine: fakeEngine{}})
+	if err == nil || src.out != nil || rec.Status().IsRecording {
+		t.Fatal("started despite truncated audio")
+	}
+}
+
+func TestContinueKeepsEarlierAudio(t *testing.T) {
+	dir := t.TempDir()
+	h := start(t, func(p *Params) {
+		p.AudioDir = dir
+		p.ExistingAudio = filepath.Join(dir, p.SessionID+".wav")
+		p.InitialDuration = 1
+		if err := audio.Encode(tone(1), audio.WAV, p.ExistingAudio); err != nil {
+			t.Fatal(err)
+		}
+	})
+	h.src.out <- make([]float32, audio.SampleRate)
+	h.rec.Stop()
+	pcm, err := audio.DecodeAll(filepath.Join(dir, h.sessID+".wav"))
+	if err != nil || len(pcm) != 2*audio.SampleRate || pcm[5] == 0 || pcm[audio.SampleRate+5] != 0 {
+		t.Fatalf("continued audio: %d samples, %v", len(pcm), err)
+	}
+}
+
+type failingStore struct {
+	Store
+	failures  int
+	linkFails bool
+}
+
+func (s *failingStore) AppendSegments(id string, lines []store.Segment, duration float64) error {
+	if s.failures > 0 {
+		s.failures--
+		return errors.New("database busy")
+	}
+	return s.Store.AppendSegments(id, lines, duration)
+}
+
+func (s *failingStore) SetAudio(id string, path, format *string, duration float64) error {
+	if s.linkFails {
+		return errors.New("cannot link")
+	}
+	return s.Store.SetAudio(id, path, format, duration)
+}
+
+func TestRecordingSaveErrors(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		failures int
+		want     string
+	}{
+		{"retry", 1, "[transcript]"},
+		{"persistent", 10, "[transcript unsaved]"},
+		{"encode", 0, "[audio]"},
+		{"link", 0, "[link]"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := start(t, func(p *Params) {
+				if tc.name == "encode" {
+					p.AudioDir = filepath.Join(p.AudioDir, "missing")
+				}
+			})
+			h.rec.store = &failingStore{Store: h.st, failures: tc.failures, linkFails: tc.name == "link"}
+			h.src.out <- tone(1)
+			h.rec.Stop()
+			var issues []string
+			for _, e := range h.events {
+				if issue, ok := e.data.(ErrorEvent); ok {
+					issues = append(issues, issue.Kind)
+					if issue.Kind == "link" {
+						if _, err := audio.DecodeAll(issue.Path); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+			}
+			if fmt.Sprint(issues) != tc.want {
+				t.Fatalf("issues %v, want %s", issues, tc.want)
+			}
+			sess, err := h.st.GetSession(h.sessID)
+			if err != nil || (len(sess.Segments) == 1) != (tc.name != "persistent") ||
+				(sess.AudioPath != nil) != (tc.failures > 0) {
+				t.Fatalf("session: %+v, %v", sess, err)
+			}
+		})
 	}
 }
 

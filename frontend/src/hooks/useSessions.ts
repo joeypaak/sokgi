@@ -63,9 +63,15 @@ export function useSessions() {
     }
   };
 
-  const remove = (id: string) => {
-    setSessions((prev) => prev.filter((s) => s.id !== id));
-    save(() => backend.deleteSession(id));
+  const remove = async (id: string) => {
+    try {
+      if (native) await backend.deleteSession(id);
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      return true;
+    } catch (err) {
+      showError(err);
+      return false;
+    }
   };
 
   const rename = (id: string, title: string) => {
@@ -148,12 +154,16 @@ export function useSessions() {
     save(() => backend.setSpeaker(id, segmentIds, to));
   };
 
-  const removeAudio = (id: string) => {
-    update(id, { audioPath: null, audioFormat: null });
-    save(async () => {
-      await backend.deleteSessionAudio(id);
-      toast.success(t('Saved audio deleted'));
-    });
+  const removeAudio = async (id: string) => {
+    try {
+      if (native) await backend.deleteSessionAudio(id);
+      update(id, { audioPath: null, audioFormat: null });
+      if (native) toast.success(t('Saved audio deleted'));
+    } catch (err) {
+      showError(String(err).includes('stop recording before deleting audio')
+        ? t('Stop recording before deleting audio.')
+        : err);
+    }
   };
 
   const retranscribe = async (id: string, model: string) => {

@@ -159,9 +159,8 @@ export function App() {
       run: (chosen) => void sessions.retranscribe(id, chosen),
     });
 
-  const deleteSession = (id: string) => {
-    sessions.remove(id);
-    page.leave(id);
+  const deleteSession = async (id: string) => {
+    if (await sessions.remove(id)) page.leave(id);
   };
 
   const changeOptions = (

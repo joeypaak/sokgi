@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"log"
 	"os"
 	"path/filepath"
 
@@ -20,6 +21,8 @@ func (s *Service) GetRecordingStatus() recorder.Status { return s.recorder.Statu
 
 // StartRecording starts live transcription into an existing Session.
 func (s *Service) StartRecording(sessionID string) (recorder.Status, error) {
+	s.audioMu.Lock()
+	defer s.audioMu.Unlock()
 	sess, err := s.store.GetSession(sessionID)
 	if err != nil {
 		return recorder.Status{}, err
@@ -155,17 +158,15 @@ func (s *Service) StopRecording() string { return s.recorder.Stop() }
 
 // DeleteSessionAudio removes a Session's saved audio but keeps its transcript.
 func (s *Service) DeleteSessionAudio(sessionID string) error {
-	sess, err := s.store.GetSession(sessionID)
-	if err != nil {
+	s.audioMu.Lock()
+	defer s.audioMu.Unlock()
+	if s.isRecording(sessionID) {
+		return errors.New("stop recording before deleting audio")
+	}
+	if err := s.removeSessionFiles(sessionID); err != nil {
 		return err
 	}
-	if err := s.store.SetAudio(sessionID, nil, nil, -1); err != nil {
-		return err
-	}
-	if sess.AudioPath != nil {
-		s.removeOwnedFile(*sess.AudioPath)
-	}
-	return nil
+	return s.store.SetAudio(sessionID, nil, nil, -1)
 }
 
 // GetPlayableAudioURL returns a URL the webview can play, or "" when the
@@ -196,7 +197,7 @@ type ImportOptions struct {
 type ImportProgress struct {
 	Filename string `json:"filename"`
 	Percent  int    `json:"percent"`
-	Stage    string `json:"stage"` // decoding, transcribing, saving, done, cancelled
+	Stage    string `json:"stage"` // decoding, transcribing, saving, done, audio-failed, cancelled
 }
 
 // TranscribeAudioFile Imports one audio file into a new Session.
@@ -263,21 +264,39 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	}
 
 	progress(92, "saving")
-	sess, err := s.store.CreateSession(store.NewSession{Title: transcribe.TitleFromPath(filePath), Kind: "import",
-		Language: lang, Model: model, TranscriptMode: mode, AudioSource: "mic", Conversation: conversation})
+	fields := store.NewSession{Title: transcribe.TitleFromPath(filePath), Kind: "import",
+		Language: lang, Model: model, TranscriptMode: mode, AudioSource: "mic", Conversation: conversation}
+	sess, err := s.saveImport(fields, res, f.PCM, audio.ParseFormat(set.AudioFormat))
+	if err != nil {
+		return store.Session{}, err
+	}
+	if sess.AudioPath == nil {
+		progress(100, "audio-failed")
+	} else {
+		progress(100, "done")
+	}
+	return sess, nil
+}
+
+// Keep a successful transcript available even if the audio copy failed.
+func (s *Service) saveImport(fields store.NewSession, res transcribe.Result, pcm []float32, format audio.Format) (store.Session, error) {
+	sess, err := s.store.CreateSession(fields)
 	if err != nil {
 		return store.Session{}, err
 	}
 	if err := s.store.AppendSegments(sess.ID, res.Segments(), res.DurationSec); err != nil {
-		return store.Session{}, err
+		_, cleanupErr := s.store.DeleteSession(sess.ID)
+		return store.Session{}, errors.Join(err, cleanupErr)
 	}
-	format := audio.ParseFormat(set.AudioFormat)
 	dest := filepath.Join(s.dirs.Audio(), sess.ID+"."+string(format))
-	if err := audio.Encode(f.PCM, format, dest); err == nil {
+	if err := audio.Encode(pcm, format, dest); err != nil {
+		log.Printf("import audio: %v", err)
+	} else {
 		fs := string(format)
-		_ = s.store.SetAudio(sess.ID, &dest, &fs, res.DurationSec)
+		if err := s.store.SetAudio(sess.ID, &dest, &fs, res.DurationSec); err != nil {
+			log.Printf("import audio: %v", errors.Join(err, removeOwnedFile(s.dirs.Audio(), dest)))
+		}
 	}
-	progress(100, "done")
 	return s.store.GetSession(sess.ID)
 }
 

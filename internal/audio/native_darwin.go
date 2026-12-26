@@ -10,7 +10,6 @@ import "C"
 
 import (
 	"fmt"
-	"os"
 	"unsafe"
 )
 
@@ -49,16 +48,13 @@ func decodeNative(path string, consume func([]float32) error) error {
 	}
 }
 
-// encodeNative writes M4A (AAC) or FLAC with macOS's encoders. It writes to
-// a temporary name first and renames at the end, so a crash never leaves a
-// half-written file under the real name.
+// encodeNative writes M4A (AAC) or FLAC with macOS's encoders.
 func encodeNative(pcm []float32, format Format, dest string) error {
 	kind := C.int(0)
 	if format == FLAC {
 		kind = 1
 	}
-	tmp := dest + ".part"
-	ctmp := C.CString(tmp)
+	ctmp := C.CString(dest)
 	defer C.free(unsafe.Pointer(ctmp))
 
 	var f C.ExtAudioFileRef
@@ -70,12 +66,13 @@ func encodeNative(pcm []float32, format Format, dest string) error {
 		part := pcm[start:min(start+chunk, len(pcm))]
 		if st := C.sokgi_encoder_write(f, (*C.float)(unsafe.Pointer(&part[0])), C.int(len(part))); st != 0 {
 			C.sokgi_audiofile_close(f)
-			os.Remove(tmp)
 			return fmt.Errorf("encode %s: OSStatus %d", format, int(st))
 		}
 	}
-	C.sokgi_audiofile_close(f)
-	return os.Rename(tmp, dest)
+	if st := C.sokgi_audiofile_close(f); st != 0 {
+		return fmt.Errorf("finish %s: OSStatus %d", format, int(st))
+	}
+	return nil
 }
 
 func durationNative(path string) (float64, error) {

@@ -78,6 +78,13 @@ export function useImport({ settings, isOpen, withModel, onStart, onCreated, onD
       try {
         newest = await backend.transcribeAudioFile(path, { ...options, model });
         onCreated(newest);
+        if (!newest.audioPath) {
+          toast.error(t('Transcript saved without audio. Keep the original file.'), {
+            description: newest.title,
+            duration: Infinity,
+            closeButton: true,
+          });
+        }
       } catch (err) {
         if (String(err).includes('Cancelled')) cancelled.current = true;
         if (!cancelled.current) showError(err);

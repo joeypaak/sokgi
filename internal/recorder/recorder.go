@@ -13,6 +13,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"path/filepath"
 	"strconv"
 	"sync"
@@ -31,6 +32,7 @@ const (
 	EventCommitted = "transcript-committed"
 	EventLevel     = "recording-level"
 	EventStopped   = "recording-stopped"
+	EventError     = "recording-error"
 	EventSpeakers  = "speakers-corrected"
 )
 
@@ -58,6 +60,14 @@ type LevelEvent struct {
 	Level      float32   `json:"level"`
 	Peaks      []float32 `json:"peaks"`
 	ElapsedSec float64   `json:"elapsedSec"`
+}
+
+// ErrorEvent identifies the part that failed. A completed audio file can
+// still be recovered by hand if the database could not link it.
+type ErrorEvent struct {
+	SessionID string `json:"sessionId"`
+	Kind      string `json:"kind"`
+	Path      string `json:"path,omitempty"`
 }
 
 // StoppedEvent is always the last event of a recording.
@@ -141,6 +151,7 @@ type recording struct {
 	initial   float64
 	sources   []Source
 	stop      context.CancelFunc
+	stopOnce  sync.Once
 	done      chan struct{}
 }
 
@@ -171,6 +182,18 @@ func (r *Recorder) Start(p Params) (Status, error) {
 	if len(p.Sources) == 0 {
 		return Status{}, errors.New("no audio source")
 	}
+	// Never start capturing if we would have to discard the earlier audio.
+	var earlier []float32
+	if p.ExistingAudio != "" {
+		var err error
+		earlier, err = audio.DecodeAll(p.ExistingAudio)
+		if err == nil && len(earlier) == 0 {
+			err = errors.New("empty audio")
+		}
+		if err != nil {
+			return Status{}, fmt.Errorf("cannot read previous recording: %w", err)
+		}
+	}
 	r.stopCheck()
 
 	// One channel per source, so "Both" can be mixed sample by sample.
@@ -191,7 +214,7 @@ func (r *Recorder) Start(p Params) (Status, error) {
 
 	// `go` starts the worker as a goroutine: a function that runs at the
 	// same time as the rest of the program. It closes rec.done when it ends.
-	w := &worker{r: r, p: p, inputs: inputs, draftEvery: draftEvery,
+	w := &worker{r: r, p: p, inputs: inputs, full: earlier, draftEvery: draftEvery,
 		lines: segmenter.New(p.Engine, p.VAD, p.Req, p.InitialDuration)}
 	go func() {
 		defer close(rec.done)
@@ -225,16 +248,22 @@ func startSources(sources []Source, inputs []chan []float32) error {
 func (r *Recorder) Stop() string {
 	r.mu.Lock()
 	rec := r.active
-	r.active = nil
 	r.mu.Unlock()
 	if rec == nil {
 		return ""
 	}
-	for _, s := range rec.sources {
-		s.Stop()
-	}
-	rec.stop()
-	<-rec.done // Wait for the worker to finish saving.
+	// A second Stop waits for the same save. A new Start must not read
+	// the old file while the worker is still replacing it.
+	rec.stopOnce.Do(func() {
+		for _, s := range rec.sources {
+			s.Stop()
+		}
+		rec.stop()
+		<-rec.done
+		r.mu.Lock()
+		r.active = nil
+		r.mu.Unlock()
+	})
 	return rec.sessionID
 }
 
@@ -253,8 +282,10 @@ type worker struct {
 	lastLevel  time.Time
 	peaks      []float32
 
-	voices *speakers.Live  // nil when speakers are not recognized.
-	saved  []store.Segment // The Segments of this run.
+	voices   *speakers.Live  // nil when speakers are not recognized.
+	saved    []store.Segment // The Segments of this run.
+	pending  []store.Segment // Retry a failed transaction with the next lines or at Stop.
+	reported map[string]bool
 }
 
 // now is the Session time in seconds: what was recorded before plus this run.
@@ -263,12 +294,6 @@ func (w *worker) now() float64 {
 }
 
 func (w *worker) run(ctx context.Context) {
-	if w.p.ExistingAudio != "" {
-		// Continue the Session's earlier audio so the saved file has it all.
-		if pcm, err := audio.DecodeAll(w.p.ExistingAudio); err == nil {
-			w.full = pcm
-		}
-	}
 	if w.p.Speakers != nil {
 		w.voices = speakers.Listen(w.p.Speakers, w.full, w.p.Earlier, w.p.InitialDuration)
 	}
@@ -333,16 +358,14 @@ func (w *worker) process(chunk []float32) {
 			w.endLines()
 		}
 	}
-	// Errors are not shown: the audio is safe, and can be transcribed later.
-	finished, _ := w.lines.Push(context.Background(), chunk)
-	w.commit(finished)
+	w.commit(w.lines.Push(context.Background(), chunk))
 	if w.lines.Speaking() && time.Since(w.lastDraft) >= w.draftEvery {
 		started := time.Now()
-		finished, _ := w.lines.Draft(context.Background())
+		finished, err := w.lines.Draft(context.Background())
 		// A slow model gets pauses, so it doesn't fall behind the speaker.
 		w.draftEvery = max(draftEvery, time.Since(started)*2)
 		w.lastDraft = started
-		w.commit(finished)
+		w.commit(finished, err)
 	}
 	w.showDraft()
 }
@@ -354,8 +377,8 @@ func (w *worker) endLines() {
 		if !ok {
 			return
 		}
-		finished, ok, _ := w.lines.Break(context.Background(), at)
-		w.commit(finished)
+		finished, ok, err := w.lines.Break(context.Background(), at)
+		w.commit(finished, err)
 		if !ok {
 			return // Heard only just now. Try again with the next audio.
 		}
@@ -391,20 +414,45 @@ func (w *worker) showDraft() {
 	}
 }
 
-// commit saves finished lines as Segments.
-func (w *worker) commit(lines []asr.Chunk) {
+// Report a persistent problem once, even if it affects every draft.
+func (w *worker) report(kind string, err error, path string) {
+	if w.reported[kind] {
+		return
+	}
+	if w.reported == nil {
+		w.reported = make(map[string]bool)
+	}
+	w.reported[kind] = true
+	log.Printf("recording %s: %s: %v", w.p.SessionID, kind, err)
+	w.r.emit(EventError, ErrorEvent{SessionID: w.p.SessionID, Kind: kind, Path: path})
+}
+
+// A transcription error may still leave some finished lines to save.
+func (w *worker) commit(lines []asr.Chunk, err error) {
+	if err != nil {
+		w.report("transcribe", err, "")
+	}
 	if len(lines) == 0 {
 		return
 	}
-	segs := make([]store.Segment, len(lines))
-	for i, l := range lines {
-		segs[i] = store.Segment{ID: store.NewID(), TimestampSec: l.StartSec, EndSec: &l.EndSec,
-			Speaker: w.speaker(l.StartSec, l.EndSec), Text: l.Text}
+	for _, l := range lines {
+		w.pending = append(w.pending, store.Segment{ID: store.NewID(), TimestampSec: l.StartSec, EndSec: &l.EndSec,
+			Speaker: w.speaker(l.StartSec, l.EndSec), Text: l.Text})
 	}
-	now := w.now()
-	if err := w.r.store.AppendSegments(w.p.SessionID, segs, now); err != nil {
+	w.flush()
+}
+
+func (w *worker) flush() {
+	if len(w.pending) == 0 {
 		return
 	}
+	segs := w.pending
+	now := w.now()
+	if err := w.r.store.AppendSegments(w.p.SessionID, segs, now); err != nil {
+		w.report("transcript", err, "")
+		return
+	}
+	w.pending = nil
 	w.saved = append(w.saved, segs...)
 	d := w.draft()
 	w.shown = d
@@ -413,17 +461,22 @@ func (w *worker) commit(lines []asr.Chunk) {
 
 func (w *worker) finish() {
 	total := w.now()
-	finished, _ := w.lines.Finish(context.Background())
-	w.commit(finished)
+	w.commit(w.lines.Finish(context.Background()))
+	w.flush()
+	if len(w.pending) > 0 {
+		w.report("unsaved", errors.New("transcript still pending at stop"), "")
+	}
 	w.showDraft()
 	ev := StoppedEvent{SessionID: w.p.SessionID, DurationSec: total}
-	if len(w.full) > 0 {
+	if w.newSamples > 0 {
 		format := string(w.p.Format)
 		dest := filepath.Join(w.p.AudioDir, w.p.SessionID+"."+format)
-		if err := audio.Encode(w.full, w.p.Format, dest); err == nil {
-			if err := w.r.store.SetAudio(w.p.SessionID, &dest, &format, total); err == nil {
-				ev.AudioPath, ev.AudioFormat = &dest, &format
-			}
+		if err := audio.Encode(w.full, w.p.Format, dest); err != nil {
+			w.report("audio", err, "")
+		} else if err := w.r.store.SetAudio(w.p.SessionID, &dest, &format, total); err != nil {
+			w.report("link", err, dest)
+		} else {
+			ev.AudioPath, ev.AudioFormat = &dest, &format
 		}
 	}
 	w.r.emit(EventStopped, ev)

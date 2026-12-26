@@ -19,6 +19,12 @@ Sokgi saves the audio of your live sessions so you can play it back or transcrib
 
 Open **Settings** (`⌘,`) → **Audio** → **Saved recording format** and choose a format. It applies to new recordings; saved ones keep their format.
 
+## Continue a recording safely
+
+If Sokgi cannot read the earlier audio, it leaves the file alone. Start a new session to record. When you stop, Sokgi finishes writing the new audio before replacing the earlier file. If saving fails, check free disk space. If Sokgi shows a file path, copy that file somewhere safe before recording again.
+
+If some lines fail to save, Sokgi retries when more lines arrive and when you stop. If the transcript is still incomplete, check the saved audio before you [transcribe the session again](/guides/transcribe-audio-files/).
+
 ## Export a recording
 
 Open the session, press `⌘E`, and choose **Export audio**. Sokgi saves a copy in the format the recording already has, so nothing is lost. Imported files keep their original format, such as MP3.
@@ -30,3 +36,4 @@ Open the session, press `⌘E`, and choose **Export audio**. Sokgi saves a copy 
 3. Click **Delete audio**.
 
 The transcript and notes stay, but you can no longer play the session or transcribe it again.
+Stop recording first. Deleting the audio or the whole session also removes its cached playback copy.

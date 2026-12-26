@@ -1,10 +1,36 @@
 package audio
 
 import (
+	"errors"
 	"math"
+	"os"
 	"path/filepath"
 	"testing"
 )
+
+func TestFailedWritePreservesRecording(t *testing.T) {
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "session.wav")
+	if err := os.WriteFile(dest, []byte("original"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	full := errors.New("disk full")
+	err := replaceFile(dest, func(path string) error {
+		if err := os.WriteFile(path, []byte("partial"), 0600); err != nil {
+			return err
+		}
+		return full
+	})
+	if !errors.Is(err, full) {
+		t.Fatalf("write error: %v", err)
+	}
+	if b, err := os.ReadFile(dest); err != nil || string(b) != "original" {
+		t.Fatalf("original changed: %q, %v", b, err)
+	}
+	if files, err := os.ReadDir(dir); err != nil || len(files) != 1 {
+		t.Fatalf("temporary file left behind: %v, %v", files, err)
+	}
+}
 
 // sine makes seconds of a 440 Hz tone at 16 kHz.
 func sine(seconds float64) []float32 {

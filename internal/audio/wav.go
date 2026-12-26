@@ -88,7 +88,14 @@ func decodeWAV(path string, consume func([]float32) error) error {
 			if !ok || channels == 0 || rate == 0 {
 				return ErrUnsupported
 			}
-			return readWAVData(io.LimitReader(r, int64(size)), int(channels), int(rate), format == 3, consume)
+			data := &io.LimitedReader{R: r, N: int64(size)}
+			if err := readWAVData(data, int(channels), int(rate), format == 3, consume); err != nil {
+				return err
+			}
+			if data.N != 0 {
+				return io.ErrUnexpectedEOF
+			}
+			return nil
 		default:
 			if _, err := io.CopyN(io.Discard, r, int64(size+size%2)); err != nil {
 				return ErrUnsupported

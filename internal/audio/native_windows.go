@@ -8,7 +8,6 @@ import "C"
 
 import (
 	"fmt"
-	"os"
 	"runtime"
 	"unsafe"
 
@@ -86,17 +85,9 @@ func decodeNative(path string, consume func([]float32) error) error {
 	})
 }
 
-// encodeNative writes M4A (AAC) or FLAC with Windows' encoders. It writes to a
-// temporary name first and renames at the end, so a crash never leaves a
-// half-written file under the real name.
+// encodeNative writes M4A (AAC) or FLAC with Windows' encoders.
 func encodeNative(pcm []float32, format Format, dest string) error {
-	tmp := dest + ".part"
-	err := withMediaFoundation(func() error { return writeFile(pcm, format, tmp) })
-	if err != nil {
-		os.Remove(tmp)
-		return err
-	}
-	return os.Rename(tmp, dest)
+	return withMediaFoundation(func() error { return writeFile(pcm, format, dest) })
 }
 
 func writeFile(pcm []float32, format Format, path string) error {

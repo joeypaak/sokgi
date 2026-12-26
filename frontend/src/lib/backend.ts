@@ -200,6 +200,13 @@ export const backend = {
   onRecordingLevel: (
     cb: (p: { sessionId: string; level: number; peaks: number[] | null; elapsedSec: number }) => void,
   ) => listen('recording-level', cb),
+  onRecordingError: (
+    cb: (p: {
+      sessionId: string;
+      kind: 'transcribe' | 'transcript' | 'unsaved' | 'audio' | 'link';
+      path?: string;
+    }) => void,
+  ) => listen('recording-error', cb),
   onRecordingStopped: (
     cb: (p: {
       sessionId: string;

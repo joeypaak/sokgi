@@ -8,6 +8,7 @@ package audio
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"strings"
 )
@@ -71,10 +72,30 @@ func DecodeAll(path string) ([]float32, error) {
 
 // Encode saves 16 kHz mono PCM to dest in the given format.
 func Encode(pcm []float32, format Format, dest string) error {
-	if format == WAV {
-		return encodeWAV(pcm, dest)
+	return replaceFile(dest, func(path string) error {
+		if format == WAV {
+			return encodeWAV(pcm, path)
+		}
+		return encodeNative(pcm, format, path)
+	})
+}
+
+// Keep the previous recording until the encoder has finished and closed
+// the new one. A sibling file lets Rename stay on the same filesystem.
+func replaceFile(dest string, write func(string) error) error {
+	f, err := os.CreateTemp(filepath.Dir(dest), ".sokgi-*.part")
+	if err != nil {
+		return err
 	}
-	return encodeNative(pcm, format, dest)
+	tmp := f.Name()
+	defer os.Remove(tmp)
+	if err := f.Close(); err != nil {
+		return err
+	}
+	if err := write(tmp); err != nil {
+		return err
+	}
+	return os.Rename(tmp, dest)
 }
 
 // Mix adds two streams sample by sample, as when recording the microphone

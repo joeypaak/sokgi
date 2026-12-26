@@ -17,6 +17,8 @@ Sokgi reads WAV, MP3, M4A, AAC, FLAC, and OGG files, and the sound of MP4 and MO
 
 When it finishes, Sokgi opens the new session. You can search it, correct it, or export it with `⌘E`. If names or terms are often wrong, [teach Sokgi your words](/guides/my-words/).
 
+If Sokgi saves only the transcript, keep your original file. You can still search and edit the text. To restore playback, check free disk space and import the original again.
+
 ## Transcribe a session again
 
 If a session still has its audio, you can run it through another model, language, or transcript style. The new text replaces the old one, so export any edits you want to keep with `⌘E` first.

@@ -86,7 +86,7 @@ int sokgi_encoder_write(ExtAudioFileRef f, const float *buf, int frames) {
 	return (int)ExtAudioFileWrite(f, (UInt32)frames, &list);
 }
 
-void sokgi_audiofile_close(ExtAudioFileRef f) { ExtAudioFileDispose(f); }
+int sokgi_audiofile_close(ExtAudioFileRef f) { return (int)ExtAudioFileDispose(f); }
 
 double sokgi_file_duration(const char *path) {
 	CFURLRef url = url_for(path);

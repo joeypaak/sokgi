@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
+import { toast } from 'sonner';
 import type { RecordingChange } from '../components/RecordButton';
 import { pushPeaks } from '../components/LiveWaveform';
 import { useDemoRecording } from '../demo/useDemoRecording';
 import type { RecordingStatus, Session } from '../domain/session';
+import { t } from '../i18n';
 import { backend, isNative, type LiveDraft } from '../lib/backend';
 import { showError } from '../lib/errors';
 import { useBackendEvent } from './useBackendEvent';
@@ -68,7 +70,11 @@ export function useRecording({
       }
       showSession(target.id);
     } catch (err) {
-      showError(err);
+      if (String(err).includes('cannot read previous recording')) {
+        showError(t('Cannot read the earlier audio. Start a new session to record.'));
+      } else {
+        showError(err);
+      }
     }
   };
 
@@ -111,6 +117,21 @@ export function useRecording({
     if (!ev.sessionId) return; // A sound check, not a recording.
     setLevel(ev.level);
     setElapsedSec(ev.elapsedSec);
+  });
+
+  useBackendEvent(backend.onRecordingError, ({ sessionId, kind, path }) => {
+    const messages = {
+      transcribe: t('Transcription failed. Some words may be missing.'),
+      transcript: t('Could not save some lines. Sokgi will try again.'),
+      unsaved: t('Some lines could not be saved. Check the transcript.'),
+      audio: t('Could not save the new audio. Check available disk space.'),
+      link: t('Could not link the audio to this session. The file is here:'),
+    };
+    toast.error(messages[kind], {
+      description: path ?? sessions.all.find((s) => s.id === sessionId)?.title,
+      duration: kind === 'transcript' ? 5000 : Infinity,
+      closeButton: true,
+    });
   });
 
   useBackendEvent(backend.onRecordingStopped, (ev) => {

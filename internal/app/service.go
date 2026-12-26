@@ -9,8 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"os"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -63,6 +61,7 @@ type Service struct {
 	platform    Platform
 
 	mu           sync.Mutex
+	audioMu      sync.Mutex // Serialize playback cache creation with audio deletion.
 	importCancel context.CancelFunc
 	vad          *asr.VAD
 	diarizer     *asr.Diarizer // Loaded when it is first needed.
@@ -196,32 +195,21 @@ func (s *Service) RenameSession(id, title string) error { return s.store.RenameS
 func (s *Service) TogglePinSession(id string) (bool, error) { return s.store.TogglePin(id) }
 
 func (s *Service) DeleteSession(id string) error {
+	s.audioMu.Lock()
+	defer s.audioMu.Unlock()
 	if s.isRecording(id) {
 		s.recorder.Stop()
 	}
-	audioPath, err := s.store.DeleteSession(id)
-	if err != nil {
+	if err := s.removeSessionFiles(id); err != nil {
 		return err
 	}
-	if audioPath != nil {
-		s.removeOwnedFile(*audioPath)
-	}
-	return nil
+	_, err := s.store.DeleteSession(id)
+	return err
 }
 
 func (s *Service) isRecording(sessionID string) bool {
 	st := s.recorder.Status()
 	return st.SessionID != nil && *st.SessionID == sessionID
-}
-
-// removeOwnedFile deletes a file only if it is inside Sokgi's audio folder,
-// so a corrupted database can never make us delete someone's other files.
-func (s *Service) removeOwnedFile(path string) {
-	rel, err := filepath.Rel(s.dirs.Audio(), path)
-	if err != nil || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
-		return
-	}
-	os.Remove(path)
 }
 
 func (s *Service) UpdateSessionMeta(id string, patch store.MetaPatch) error {

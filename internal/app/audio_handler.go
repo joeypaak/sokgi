@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -56,6 +57,8 @@ func audioHandler(s *Service, next http.Handler) http.Handler {
 // playablePath returns a file the webview can play for a Session. Ogg
 // Vorbis is converted once to M4A in the cache folder.
 func (s *Service) playablePath(sessionID string) (string, error) {
+	s.audioMu.Lock()
+	defer s.audioMu.Unlock()
 	sess, err := s.store.GetSession(sessionID)
 	if err != nil || sess.AudioPath == nil {
 		return "", os.ErrNotExist
@@ -64,7 +67,7 @@ func (s *Service) playablePath(sessionID string) (string, error) {
 	if !strings.EqualFold(filepath.Ext(path), ".ogg") {
 		return path, nil
 	}
-	cached := filepath.Join(s.dirs.Cache(), sess.ID+".m4a")
+	cached := s.playbackCache(sess.ID)
 	src, err := os.Stat(path)
 	if err != nil {
 		return "", err
@@ -77,4 +80,37 @@ func (s *Service) playablePath(sessionID string) (string, error) {
 		return "", err
 	}
 	return cached, audio.Encode(pcm, audio.M4A, cached)
+}
+
+func (s *Service) playbackCache(id string) string {
+	return filepath.Join(s.dirs.Cache(), id+".m4a")
+}
+
+// The caller holds audioMu. Remove the cache first, while the original
+// is still available. Keep the session around for a retry on a file error.
+func (s *Service) removeSessionFiles(id string) error {
+	sess, err := s.store.GetSession(id)
+	if err != nil {
+		return err
+	}
+	if err := removeOwnedFile(s.dirs.Cache(), s.playbackCache(sess.ID)); err != nil {
+		return err
+	}
+	if sess.AudioPath != nil {
+		return removeOwnedFile(s.dirs.Audio(), *sess.AudioPath)
+	}
+	return nil
+}
+
+// Only remove direct children of Sokgi's folders. A session can refer
+// to an external original, which belongs to the user.
+func removeOwnedFile(dir, path string) error {
+	rel, err := filepath.Rel(dir, path)
+	if err != nil || !filepath.IsLocal(rel) || rel == "." || filepath.Base(rel) != rel {
+		return nil
+	}
+	if err := os.Remove(path); !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
 }

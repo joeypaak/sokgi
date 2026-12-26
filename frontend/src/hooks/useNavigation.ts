@@ -85,8 +85,8 @@ export function useNavigation(sessions: Session[]) {
     },
     /** When a session is deleted: the next one takes its place. */
     leave: (id: string) => {
-      if (id === liveId) setLiveId(liveSessions.find((s) => s.id !== id)?.id ?? '');
-      if (id === importId) setImportId(importSessions.find((s) => s.id !== id)?.id ?? null);
+      setLiveId((current) => current === id ? liveSessions.find((s) => s.id !== id)?.id ?? '' : current);
+      setImportId((current) => current === id ? importSessions.find((s) => s.id !== id)?.id ?? null : current);
     },
   };
 }
