@@ -25,7 +25,7 @@ func (s *Service) reserveEngine() bool {
 	if !s.engineMu.TryLock() {
 		return false
 	}
-	if s.recorder.Status().IsRecording {
+	if s.restarting || s.recorder.Status().IsRecording {
 		s.engineMu.Unlock()
 		return false
 	}

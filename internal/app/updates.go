@@ -32,6 +32,15 @@ func (s *Service) RestartToUpdate(ctx context.Context) error {
 	if !s.reserveEngine() {
 		return errBusy
 	}
-	defer s.engineMu.Unlock()
-	return s.platform.Updates.Restart(ctx)
+	// Restart may call ServiceShutdown before returning. Leave the lock
+	// available for shutdown while keeping new jobs out.
+	s.restarting = true
+	s.engineMu.Unlock()
+	if err := s.platform.Updates.Restart(ctx); err != nil {
+		s.engineMu.Lock()
+		s.restarting = false
+		s.engineMu.Unlock()
+		return err
+	}
+	return nil
 }

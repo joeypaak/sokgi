@@ -63,6 +63,7 @@ type Service struct {
 	mu           sync.Mutex
 	audioMu      sync.Mutex // Serialize playback cache creation with audio deletion.
 	engineMu     sync.Mutex // One job owns the speech engine across all of its chunks.
+	restarting   bool       // Protected by engineMu, including while the updater quits.
 	importCancel context.CancelFunc
 	vad          *asr.VAD
 	diarizer     *asr.Diarizer // Loaded when it is first needed.

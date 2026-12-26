@@ -30,3 +30,25 @@ func TestNoRestartWhileImporting(t *testing.T) {
 		t.Fatalf("restarted=%v, err=%v", restarted, err)
 	}
 }
+
+func TestRestartAllowsShutdownAndReleasesEngineOnFailure(t *testing.T) {
+	svc, _, _ := exportService(t, Platform{})
+	failed := errors.New("installer failed")
+	svc.platform.Updates.Restart = func(context.Context) error {
+		if !svc.engineMu.TryLock() {
+			t.Fatal("shutdown would block on the updater")
+		}
+		svc.engineMu.Unlock()
+		if _, err := svc.StartRecording("test"); !errors.Is(err, errBusy) {
+			t.Fatalf("new recording during restart: %v", err)
+		}
+		return failed
+	}
+	if err := svc.RestartToUpdate(t.Context()); !errors.Is(err, failed) {
+		t.Fatalf("restart: %v", err)
+	}
+	if !svc.reserveEngine() {
+		t.Fatal("failed restart blocked subsequent jobs")
+	}
+	svc.engineMu.Unlock()
+}
