@@ -183,14 +183,22 @@ func (r *Recorder) Start(p Params) (Status, error) {
 		return Status{}, errors.New("no audio source")
 	}
 	// Never start capturing if we would have to discard the earlier audio.
+	stream := audio.NewStream(p.AudioDir, p.Format)
 	var earlier []float32
 	if p.ExistingAudio != "" {
-		var err error
-		earlier, err = audio.DecodeAll(p.ExistingAudio)
-		if err == nil && len(earlier) == 0 {
+		samples := 0
+		err := audio.Decode(p.ExistingAudio, func(chunk []float32) error {
+			samples += len(chunk)
+			if p.Speakers != nil {
+				earlier = append(earlier, chunk...)
+			}
+			return stream.Write(chunk)
+		})
+		if err == nil && samples == 0 {
 			err = errors.New("empty audio")
 		}
 		if err != nil {
+			stream.Close()
 			return Status{}, fmt.Errorf("cannot read previous recording: %w", err)
 		}
 	}
@@ -204,6 +212,7 @@ func (r *Recorder) Start(p Params) (Status, error) {
 		inputs[i] = make(chan []float32, 512)
 	}
 	if err := startSources(p.Sources, inputs); err != nil {
+		stream.Close()
 		return Status{}, err
 	}
 
@@ -214,10 +223,11 @@ func (r *Recorder) Start(p Params) (Status, error) {
 
 	// `go` starts the worker as a goroutine: a function that runs at the
 	// same time as the rest of the program. It closes rec.done when it ends.
-	w := &worker{r: r, p: p, inputs: inputs, full: earlier, draftEvery: draftEvery,
+	w := &worker{r: r, p: p, inputs: inputs, stream: stream, full: earlier, draftEvery: draftEvery,
 		lines: segmenter.New(p.Engine, p.VAD, p.Req, p.InitialDuration)}
 	go func() {
 		defer close(rec.done)
+		defer stream.Close()
 		w.run(ctx)
 	}()
 	go func() {
@@ -274,7 +284,8 @@ type worker struct {
 	inputs []chan []float32
 
 	lines      *segmenter.Segmenter
-	full       []float32  // Earlier audio plus everything recorded now, for the saved file.
+	stream     *audio.Stream
+	full       []float32  // Only the offline speaker correction needs the entire recording.
 	newSamples int        // Samples recorded in this run.
 	shown      DraftEvent // The Live draft on screen.
 	lastDraft  time.Time
@@ -334,7 +345,12 @@ func (w *worker) process(chunk []float32) {
 	if len(chunk) == 0 {
 		return
 	}
-	w.full = append(w.full, chunk...)
+	if err := w.stream.Write(chunk); err != nil {
+		w.report("audio", err, "")
+	}
+	if w.voices != nil {
+		w.full = append(w.full, chunk...)
+	}
 	w.newSamples += len(chunk)
 	now := w.now()
 
@@ -353,6 +369,7 @@ func (w *worker) process(chunk []float32) {
 		if err := w.voices.Feed(chunk); err != nil {
 			w.voices.Close()
 			w.voices = nil
+			w.full, w.saved = nil, nil
 		} else {
 			w.lines.Voices(w.voices.Turns())
 			w.endLines()
@@ -453,7 +470,9 @@ func (w *worker) flush() {
 		return
 	}
 	w.pending = nil
-	w.saved = append(w.saved, segs...)
+	if w.voices != nil {
+		w.saved = append(w.saved, segs...)
+	}
 	d := w.draft()
 	w.shown = d
 	w.r.emit(EventCommitted, CommittedEvent{SessionID: w.p.SessionID, Segments: segs, DurationSec: now, Draft: d})
@@ -471,7 +490,7 @@ func (w *worker) finish() {
 	if w.newSamples > 0 {
 		format := string(w.p.Format)
 		dest := filepath.Join(w.p.AudioDir, w.p.SessionID+"."+format)
-		if err := audio.Encode(w.full, w.p.Format, dest); err != nil {
+		if err := w.stream.Save(dest); err != nil {
 			w.report("audio", err, "")
 		} else if err := w.r.store.SetAudio(w.p.SessionID, &dest, &format, total); err != nil {
 			w.report("link", err, dest)

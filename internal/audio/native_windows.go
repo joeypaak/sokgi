@@ -86,11 +86,11 @@ func decodeNative(path string, consume func([]float32) error) error {
 }
 
 // encodeNative writes M4A (AAC) or FLAC with Windows' encoders.
-func encodeNative(pcm []float32, format Format, dest string) error {
-	return withMediaFoundation(func() error { return writeFile(pcm, format, dest) })
+func encodeNative(blocks <-chan block, format Format, dest string) error {
+	return withMediaFoundation(func() error { return writeFile(blocks, format, dest) })
 }
 
-func writeFile(pcm []float32, format Format, path string) error {
+func writeFile(blocks <-chan block, format Format, path string) error {
 	wide, err := windows.UTF16PtrFromString(path)
 	if err != nil {
 		return err
@@ -103,14 +103,15 @@ func writeFile(pcm []float32, format Format, path string) error {
 	if hr := C.sokgi_writer_create((*C.wchar_t)(unsafe.Pointer(wide)), flac, C.int(rate), &w); hr < 0 {
 		return failed("create "+string(format), hr)
 	}
-	for start := 0; start < len(pcm); start += SampleRate {
-		end := min(start+SampleRate, len(pcm))
-		part := toInt16(upsample(pcm, start, end, times))
+	start := 0
+	for b := range blocks {
+		part := toInt16(upsample(b.pcm, b.from, b.to, times))
 		hr := C.sokgi_writer_write(w, (*C.short)(unsafe.Pointer(&part[0])), C.int(len(part)), C.longlong(start*times), C.int(rate))
 		if hr < 0 {
 			C.sokgi_writer_close(w, 0)
 			return failed("encode "+string(format), hr)
 		}
+		start += b.to - b.from
 	}
 	if hr := C.sokgi_writer_close(w, 1); hr < 0 {
 		return failed("finish "+string(format), hr)

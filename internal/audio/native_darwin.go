@@ -49,7 +49,7 @@ func decodeNative(path string, consume func([]float32) error) error {
 }
 
 // encodeNative writes M4A (AAC) or FLAC with macOS's encoders.
-func encodeNative(pcm []float32, format Format, dest string) error {
+func encodeNative(blocks <-chan block, format Format, dest string) error {
 	kind := C.int(0)
 	if format == FLAC {
 		kind = 1
@@ -61,9 +61,8 @@ func encodeNative(pcm []float32, format Format, dest string) error {
 	if st := C.sokgi_encoder_create(ctmp, kind, &f); st != 0 {
 		return fmt.Errorf("create %s: OSStatus %d", format, int(st))
 	}
-	const chunk = SampleRate * 10
-	for start := 0; start < len(pcm); start += chunk {
-		part := pcm[start:min(start+chunk, len(pcm))]
+	for b := range blocks {
+		part := b.pcm[b.from:b.to]
 		if st := C.sokgi_encoder_write(f, (*C.float)(unsafe.Pointer(&part[0])), C.int(len(part))); st != 0 {
 			C.sokgi_audiofile_close(f)
 			return fmt.Errorf("encode %s: OSStatus %d", format, int(st))

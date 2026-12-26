@@ -62,7 +62,10 @@ func TestImportKeepsTextIfAudioCannotBeSaved(t *testing.T) {
 	svc, _, _ := exportService(t, Platform{})
 	svc.dirs.Data = t.TempDir() // No audio directory; the database is still writable.
 	res := transcribe.Result{DurationSec: 1, Chunks: []asr.Chunk{{Text: "hello", EndSec: 1}}}
-	sess, err := svc.saveImport(store.NewSession{Kind: "import"}, res, []float32{1}, audio.WAV)
+	stream := audio.NewStream(svc.dirs.Audio(), audio.WAV)
+	defer stream.Close()
+	_ = stream.Write([]float32{1})
+	sess, err := svc.saveImport(store.NewSession{Kind: "import"}, res, stream, audio.WAV)
 	if err != nil || sess.AudioPath != nil || len(sess.Segments) != 1 || sess.Segments[0].Text != "hello" {
 		t.Fatalf("partial import: %+v %v", sess, err)
 	}

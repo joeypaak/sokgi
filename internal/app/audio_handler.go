@@ -75,11 +75,12 @@ func (s *Service) playablePath(sessionID string) (string, error) {
 	if c, err := os.Stat(cached); err == nil && c.ModTime().After(src.ModTime()) {
 		return cached, nil
 	}
-	pcm, err := audio.DecodeAll(path)
-	if err != nil {
+	stream := audio.NewStream(filepath.Dir(cached), audio.M4A)
+	defer stream.Close()
+	if err := audio.Decode(path, stream.Write); err != nil {
 		return "", err
 	}
-	return cached, audio.Encode(pcm, audio.M4A, cached)
+	return cached, stream.Save(cached)
 }
 
 func (s *Service) playbackCache(id string) string {

@@ -12,13 +12,31 @@ import (
 
 // encodeWAV writes 16-bit PCM WAV. A WAV file is a 44-byte header that
 // describes the audio, followed by the raw samples as little-endian integers.
-func encodeWAV(pcm []float32, dest string) error {
+func encodeWAV(blocks <-chan block, dest string) (err error) {
 	f, err := os.Create(dest)
 	if err != nil {
 		return err
 	}
+	defer func() { err = errors.Join(err, f.Close()) }()
+	// The length isn't known until Stop. Leave space for the header.
+	if _, err := f.Seek(44, io.SeekStart); err != nil {
+		return err
+	}
+	var dataBytes uint32
+	for b := range blocks {
+		n := 2 * (b.to - b.from)
+		if int64(dataBytes)+int64(n)+36 > math.MaxUint32 {
+			return errors.New("recording exceeds WAV size limit")
+		}
+		if err := binary.Write(f, binary.LittleEndian, toInt16(b.pcm[b.from:b.to])); err != nil {
+			return err
+		}
+		dataBytes += uint32(n)
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
 	w := bufio.NewWriter(f)
-	dataBytes := uint32(len(pcm) * 2)
 	header := []any{
 		[4]byte{'R', 'I', 'F', 'F'}, 36 + dataBytes, [4]byte{'W', 'A', 'V', 'E'},
 		[4]byte{'f', 'm', 't', ' '}, uint32(16), uint16(1), uint16(1), // PCM, mono
@@ -27,22 +45,10 @@ func encodeWAV(pcm []float32, dest string) error {
 	}
 	for _, v := range header {
 		if err := binary.Write(w, binary.LittleEndian, v); err != nil {
-			f.Close()
 			return err
 		}
 	}
-	for _, s := range pcm {
-		v := int16(math.Round(float64(min(max(s, -1), 1)) * 32767))
-		if err := binary.Write(w, binary.LittleEndian, v); err != nil {
-			f.Close()
-			return err
-		}
-	}
-	if err := w.Flush(); err != nil {
-		f.Close()
-		return err
-	}
-	return f.Close()
+	return w.Flush()
 }
 
 // decodeWAV reads 16-bit integer or 32-bit float PCM WAV files. Anything

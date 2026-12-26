@@ -259,7 +259,10 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 		return store.Session{}, err
 	}
 	total, _ := audio.Duration(filePath) // 0 when unknown; progress then stays coarse.
-	f := &transcribe.File{Engine: s.transcriber(""), VAD: vad, KeepPCM: true,
+	format := audio.ParseFormat(set.AudioFormat)
+	stream := audio.NewStream(s.dirs.Audio(), format)
+	defer stream.Close()
+	f := &transcribe.File{Engine: s.transcriber(""), VAD: vad, Copy: stream,
 		Req: request(lang, mode)}
 	if d := s.speakerModel(conversation); d != nil {
 		f.Speakers = d
@@ -282,7 +285,7 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	progress(92, "saving")
 	fields := store.NewSession{Title: transcribe.TitleFromPath(filePath), Kind: "import",
 		Language: lang, Model: model, TranscriptMode: mode, AudioSource: "mic", Conversation: conversation}
-	sess, err := s.saveImport(fields, res, f.PCM, audio.ParseFormat(set.AudioFormat))
+	sess, err := s.saveImport(fields, res, stream, format)
 	if err != nil {
 		return store.Session{}, err
 	}
@@ -295,7 +298,7 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 }
 
 // Keep a successful transcript available even if the audio copy failed.
-func (s *Service) saveImport(fields store.NewSession, res transcribe.Result, pcm []float32, format audio.Format) (store.Session, error) {
+func (s *Service) saveImport(fields store.NewSession, res transcribe.Result, stream *audio.Stream, format audio.Format) (store.Session, error) {
 	sess, err := s.store.CreateSession(fields)
 	if err != nil {
 		return store.Session{}, err
@@ -305,7 +308,7 @@ func (s *Service) saveImport(fields store.NewSession, res transcribe.Result, pcm
 		return store.Session{}, errors.Join(err, cleanupErr)
 	}
 	dest := filepath.Join(s.dirs.Audio(), sess.ID+"."+string(format))
-	if err := audio.Encode(pcm, format, dest); err != nil {
+	if err := stream.Save(dest); err != nil {
 		log.Printf("import audio: %v", err)
 	} else {
 		fs := string(format)

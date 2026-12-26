@@ -21,6 +21,8 @@ Open **Settings** (`⌘,`) → **Audio** → **Saved recording format** and choo
 
 ## Continue a recording safely
 
+Sokgi writes a temporary file as you record. When continuing a session, wait for recording to start before speaking. Sokgi first copies the earlier audio into the new file, so leave enough space for both files.
+
 If Sokgi cannot read the earlier audio, it leaves the file alone. Start a new session to record. When you stop, Sokgi finishes writing the new audio before replacing the earlier file. If saving fails, check free disk space. If Sokgi shows a file path, copy that file somewhere safe before recording again.
 
 If some lines fail to save, Sokgi retries when more lines arrive and when you stop. If the transcript is still incomplete, check the saved audio before you [transcribe the session again](/guides/transcribe-audio-files/).

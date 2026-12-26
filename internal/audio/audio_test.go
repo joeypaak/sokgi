@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -14,21 +15,48 @@ func TestFailedWritePreservesRecording(t *testing.T) {
 	if err := os.WriteFile(dest, []byte("original"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	full := errors.New("disk full")
-	err := replaceFile(dest, func(path string) error {
-		if err := os.WriteFile(path, []byte("partial"), 0600); err != nil {
-			return err
-		}
-		return full
-	})
-	if !errors.Is(err, full) {
-		t.Fatalf("write error: %v", err)
+	stream := NewStream(dir, WAV)
+	if err := stream.Write(sine(2)); err != nil {
+		t.Fatal(err)
 	}
+	stream.Close() // Interrupted after writing a block.
+	if err := stream.Save(dest); !errors.Is(err, os.ErrClosed) {
+		t.Fatalf("save after cancellation: %v", err)
+	}
+	stream = NewStream(filepath.Join(dir, "missing"), WAV)
+	if err := stream.Write(sine(2)); err == nil || stream.Save(dest) == nil {
+		t.Fatal("encoder failure was lost")
+	}
+	stream.Close()
 	if b, err := os.ReadFile(dest); err != nil || string(b) != "original" {
 		t.Fatalf("original changed: %q, %v", b, err)
 	}
 	if files, err := os.ReadDir(dir); err != nil || len(files) != 1 {
 		t.Fatalf("temporary file left behind: %v, %v", files, err)
+	}
+}
+
+func TestStreamBoundaries(t *testing.T) {
+	// Compare Windows AAC input with upsampling the whole recording at once.
+	for _, n := range []int{1, SampleRate, SampleRate + reach - 1, SampleRate + reach, 3*SampleRate + 37} {
+		pcm := sine(4)[:n]
+		s := &Stream{blocks: make(chan block, 5)}
+		for i := 0; i < n; i += 317 {
+			if err := s.Write(pcm[i:min(i+317, n)]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := s.send(len(s.buf)); err != nil {
+			t.Fatal(err)
+		}
+		close(s.blocks)
+		var got []float32
+		for b := range s.blocks {
+			got = append(got, upsample(b.pcm, b.from, b.to, 3)...)
+		}
+		if !slices.Equal(got, upsample(pcm, 0, n, 3)) {
+			t.Fatalf("changed samples for length %d", n)
+		}
 	}
 }
 
@@ -69,6 +97,39 @@ func TestEncodeDecodeRoundTrip(t *testing.T) {
 			// A 0.5-amplitude sine has RMS 0.354.
 			if r := rms(back); math.Abs(r-0.354) > 0.05 {
 				t.Fatalf("rms %.3f", r)
+			}
+		})
+	}
+}
+
+func TestContinueStream(t *testing.T) {
+	for _, format := range []Format{WAV, FLAC, M4A} {
+		t.Run(string(format), func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, "녹음."+string(format))
+			if err := Encode(sine(3), format, path); err != nil {
+				t.Fatal(err)
+			}
+			s := NewStream(dir, format)
+			defer s.Close()
+			if err := Decode(path, s.Write); err != nil {
+				t.Fatal(err)
+			}
+			// Add silence in pieces shorter than one encoder block.
+			for range 20 {
+				if err := s.Write(make([]float32, SampleRate/10)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := s.Save(path); err != nil {
+				t.Fatal(err)
+			}
+			pcm, err := DecodeAll(path)
+			if err != nil || math.Abs(float64(len(pcm))/SampleRate-5) > 0.4 {
+				t.Fatalf("continued audio: %d samples, %v", len(pcm), err)
+			}
+			if rms(pcm[SampleRate:2*SampleRate]) < 0.25 || rms(pcm[4*SampleRate:]) > 0.01 {
+				t.Fatal("lost earlier sound or new silence")
 			}
 		})
 	}

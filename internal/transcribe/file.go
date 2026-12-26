@@ -23,10 +23,9 @@ type File struct {
 	Engine asr.Transcriber
 	VAD    *asr.VAD
 	Req    asr.Request
-	// KeepPCM, when true, collects the decoded audio in PCM so the caller
-	// can save a copy of it.
-	KeepPCM bool
-	PCM     []float32
+	// Copy receives decoded samples during import. Save reports any write
+	// error separately so a failed audio copy never loses the transcript.
+	Copy *audio.Stream
 	// Speakers tells voices apart. nil means: don't recognize speakers.
 	Speakers speakers.Model
 	// Earlier are the lines from the last time this audio was transcribed, so
@@ -53,19 +52,19 @@ func (f *File) Run(ctx context.Context, path string, progress func(sec float64))
 
 	// The speaker model wants to hear the whole file first.
 	var changes []float64
+	var whole []float32
 	if f.Speakers != nil {
-		var pcm []float32
 		err := audio.Decode(path, func(chunk []float32) error {
 			if ctx.Err() != nil {
 				return asr.ErrCancelled
 			}
-			pcm = append(pcm, chunk...)
+			whole = append(whole, chunk...)
 			return nil
 		})
 		if err != nil {
 			return res, err
 		}
-		turns, err := f.Speakers.Turns(ctx, pcm)
+		turns, err := f.Speakers.Turns(ctx, whole)
 		if err != nil {
 			return res, err
 		}
@@ -74,12 +73,12 @@ func (f *File) Run(ctx context.Context, path string, progress func(sec float64))
 		lines.Voices(res.Turns)
 	}
 
-	err := audio.Decode(path, func(pcm []float32) error {
+	consume := func(pcm []float32) error {
 		if err := ctx.Err(); err != nil {
 			return asr.ErrCancelled
 		}
-		if f.KeepPCM {
-			f.PCM = append(f.PCM, pcm...)
+		if f.Copy != nil {
+			_ = f.Copy.Write(pcm)
 		}
 		samples += len(pcm)
 		// Go from one change of speaker to the next, and end a line at each.
@@ -109,7 +108,20 @@ func (f *File) Run(ctx context.Context, path string, progress func(sec float64))
 			progress(float64(sec))
 		}
 		return err
-	})
+	}
+	// Reuse the speaker model's samples instead of decoding the file twice.
+	var err error
+	if f.Speakers == nil {
+		err = audio.Decode(path, consume)
+	} else {
+		for len(whole) > 0 {
+			n := min(len(whole), audio.SampleRate)
+			if err = consume(whole[:n]); err != nil {
+				break
+			}
+			whole = whole[n:]
+		}
+	}
 	if err != nil {
 		return res, err
 	}
