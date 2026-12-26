@@ -37,14 +37,15 @@ type event struct {
 }
 
 type harness struct {
-	t      *testing.T
-	st     *store.Store
-	rec    *Recorder
-	src    *fakeSource
-	sessID string
-	mu     sync.Mutex
-	events []event
-	onStop func()
+	t       *testing.T
+	st      *store.Store
+	rec     *Recorder
+	src     *fakeSource
+	sessID  string
+	mu      sync.Mutex
+	events  []event
+	onStop  func()
+	commits chan CommittedEvent
 }
 
 func start(t *testing.T, change ...func(*Params)) *harness {
@@ -56,7 +57,14 @@ func start(t *testing.T, change ...func(*Params)) *harness {
 	t.Cleanup(func() { st.Close() })
 	sess, _ := st.CreateSession(store.NewSession{Title: "t", Kind: "live", AudioSource: "mic"})
 	h := &harness{t: t, st: st, src: &fakeSource{}, sessID: sess.ID}
+	h.commits = make(chan CommittedEvent, 1)
 	h.rec = New(st, func(name string, data any) {
+		if c, ok := data.(CommittedEvent); ok {
+			select {
+			case h.commits <- c:
+			default:
+			}
+		}
 		h.mu.Lock()
 		h.events = append(h.events, event{name, data})
 		h.mu.Unlock()
@@ -168,17 +176,13 @@ func tone(seconds int) []float32 {
 	return pcm
 }
 
-// committed waits a moment and returns the last commit.
-func (h *harness) committed() (CommittedEvent, bool) {
-	time.Sleep(400 * time.Millisecond)
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	for i := len(h.events) - 1; i >= 0; i-- {
-		if c, ok := h.events[i].data.(CommittedEvent); ok {
-			return c, true
-		}
+func (h *harness) committed(timeout time.Duration) (CommittedEvent, bool) {
+	select {
+	case c := <-h.commits:
+		return c, true
+	case <-time.After(timeout):
+		return CommittedEvent{}, false
 	}
-	return CommittedEvent{}, false
 }
 
 func TestLongSilenceCommits(t *testing.T) {
@@ -186,11 +190,11 @@ func TestLongSilenceCommits(t *testing.T) {
 	defer h.rec.Stop()
 	h.src.out <- tone(2)
 	h.src.out <- make([]float32, audio.SampleRate*2)
-	if c, ok := h.committed(); ok {
+	if c, ok := h.committed(400 * time.Millisecond); ok {
 		t.Fatalf("committed after only 2 s of silence: %+v", c)
 	}
 	h.src.out <- make([]float32, audio.SampleRate*3/2)
-	c, ok := h.committed()
+	c, ok := h.committed(5 * time.Second)
 	if !ok || len(c.Segments) != 1 || c.Draft.Text != "" {
 		t.Fatalf("got %+v, %v", c, ok)
 	}
@@ -198,8 +202,9 @@ func TestLongSilenceCommits(t *testing.T) {
 
 func TestLongSpeechCommitsAtCap(t *testing.T) {
 	h := start(t)
+	defer h.rec.Stop()
 	h.src.out <- tone(31)
-	if _, ok := h.committed(); !ok {
+	if _, ok := h.committed(5 * time.Second); !ok {
 		t.Fatal("expected a commit at the 30 s cap without a pause")
 	}
 	h.rec.Stop()
@@ -249,6 +254,42 @@ func TestCannotContinueTruncatedAudio(t *testing.T) {
 		ExistingAudio: path, Sources: []Source{src}, Engine: fakeEngine{}})
 	if err == nil || src.out != nil || rec.Status().IsRecording {
 		t.Fatal("started despite truncated audio")
+	}
+}
+
+func TestRecordAndContinue(t *testing.T) {
+	for _, format := range []audio.Format{audio.M4A, audio.FLAC, audio.WAV} {
+		t.Run(string(format), func(t *testing.T) {
+			var p Params
+			h := start(t, func(params *Params) {
+				params.Format = format
+				p = *params
+			})
+			h.src.out <- tone(2)
+			h.rec.Stop()
+			sess, err := h.st.GetSession(h.sessID)
+			if err != nil || sess.AudioPath == nil || sess.DurationSec != 2 {
+				t.Fatalf("first recording: %+v, %v", sess, err)
+			}
+			p.ExistingAudio, p.InitialDuration = *sess.AudioPath, sess.DurationSec
+			if _, err := h.rec.Start(p); err != nil {
+				t.Fatal(err)
+			}
+			h.src.out <- make([]float32, 2*audio.SampleRate)
+			h.rec.Stop()
+			pcm, err := audio.DecodeAll(p.ExistingAudio)
+			if err != nil || math.Abs(float64(len(pcm))/audio.SampleRate-4) > 0.4 {
+				t.Fatalf("continued recording: %d samples, %v", len(pcm), err)
+			}
+			var before, after float64
+			for i := audio.SampleRate / 2; i < audio.SampleRate; i++ {
+				before += math.Abs(float64(pcm[i]))
+				after += math.Abs(float64(pcm[i+2*audio.SampleRate]))
+			}
+			if before < 400 || after > 40 {
+				t.Fatalf("expected tone then silence: %f, %f", before, after)
+			}
+		})
 	}
 }
 

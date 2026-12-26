@@ -5,7 +5,7 @@
 
 // Opens path for reading as 32-bit float at 16 kHz, keeping the file's
 // channel count (Go averages the channels). Returns 0 on success.
-int sokgi_decoder_open(const char *path, ExtAudioFileRef *out, int *channels);
+int sokgi_decoder_open(const char *path, ExtAudioFileRef *out, int *channels, SInt64 *expected);
 // Reads up to frames frames into buf. Returns frames read (0 at the end) or -1.
 int sokgi_decoder_read(ExtAudioFileRef f, float *buf, int frames, int channels);
 

@@ -10,6 +10,7 @@ import "C"
 
 import (
 	"fmt"
+	"io"
 	"unsafe"
 )
 
@@ -22,7 +23,8 @@ func decodeNative(path string, consume func([]float32) error) error {
 
 	var f C.ExtAudioFileRef
 	var channels C.int
-	if st := C.sokgi_decoder_open(cpath, &f, &channels); st != 0 {
+	var expected, decoded C.SInt64
+	if st := C.sokgi_decoder_open(cpath, &f, &channels, &expected); st != 0 {
 		return fmt.Errorf("%w (%s, OSStatus %d)", ErrUnsupported, path, int(st))
 	}
 	defer C.sokgi_audiofile_close(f)
@@ -37,8 +39,12 @@ func decodeNative(path string, consume func([]float32) error) error {
 			return fmt.Errorf("decode %s: read failed", path)
 		}
 		if n == 0 {
+			if decoded < expected {
+				return fmt.Errorf("decode %s: %w", path, io.ErrUnexpectedEOF)
+			}
 			return nil
 		}
+		decoded += C.SInt64(n)
 		out := res.Push(buf[:int(n)*int(channels)])
 		// Push may return part of buf itself; copy so the next read
 		// cannot overwrite what consume holds on to.

@@ -73,7 +73,7 @@ type Engine struct {
 
 // NewEngine creates an Engine with no model loaded.
 func NewEngine() *Engine {
-	return &Engine{abort: C.sokgi_flag_new()}
+	return &Engine{}
 }
 
 // SetDevice says where models should run: Automatic, Processor or the ID of a
@@ -183,6 +183,8 @@ func (e *Engine) loadOnLocked(device *GraphicsDevice, modelID, path string) erro
 		}
 	}
 
+	// The callback keeps this pointer for the lifetime of the session.
+	e.abort = C.sokgi_flag_new()
 	C.sokgi_set_abort(session, e.abort)
 	e.id, e.path, e.model, e.session = modelID, path, model, session
 	e.graphics, e.proven = device != nil, false
@@ -205,6 +207,8 @@ func (e *Engine) Unload(modelID string) {
 func (e *Engine) freeLocked() {
 	if e.session != nil {
 		C.transcribe_session_free(e.session)
+		C.free(unsafe.Pointer(e.abort))
+		e.abort = nil
 	}
 	if e.model != nil {
 		C.transcribe_model_free(e.model)

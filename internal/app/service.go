@@ -132,6 +132,7 @@ func (s *Service) close() {
 	s.recorder.StopCheck()
 	s.recorder.Stop()
 	s.engine.Unload("")
+	s.closeVAD()
 	s.closeDiarizer()
 	s.store.Close()
 }
@@ -385,12 +386,7 @@ func (s *Service) DeleteModel(modelID string) error {
 	defer s.engineMu.Unlock()
 	s.engine.Unload(modelID)
 	if modelID == models.SileroVADID {
-		s.mu.Lock()
-		if s.vad != nil {
-			s.vad.Close()
-			s.vad, s.vadPath = nil, ""
-		}
-		s.mu.Unlock()
+		s.closeVAD()
 	}
 	if modelID == models.SpeakersID {
 		s.closeDiarizer()
@@ -504,6 +500,15 @@ func (s *Service) resolveModel(want string) string {
 		}
 	}
 	return want // Path() will explain that it is not installed.
+}
+
+func (s *Service) closeVAD() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.vad != nil {
+		s.vad.Close()
+		s.vad, s.vadPath = nil, ""
+	}
 }
 
 // sharedVAD loads Silero VAD once and reuses it.

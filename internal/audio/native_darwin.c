@@ -18,7 +18,7 @@ static AudioStreamBasicDescription float_format(int channels) {
 	return d;
 }
 
-int sokgi_decoder_open(const char *path, ExtAudioFileRef *out, int *channels) {
+int sokgi_decoder_open(const char *path, ExtAudioFileRef *out, int *channels, SInt64 *expected) {
 	CFURLRef url = url_for(path);
 	if (!url) return -1;
 	OSStatus st = ExtAudioFileOpenURL(url, out);
@@ -30,6 +30,16 @@ int sokgi_decoder_open(const char *path, ExtAudioFileRef *out, int *channels) {
 	st = ExtAudioFileGetProperty(*out, kExtAudioFileProperty_FileDataFormat, &size, &file);
 	if (st || file.mChannelsPerFrame == 0) { ExtAudioFileDispose(*out); return st ? (int)st : -1; }
 	*channels = (int)file.mChannelsPerFrame;
+
+	// AudioToolbox may signal a clean EOF halfway through a truncated FLAC.
+	// Sokgi records at 16 kHz, so these frame counts need no resampling.
+	*expected = 0;
+	if (file.mFormatID == kAudioFormatFLAC && file.mSampleRate == 16000) {
+		SInt64 frames = 0;
+		size = sizeof(frames);
+		if (!ExtAudioFileGetProperty(*out, kExtAudioFileProperty_FileLengthFrames, &size, &frames))
+			*expected = frames;
+	}
 
 	AudioStreamBasicDescription client = float_format(*channels);
 	st = ExtAudioFileSetProperty(*out, kExtAudioFileProperty_ClientDataFormat, sizeof(client), &client);

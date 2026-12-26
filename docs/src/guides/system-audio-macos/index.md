@@ -18,6 +18,8 @@ On Windows, you can skip this: system audio works right away.
 
 macOS uses one permission for the screen and for system audio. Sokgi records only the sound; it never captures your screen.
 
+If macOS takes too long to start system audio, Sokgi stops the attempt. Finish granting permission, then start recording again.
+
 ## Choose an audio source
 
 In **Live transcribe** (`⌘1`), choose the audio input in the bar at the bottom.

@@ -95,6 +95,13 @@ func TestTranscribeKorean(t *testing.T) {
 	if err := e.Load("cohere-transcribe-2-nano", path); err != nil {
 		t.Fatal(err)
 	}
+	e.Unload("")
+	if e.abort != nil {
+		t.Fatal("unloaded session kept its cancellation flag")
+	}
+	if err := e.Load("cohere-transcribe-2-nano", path); err != nil {
+		t.Fatal(err)
+	}
 	start := time.Now()
 	chunks, err := e.Transcribe(context.Background(), pcm, Request{Language: "Korean", Clean: true})
 	if err != nil {

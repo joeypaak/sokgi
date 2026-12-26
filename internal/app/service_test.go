@@ -12,6 +12,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/joeypaak/sokgi/internal/asr"
 	"github.com/joeypaak/sokgi/internal/audio"
 	"github.com/joeypaak/sokgi/internal/models"
 	"github.com/joeypaak/sokgi/internal/paths"
@@ -59,6 +60,35 @@ func newTestService(t *testing.T) (*Service, *[]string) {
 	}
 	t.Cleanup(svc.close)
 	return svc, &events
+}
+
+func TestCancelStreamingImport(t *testing.T) {
+	if testing.Short() {
+		t.Skip("slow")
+	}
+	svc, _ := newTestService(t)
+	path := filepath.Join(t.TempDir(), "silence.wav")
+	if err := audio.Encode(make([]float32, 4*audio.SampleRate), audio.WAV, path); err != nil {
+		t.Fatal(err)
+	}
+	svc.platform.Emit = func(_ string, data any) {
+		if p, ok := data.(ImportProgress); ok && p.Stage == "transcribing" && p.Percent >= 45 {
+			svc.CancelImportTranscription()
+		}
+	}
+	if _, err := svc.TranscribeAudioFile(path, ImportOptions{}); !errors.Is(err, asr.ErrCancelled) {
+		t.Fatalf("cancelled import: %v", err)
+	}
+	if files, err := os.ReadDir(svc.dirs.Audio()); err != nil || len(files) != 0 {
+		t.Fatalf("audio after cancellation: %v, %v", files, err)
+	}
+	if sessions, err := svc.ListSessions(); err != nil || len(sessions) != 0 {
+		t.Fatalf("sessions after cancellation: %v, %v", sessions, err)
+	}
+	svc.platform.Emit = func(string, any) {}
+	if sess, err := svc.TranscribeAudioFile(path, ImportOptions{}); err != nil || sess.AudioPath == nil {
+		t.Fatalf("next import: %v, %v", sess.AudioPath, err)
+	}
 }
 
 func TestImportSearchRetranscribeAndServeAudio(t *testing.T) {

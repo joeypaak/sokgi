@@ -10,14 +10,26 @@ extern void sokgiSystemAudio(uintptr_t handle, float *samples, int count);
 
 @interface SokgiAudioOutput : NSObject <SCStreamOutput, SCStreamDelegate>
 @property(nonatomic) uintptr_t handle;
+@property(nonatomic, strong) dispatch_queue_t audioQueue;
 @property(nonatomic, strong) SCStream *stream;
+- (void)detach;
 @end
 
 @implementation SokgiAudioOutput
+- (void)detach {
+  // Go deletes the handle as soon as we return. Wait for an in-flight
+  // callback and make any later buffers harmless, even if Stop timed out.
+  dispatch_sync(self.audioQueue, ^{
+    self.handle = 0;
+  });
+  [self.stream removeStreamOutput:self type:SCStreamOutputTypeAudio error:NULL];
+  self.stream = nil;
+}
+
 - (void)stream:(SCStream *)stream
     didOutputSampleBuffer:(CMSampleBufferRef)buffer
                    ofType:(SCStreamOutputType)type {
-  if (type != SCStreamOutputTypeAudio || !CMSampleBufferIsValid(buffer)) return;
+  if (!self.handle || type != SCStreamOutputTypeAudio || !CMSampleBufferIsValid(buffer)) return;
   CMItemCount frames = CMSampleBufferGetNumSamples(buffer);
   if (frames <= 0) return;
 
@@ -75,7 +87,10 @@ void *sokgi_system_start(uintptr_t handle, char **err) {
       failure = e;
       dispatch_semaphore_signal(done);
     }];
-    dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
+    if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC))) {
+      *err = copyError(nil, "timed out waiting for a display");
+      return NULL;
+    }
     if (!content || content.displays.count == 0) {
       *err = copyError(failure, "no display to capture");
       return NULL;
@@ -99,6 +114,7 @@ void *sokgi_system_start(uintptr_t handle, char **err) {
     out.stream = stream;
     NSError *addErr = nil;
     dispatch_queue_t q = dispatch_queue_create("sh.paak.sokgi.system-audio", DISPATCH_QUEUE_SERIAL);
+    out.audioQueue = q;
     if (![stream addStreamOutput:out type:SCStreamOutputTypeAudio sampleHandlerQueue:q error:&addErr]) {
       *err = copyError(addErr, "could not add audio output");
       return NULL;
@@ -110,8 +126,14 @@ void *sokgi_system_start(uintptr_t handle, char **err) {
       startErr = e;
       dispatch_semaphore_signal(started);
     }];
-    dispatch_semaphore_wait(started, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC));
+    if (dispatch_semaphore_wait(started, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC))) {
+      [out detach];
+      [stream stopCaptureWithCompletionHandler:nil];
+      *err = copyError(nil, "timed out starting system audio");
+      return NULL;
+    }
     if (startErr) {
+      [out detach];
       *err = copyError(startErr, "could not start capture");
       return NULL;
     }
@@ -129,6 +151,6 @@ void sokgi_system_stop(void *ref) {
       dispatch_semaphore_signal(done);
     }];
     dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC));
-    out.stream = nil;
+    [out detach];
   }
 }
