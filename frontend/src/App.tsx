@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { Toaster } from 'sonner';
+import { toast, Toaster } from 'sonner';
 import { BottomDock } from './components/BottomDock';
 import { ImportAudioView } from './components/ImportAudioView';
 import { MissingModelDialog } from './components/MissingModelDialog';
@@ -153,11 +153,16 @@ export function App() {
     }
   };
 
-  const retranscribe = ({ id, model }: Session) =>
+  const retranscribe = ({ id, model }: Session) => {
+    if (isRecordingBusy || importing.busy || sessions.isRetranscribing) {
+      toast.warning(t('Finish recording or transcribing first'));
+      return;
+    }
     missingModel.withModel(model, {
       label: t('Re-transcribe'),
       run: (chosen) => void sessions.retranscribe(id, chosen),
     });
+  };
 
   const deleteSession = async (id: string) => {
     if (await sessions.remove(id)) page.leave(id);

@@ -133,9 +133,9 @@ export function useSessions() {
     for (const n of numbers) {
       if (name) speakerNames[n] = name;
       else delete speakerNames[n];
-      save(() => backend.renameSpeaker(id, n, name));
     }
     update(id, { speakerNames });
+    save(() => backend.renameSpeaker(id, speaker, name));
   };
 
   /** Says who spoke these lines. null stands for somebody new. */

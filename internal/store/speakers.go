@@ -35,22 +35,50 @@ func (s *Store) SetSpeakers(sessionID string, speakers map[string]string) error 
 // speaker model took one person for two. The numbers stay as they are, so it
 // can be undone.
 func (s *Store) RenameSpeaker(sessionID, speaker, name string) error {
-	sess, err := s.GetSession(sessionID)
-	if err != nil {
-		return err
-	}
-	names := sess.SpeakerNames
-	names[speaker] = strings.TrimSpace(name)
-	if names[speaker] == "" {
-		delete(names, speaker)
-	}
-	encoded, err := json.Marshal(names)
-	if err != nil {
-		return err
-	}
-	if _, err := s.db.Exec(`INSERT INTO session_speakers (session_id, names) VALUES (?, ?)
-		ON CONFLICT (session_id) DO UPDATE SET names = excluded.names`, sessionID, string(encoded)); err != nil {
-		return err
-	}
-	return touch(s.db, sessionID)
+	return s.renameSpeaker(sessionID, speaker, name, false)
+}
+
+// RenamePerson changes all speaker numbers joined under the same name.
+func (s *Store) RenamePerson(sessionID, speaker, name string) error {
+	return s.renameSpeaker(sessionID, speaker, name, true)
+}
+
+func (s *Store) renameSpeaker(sessionID, speaker, name string, together bool) error {
+	name = strings.TrimSpace(name)
+	return s.inTx(func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`INSERT INTO session_speakers (session_id) VALUES (?)
+			ON CONFLICT (session_id) DO NOTHING`, sessionID); err != nil {
+			return err
+		}
+		var raw string
+		if err := tx.QueryRow(`SELECT names FROM session_speakers WHERE session_id = ?`, sessionID).Scan(&raw); err != nil {
+			return err
+		}
+		var names map[string]string
+		if err := json.Unmarshal([]byte(raw), &names); err != nil {
+			return err
+		}
+		if names == nil {
+			names = make(map[string]string)
+		}
+		old := names[speaker]
+		names[speaker] = name
+		for id, current := range names {
+			if id == speaker || (together && old != "" && current == old) {
+				if name == "" {
+					delete(names, id)
+				} else {
+					names[id] = name
+				}
+			}
+		}
+		encoded, err := json.Marshal(names)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`UPDATE session_speakers SET names = ? WHERE session_id = ?`, string(encoded), sessionID); err != nil {
+			return err
+		}
+		return touch(tx, sessionID)
+	})
 }

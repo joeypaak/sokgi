@@ -9,10 +9,37 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/joeypaak/sokgi/internal/audio"
 )
+
+func TestCancellationFinishesBeforeNextRun(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		started, release := make(chan struct{}), make(chan struct{})
+		stop := watchAbort(ctx, func() {
+			close(started)
+			<-release
+		})
+		cancel()
+		<-started
+		next := make(chan struct{})
+		go func() {
+			stop()
+			close(next)
+		}()
+		synctest.Wait()
+		select {
+		case <-next:
+			t.Error("next run started while previous abort was pending")
+		default:
+		}
+		close(release)
+		<-next
+	})
+}
 
 // These tests use real models. They look in SOKGI_MODELS_DIR, then in
 // Sokgi 1's and Sokgi 2's model folders, and skip when nothing is found.

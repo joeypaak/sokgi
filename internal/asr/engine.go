@@ -258,19 +258,31 @@ func (e *Engine) reloadLocked() error {
 	return e.loadLocked(id, path)
 }
 
-func (e *Engine) runLocked(ctx context.Context, pcm []float32, req Request) ([]Chunk, error) {
-	// Watch ctx in a separate goroutine and raise the C abort flag if it is
-	// cancelled. `done` tells the watcher to quit when the run finishes.
-	C.sokgi_flag_set(e.abort, false)
+// AfterFunc's stop does not wait for a callback that has already started.
+// Join it before the next run resets the shared native abort flag.
+func watchAbort(ctx context.Context, abort func()) func() {
+	if ctx.Done() == nil {
+		return func() {}
+	}
 	done := make(chan struct{})
-	defer close(done)
-	go func() {
-		select {
-		case <-ctx.Done():
-			C.sokgi_flag_set(e.abort, true)
-		case <-done:
+	stop := context.AfterFunc(ctx, func() {
+		defer close(done)
+		abort()
+	})
+	return func() {
+		if !stop() {
+			<-done
 		}
-	}()
+	}
+}
+
+func (e *Engine) runLocked(ctx context.Context, pcm []float32, req Request) ([]Chunk, error) {
+	if ctx.Err() != nil {
+		return nil, ErrCancelled
+	}
+	C.sokgi_flag_set(e.abort, false)
+	stop := watchAbort(ctx, func() { C.sokgi_flag_set(e.abort, true) })
+	defer stop()
 
 	var params C.struct_transcribe_run_params
 	C.transcribe_run_params_init(&params)

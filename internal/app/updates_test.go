@@ -20,11 +20,12 @@ func TestNoRestartWhileImporting(t *testing.T) {
 	}
 	defer svc.close()
 
-	svc.importCancel = func() {} // An Import is running.
-	if err := svc.RestartToUpdate(context.Background()); !errors.Is(err, errBusy) || restarted {
+	svc.engineMu.Lock() // An import or re-transcription is running.
+	err = svc.RestartToUpdate(context.Background())
+	svc.engineMu.Unlock()
+	if !errors.Is(err, errBusy) || restarted {
 		t.Fatalf("restarted=%v, err=%v", restarted, err)
 	}
-	svc.importCancel = nil
 	if err := svc.RestartToUpdate(context.Background()); err != nil || !restarted {
 		t.Fatalf("restarted=%v, err=%v", restarted, err)
 	}

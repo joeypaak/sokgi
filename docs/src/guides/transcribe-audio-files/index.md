@@ -9,6 +9,8 @@ Sokgi transcribes files on your computer without sending them anywhere. On Windo
 
 ## Turn a file into text
 
+Sokgi runs one transcription at a time. Finish your live recording or the current transcription before starting another. If you select several files, Sokgi processes them in order.
+
 1. Press `⌘2` to open **Import audio files**.
 2. Click **Choose audio file** and pick one or more files, or drop them onto the window.
 3. Wait while Sokgi reads the file (**Decoding audio...**) and transcribes it (**Transcribing locally...**).

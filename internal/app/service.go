@@ -62,6 +62,7 @@ type Service struct {
 
 	mu           sync.Mutex
 	audioMu      sync.Mutex // Serialize playback cache creation with audio deletion.
+	engineMu     sync.Mutex // One job owns the speech engine across all of its chunks.
 	importCancel context.CancelFunc
 	vad          *asr.VAD
 	diarizer     *asr.Diarizer // Loaded when it is first needed.
@@ -123,6 +124,9 @@ func (s *Service) ServiceShutdown() error {
 
 // close stops recording and closes the database.
 func (s *Service) close() {
+	s.CancelImportTranscription()
+	s.engineMu.Lock()
+	defer s.engineMu.Unlock()
 	s.recorder.StopCheck()
 	s.recorder.Stop()
 	s.engine.Unload("")
@@ -225,7 +229,7 @@ func (s *Service) UpdateSegment(sessionID, segmentID, text string) error {
 // RenameSpeaker gives a speaker ("1", "2", ...) a name in one Session. Two
 // speakers with the same name are shown as one person.
 func (s *Service) RenameSpeaker(sessionID, speaker, name string) error {
-	return s.store.RenameSpeaker(sessionID, speaker, name)
+	return s.store.RenamePerson(sessionID, speaker, name)
 }
 
 // SetSpeaker says that someone else spoke these Segments.
@@ -369,6 +373,10 @@ func (s *Service) DownloadModel(modelID string, quant string) (models.Info, erro
 func (s *Service) CancelModelDownload(modelID string) { s.models.CancelDownload(modelID) }
 
 func (s *Service) DeleteModel(modelID string) error {
+	if !s.reserveEngine() {
+		return errBusy
+	}
+	defer s.engineMu.Unlock()
 	s.engine.Unload(modelID)
 	if modelID == models.SileroVADID {
 		s.mu.Lock()

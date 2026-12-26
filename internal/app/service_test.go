@@ -295,3 +295,19 @@ func TestNoOtherModelQuietly(t *testing.T) {
 		t.Errorf("the model changed to %q", after.Model)
 	}
 }
+
+func TestEngineReservedForWholeJob(t *testing.T) {
+	svc, sess, _ := exportService(t, Platform{})
+	if !svc.reserveEngine() {
+		t.Fatal("engine already reserved")
+	}
+	defer svc.engineMu.Unlock()
+	_, startErr := svc.StartRecording(sess.ID)
+	_, fileErr := svc.TranscribeAudioFile("missing.wav", ImportOptions{})
+	_, againErr := svc.RetranscribeSession(sess.ID)
+	for _, err := range []error{startErr, fileErr, againErr, svc.DeleteModel("missing")} {
+		if !errors.Is(err, errBusy) {
+			t.Fatalf("expected busy, got %v", err)
+		}
+	}
+}

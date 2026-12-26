@@ -19,8 +19,25 @@ import (
 
 func (s *Service) GetRecordingStatus() recorder.Status { return s.recorder.Status() }
 
+// Hold engineMu for a whole file, or until Start has made the recording
+// visible to Status. The recorder stays active through the final save.
+func (s *Service) reserveEngine() bool {
+	if !s.engineMu.TryLock() {
+		return false
+	}
+	if s.recorder.Status().IsRecording {
+		s.engineMu.Unlock()
+		return false
+	}
+	return true
+}
+
 // StartRecording starts live transcription into an existing Session.
 func (s *Service) StartRecording(sessionID string) (recorder.Status, error) {
+	if !s.reserveEngine() {
+		return recorder.Status{}, errBusy
+	}
+	defer s.engineMu.Unlock()
 	s.audioMu.Lock()
 	defer s.audioMu.Unlock()
 	sess, err := s.store.GetSession(sessionID)
@@ -202,6 +219,21 @@ type ImportProgress struct {
 
 // TranscribeAudioFile Imports one audio file into a new Session.
 func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (store.Session, error) {
+	if !s.reserveEngine() {
+		return store.Session{}, errBusy
+	}
+	defer s.engineMu.Unlock()
+	ctx, cancel := context.WithCancel(context.Background())
+	s.mu.Lock()
+	s.importCancel = cancel
+	s.mu.Unlock()
+	defer func() {
+		s.mu.Lock()
+		s.importCancel = nil
+		s.mu.Unlock()
+		cancel()
+	}()
+
 	set, err := s.store.Settings()
 	if err != nil {
 		return store.Session{}, err
@@ -217,22 +249,6 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	progress := func(percent int, stage string) {
 		s.platform.Emit("import-progress", ImportProgress{Filename: name, Percent: percent, Stage: stage})
 	}
-
-	ctx, cancel := context.WithCancel(context.Background())
-	s.mu.Lock()
-	if s.importCancel != nil {
-		s.mu.Unlock()
-		cancel()
-		return store.Session{}, errors.New("another file is being transcribed")
-	}
-	s.importCancel = cancel
-	s.mu.Unlock()
-	defer func() {
-		s.mu.Lock()
-		s.importCancel = nil
-		s.mu.Unlock()
-		cancel()
-	}()
 
 	if err := s.checkInstalled(opts.Model); err != nil {
 		return store.Session{}, err
@@ -255,7 +271,7 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 		}
 		progress(pct, "transcribing")
 	})
-	if transcribe.IsCancelled(err) {
+	if ctx.Err() != nil || transcribe.IsCancelled(err) {
 		progress(100, "cancelled")
 		return store.Session{}, asr.ErrCancelled
 	}
@@ -312,6 +328,10 @@ func (s *Service) CancelImportTranscription() {
 // RetranscribeSession transcribes a Session's saved audio again with its
 // current model and settings, replacing all its Segments.
 func (s *Service) RetranscribeSession(sessionID string) (store.Session, error) {
+	if !s.reserveEngine() {
+		return store.Session{}, errBusy
+	}
+	defer s.engineMu.Unlock()
 	sess, err := s.store.GetSession(sessionID)
 	if err != nil {
 		return store.Session{}, err

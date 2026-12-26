@@ -217,6 +217,23 @@ func TestOnlyOneRecordingAtATime(t *testing.T) {
 	}
 }
 
+func TestStartWaitsForPreviousSave(t *testing.T) {
+	h := start(t)
+	saving, release := make(chan struct{}), make(chan struct{})
+	h.onStop = func() {
+		close(saving)
+		<-release
+	}
+	done := make(chan string, 1)
+	go func() { done <- h.rec.Stop() }()
+	<-saving
+	_, err := h.rec.Start(Params{SessionID: h.sessID, Sources: []Source{&fakeSource{}}, Engine: fakeEngine{}})
+	close(release)
+	if <-done != h.sessID || err == nil || h.rec.Status().IsRecording {
+		t.Fatal("recording did not stay busy until the save finished")
+	}
+}
+
 func TestCannotContinueTruncatedAudio(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "test.wav")

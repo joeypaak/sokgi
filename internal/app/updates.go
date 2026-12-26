@@ -29,11 +29,9 @@ func (s *Service) InstallUpdate(ctx context.Context) error {
 // RestartToUpdate quits Sokgi and opens the new version. It refuses while
 // that would cut something off.
 func (s *Service) RestartToUpdate(ctx context.Context) error {
-	s.mu.Lock()
-	importing := s.importCancel != nil
-	s.mu.Unlock()
-	if importing || s.recorder.Status().IsRecording {
+	if !s.reserveEngine() {
 		return errBusy
 	}
+	defer s.engineMu.Unlock()
 	return s.platform.Updates.Restart(ctx)
 }

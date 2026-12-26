@@ -103,7 +103,7 @@ func (d *Diarizer) Turns(ctx context.Context, pcm []float32) ([]Turn, error) {
 	}
 	C.sokgi_set_diarize_abort(session, d.abort)
 	d.setAbort(false)
-	stop := context.AfterFunc(ctx, func() { d.setAbort(true) })
+	stop := watchAbort(ctx, func() { d.setAbort(true) })
 	defer stop()
 	st := C.transcribe_diarize_run(session, (*C.float)(unsafe.Pointer(&pcm[0])), C.int(len(pcm)), nil)
 	if ctx.Err() != nil {

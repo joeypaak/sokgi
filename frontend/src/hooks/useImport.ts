@@ -4,7 +4,7 @@ import { isSupportedAudioPath } from '../domain/audio';
 import type { AppSettings, Session, TranscribeOptions } from '../domain/session';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
-import { showError } from '../lib/errors';
+import { engineBusy, showError } from '../lib/errors';
 import { useBackendEvent } from './useBackendEvent';
 import type { ModelTask } from './useMissingModel';
 
@@ -88,6 +88,7 @@ export function useImport({ settings, isOpen, withModel, onStart, onCreated, onD
       } catch (err) {
         if (String(err).includes('Cancelled')) cancelled.current = true;
         if (!cancelled.current) showError(err);
+        if (engineBusy(err)) break;
       }
     }
     if (cancelled.current) toast(t('Import stopped'));

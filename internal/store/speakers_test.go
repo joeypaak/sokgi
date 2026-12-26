@@ -54,6 +54,12 @@ func TestSpeakers(t *testing.T) {
 	check("named", map[string]string{"1": "Dr. Kim"}, "1", "2", "3")
 	do(s.RenameSpeaker(sess.ID, "3", "Dr. Kim"))
 	check("one person with two numbers", map[string]string{"1": "Dr. Kim", "3": "Dr. Kim"}, "1", "2", "3")
+	do(s.RenamePerson(sess.ID, "1", "Kim"))
+	check("renamed together", map[string]string{"1": "Kim", "3": "Kim"}, "1", "2", "3")
+	do(s.RenamePerson(sess.ID, "1", ""))
+	check("both names removed", map[string]string{}, "1", "2", "3")
+	do(s.RenameSpeaker(sess.ID, "1", "Dr. Kim"))
+	do(s.RenameSpeaker(sess.ID, "3", "Dr. Kim"))
 	do(s.RenameSpeaker(sess.ID, "1", ""))
 	check("name removed", map[string]string{"3": "Dr. Kim"}, "1", "2", "3")
 

@@ -45,13 +45,23 @@ type Result struct {
 // of seconds processed so far.
 func (f *File) Run(ctx context.Context, path string, progress func(sec float64)) (Result, error) {
 	var res Result
+	if ctx.Err() != nil {
+		return res, asr.ErrCancelled
+	}
 	lines := segmenter.New(f.Engine, f.VAD, f.Req, 0)
 	samples, reported := 0, 0
 
 	// The speaker model wants to hear the whole file first.
 	var changes []float64
 	if f.Speakers != nil {
-		pcm, err := audio.DecodeAll(path)
+		var pcm []float32
+		err := audio.Decode(path, func(chunk []float32) error {
+			if ctx.Err() != nil {
+				return asr.ErrCancelled
+			}
+			pcm = append(pcm, chunk...)
+			return nil
+		})
 		if err != nil {
 			return res, err
 		}
