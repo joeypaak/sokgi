@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { AppSettings } from '../domain/session';
 import { backend, isNative } from '../lib/backend';
 import { showError } from '../lib/errors';
+import { saves } from '../lib/saves';
 
 /** Until the saved ones are read. The real defaults are in Go (internal/store). */
 const DEFAULT_SETTINGS: AppSettings = {
@@ -50,12 +51,12 @@ export function useSettings() {
   const update = (patch: Partial<AppSettings>) => {
     const next = { ...newest.current, ...patch };
     show(next);
-    if (native) void backend.updateSettings(next).catch(showError);
+    if (native) saves.latest('settings', () => backend.updateSettings(next), showError);
   };
 
   const setGlobalShortcut = (shortcut: string | null) => {
     update({ globalShortcut: shortcut });
-    if (native) void backend.setGlobalShortcut(shortcut).catch(showError);
+    if (native) void saves.run(() => backend.setGlobalShortcut(shortcut)).catch(showError);
   };
 
   const pickDownloadFolder = () => {

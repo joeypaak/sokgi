@@ -5,6 +5,7 @@ import type { Word } from '../domain/words';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
 import { showError } from '../lib/errors';
+import { saves } from '../lib/saves';
 import { useBackendEvent } from './useBackendEvent';
 import type { Sessions } from './useSessions';
 
@@ -30,8 +31,8 @@ export function useWords(session: Session | null, sessions: Sessions) {
   const load = () => {
     const id = shown.current;
     if (!native || !id) return;
-    backend
-      .listWords(id)
+    saves
+      .readCurrent(() => backend.listWords(id))
       .then((words) => {
         if (shown.current === id) setLoaded({ sessionId: id, list: words });
       })
@@ -44,20 +45,11 @@ export function useWords(session: Session | null, sessions: Sessions) {
   }, [sessionId]);
   useBackendEvent(backend.onDataChanged, load);
 
-  // One change after the other. Clicking Remove also leaves the field and saves
-  // it; if that came last in Go, the word would be back.
-  const last = useRef<Promise<unknown>>(Promise.resolve());
-  const inOrder = <T,>(call: () => Promise<T>): Promise<T> => {
-    const next = last.current.then(call);
-    last.current = next.catch(() => {});
-    return next;
-  };
-
   /** Adds a word (without an id), or changes one. */
   const save = async (word: Word): Promise<Word | null> => {
     try {
       const saved = native
-        ? await inOrder(() => backend.saveWord(word))
+        ? await saves.run(() => backend.saveWord(word))
         : { ...word, id: word.id || `word-${Date.now()}` };
       change((all) => (word.id ? all.map((w) => (w.id === saved.id ? saved : w)) : [...all, saved]));
       return saved;
@@ -70,7 +62,7 @@ export function useWords(session: Session | null, sessions: Sessions) {
   const remove = async (word: Word) => {
     change((all) => all.filter((w) => w.id !== word.id));
     try {
-      if (native) await inOrder(() => backend.deleteWord(word.id));
+      if (native) await saves.run(() => backend.deleteWord(word.id));
       toast(t('Deleted “{word}”', { word: word.text }), {
         action: {
           label: t('Undo'),
@@ -91,7 +83,7 @@ export function useWords(session: Session | null, sessions: Sessions) {
   const correct = async () => {
     if (!session || !native) return;
     try {
-      const corrected = await backend.correctSession(session.id);
+      const corrected = await saves.run(() => backend.correctSession(session.id));
       const before = session.segments.filter((seg) => seg.id in corrected);
       if (before.length === 0) {
         toast(t('Nothing to correct'));

@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
 import { showError } from '../lib/errors';
+import { saves } from '../lib/saves';
 import { useBackendEvent } from './useBackendEvent';
 
 export type UpdateStatus = 'idle' | 'checking' | 'downloading' | 'ready';
@@ -36,7 +37,7 @@ export function useUpdater({ enabled, busy }: { enabled: boolean; busy: boolean 
       toast.warning(t('Finish recording or transcribing first'));
       return;
     }
-    backend.restartToUpdate().catch(showError);
+    void saves.idle().then(() => backend.restartToUpdate()).catch(showError);
   }, []);
 
   const install = useCallback(

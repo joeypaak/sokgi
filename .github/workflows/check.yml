@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - run: wails3 task darwin:package
+      - run: bun test
+        working-directory: frontend
       - run: go vet ./...
       # Tests that need a speech Model skip themselves here.
       - run: go test ./...

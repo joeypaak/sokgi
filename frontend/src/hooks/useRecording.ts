@@ -7,6 +7,7 @@ import type { RecordingStatus, Session } from '../domain/session';
 import { t } from '../i18n';
 import { backend, isNative, type LiveDraft } from '../lib/backend';
 import { showError } from '../lib/errors';
+import { saves } from '../lib/saves';
 import { useBackendEvent } from './useBackendEvent';
 import type { Sessions } from './useSessions';
 
@@ -62,6 +63,7 @@ export function useRecording({
     try {
       if (native) {
         await prepare(target);
+        await saves.idle();
         resume(await backend.startRecording(target.id));
         setDraft(null);
       } else {

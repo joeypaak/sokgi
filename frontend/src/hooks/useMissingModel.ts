@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { transcribes, type ModelInfo, type Session } from '../domain/session';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
-import { showError } from '../lib/errors';
+import { saves } from '../lib/saves';
 import { usePopup } from '../lib/popups';
 import type { useModels } from './useModels';
 import type { Sessions } from './useSessions';
@@ -72,7 +72,7 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
     const { wanted, other } = find(session.model);
     if (!isNative() || !wanted || wanted.installed || !other) return;
     sessions.update(session.id, { model: other.id });
-    await backend.updateSessionMeta(session.id, { model: other.id });
+    await saves.run(() => backend.updateSessionMeta(session.id, { model: other.id }));
     const downloading = models.downloads[wanted.id]?.status === 'downloading';
     toast(t('{model} isn’t downloaded. Using {other}.', { model: wanted.name, other: other.name }), {
       duration: 8000,
@@ -108,7 +108,7 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
 
   return {
     withModel,
-    replaceIn: (session: Session) => replaceIn(session).catch(showError),
+    replaceIn,
     dialog: {
       open,
       onOpenChange: setOpen,

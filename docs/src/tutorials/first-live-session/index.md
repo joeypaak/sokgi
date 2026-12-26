@@ -39,6 +39,8 @@ A short pause in the middle of a sentence doesn't start a new line: Sokgi listen
 
 Click a timestamp to listen from that point. Click the words you want to correct, edit them, then click outside the line to save. When you’re done editing, press `Space` to play or pause.
 
+You can also type in **Session notes** in the right sidebar. Sokgi saves your notes as you type and keeps saving if you switch sessions. If a save fails, it retries once. If you still see an error, copy your notes somewhere safe before quitting.
+
 ## 5. Export your work
 
 Press `⌘E` and choose a format. The file goes to your Downloads folder, named after the session.

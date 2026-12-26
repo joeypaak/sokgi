@@ -9,30 +9,31 @@ const RATES = [1, 1.5, 2];
 export function usePlayback(session: Session | null) {
   const native = isNative();
   const ref = useRef<HTMLAudioElement>(null);
-  const [url, setUrl] = useState<string | null>(null);
+  const [source, setSource] = useState<{ id: string; path: string; version: number; url: string } | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState(1);
   /** Goes up when a recording ends: the file is still called the same then. */
   const [version, setVersion] = useState(0);
+  const url = source && source.id === session?.id && source.path === session.audioPath && source.version === version
+    ? source.url : null;
 
   useEffect(() => {
     setIsPlaying(false);
     setCurrentTime(0);
     setDuration(session?.durationSec ?? 0);
-    if (!native || !session?.audioPath) {
-      setUrl(null);
-      return;
-    }
+    setSource(null);
+    if (!native || !session?.audioPath) return;
+    const { id, audioPath } = session;
     let cancelled = false;
     backend
       .getPlayableAudioUrl(session.id)
       .then((url) => {
-        if (cancelled) return;
-        setUrl(url && `${url}${url.includes('?') ? '&' : '?'}v=${version}`);
+        if (cancelled || !url) return;
+        setSource({ id, path: audioPath, version, url: `${url}${url.includes('?') ? '&' : '?'}v=${version}` });
       })
-      .catch(showError);
+      .catch((err) => { if (!cancelled) showError(err); });
     return () => {
       cancelled = true;
     };

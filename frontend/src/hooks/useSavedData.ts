@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { AppSettings, ModelInfo, RecordingStatus, Session } from '../domain/session';
 import { backend, isNative } from '../lib/backend';
 import { showError } from '../lib/errors';
+import { saves } from '../lib/saves';
 import { useBackendEvent } from './useBackendEvent';
 
 interface SavedData {
@@ -45,9 +46,13 @@ export function useSavedData({
     };
   }, []);
 
+  const revision = useRef(0);
   useBackendEvent(backend.onDataChanged, () => {
-    read()
-      .then(onChange)
-      .catch(() => {});
+    const requested = ++revision.current;
+    saves.readCurrent(read)
+      .then((data) => {
+        if (requested === revision.current) onChange(data);
+      })
+      .catch(showError);
   });
 }

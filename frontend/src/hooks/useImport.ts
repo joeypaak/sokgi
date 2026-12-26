@@ -5,6 +5,7 @@ import type { AppSettings, Session, TranscribeOptions } from '../domain/session'
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
 import { engineBusy, showError } from '../lib/errors';
+import { saves } from '../lib/saves';
 import { useBackendEvent } from './useBackendEvent';
 import type { ModelTask } from './useMissingModel';
 
@@ -73,6 +74,7 @@ export function useImport({ settings, isOpen, withModel, onStart, onCreated, onD
     onStart();
 
     let newest: Session | null = null;
+    await saves.idle();
     for (const path of paths) {
       if (cancelled.current) break;
       try {

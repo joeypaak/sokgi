@@ -12,11 +12,12 @@ import { person } from '../domain/speakers';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
 import { showError } from '../lib/errors';
+import { saves } from '../lib/saves';
 import { useBackendEvent } from './useBackendEvent';
 
 /** Saves a change in Go. The browser preview has no Go and forgets it. */
 function save(call: () => Promise<unknown>) {
-  if (isNative()) void call().catch(showError);
+  if (isNative()) void saves.run(call).catch(showError);
 }
 
 /**
@@ -53,7 +54,7 @@ export function useSessions() {
     } as const;
     try {
       const created = native
-        ? await backend.createSession(fields)
+        ? await saves.run(() => backend.createSession(fields))
         : demoSession({ ...fields, conversation: settings.defaultConversation });
       add(created);
       return created;
@@ -65,7 +66,7 @@ export function useSessions() {
 
   const remove = async (id: string) => {
     try {
-      if (native) await backend.deleteSession(id);
+      if (native) await saves.run(() => backend.deleteSession(id));
       setSessions((prev) => prev.filter((s) => s.id !== id));
       return true;
     } catch (err) {
@@ -94,7 +95,7 @@ export function useSessions() {
 
   const changeNotes = (id: string, notes: string) => {
     update(id, { notes });
-    save(() => backend.updateSessionNotes(id, notes));
+    if (native) saves.latest(`notes:${id}`, () => backend.updateSessionNotes(id, notes), showError);
   };
 
   const changeLine = (id: string, segmentId: string, text: string) => {
@@ -156,7 +157,7 @@ export function useSessions() {
 
   const removeAudio = async (id: string) => {
     try {
-      if (native) await backend.deleteSessionAudio(id);
+      if (native) await saves.run(() => backend.deleteSessionAudio(id));
       update(id, { audioPath: null, audioFormat: null });
       if (native) toast.success(t('Saved audio deleted'));
     } catch (err) {
@@ -172,8 +173,10 @@ export function useSessions() {
     try {
       // Usually it has this model already. Go has to know before it starts.
       update(id, { model });
-      await backend.updateSessionMeta(id, { model });
-      update(id, await backend.retranscribeSession(id));
+      await saves.run(() => backend.updateSessionMeta(id, { model }));
+      const { segments, durationSec } = await backend.retranscribeSession(id);
+      // Notes, names and other settings may have changed during transcription.
+      update(id, { segments, durationSec });
       toast.success(t('Re-transcription complete'));
     } catch (err) {
       showError(err);

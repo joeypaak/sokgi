@@ -5,6 +5,7 @@
   "version": "2.2.1",
   "type": "module",
   "scripts": {
+    "test": "bun test",
     "dev": "vite",
     "build": "tsc --noEmit && vite build --mode production",
     "build:dev": "tsc --noEmit && vite build --minify false --mode development",
@@ -25,6 +26,7 @@
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^6.0.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.8.3",
     "vite": "^8.2.4"
   }
