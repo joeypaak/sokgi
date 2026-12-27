@@ -551,7 +551,7 @@ export function SettingsModal({
                               <span className="model-badge">{t('Recommended')}</span>
                             )}
                           </div>
-                          <div className="model-description">{m.description}</div>
+                          <div className="model-description">{t(m.description)}</div>
                         </div>
 
                         <div className="model-controls">

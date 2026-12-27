@@ -15,6 +15,7 @@ If the same few names or terms keep coming out wrong, [teach Sokgi your words](/
 | --- | --- | --- | --- | --- |
 | Cohere Transcribe 2 Nano | 503 MB | 319 MB | Yes | Live notes in Korean or English |
 | Cohere Transcribe 2 | 2.19 GB | 1.31 GB | Yes | Interviews where accuracy matters more than speed |
+| KoASR Nano 450M | 503 MB | — | Yes | Korean lectures or meetings with English terms |
 | Qwen3-ASR 0.6B | 811 MB | 658 MB | No | Recordings in other languages on a smaller download |
 | Qwen3-ASR 1.7B | 2.03 GB | 1.23 GB | No | Accurate transcripts of recordings in other languages |
 
@@ -24,7 +25,7 @@ Your first download also installs Silero VAD (about 1 MB), which detects when yo
 
 ## Choose Standard or Compact
 
-Every speech model comes in two qualities:
+KoASR Nano 450M comes in Standard only. For other speech models, choose between two qualities:
 
 - **Standard** is the full-accuracy file.
 - **Compact** is a smaller file of the same model. In the model publisher's English tests it is about as accurate as Standard, but it has not been tested as thoroughly in other languages.
@@ -36,7 +37,7 @@ Only one quality of each model is installed at a time.
 ## Install, switch, or remove a model
 
 1. Open **Settings** (`⌘,`, or `Ctrl+,` on Windows) → **Models**.
-2. Under the model you want, choose **Standard** or **Compact**, then click **Download**. You can cancel a download at any time.
+2. Under the model you want, choose **Standard** or **Compact** if available, then click **Download**. You can cancel a download at any time.
 3. To change the quality of an installed model, choose the other option and click **Switch to Compact** (or **Switch to Standard**). Sokgi removes the old file only after the new one has downloaded and been verified, so a cancelled switch keeps your current model working. Your sessions and default model are unaffected.
 4. To reclaim disk space, click **Delete** next to an installed model.
 
@@ -60,15 +61,16 @@ If the card fails, Sokgi continues on the processor by itself. The setting doesn
 
 ## Where the models come from
 
-Each model was released by its original developer. Sokgi downloads a GGUF conversion of it made by [handy-computer](https://huggingface.co/handy-computer), the developers of `transcribe.cpp`, the engine Sokgi uses to run models. Every download is pinned to the commit shown, so the file can't change after release, and Sokgi checks each file's size and SHA-256 before using it.
+The developer of KoASR Nano, [minpeter](https://huggingface.co/minpeter), publishes its GGUF file. The other GGUF files come from [handy-computer](https://huggingface.co/handy-computer), the developers of `transcribe.cpp`. Every download is pinned to the commit shown, so the file can't change after release, and Sokgi checks each file's size and SHA-256 before using it.
 
 | Model | Original model | GGUF files (pinned commit) | Standard | Compact | License |
 | --- | --- | --- | --- | --- | --- |
 | Cohere Transcribe 2 Nano | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | [handy-computer/cohere-transcribe-2.0-nano-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf) (`e964315`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Cohere Transcribe 2 | [CohereLabs/cohere-transcribe-2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | [handy-computer/cohere-transcribe-2.0-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf) (`c5ee570`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
+| KoASR Nano 450M | [minpeter/koasr-nano-450m](https://huggingface.co/minpeter/koasr-nano-450m) | [minpeter/koasr-nano-450m-gguf](https://huggingface.co/minpeter/koasr-nano-450m-gguf) (`f052263`) | `Q8_0` | — | Apache-2.0 |
 | Qwen3-ASR 0.6B | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [handy-computer/Qwen3-ASR-0.6B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf) (`7e7c69a`) | `Q8_0` | `Q6_K` | Apache-2.0 |
 | Qwen3-ASR 1.7B | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | [handy-computer/Qwen3-ASR-1.7B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) (`0e0a596`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Silero VAD v6.2 | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | [handy-computer/silero-vad-v6.2-gguf](https://huggingface.co/handy-computer/silero-vad-v6.2-gguf) (`a9b2d61`) | `F32` | — | MIT |
 | Nemotron 3 Diarization | [nvidia/Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) | [handy-computer/Nemotron-3-Diarization-gguf](https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf) (`dfb4385`) | `Q8_0` | — | OpenMDW-1.1 |
 
-Files are named after the GGUF repository and quant, for example `Qwen3-ASR-1.7B-Q4_K_M.gguf`. `Q8_0` keeps about 8 bits per weight, while `Q6_K` and `Q4_K_M` keep about 6 and 4. In **Settings** → **Models**, **Model card** opens the original model's page and **GGUF files** opens the repository Sokgi downloads from.
+File names include the model name and quant, for example `Qwen3-ASR-1.7B-Q4_K_M.gguf`. `Q8_0` keeps about 8 bits per weight, while `Q6_K` and `Q4_K_M` keep about 6 and 4. In **Settings** → **Models**, **Model card** opens the original model's page and **GGUF files** opens the repository Sokgi downloads from.

@@ -11,6 +11,7 @@ export type AudioFormat = 'm4a' | 'flac' | 'wav';
 export type LocalModel =
   | 'cohere-transcribe-2-nano'
   | 'cohere-transcribe-2'
+  | 'koasr-nano-450m'
   | 'qwen3-asr-0.6b'
   | 'qwen3-asr-1.7b'
   | (string & {});
@@ -194,6 +195,7 @@ export interface SearchResults {
 const MODEL_LABELS: Record<string, string> = {
   'cohere-transcribe-2-nano': 'Cohere Transcribe 2 Nano',
   'cohere-transcribe-2': 'Cohere Transcribe 2',
+  'koasr-nano-450m': 'KoASR Nano 450M',
   'qwen3-asr-0.6b': 'Qwen3-ASR 0.6B',
   'qwen3-asr-1.7b': 'Qwen3-ASR 1.7B',
 };
@@ -231,7 +233,7 @@ export function getModelLabel(modelId: string, models?: ModelInfo[]): string {
 export function supportsCleanMode(modelId: string, models?: ModelInfo[]): boolean {
   const fromCatalog = models?.find((m) => m.id === modelId);
   if (fromCatalog) return fromCatalog.supportsCleanMode;
-  return modelId.toLowerCase().includes('cohere');
+  return modelId === 'koasr-nano-450m' || modelId.toLowerCase().includes('cohere');
 }
 
 export function takesWords(modelId: string, models: ModelInfo[]): boolean {

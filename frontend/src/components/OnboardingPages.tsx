@@ -159,7 +159,7 @@ export function ModelPage({
               {m.recommended && <span className="model-badge">{t('Recommended')}</span>}
             </>
           ),
-          text: OFFERED[m.id] ? t(OFFERED[m.id]) : m.description,
+          text: OFFERED[m.id] ? t(OFFERED[m.id]) : t(m.description),
           side: m.installed ? t('Installed') : m.quants[0] && formatBytes(m.quants[0].sizeBytes),
         }))}
       />

@@ -24,9 +24,9 @@ You can add words before or during a recording. For a file that you import, only
 | Model | Uses the words as hints | Replaces wrong spellings |
 | --- | --- | --- |
 | Qwen3-ASR 0.6B and 1.7B | Yes | Yes |
-| Cohere Transcribe 2 Nano and 2 | No | Yes |
+| Cohere Transcribe 2 Nano, Cohere Transcribe 2, KoASR Nano 450M | No | Yes |
 
-With a Cohere model, a word does nothing until you add a wrong spelling.
+With Cohere or KoASR, a word does nothing until you add a wrong spelling.
 
 ## Correct text that is already there
 

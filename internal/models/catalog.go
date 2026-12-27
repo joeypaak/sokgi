@@ -54,6 +54,7 @@ type Info struct {
 const (
 	NanoID      = "cohere-transcribe-2-nano"
 	Cohere2ID   = "cohere-transcribe-2"
+	KoASRNanoID = "koasr-nano-450m"
 	Qwen06BID   = "qwen3-asr-0.6b"
 	Qwen17BID   = "qwen3-asr-1.7b"
 	SileroVADID = "silero-vad-v6.2"
@@ -73,7 +74,7 @@ type quantSpec struct {
 
 type spec struct {
 	id, name, description       string
-	repo, commit                string // Hugging Face repo under handy-computer, pinned commit.
+	repo, commit                string // Hugging Face repo (owner/name), pinned commit.
 	original, originalURL       string
 	license                     string
 	stem                        string // Files are named {stem}-{quant}.gguf.
@@ -89,7 +90,7 @@ var specs = []spec{
 	{
 		id: NanoID, name: "Cohere Transcribe 2 Nano",
 		description: "Fast 450M model with Korean & English support, word timestamps, and Clean/Verbatim mode.",
-		repo:        "cohere-transcribe-2.0-nano-gguf", commit: "e964315c3683c5c767418452ccce0819f455ac11",
+		repo:        "handy-computer/cohere-transcribe-2.0-nano-gguf", commit: "e964315c3683c5c767418452ccce0819f455ac11",
 		original: "CohereLabs/cohere-transcribe-2.0-nano", originalURL: "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano",
 		license: "Apache-2.0", stem: "cohere-transcribe-2.0-nano", cleanMode: true, recommended: true,
 		quants: []quantSpec{
@@ -100,7 +101,7 @@ var specs = []spec{
 	{
 		id: Cohere2ID, name: "Cohere Transcribe 2",
 		description: "High-accuracy 2B model for Korean, English, and 14 languages with Clean/Verbatim mode.",
-		repo:        "cohere-transcribe-2.0-gguf", commit: "c5ee570b152bafdede71a08da15a10526d889209",
+		repo:        "handy-computer/cohere-transcribe-2.0-gguf", commit: "c5ee570b152bafdede71a08da15a10526d889209",
 		original: "CohereLabs/cohere-transcribe-2.0", originalURL: "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
 		license: "Apache-2.0", stem: "cohere-transcribe-2.0", cleanMode: true,
 		quants: []quantSpec{
@@ -109,9 +110,19 @@ var specs = []spec{
 		},
 	},
 	{
+		id: KoASRNanoID, name: "KoASR Nano 450M",
+		description: "Optimized for Korean speech with English terms. Supports Clean and Verbatim modes.",
+		repo:        "minpeter/koasr-nano-450m-gguf", commit: "f052263e538c844f503483e1acc9aaec262c75d9",
+		original: "minpeter/koasr-nano-450m", originalURL: "https://huggingface.co/minpeter/koasr-nano-450m",
+		license: "Apache-2.0", stem: "koasr-nano-450m-v5.1.3", cleanMode: true,
+		quants: []quantSpec{
+			{Standard, "Q8_0", 527797280, "6d622caeccf1562ae0ba5a58f62c0210abed43f0be16b093015fbf25ab18c93d"},
+		},
+	},
+	{
 		id: Qwen06BID, name: "Qwen3-ASR 0.6B",
 		description: "Compact multilingual model for 30 languages including Korean and English. Timestamps per passage, no Clean mode.",
-		repo:        "Qwen3-ASR-0.6B-gguf", commit: "7e7c69a577fa2725dfedbe34b5e999336e30a19b",
+		repo:        "handy-computer/Qwen3-ASR-0.6B-gguf", commit: "7e7c69a577fa2725dfedbe34b5e999336e30a19b",
 		original: "Qwen/Qwen3-ASR-0.6B", originalURL: "https://huggingface.co/Qwen/Qwen3-ASR-0.6B",
 		license: "Apache-2.0", stem: "Qwen3-ASR-0.6B", takesWords: true,
 		quants: []quantSpec{
@@ -122,7 +133,7 @@ var specs = []spec{
 	{
 		id: Qwen17BID, name: "Qwen3-ASR 1.7B",
 		description: "Accurate multilingual model for 30 languages including Korean and English. Timestamps per passage, no Clean mode.",
-		repo:        "Qwen3-ASR-1.7B-gguf", commit: "0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f",
+		repo:        "handy-computer/Qwen3-ASR-1.7B-gguf", commit: "0e0a596e3959c3f3f2ab7d443a5b6f0f4a4bba6f",
 		original: "Qwen/Qwen3-ASR-1.7B", originalURL: "https://huggingface.co/Qwen/Qwen3-ASR-1.7B",
 		license: "Apache-2.0", stem: "Qwen3-ASR-1.7B", takesWords: true,
 		quants: []quantSpec{
@@ -133,7 +144,7 @@ var specs = []spec{
 	{
 		id: SileroVADID, name: "Silero VAD v6.2",
 		description: "Lightweight voice activity detector for pause-aware live transcription.",
-		repo:        "silero-vad-v6.2-gguf", commit: "a9b2d61c20ae4ddf3644edb34969e8185a485448",
+		repo:        "handy-computer/silero-vad-v6.2-gguf", commit: "a9b2d61c20ae4ddf3644edb34969e8185a485448",
 		original: "snakers4/silero-vad", originalURL: "https://github.com/snakers4/silero-vad",
 		license: "MIT", stem: "silero-vad-v6.2", vad: true,
 		quants: []quantSpec{
@@ -143,7 +154,7 @@ var specs = []spec{
 	{
 		id: SpeakersID, name: "Nemotron 3 Diarization",
 		description: "Tells up to 8 speakers apart. Used in Conversation mode.",
-		repo:        "Nemotron-3-Diarization-gguf", commit: "dfb4385f5adcd8a108821404b787dbf3835b4590",
+		repo:        "handy-computer/Nemotron-3-Diarization-gguf", commit: "dfb4385f5adcd8a108821404b787dbf3835b4590",
 		original: "nvidia/Nemotron-3-Diarization", originalURL: "https://huggingface.co/nvidia/Nemotron-3-Diarization",
 		license: "OpenMDW-1.1", stem: "Nemotron-3-Diarization", speakers: true,
 		quants: []quantSpec{
@@ -161,7 +172,7 @@ func Catalog() []Info {
 			filename := fmt.Sprintf("%s-%s.gguf", sp.stem, q.quant)
 			quants = append(quants, Quant{
 				Quant: q.quant, Tier: q.tier, Filename: filename,
-				DownloadURL: fmt.Sprintf("https://huggingface.co/handy-computer/%s/resolve/%s/%s", sp.repo, sp.commit, filename),
+				DownloadURL: fmt.Sprintf("https://huggingface.co/%s/resolve/%s/%s", sp.repo, sp.commit, filename),
 				SizeBytes:   q.size, SHA256: q.sha256,
 			})
 		}
@@ -171,7 +182,7 @@ func Catalog() []Info {
 			Quants: quants,
 			Source: &Source{
 				OriginalModel: sp.original, OriginalURL: sp.originalURL,
-				GGUFRepo: "handy-computer/" + sp.repo, GGUFURL: "https://huggingface.co/handy-computer/" + sp.repo,
+				GGUFRepo: sp.repo, GGUFURL: "https://huggingface.co/" + sp.repo,
 				Revision: sp.commit, License: sp.license,
 			},
 		}

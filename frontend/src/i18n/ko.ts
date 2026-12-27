@@ -2,6 +2,8 @@
 export const ko: Record<string, string> = {
   General: '일반',
   Audio: '오디오',
+  'Optimized for Korean speech with English terms. Supports Clean and Verbatim modes.':
+    '영어 용어가 섞인 한국어 음성에 최적화된 모델입니다. ‘깔끔하게’와 ‘그대로’ 모드를 지원합니다.',
   Models: '모델',
   Shortcuts: '단축키',
   // Labels shared with Go and the type maps

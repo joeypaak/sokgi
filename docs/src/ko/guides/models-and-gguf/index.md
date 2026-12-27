@@ -15,6 +15,7 @@ description: Sokgi의 음성 인식 모델을 비교하고 표준과 경량 중 
 | --- | --- | --- | --- | --- |
 | Cohere Transcribe 2 Nano | 503MB | 319MB | 지원 | 한국어나 영어로 진행하는 회의의 실시간 기록 |
 | Cohere Transcribe 2 | 2.19GB | 1.31GB | 지원 | 긴 인터뷰에서 속도보다 정확도가 중요할 때 |
+| KoASR Nano 450M | 503MB | — | 지원 | 영어 용어가 섞인 한국어 강의나 회의 |
 | Qwen3-ASR 0.6B | 811MB | 658MB | 미지원 | 다른 언어로 된 녹음을 적은 용량으로 처리할 때 |
 | Qwen3-ASR 1.7B | 2.03GB | 1.23GB | 미지원 | 다른 언어로 된 녹음을 정확하게 받아쓸 때 |
 
@@ -24,7 +25,7 @@ description: Sokgi의 음성 인식 모델을 비교하고 표준과 경량 중 
 
 ## 표준과 경량 중 선택하기
 
-모든 음성 인식 모델은 두 가지 버전으로 제공됩니다.
+KoASR Nano 450M은 표준 버전만 제공합니다. 다른 음성 인식 모델은 두 가지 버전 중에서 고를 수 있습니다.
 
 - **표준**은 정확도를 최대한 살린 파일입니다.
 - **경량**은 같은 모델을 더 작게 줄인 파일입니다. 모델 배포처의 영어 테스트에서는 표준과 정확도가 거의 같았지만 다른 언어에서는 아직 충분히 검증되지 않았습니다.
@@ -36,7 +37,7 @@ description: Sokgi의 음성 인식 모델을 비교하고 표준과 경량 중 
 ## 모델 설치, 버전 변경, 삭제
 
 1. **설정**(`⌘,`, Windows에서는 `Ctrl+,`) → **모델**을 엽니다.
-2. 사용할 모델에서 **표준** 또는 **경량**을 고른 뒤 **내려받기**를 클릭합니다. 다운로드 중에는 언제든 취소할 수 있습니다.
+2. 사용할 모델에 **표준**과 **경량**이 있다면 하나를 고르고 **내려받기**를 클릭합니다. 다운로드 중에는 언제든 취소할 수 있습니다.
 3. 설치한 모델의 버전을 바꾸려면 다른 버전을 고르고 **경량 버전으로 바꾸기**(또는 **표준 버전으로 바꾸기**)를 클릭합니다. 새 파일을 모두 받아 확인한 뒤에야 기존 파일을 지우므로 중간에 취소해도 지금 쓰는 모델은 그대로 남습니다. 세션과 기본 모델 설정도 바뀌지 않습니다.
 4. 더 이상 쓰지 않는 모델은 **삭제**를 클릭해 삭제하면 저장 공간을 확보할 수 있습니다.
 
@@ -60,15 +61,16 @@ description: Sokgi의 음성 인식 모델을 비교하고 표준과 경량 중 
 
 ## 모델 출처
 
-각 모델은 원래 개발사가 공개한 모델입니다. Sokgi는 이를 GGUF 형식으로 변환한 파일을 [handy-computer](https://huggingface.co/handy-computer)에서 내려받습니다. handy-computer는 Sokgi가 모델을 실행할 때 쓰는 엔진인 `transcribe.cpp`의 개발팀입니다. 모든 다운로드는 아래 표의 커밋에 고정되어 있어 배포 후에 파일이 바뀌지 않으며, Sokgi는 사용하기 전에 파일 크기와 SHA-256을 확인합니다.
+KoASR Nano의 GGUF 파일은 모델 개발자인 [minpeter](https://huggingface.co/minpeter)가 제공합니다. 다른 모델의 GGUF 파일은 `transcribe.cpp` 개발팀인 [handy-computer](https://huggingface.co/handy-computer)가 제공합니다. 모든 다운로드는 아래 표의 커밋에 고정되어 있어 배포 후에 파일이 바뀌지 않으며, Sokgi는 사용하기 전에 파일 크기와 SHA-256을 확인합니다.
 
 | 모델 | 원본 모델 | GGUF 파일(고정 커밋) | 표준 | 경량 | 라이선스 |
 | --- | --- | --- | --- | --- | --- |
 | Cohere Transcribe 2 Nano | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | [handy-computer/cohere-transcribe-2.0-nano-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf) (`e964315`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Cohere Transcribe 2 | [CohereLabs/cohere-transcribe-2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | [handy-computer/cohere-transcribe-2.0-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf) (`c5ee570`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
+| KoASR Nano 450M | [minpeter/koasr-nano-450m](https://huggingface.co/minpeter/koasr-nano-450m) | [minpeter/koasr-nano-450m-gguf](https://huggingface.co/minpeter/koasr-nano-450m-gguf) (`f052263`) | `Q8_0` | — | Apache-2.0 |
 | Qwen3-ASR 0.6B | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [handy-computer/Qwen3-ASR-0.6B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf) (`7e7c69a`) | `Q8_0` | `Q6_K` | Apache-2.0 |
 | Qwen3-ASR 1.7B | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | [handy-computer/Qwen3-ASR-1.7B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) (`0e0a596`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Silero VAD v6.2 | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | [handy-computer/silero-vad-v6.2-gguf](https://huggingface.co/handy-computer/silero-vad-v6.2-gguf) (`a9b2d61`) | `F32` | — | MIT |
 | Nemotron 3 Diarization | [nvidia/Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) | [handy-computer/Nemotron-3-Diarization-gguf](https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf) (`dfb4385`) | `Q8_0` | — | OpenMDW-1.1 |
 
-파일 이름은 GGUF 저장소 이름과 양자화 방식을 합친 형태입니다(예: `Qwen3-ASR-1.7B-Q4_K_M.gguf`). `Q8_0`은 가중치 하나를 약 8비트로, `Q6_K`와 `Q4_K_M`은 각각 약 6비트와 4비트로 저장합니다. **설정** → **모델**에서 **모델 카드**를 누르면 원본 모델 페이지가, **GGUF 파일**을 누르면 Sokgi가 파일을 받는 저장소가 열립니다.
+파일 이름에는 모델 이름과 양자화 방식이 들어갑니다(예: `Qwen3-ASR-1.7B-Q4_K_M.gguf`). `Q8_0`은 가중치 하나를 약 8비트로, `Q6_K`와 `Q4_K_M`은 각각 약 6비트와 4비트로 저장합니다. **설정** → **모델**에서 **모델 카드**를 누르면 원본 모델 페이지가, **GGUF 파일**을 누르면 Sokgi가 파일을 받는 저장소가 열립니다.

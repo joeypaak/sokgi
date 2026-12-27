@@ -2,6 +2,8 @@
 export const zhHans: Record<string, string> = {
   General: '通用',
   Audio: '音频',
+  'Optimized for Korean speech with English terms. Supports Clean and Verbatim modes.':
+    '针对夹杂英语术语的韩语语音进行了优化，支持整洁和逐字模式。',
   Models: '模型',
   Shortcuts: '快捷键',
   Microphone: '麦克风',

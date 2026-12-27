@@ -2,6 +2,8 @@
 export const ja: Record<string, string> = {
   General: '一般',
   Audio: 'オーディオ',
+  'Optimized for Korean speech with English terms. Supports Clean and Verbatim modes.':
+    '英語の用語が混じる韓国語の音声に最適化されています。クリーンと逐語の両モードに対応しています。',
   Models: 'モデル',
   Shortcuts: 'ショートカット',
   Microphone: 'マイク',

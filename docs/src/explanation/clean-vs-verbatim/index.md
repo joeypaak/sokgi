@@ -1,13 +1,13 @@
 ---
 title: Clean vs. Verbatim Transcripts
-description: Understanding Cohere Transcribe 2's Clean and Verbatim transcript styles and when to use each.
+description: Understanding Clean and Verbatim transcript styles in Cohere Transcribe 2 and KoASR Nano and when to use each.
 ---
 
 # Clean vs. Verbatim Transcripts
 
 If you say “Um, let’s meet on Friday, Friday morning,” **Clean** might produce “Let’s meet on Friday morning.” **Verbatim** keeps the hesitation and repeated word.
 
-Choose **Session settings** → **Transcript style** with **Cohere Transcribe 2 Nano** or **Cohere Transcribe 2**. **Qwen3-ASR** doesn't offer this choice and uses its own formatting.
+Choose **Session settings** → **Transcript style** with **Cohere Transcribe 2 Nano**, **Cohere Transcribe 2**, or **KoASR Nano 450M**. **Qwen3-ASR** doesn't offer this choice and uses its own formatting.
 
 ## How the two styles differ
 

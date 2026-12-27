@@ -31,6 +31,24 @@ func TestCatalogIsPinnedAndHasNoWhisper(t *testing.T) {
 	}
 }
 
+func TestKoASRNanoCatalog(t *testing.T) {
+	mgr, err := NewManager(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := mgr.Find(KoASRNanoID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !m.Transcribes() || !m.SupportsCleanMode || m.TakesWords || m.Recommended {
+		t.Fatalf("unexpected KoASR capabilities: %+v", m)
+	}
+	const repo = "https://huggingface.co/minpeter/koasr-nano-450m-gguf"
+	if m.Source.GGUFURL != repo || m.DownloadURL != repo+"/resolve/"+m.Source.Revision+"/"+m.Filename {
+		t.Fatalf("unexpected KoASR source: %s", m.DownloadURL)
+	}
+}
+
 // fakeQuant serves body from a local test server.
 func fakeQuant(t *testing.T, body []byte, claimedHash string) Quant {
 	t.Helper()

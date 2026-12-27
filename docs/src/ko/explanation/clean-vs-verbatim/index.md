@@ -1,6 +1,6 @@
 ---
 title: 깔끔하게와 그대로 비교
-description: Cohere Transcribe 2에서 군더더기를 정리할 때와 말한 그대로 기록할 때의 차이를 예시로 살펴봅니다.
+description: Cohere Transcribe 2와 KoASR Nano에서 군더더기를 정리할 때와 말한 그대로 기록할 때의 차이를 예시로 살펴봅니다.
 ---
 
 # 깔끔하게와 그대로 비교
@@ -16,7 +16,7 @@ description: Cohere Transcribe 2에서 군더더기를 정리할 때와 말한 �
 
 ## 지원 모델과 설정
 
-**Cohere Transcribe 2 Nano**와 **Cohere Transcribe 2**는 두 방식을 모두 지원합니다. **세션 설정** → **받아쓰기 스타일**에서 선택하세요. **Qwen3-ASR**은 이 설정을 지원하지 않고 자체 형식으로 받아씁니다.
+**Cohere Transcribe 2 Nano**, **Cohere Transcribe 2**, **KoASR Nano 450M**은 두 방식을 모두 지원합니다. **세션 설정** → **받아쓰기 스타일**에서 선택하세요. **Qwen3-ASR**은 이 설정을 지원하지 않고 자체 형식으로 받아씁니다.
 
 ## 언어에 따라 선택하기
 
