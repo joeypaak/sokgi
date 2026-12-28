@@ -6,7 +6,7 @@ Local-first live transcription for Macs with Apple silicon and Windows PCs. Spea
 
 Sokgi 2 is written in **Go + Wails v3** with a React UI. Sokgi 1 (Rust + Tauri) also ran on Linux and Intel Macs; its last version is [v1.2.0](https://github.com/joeypaak/sokgi/releases/tag/v1.2.0), and its code is in this repository's history.
 
-[Choose a speech model](https://sokgi.paak.sh/guides/models-and-gguf/) for your computer. TinyASR runs on the processor on Mac and Windows. Apple Speech uses system language packs on supported Macs with macOS 26 or later.
+[Choose a speech model](https://sokgi.paak.sh/guides/models-and-gguf/) for your computer. The four choices are KoASR, Fast, All-rounder and Tiny. Settings shows each model’s full name.
 
 ## Build it
 

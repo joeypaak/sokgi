@@ -32,7 +32,7 @@ _Avoid_: Upload
 ## Models
 
 **Model**:
-A speech recognition system the user can install and transcribe with, such as Cohere Transcribe 2 Nano or Qwen3-ASR 1.7B. Sokgi keeps one **Quant** per downloadable **Model**. TinyASR and Apple Speech each appear as one **Model**. A session uses the pack for the selected language. macOS manages Apple Speech without a **Quant** choice. Sokgi offers no Whisper Models (see ADR 0007).
+A speech recognition system the user can install and transcribe with, such as Cohere Transcribe 2 Nano (Fast). Sokgi keeps one **Quant** per downloadable **Model**. TinyASR (Tiny) appears as one **Model** with a pack for each language. Sokgi offers no Whisper Models (see ADR 0007).
 _Avoid_: Engine, ASR, GGUF (when meaning the model itself)
 
 **Quant**:

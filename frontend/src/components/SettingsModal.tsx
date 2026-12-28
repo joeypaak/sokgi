@@ -1,6 +1,6 @@
 import { languageChoices, LOCALES, resolveLocale, t } from '../i18n';
-import { modelRows } from '../domain/models';
-import { EngineIcon, modelChoice, packLanguages } from './ModelChoice';
+import { modelChoiceInfo, modelRows } from '../domain/models';
+import { EngineIcon, modelChoice, ModelGuideLink } from './ModelChoice';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -523,6 +523,9 @@ export function SettingsModal({
                     <div className="setting-hint">
                       {t('Used for new live sessions and imported files')}
                     </div>
+                    <div className="setting-hint">
+                      <ModelGuideLink locale={resolveLocale(settings.uiLanguage)} />
+                    </div>
                   </div>
                   <Dropdown
                     width={252}
@@ -550,10 +553,10 @@ export function SettingsModal({
                           <div className="model-name">
                             <EngineIcon engine={m.engine} />
                             {m.name}
-                            {m.engine && <span className="pack-languages">{packLanguages(m)}</span>}
                             {m.recommended && (
                               <span className="model-badge">{t('Recommended')}</span>
                             )}
+                            {modelChoiceInfo(m.id) && <span className="model-technical-name">{getModelLabel(m.id)}</span>}
                           </div>
                           <div className="model-description">{t(m.description)}</div>
                           {(pickedInfo ? pickedInfo.caution : m.caution) && (
@@ -566,7 +569,7 @@ export function SettingsModal({
                             <div
                               className="segmented-control model-quant-picker"
                               role="radiogroup"
-                              aria-label={`${m.name} quality`}
+                              aria-label={t('{model} quality', { model: m.name })}
                             >
                               <SlidingPill />
                               {m.quants.map((q) => (

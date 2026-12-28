@@ -18,13 +18,13 @@ Download Sokgi and open it. See [Install Sokgi](/guides/install/) for the file t
 The first time, Sokgi leads you through four short steps. You can skip each of them.
 
 1. **Welcome:** choose the language of the app.
-2. **Choose a speech model:** try **KoASR Nano 450M** for Korean or **Cohere Transcribe 2 Nano** for English. If you see a slowdown warning, choose **TinyASR**. Click **Download and continue**, or **Continue** if the model is installed.
+2. **Choose a speech model:** try **KoASR** for Korean or **Fast** for English. If you see a slowdown warning, choose **Tiny**. Click **Download and continue**, or **Continue** if the model is installed.
 3. **What should Sokgi listen to?** Keep **Microphone** and click **Check the sound**. If macOS asks for microphone access, click **Allow**. Say something: Sokgi shows whether it hears you. Nothing is recorded yet.
 4. **Try it:** when the model is there, click **Record**, say a sentence, and click **Stop**. **Open the recording** shows it in the app.
 
 Once the models are installed, you can record and transcribe offline. To see the steps again, open **Settings** (`⌘,`) → **General** → **Onboarding** and click **Show again**.
 
-If you skipped the model, click **New Session**, then **Download Cohere Transcribe 2 Nano**.
+If you skipped the model, click **New Session**, then the suggested download button.
 
 ## 3. Record a voice memo
 

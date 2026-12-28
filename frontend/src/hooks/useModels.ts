@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { MOCK_MODELS } from '../demo/sessions';
-import { engineOf, members, modelForDisplay } from '../domain/models';
+import { engineOf, members, modelForDisplay, selectable } from '../domain/models';
 import { transcribes, type DownloadProgress, type ModelInfo } from '../domain/session';
 import { SPEAKER_MODEL_ID } from '../domain/speakers';
 import { t } from '../i18n';
@@ -145,7 +145,7 @@ export function useModels(device: string) {
     all: models.map((m) => modelForDisplay(m, t)),
     setModels,
     downloads,
-    hasInstalledModel: models.some((m) => transcribes(m) && m.installed),
+    hasInstalledModel: models.some((m) => selectable(m) && m.installed),
     canRecognizeSpeakers,
     download,
     downloadSpeakerModel,

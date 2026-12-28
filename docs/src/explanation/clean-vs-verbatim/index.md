@@ -7,7 +7,7 @@ description: Understanding Clean and Verbatim transcript styles in Cohere Transc
 
 If you say “Um, let’s meet on Friday, Friday morning,” **Clean** might produce “Let’s meet on Friday morning.” **Verbatim** keeps the hesitation and repeated word.
 
-Choose **Session settings** → **Transcript style** with **Cohere Transcribe 2 Nano**, **Cohere Transcribe 2**, or **KoASR Nano 450M**. **Qwen3-ASR**, **TinyASR** and **Apple Speech** use their own formatting.
+Choose **Session settings** → **Transcript style** with **Fast**, **All-rounder**, or **KoASR**. **Tiny** uses its own formatting.
 
 ## How the two styles differ
 

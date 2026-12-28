@@ -10,6 +10,7 @@ import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
 import { PlayingMark } from './PlayingMark';
 import { SpeakerAvatar } from './SpeakerMenu';
 import { TranscriptLines, type LineActions } from './TranscriptLines';
+import { modelChoiceInfo } from '../domain/models';
 import { formatTimestamp, getModelLabel, type Session } from '../domain/session';
 import { person, speakerName } from '../domain/speakers';
 
@@ -200,7 +201,7 @@ export function TranscriptView({
                     onClick={onDownloadStarterModel}
                   >
                     <Download size={14} strokeWidth={1.7} />
-                    <span>{t('Download {model}', { model: getModelLabel(starterModel) })}</span>
+                    <span>{t('Download {model}', { model: t(modelChoiceInfo(starterModel)?.title ?? getModelLabel(starterModel)) })}</span>
                   </button>
                   <button
                     type="button"

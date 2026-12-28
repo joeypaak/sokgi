@@ -9,8 +9,8 @@ import {
   type AudioSource,
   type TranscriptSegment,
 } from '../domain/session';
-import { EngineIcon, packLanguages } from './ModelChoice';
-import { starterDescriptions, type ModelRow } from '../domain/models';
+import { EngineIcon, ModelGuideLink } from './ModelChoice';
+import type { ModelRow } from '../domain/models';
 import { useSoundCheck } from '../hooks/useSoundCheck';
 import { languageChoices, t } from '../i18n';
 import { hasKorean } from '../lib/korean';
@@ -158,11 +158,14 @@ export function ModelPage({
               {m.recommended && <span className="model-badge">{t('Recommended')}</span>}
             </>
           ),
-          text: m.caution ? t(MODEL_CAUTION) : [packLanguages(m), t(starterDescriptions[m.id] ?? m.description)].filter(Boolean).join(' — '),
-          side: m.installed ? t('Installed') : m.system ? 'macOS' : m.quants[0] && formatBytes(m.quants[0].sizeBytes),
+          text: t(m.caution ? MODEL_CAUTION : m.description),
+          side: m.installed ? t('Installed') : m.quants[0] && formatBytes(m.quants[0].sizeBytes),
         }))}
       />
-      <p className="onboarding-note">{t('You can add others later in Settings → Models.')}</p>
+      <p className="onboarding-note">
+        {t('You can add others later in Settings → Models.')}{' '}
+        <ModelGuideLink />
+      </p>
     </>
   );
 }

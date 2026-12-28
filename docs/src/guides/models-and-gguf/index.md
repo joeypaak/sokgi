@@ -5,30 +5,28 @@ description: Compare Sokgi's speech models and choose Standard or Compact qualit
 
 # Choose a speech model
 
-**KoASR Nano 450M** appears first when either the app language or the transcription language is Korean. Otherwise, **Cohere Transcribe 2 Nano** appears first. If names or technical terms often come out wrong, [try the same recording again](/guides/transcribe-audio-files/) with the larger **Cohere Transcribe 2**.
+**KoASR** appears first when either the app language or the transcription language is Korean. Otherwise, **Fast** appears first. If names or technical terms often come out wrong, [try the same recording again](/guides/transcribe-audio-files/) with **All-rounder**. A download icon on the right means the model needs to be downloaded before use.
 
 If the same few names or terms keep coming out wrong, [teach Sokgi your words](/guides/my-words/). That works with every model.
 
 ## On a slower computer
 
-If Sokgi warns that a model may slow down your computer, try **TinyASR**. You can also close other apps or choose **Compact** where available. The warning is an estimate. You can still use the model.
+If Sokgi warns that a model may slow down your computer, try **Tiny**. You can also close other apps or choose **Compact** where available. The warning is an estimate. You can still use the model.
 
 Sokgi checks available memory locally. On Windows it also considers the processor and the graphics card selected for the model. A warning can change when you switch quality or return to Sokgi after closing other apps.
 
-- **[TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)** runs on the processor on Mac and Windows. One download installs Korean and English (about 68 MB total). The graphics setting has no effect on TinyASR.
-- **Apple Speech** appears on supported Macs running macOS 26 or later. Choose **Download** if the language is missing. macOS manages these files and shares them with other apps, so Sokgi has no Delete button for them.
+**[TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)** runs on the processor on Mac and Windows. One download installs Korean and English (about 68 MB total). The graphics setting has no effect on TinyASR.
 
-In **Settings → Models**, click **Download** once for either engine. Sokgi installs the missing Korean and English packs, subject to availability on your Mac for Apple Speech. In session or import settings, choose **Korean** or **English** under **Language**. Both engines work offline in the selected language. Choose another model for automatic language detection.
+In **Settings → Models**, download **Tiny** once for both languages. Choose **Korean** or **English** under **Language** in session or import settings. Choose another model for automatic language detection.
 
 ## Compare models
 
 | Model | Standard download | Compact download | Clean / Verbatim | Best for |
 | --- | --- | --- | --- | --- |
-| TinyASR | About 68 MB | — | No | Computers without a dedicated graphics card |
-| Apple Speech | Managed by macOS | — | No | Using system speech packs on macOS 26 or later |
-| Cohere Transcribe 2 Nano | 503 MB | 319 MB | Yes | Live notes in Korean or English |
-| Cohere Transcribe 2 | 2.19 GB | 1.31 GB | Yes | Interviews where accuracy matters more than speed |
-| KoASR Nano 450M | 503 MB | — | Yes | Korean lectures or meetings with English terms |
+| **Tiny** (TinyASR) | About 68 MB | — | No | Slower computers or PCs without a dedicated graphics card (Korean or English) |
+| **Fast** (Cohere Transcribe 2 Nano) | 503 MB | 319 MB | Yes | Fast live notes in Korean or English |
+| **All-rounder** (Cohere Transcribe 2) | 2.19 GB | 1.31 GB | Yes | Highest accuracy across 14 languages, or interviews where accuracy matters more than speed |
+| **KoASR** (KoASR Nano 450M) | 503 MB | — | Yes | Korean lectures or meetings with English names and technical terms |
 
 Your first download from Hugging Face also installs Silero VAD (about 1 MB), which detects when you start and stop speaking.
 
@@ -36,7 +34,7 @@ After the first speech model finishes downloading, Sokgi automatically downloads
 
 ## Choose Standard or Compact
 
-For Cohere you can choose between two qualities:
+Both **All-rounder** and **Fast** offer two qualities:
 
 - **Standard** is the full-accuracy file.
 - **Compact** is a smaller file of the same model. In the model publisher's English tests it is about as accurate as Standard, but it has not been tested as thoroughly in other languages.
@@ -50,7 +48,7 @@ Only one quality of each model is installed at a time.
 1. Open **Settings** (`⌘,`, or `Ctrl+,` on Windows) → **Models**.
 2. Under the model you want, choose **Standard** or **Compact** if available, then click **Download**. You can cancel a download at any time.
 3. To change the quality of an installed model, choose the other option and click **Switch to Compact** (or **Switch to Standard**). Sokgi removes the old file only after the new one has downloaded and been verified, so a cancelled switch keeps your current model working. Your sessions and default model are unaffected.
-4. Click **Delete** to remove a file downloaded by Sokgi. macOS manages Apple Speech packs separately.
+4. Click **Delete** to remove a file downloaded by Sokgi.
 
 ### If the chosen model isn't downloaded
 
@@ -76,7 +74,7 @@ If the card fails, Sokgi continues on the processor by itself. The setting doesn
 
 ## Where the models come from
 
-TinyASR uses [Telegram’s language packs](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models) (`.tzf.gz`, GPL-3.0). Apple supplies the Apple Speech packs through macOS.
+TinyASR uses [Telegram’s language packs](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models) (`.tzf.gz`, GPL-3.0).
 
 The developer of KoASR Nano, [minpeter](https://huggingface.co/minpeter), publishes its GGUF file. The other GGUF files come from [handy-computer](https://huggingface.co/handy-computer), the developers of `transcribe.cpp`. Sokgi downloads files from a specific revision on Hugging Face and checks each file’s size and SHA-256 before installing it.
 

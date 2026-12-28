@@ -16,7 +16,7 @@ description: Cohere Transcribe 2와 KoASR Nano에서 군더더기를 정리할 �
 
 ## 지원 모델과 설정
 
-**Cohere Transcribe 2 Nano**, **Cohere Transcribe 2**, **KoASR Nano 450M**은 두 방식을 모두 지원합니다. **세션 설정** → **받아쓰기 스타일**에서 선택하세요. **Qwen3-ASR**, **TinyASR**, **Apple Speech**는 각 모델의 자체 형식으로 받아씁니다.
+**고속**, **올라운더**, **KoASR**은 두 방식을 모두 지원합니다. **세션 설정** → **받아쓰기 스타일**에서 선택하세요. **초소형**은 모델 자체 형식으로 받아씁니다.
 
 ## 언어에 따라 선택하기
 

@@ -235,7 +235,7 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 		cancel()
 	}()
 
-	set, err := s.store.Settings()
+	set, err := s.GetSettings()
 	if err != nil {
 		return store.Session{}, err
 	}

@@ -173,7 +173,7 @@ type CreateSessionInput struct {
 }
 
 func (s *Service) CreateSession(in CreateSessionInput) (store.Session, error) {
-	set, err := s.store.Settings()
+	set, err := s.GetSettings()
 	if err != nil {
 		return store.Session{}, err
 	}
@@ -293,6 +293,11 @@ func (s *Service) Search(query string, commands []search.Item) (SearchResults, e
 // so older values ("mp3", "ogg") show up as the format Sokgi 2 will use.
 func (s *Service) GetSettings() (store.Settings, error) {
 	v, err := s.store.Settings()
+	// Apple Speech remains available to sessions that explicitly used it.
+	// A saved default must not select it for new sessions or imports.
+	if strings.HasPrefix(v.DefaultModel, "apple-speech-") {
+		v.DefaultModel = ""
+	}
 	v.AudioFormat = string(audio.ParseFormat(v.AudioFormat))
 	return v, err
 }
@@ -380,8 +385,8 @@ func (s *Service) DownloadModel(modelID string, quant string) (models.Info, erro
 		s.platform.Emit("model-download-progress", p)
 	})
 	// The first Model someone downloads becomes the default.
-	if err == nil && info.Transcribes() {
-		if set, serr := s.store.Settings(); serr == nil && set.DefaultModel == "" {
+	if err == nil && info.Transcribes() && !info.System {
+		if set, serr := s.GetSettings(); serr == nil && set.DefaultModel == "" {
 			set.DefaultModel = modelID
 			_ = s.store.SaveSettings(set)
 		}
@@ -496,7 +501,7 @@ func (s *Service) resolveModel(want string) string {
 	set, _ := s.store.Settings()
 	var first string
 	for _, m := range list {
-		if !m.Installed || !m.Transcribes() {
+		if !m.Installed || !m.Transcribes() || m.System {
 			continue
 		}
 		if m.ID == set.DefaultModel {

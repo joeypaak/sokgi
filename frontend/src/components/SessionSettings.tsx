@@ -1,7 +1,7 @@
 import { currentLocale, t } from '../i18n';
 import { modelRows } from '../domain/models';
-import { modelChoice } from './ModelChoice';
-import { useState } from 'react';
+import { modelChoice, ModelGuideLink } from './ModelChoice';
+import { useState, type ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import clsx from 'clsx';
 import { RotateCcw, Settings } from 'lucide-react';
@@ -91,6 +91,7 @@ export function SessionSettings({
 
             <DropdownField
               label={t('Local model')}
+              action={<ModelGuideLink />}
               value={options.model}
               valueText={getModelLabel(options.model, rows)}
               choices={rows.map(modelChoice)}
@@ -206,13 +207,23 @@ export function SessionSettings({
   );
 }
 
-type DropdownFieldProps<T extends string> = DropdownProps<T> & { label: string };
+type DropdownFieldProps<T extends string> = DropdownProps<T> & {
+  label: string;
+  action?: ReactNode;
+};
 
 /** A label with a dropdown under it. */
-function DropdownField<T extends string>({ label, ...dropdown }: DropdownFieldProps<T>) {
+function DropdownField<T extends string>({ label, action, ...dropdown }: DropdownFieldProps<T>) {
   return (
     <div className="popover-field">
-      <span className="popover-label">{label}</span>
+      {action ? (
+        <div className="popover-label-row">
+          <span className="popover-label">{label}</span>
+          {action}
+        </div>
+      ) : (
+        <span className="popover-label">{label}</span>
+      )}
       <Dropdown label={label} {...dropdown} />
     </div>
   );

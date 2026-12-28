@@ -1,7 +1,18 @@
 // 日本語 UI(機械翻訳)。Settings にそう表示されます。
 export const ja: Record<string, string> = {
-  'This model may slow down your computer. Try TinyASR or close other apps.':
-    'このモデルを使うとパソコンの動作が遅くなることがあります。TinyASR を使うか、ほかのアプリを閉じてください。',
+  'All-rounder': 'オールラウンダー',
+  'KoASR': 'KoASR',
+  'Fast': '高速',
+  'Tiny': '超小型',
+  'Compare models': 'モデルを比較',
+  'Higher accuracy across 14 languages. Needs more memory.': '14言語を高精度で文字起こしします。より多くのメモリが必要です。',
+  'For Korean speech with English names and technical terms.': '英語の名前や専門用語を含む韓国語の音声に適しています。',
+  'Fast live transcription in Korean or English.': '韓国語または英語をリアルタイムで素早く文字起こしします。',
+  'Korean or English on a slower computer. No graphics card needed.': '低速のパソコンでも韓国語または英語を文字起こしできます。グラフィックカードは不要です。',
+  'Download required': 'ダウンロードが必要です',
+  '{model} quality': '{model} の品質',
+  'This model may slow down your computer. Try Tiny or close other apps.':
+    'このモデルを使うとパソコンの動作が遅くなることがあります。超小型 を使うか、ほかのアプリを閉じてください。',
   'Small download. Runs on the processor, even without a graphics card.':
     'ダウンロードが小さく、グラフィックカードがなくてもプロセッサで動作します。',
   'On-device speech recognition managed by macOS.':
@@ -270,7 +281,6 @@ export const ja: Record<string, string> = {
   Words: '単語数',
   'You can re-transcribe this audio file with a different model or language from session settings.':
     'セッション設定から、別のモデルや言語でこのファイルを再度文字起こしできます。',
-  '{name} (not downloaded)': '{name}（未ダウンロード）',
   Minimize: '最小化',
   Maximize: '最大化',
   Restore: '元に戻す',
@@ -304,8 +314,6 @@ export const ja: Record<string, string> = {
   'App language': 'アプリの言語',
   'Choose a speech model': '音声モデルを選ぶ',
   'It turns speech into text and is downloaded once. After that, Sokgi also works without internet.': '話し声を文字に変えるモデルです。一度ダウンロードすれば、インターネットなしでも使えます。',
-  'Quick on every computer. Korean and English.': 'どのコンピュータでも高速。韓国語と英語に対応。',
-  'More accurate and for more languages, but slower.': 'より正確で対応言語も多いですが、遅くなります。',
   'You can add others later in Settings → Models.': 'ほかのモデルは、あとで設定 → モデルから追加できます。',
   'What should Sokgi listen to?': 'どの音を文字にしますか？',
   'You can change this for each session.': 'セッションごとに変更できます。',

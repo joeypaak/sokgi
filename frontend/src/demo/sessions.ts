@@ -154,6 +154,20 @@ export const MOCK_MODELS: ModelInfo[] = [
   },
 ];
 
+// The two language packs appear as one choice in the model pickers.
+for (const [code, language, sizeBytes] of [['ko', 'Korean', 37771646], ['en', 'English', 33400935]] as const) {
+  const filename = `tinyasr-${code === 'en' ? 'en-ru-uk' : code}.tzf.gz`;
+  MOCK_MODELS.push({
+    id: `tinyasr-${code}`, name: `TinyASR · ${language}`, language, filename,
+    description: 'Small download. Runs on the processor, even without a graphics card.',
+    downloadUrl: '', approxSizeMb: Math.round(sizeBytes / 1048576), installed: false,
+    installedSizeBytes: null, localPath: null, supportsCleanMode: false, takesWords: false,
+    isVad: false, isSpeakers: false, isCustom: false, recommended: false,
+    quants: [{ quant: 'INT4', tier: 'standard', filename, downloadUrl: '', sizeBytes, sha256: '', installed: false }],
+    installedQuant: null, source: null,
+  });
+}
+
 /** Go makes the real sessions; the browser preview makes its own. */
 export function demoSession(
   fields: Pick<Session, 'kind' | 'title' | 'language' | 'model' | 'transcriptMode' | 'conversation'> &

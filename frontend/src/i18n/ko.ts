@@ -1,7 +1,18 @@
 // 한국어 UI 문자열. 키는 영어 원문입니다 (i18n/index.ts 참고).
 export const ko: Record<string, string> = {
-  'This model may slow down your computer. Try TinyASR or close other apps.':
-    '이 모델을 쓰면 컴퓨터가 느려질 수 있습니다. TinyASR을 쓰거나 다른 앱을 닫아 보세요.',
+  'All-rounder': '올라운더',
+  'KoASR': 'KoASR',
+  'Fast': '고속',
+  'Tiny': '초소형',
+  'Compare models': '모델 비교',
+  'Higher accuracy across 14 languages. Needs more memory.': '14개 언어를 정확하게 받아쓰지만 메모리가 더 필요해요.',
+  'For Korean speech with English names and technical terms.': '영어 이름이나 전문 용어가 섞인 한국어를 잘 알아들어요.',
+  'Fast live transcription in Korean or English.': '한국어나 영어를 실시간으로 빠르게 받아써요.',
+  'Korean or English on a slower computer. No graphics card needed.': '그래픽 카드가 없는 저사양 컴퓨터에서도 한국어나 영어를 받아쓸 수 있어요.',
+  'Download required': '내려받기 필요',
+  '{model} quality': '{model} 품질',
+  'This model may slow down your computer. Try Tiny or close other apps.':
+    '이 모델을 쓰면 컴퓨터가 느려질 수 있습니다. 초소형을 쓰거나 다른 앱을 닫아 보세요.',
   'Small download. Runs on the processor, even without a graphics card.':
     '용량이 작고 그래픽 카드가 없어도 프로세서로 실행됩니다.',
   'On-device speech recognition managed by macOS.':
@@ -272,7 +283,6 @@ export const ko: Record<string, string> = {
   Words: '단어 수',
   'You can re-transcribe this audio file with a different model or language from session settings.':
     '세션 설정에서 다른 모델이나 언어로 이 파일을 다시 받아쓸 수 있어요.',
-  '{name} (not downloaded)': '{name} (내려받지 않음)',
   Minimize: '최소화',
   Maximize: '최대화',
   Restore: '이전 크기로 복원',
@@ -292,8 +302,6 @@ export const ko: Record<string, string> = {
   'App language': '앱 언어',
   'Choose a speech model': '음성 모델 고르기',
   'It turns speech into text and is downloaded once. After that, Sokgi also works without internet.': '말소리를 글자로 바꿔 주는 모델이에요. 한 번만 내려받으면 인터넷 없이도 쓸 수 있어요.',
-  'Quick on every computer. Korean and English.': '어느 컴퓨터에서나 빨라요. 한국어와 영어를 지원해요.',
-  'More accurate and for more languages, but slower.': '더 정확하고 더 많은 언어를 지원하지만 느려요.',
   'You can add others later in Settings → Models.': '다른 모델은 나중에 설정 → 모델에서 추가할 수 있어요.',
   'What should Sokgi listen to?': '어떤 소리를 받아 적을까요?',
   'You can change this for each session.': '세션마다 바꿀 수 있어요.',

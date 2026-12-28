@@ -13,10 +13,9 @@ const { createRoot } = await import('react-dom/client');
 const errors = mock(() => {});
 const subscribe = async () => () => {};
 let report: (issue: { sessionId: string; kind: string; path?: string }) => void;
-const tiny = { ...MOCK_MODELS[0], id: 'tinyasr-ko', language: 'Korean', installed: false };
 const backend = {
   onModelDownloadProgress: subscribe,
-  listModels: mock(async () => [...MOCK_MODELS, tiny]),
+  listModels: mock(async () => MOCK_MODELS),
   downloadModel: mock(async () => {}),
   onSpeakersCorrected: subscribe,
   onRecordingLevel: subscribe,
@@ -204,7 +203,7 @@ for (const close of [false, true]) {
     await act(async () => missing.dialog.onDownload());
     expect(backend.startRecording).not.toHaveBeenCalled();
     if (close) await act(async () => missing.dialog.onOpenChange(false));
-    backend.listModels.mockResolvedValueOnce([...MOCK_MODELS, { ...tiny, installed: true }]);
+    backend.listModels.mockResolvedValueOnce(MOCK_MODELS.map((m) => m.language ? { ...m, installed: true } : m));
     await act(async () => pending.resolve());
     expect(backend.startRecording).toHaveBeenCalledTimes(close ? 0 : 1);
     expect(recording.change).toBeNull();

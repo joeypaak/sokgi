@@ -326,6 +326,27 @@ func TestNoOtherModelQuietly(t *testing.T) {
 	}
 }
 
+func TestAppleSpeechOnlyForExistingChoices(t *testing.T) {
+	svc, _, _ := exportService(t, Platform{})
+	set := store.DefaultSettings()
+	set.DefaultModel = "apple-speech-ko"
+	if err := svc.store.SaveSettings(set); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := svc.GetSettings(); err != nil || got.DefaultModel != "" {
+		t.Fatalf("default: %q, %v", got.DefaultModel, err)
+	}
+	if sess, err := svc.CreateSession(CreateSessionInput{}); err != nil || sess.Model != "" {
+		t.Fatalf("new session: %q, %v", sess.Model, err)
+	}
+	if got := svc.resolveModel(""); got != "" {
+		t.Fatalf("chose %q without an installed speech model", got)
+	}
+	if got := svc.resolveModel(set.DefaultModel); got != set.DefaultModel {
+		t.Fatalf("changed an existing session's choice to %q", got)
+	}
+}
+
 func TestRecordingRequiresSelectedModel(t *testing.T) {
 	svc, sess, _ := exportService(t, Platform{})
 	// A file of the expected size is enough for the catalog to see an

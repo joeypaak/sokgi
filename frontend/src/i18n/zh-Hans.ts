@@ -1,7 +1,18 @@
 // 简体中文 UI(机器翻译),设置中会标明。
 export const zhHans: Record<string, string> = {
-  'This model may slow down your computer. Try TinyASR or close other apps.':
-    '此模型可能会拖慢电脑。可以试用 TinyASR，或关闭其他应用。',
+  'All-rounder': '全能',
+  'KoASR': 'KoASR',
+  'Fast': '快速',
+  'Tiny': '迷你',
+  'Compare models': '比较模型',
+  'Higher accuracy across 14 languages. Needs more memory.': '支持 14 种语言的高精度转写，需要更多内存。',
+  'For Korean speech with English names and technical terms.': '适合包含英文名称和专业术语的韩语语音。',
+  'Fast live transcription in Korean or English.': '快速实时转写韩语或英语。',
+  'Korean or English on a slower computer. No graphics card needed.': '低配置电脑也能转写韩语或英语，无需显卡。',
+  'Download required': '需要下载',
+  '{model} quality': '{model} 的质量',
+  'This model may slow down your computer. Try Tiny or close other apps.':
+    '此模型可能会拖慢电脑。可以试用 迷你，或关闭其他应用。',
   'Small download. Runs on the processor, even without a graphics card.':
     '下载量小，无需显卡，使用处理器即可运行。',
   'On-device speech recognition managed by macOS.':
@@ -268,7 +279,6 @@ export const zhHans: Record<string, string> = {
   Words: '字数',
   'You can re-transcribe this audio file with a different model or language from session settings.':
     '可以在会话设置中用其他模型或语言重新转写此文件。',
-  '{name} (not downloaded)': '{name}（未下载）',
   Minimize: '最小化',
   Maximize: '最大化',
   Restore: '向下还原',
@@ -302,8 +312,6 @@ export const zhHans: Record<string, string> = {
   'App language': '应用语言',
   'Choose a speech model': '选择语音模型',
   'It turns speech into text and is downloaded once. After that, Sokgi also works without internet.': '它把语音转换成文字，只需下载一次。之后没有网络也能使用。',
-  'Quick on every computer. Korean and English.': '在任何电脑上都很快。支持韩语和英语。',
-  'More accurate and for more languages, but slower.': '更准确，支持更多语言，但速度较慢。',
   'You can add others later in Settings → Models.': '之后可以在 设置 → 模型 中添加其他模型。',
   'What should Sokgi listen to?': 'Sokgi 应该听什么？',
   'You can change this for each session.': '每个会话都可以更改。',

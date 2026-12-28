@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { transcribes, type AppSettings, type ModelInfo, type Session } from '../domain/session';
+import { selectable } from '../domain/models';
+import { type AppSettings, type ModelInfo, type Session } from '../domain/session';
 import { t } from '../i18n';
 
 /** The onboarding: when it shows, and the session of the first recording. */
@@ -26,7 +27,7 @@ export function useOnboarding({
     /** When the app starts. Those who have sessions or a model know Sokgi. */
     start: (saved: { sessions: Session[]; settings: AppSettings; models: ModelInfo[] }) => {
       const isNew =
-        saved.sessions.length === 0 && !saved.models.some((m) => transcribes(m) && !m.system && m.installed);
+        saved.sessions.length === 0 && !saved.models.some((m) => selectable(m) && m.installed);
       if (isNew && !saved.settings.onboarded) setOpen(true);
     },
     /** Shows it once more, and the tips too. */

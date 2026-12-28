@@ -132,7 +132,7 @@ export interface ModelSource {
   license: string;
 }
 
-export const MODEL_CAUTION = 'This model may slow down your computer. Try TinyASR or close other apps.';
+export const MODEL_CAUTION = 'This model may slow down your computer. Try Tiny or close other apps.';
 
 export interface ModelInfo {
   language?: string;

@@ -7,7 +7,7 @@ export interface DropdownProps<T extends string> {
   value: T;
   /** What the button says, if the value may be missing from the choices. */
   valueText?: string;
-  choices: { value: T; text: string; icon?: ReactNode; tone?: string }[];
+  choices: { value: T; text: string; icon?: ReactNode; trailing?: ReactNode; tone?: string }[];
   onChange: (value: T) => void;
   /** In px. Without it, the button is as wide as what it is in. */
   width?: number;
@@ -53,6 +53,7 @@ export function Dropdown<T extends string>({ value, valueText, choices, onChange
                 <Select.ItemIndicator className="ui-check">
                   <Check size={13} strokeWidth={1.9} />
                 </Select.ItemIndicator>
+                {choice.trailing}
               </Select.Item>
             ))}
           </Select.Popup>

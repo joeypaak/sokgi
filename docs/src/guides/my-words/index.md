@@ -24,7 +24,7 @@ You can add words before or during a recording. For a file that you import, only
 | Model | Uses the words as hints | Replaces wrong spellings |
 | --- | --- | --- |
 | Qwen3-ASR in older sessions | Yes | Yes |
-| Cohere Transcribe 2 Nano, Cohere Transcribe 2, KoASR Nano 450M, TinyASR, Apple Speech | No | Yes |
+| Cohere Transcribe 2 Nano, Cohere Transcribe 2, KoASR Nano 450M, TinyASR | No | Yes |
 
 For models that only replace spellings, add the spelling you see in the transcript under **Heard as**.
 

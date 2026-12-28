@@ -1436,6 +1436,14 @@ button.speaker-time:hover,
   color: var(--text-secondary);
 }
 
+.popover-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
 .popover-input {
   width: 100%;
   height: 30px;
@@ -1799,6 +1807,7 @@ button.speaker-time:hover,
 
 .model-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 14px;
@@ -2368,11 +2377,9 @@ body.is-resizing-sidebar {
 
 
 
-/* Only the two models with bundled language packs get a tinted surface. */
+/* The smallest download runs on the processor. */
 [data-engine='tinyasr'] { --engine-color: #087b70; }
-[data-engine='apple-speech'] { --engine-color: #286bc1; }
 [data-theme='dark'] [data-engine='tinyasr'] { --engine-color: #64d7c5; }
-[data-theme='dark'] [data-engine='apple-speech'] { --engine-color: #87baff; }
 
 .engine-icon {
   flex: none;
@@ -2389,9 +2396,19 @@ body.is-resizing-sidebar {
   background-color: color-mix(in srgb, var(--engine-color) 7%, transparent);
 }
 
-.pack-languages {
+.model-technical-name {
   margin-left: auto;
   font-size: 12px;
   font-weight: 400;
   color: var(--text-secondary);
+}
+
+.model-download-icon {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+
+.ui-check + .model-download-icon {
+  margin-left: 0;
 }

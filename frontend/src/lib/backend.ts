@@ -4,7 +4,7 @@
 // bindings Wails generates (frontend/bindings, run `wails3 generate bindings`).
 // Events flow the other way: Go calls `Event.Emit(name, data)` and we
 // subscribe with `Events.On(name, ...)`.
-import { Clipboard, Events, Window } from '@wailsio/runtime';
+import { Browser, Clipboard, Events, Window } from '@wailsio/runtime';
 import * as Service from '../../bindings/github.com/joeypaak/sokgi/internal/app/service';
 import type {
   AppSettings,
@@ -157,6 +157,8 @@ export const backend = {
   deleteModel: (modelId: string) => cast<void>(Service.DeleteModel(modelId)),
   openModelPage: (modelId: string, page: 'original' | 'gguf') =>
     cast<void>(Service.OpenModelPage(modelId, page)),
+  openUrl: (url: string) =>
+    isNative() ? Browser.OpenURL(url) : Promise.resolve(void window.open(url, '_blank', 'noopener')),
 
   getRecordingStatus: () => cast<RecordingStatus>(Service.GetRecordingStatus()),
   startRecording: (sessionId: string) => cast<RecordingStatus>(Service.StartRecording(sessionId)),

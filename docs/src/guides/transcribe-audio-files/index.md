@@ -28,5 +28,5 @@ If Sokgi saves only the transcript, keep your original file. You can still searc
 If a session still has its audio, you can run it through another model, language, or transcript style. The new text replaces the old one, so export any edits you want to keep with `⌘E` first.
 
 1. Open the session, then open **Session settings** in the bar at the bottom.
-2. Change the **Local model**. Select **Language** to match the recording. TinyASR and Apple Speech offer Korean and English. Cohere and KoASR also offer **Transcript style**. In [conversation mode](/guides/conversation-mode/), speakers keep their names.
+2. Change the **Local model**. Select **Language** to match the recording. **Tiny** offers Korean and English. **Fast**, **All-rounder**, and **KoASR** also offer **Transcript style**. In [conversation mode](/guides/conversation-mode/), speakers keep their names.
 3. Click **Re-transcribe audio**, then **Confirm**. If the model isn't on your computer yet, Sokgi offers to download it.
