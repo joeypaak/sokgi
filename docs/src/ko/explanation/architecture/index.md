@@ -52,7 +52,7 @@ M4A / FLAC / WAV → audio/<session_id>.<ext>
 
 - **Cohere, KoASR, Qwen3-ASR**은 앱 안에서 [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)를 실행합니다. Go에서 cgo로 이 C++ 라이브러리를 호출합니다. Mac에서는 Metal을, [Windows에서는 Vulkan이나 프로세서](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0013-graphics-on-windows.md)를 사용합니다.
 - **TinyASR**은 Rust로 만든 보조 프로그램을 프로세서에서 실행합니다. Sokgi가 모델을 불러올 때 선택한 언어 파일의 압축을 풀어 보조 프로그램에 한 번 전달합니다.
-- **Apple Speech**는 macOS 26 이상에서 Swift로 만든 보조 프로그램을 사용합니다. 이 프로그램은 사용 가능한 언어와 설치된 언어를 macOS에 확인합니다. macOS가 언어 파일을 내려받고 다른 앱과 공유합니다.
+- **Apple Speech**(기존 세션 호환용)는 macOS 26 이상에서 Swift로 만든 보조 프로그램을 사용합니다. 이 프로그램은 사용 가능한 언어와 설치된 언어를 macOS에 확인합니다. macOS가 언어 파일을 내려받고 다른 앱과 공유합니다.
 
 두 보조 프로그램은 컴퓨터 안에서 파이프로 오디오를 받고 텍스트를 돌려줍니다. 한 줄을 다 받아써도 프로그램은 계속 실행되며 모델을 바꾸면 종료됩니다. 문장 나누기, 화자 표시, 표기 교정은 어떤 모델을 쓰든 같은 방식으로 처리합니다.
 

@@ -94,11 +94,11 @@ export function Onboarding({
             {downloading && step !== 'model' && (
               <>
                 <span>
-                  {t('Downloading {model}', { model: chosen!.name })}{!chosen?.system && ` · ${Math.round(download.percent)}%`}
+                  {t('Downloading {model}', { model: chosen!.name })} · {Math.round(download.percent)}%
                 </span>
-                {!chosen?.system && <div className="import-progress-bar">
+                <div className="import-progress-bar">
                   <div className="import-progress-fill" style={{ width: `${download.percent}%` }} />
-                </div>}
+                </div>
               </>
             )}
           </div>

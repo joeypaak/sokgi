@@ -15,7 +15,7 @@ If Sokgi warns that a model may slow down your computer, try **Tiny**. You can a
 
 Sokgi checks available memory locally. On Windows it also considers the processor and the graphics card selected for the model. A warning can change when you switch quality or return to Sokgi after closing other apps.
 
-**[TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)** runs on the processor on Mac and Windows. One download installs Korean and English (about 68 MB total). The graphics setting has no effect on TinyASR.
+**Tiny** ([TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)) runs on the processor on Mac and Windows. One download installs Korean and English (about 68 MB total). The graphics setting has no effect on it.
 
 In **Settings → Models**, download **Tiny** once for both languages. Choose **Korean** or **English** under **Language** in session or import settings. Choose another model for automatic language detection.
 
@@ -62,7 +62,7 @@ If you press **Record** with a missing model, the microphone stays off until you
 
 ## Use a graphics card on Windows
 
-A graphics card can speed up Cohere and KoASR. Sokgi works with NVIDIA, AMD and Intel cards that support Vulkan. Keep the driver up to date. TinyASR always runs on the processor.
+A graphics card can speed up **Fast**, **All-rounder**, and **KoASR**. Sokgi works with NVIDIA, AMD and Intel cards that support Vulkan. Keep the driver up to date. **Tiny** always runs on the processor.
 
 Under **Settings** (`Ctrl+,`) → **Models** → **Run models on**, choose:
 

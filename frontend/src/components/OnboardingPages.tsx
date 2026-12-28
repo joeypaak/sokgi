@@ -9,8 +9,8 @@ import {
   type AudioSource,
   type TranscriptSegment,
 } from '../domain/session';
-import { ModelGuideLink, ModelIcon, modelTone } from './ModelChoice';
-import type { ModelRow } from '../domain/models';
+import { ModelGuideLink, ModelIcon } from './ModelChoice';
+import { modelTone, type ModelRow } from '../domain/models';
 import { useSoundCheck } from '../hooks/useSoundCheck';
 import { languageChoices, t } from '../i18n';
 import { hasKorean } from '../lib/korean';

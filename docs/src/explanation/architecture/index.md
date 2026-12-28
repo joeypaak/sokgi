@@ -52,7 +52,7 @@ Live drafts, imports and re-transcription all pass 16 kHz mono audio to `interna
 
 - **Cohere, KoASR and Qwen3-ASR** use [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) inside the app. Go calls the C++ library through cgo. It uses Metal on Mac or [Vulkan or the processor on Windows](https://github.com/joeypaak/sokgi/blob/main/docs/adr/0013-graphics-on-windows.md).
 - **TinyASR** uses a Rust helper on the processor. Sokgi decompresses the selected language pack and sends it to the helper once when loading the model.
-- **Apple Speech** uses a Swift helper on macOS 26 and later. The helper asks macOS which languages are available and which are already installed. macOS handles downloads and shares the files with other apps.
+- **Apple Speech** (retained for older sessions) uses a Swift helper on macOS 26 and later. The helper asks macOS which languages are available and which are already installed. macOS handles downloads and shares the files with other apps.
 
 The two helpers read audio through a local pipe and return text through another. The helper stays open between segments. Switching models closes it. The same sentence boundaries, speaker labels and spelling corrections apply to all three paths.
 

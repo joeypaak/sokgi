@@ -1,6 +1,6 @@
 import { languageChoices, LOCALES, resolveLocale, t } from '../i18n';
-import { modelChoiceInfo, modelRows } from '../domain/models';
-import { modelChoice, ModelGuideLink, ModelIcon, modelTone } from './ModelChoice';
+import { modelChoiceInfo, modelRows, modelTone } from '../domain/models';
+import { modelChoice, ModelGuideLink, ModelIcon } from './ModelChoice';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -595,7 +595,7 @@ export function SettingsModal({
                             </div>
                           ) : (
                             <span className="model-status">
-                              {m.system ? 'macOS' : m.installedSizeBytes
+                              {m.installedSizeBytes
                                 ? formatBytes(m.installedSizeBytes)
                                 : pickedInfo
                                   ? formatBytes(pickedInfo.sizeBytes)
@@ -610,7 +610,7 @@ export function SettingsModal({
                                 className="dock-pill-btn"
                                 onClick={() => onCancelDownload(m.id)}
                               >
-                                {t('Cancel')}{!m.system && ` (${Math.round(dl.percent)}%)`}
+                                {t('Cancel')} ({Math.round(dl.percent)}%)
                               </button>
                             ) : switching && pickedInfo ? (
                               <button
@@ -639,7 +639,7 @@ export function SettingsModal({
                                 <span>{t('Download')}</span>
                               </button>
                             )}
-                            {!isDownloading && !switching && !m.system && (m.installed || m.packs?.some((p) => p.installed)) && <button
+                            {!isDownloading && !switching && (m.installed || m.packs?.some((p) => p.installed)) && <button
                               type="button"
                               className="icon-btn popover-item--danger"
                               title={t('Delete model')}
@@ -651,7 +651,7 @@ export function SettingsModal({
                           </div>
                         </div>
 
-                        {isDownloading && !m.system && (
+                        {isDownloading && (
                           <div className="import-progress-bar model-progress">
                             <div
                               className="import-progress-fill"
