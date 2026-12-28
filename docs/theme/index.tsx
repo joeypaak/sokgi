@@ -4,7 +4,6 @@ import {
   getCustomMDXComponent as originalGetCustomMDXComponent,
   Link,
 } from '@rspress/core/theme-original';
-import '@fontsource-variable/inter';
 import { sections } from '../navigation';
 import { AppClip, AppShot } from './AppMedia';
 import './site.css';
@@ -17,6 +16,31 @@ export function getCustomMDXComponent() {
     AppShot,
     AppClip,
   };
+}
+
+export function NavTitle() {
+  const ko = useLang() === 'ko';
+
+  return (
+    <div className="rp-nav__title">
+      <Link href={ko ? '/ko/' : '/'} className="rp-nav__title__link">
+        <div className="rp-nav__title__logo">
+          <img
+            src="/favicon-light.svg"
+            alt=""
+            id="logo"
+            className="rspress-logo rp-nav__title__logo-image rp-nav__title__logo-image--light"
+          />
+          <img
+            src="/favicon-dark.svg"
+            alt=""
+            className="rspress-logo rp-nav__title__logo-image rp-nav__title__logo-image--dark"
+          />
+        </div>
+        <span>{ko ? '속기' : 'SOKGI'}</span>
+      </Link>
+    </div>
+  );
 }
 
 const guides = [
@@ -46,51 +70,6 @@ const guides = [
   },
 ];
 
-// Interpolate between two contours per ribbon. Crossings bunch the lines into crests.
-function Signal() {
-  return (
-    <svg className="signal" viewBox="0 -32 1440 580" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="spectrum-a">
-          <stop offset="0" stopColor="var(--wave-sky)" stopOpacity=".7" />
-          <stop offset=".32" stopColor="var(--wave-cobalt)" stopOpacity=".85" />
-          <stop offset=".68" stopColor="var(--wave-teal)" stopOpacity=".75" />
-          <stop offset="1" stopColor="var(--wave-cobalt)" stopOpacity=".65" />
-        </linearGradient>
-        <linearGradient id="spectrum-b">
-          <stop offset="0" stopColor="var(--wave-cobalt)" stopOpacity=".5" />
-          <stop offset=".35" stopColor="var(--wave-coral)" stopOpacity=".72" />
-          <stop offset=".7" stopColor="var(--wave-amber)" stopOpacity=".6" />
-          <stop offset="1" stopColor="var(--wave-teal)" stopOpacity=".55" />
-        </linearGradient>
-      </defs>
-      <g className="signal-ribbon signal-ribbon-a" stroke="url(#spectrum-a)" fill="none" strokeWidth="1.25">
-        {Array.from({ length: 52 }, (_, i) => {
-          const t = i / 51;
-          return (
-            <path key={i} opacity=".58" d={`M-10 ${172 + 220*t}
-              C180 ${-90 + 700*t} 228 ${483 - 330*t} 405 ${412 - 34*t}
-              S702 ${361 + 86*t} 888 ${407 - 9*t}
-              S1110 ${460 - 430*t} 1250 ${249 + 122*t}
-              S1400 ${180 + 200*t} 1450 ${114 + 200*t}`} />
-          );
-        })}
-      </g>
-      <g className="signal-ribbon signal-ribbon-b" stroke="url(#spectrum-b)" fill="none" strokeWidth="1.2">
-        {Array.from({ length: 34 }, (_, i) => {
-          const t = i / 33;
-          return (
-            <path key={i} opacity=".45" d={`M-10 ${305 - 130*t}
-              C144 ${570 - 275*t} 242 ${135 + 338*t} 460 405
-              S798 ${495 - 132*t} 991 403
-              S1270 ${100 + 455*t} 1450 ${315 - 93*t}`} />
-          );
-        })}
-      </g>
-    </svg>
-  );
-}
-
 export function HomeLayout() {
   const lang = useLang();
   const ko = lang === 'ko';
@@ -99,23 +78,6 @@ export function HomeLayout() {
   return (
     <main className="landing">
       <section className="intro">
-        <Signal />
-        <h1>
-          <img className="hero-mark-light" src="/sokgi-symbol-mono-dark.svg" alt="Sokgi" />
-          <img className="hero-mark-dark" src="/sokgi-symbol-mono-light.svg" alt="Sokgi" />
-        </h1>
-        <p>{ko ? (
-          <>회의, 음성 메모, 오디오 파일을 텍스트로 바꾸세요.<br className="wide" /> 클라우드 없이 내 컴퓨터에서 바로 처리합니다.</>
-        ) : (
-          <>Transcribe meetings, voice notes, and audio files<br className="wide" /> right on your computer. No cloud required.</>
-        )}</p>
-        <div className="actions">
-          <Link href={prefix + '/guides/install/'}>
-            <Download size={18} aria-hidden="true" />
-            {ko ? '다운로드' : 'Download'}
-          </Link>
-          <Link href={prefix + '/tutorials/first-live-session/'}>{ko ? '시작하기' : 'Get started'} <ArrowRight size={17} /></Link>
-        </div>
         <div className="hero-preview">
           <AppClip
             name="live-recording"
@@ -124,6 +86,19 @@ export function HomeLayout() {
               ? 'Sokgi에서 말한 문장이 실시간으로 적히고 정돈되는 모습'
               : 'Sokgi transcribing live speech and settling lines into ink'}
           />
+        </div>
+        <div className="hero-copy">
+          <h1>{ko ? '속기' : 'SOKGI'}</h1>
+          <p>{ko
+            ? '회의, 음성 메모, 오디오 파일을 텍스트로 바꾸세요. 클라우드 없이 내 컴퓨터에서 바로 처리합니다.'
+            : 'Transcribe meetings, voice notes, and audio files right on your computer. No cloud required.'}</p>
+          <div className="actions">
+            <Link href={prefix + '/guides/install/'}>
+              <Download size={18} aria-hidden="true" />
+              {ko ? '다운로드' : 'Download'}
+            </Link>
+            <Link href={prefix + '/tutorials/first-live-session/'}>{ko ? '시작하기' : 'Get started'} <ArrowRight size={17} /></Link>
+          </div>
         </div>
       </section>
       <section className="library">

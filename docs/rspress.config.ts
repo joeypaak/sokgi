@@ -12,13 +12,21 @@ export default defineConfig({
   siteOrigin: 'https://sokgi.paak.sh',
   title: 'Sokgi',
   description: 'Record and transcribe audio on your computer with Sokgi.',
-  logoText: 'Sokgi',
-  logo: {
-    light: '/sokgi-symbol-mono-dark.svg',
-    dark: '/sokgi-symbol-mono-light.svg',
-  },
+  logoText: 'SOKGI',
   icon: '/favicon.svg',
-  head: [['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }]],
+  head: [
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'preconnect', href: 'https://cdn.jsdelivr.net', crossorigin: '' }],
+    [
+      'link',
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Orbit&display=swap',
+      },
+    ],
+  ],
   lang: 'en',
   route: { localeRedirect: 'never' },
   locales,
