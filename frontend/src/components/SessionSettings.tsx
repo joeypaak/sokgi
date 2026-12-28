@@ -94,7 +94,7 @@ export function SessionSettings({
               action={<ModelGuideLink />}
               value={options.model}
               valueText={getModelLabel(options.model, rows)}
-              choices={rows.map(modelChoice)}
+              choices={rows.map((m) => modelChoice(m))}
               onChange={(model) => {
                 const language = models.find((m) => m.id === model)?.language;
                 onChange(language ? { model, language } : { model });

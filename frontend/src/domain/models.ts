@@ -34,6 +34,11 @@ export function modelsGuideUrl(locale: string) {
     : 'https://sokgi.paak.sh/guides/models-and-gguf/';
 }
 
+export function modelTone(m: ModelRow, locale: string): string | undefined {
+  if (m.engine) return m.engine;
+  if (locale === 'ko' && m.id === koasr) return 'koasr';
+}
+
 // Preserve older sessions without offering their engines for new work.
 export function selectable(m: ModelInfo) {
   return transcribes(m) && !m.system && !m.id.startsWith('apple-speech-') && !m.id.startsWith('qwen3-asr-');

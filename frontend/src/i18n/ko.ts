@@ -1,8 +1,8 @@
 // 한국어 UI 문자열. 키는 영어 원문입니다 (i18n/index.ts 참고).
 export const ko: Record<string, string> = {
-  'All-rounder': '올라운더',
-  'KoASR': 'KoASR',
-  'Fast': '고속',
+  'All-rounder': '올라운더형',
+  'KoASR': '한국어 특화',
+  'Fast': '고속형',
   'Tiny': '초소형',
   'Compare models': '모델 비교',
   'Higher accuracy across 14 languages. Needs more memory.': '14개 언어를 정확하게 받아쓰지만 메모리가 더 필요해요.',

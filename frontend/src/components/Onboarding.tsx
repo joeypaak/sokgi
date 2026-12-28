@@ -52,7 +52,8 @@ export function Onboarding({
   const at = STEPS.indexOf(step);
   const go = (to: number) => setStep(STEPS[to]);
 
-  const { offered, modelId } = onboardingModels(models, resolveLocale(uiLanguage), defaultModel, picked, language);
+  const locale = resolveLocale(uiLanguage);
+  const { offered, modelId } = onboardingModels(models, locale, defaultModel, picked, language);
   const chosen = offered.find((m) => m.id === modelId);
   const download = downloads[modelId];
   const downloading = !chosen?.installed && download?.status === 'downloading';
@@ -71,7 +72,7 @@ export function Onboarding({
 
         <div key={step} className="onboarding-page">
           {step === 'welcome' && <WelcomePage language={uiLanguage} onChange={onChangeUiLanguage} />}
-          {step === 'model' && <ModelPage models={offered} modelId={modelId} onChange={setModelId} />}
+          {step === 'model' && <ModelPage models={offered} modelId={modelId} locale={locale} onChange={setModelId} />}
           {step === 'sound' && <SoundPage source={audioSource} onChange={onChangeAudioSource} />}
           {step === 'try' && (
             <TryPage

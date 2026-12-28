@@ -1,6 +1,6 @@
 import { languageChoices, LOCALES, resolveLocale, t } from '../i18n';
 import { modelChoiceInfo, modelRows } from '../domain/models';
-import { EngineIcon, modelChoice, ModelGuideLink } from './ModelChoice';
+import { modelChoice, ModelGuideLink, ModelIcon, modelTone } from './ModelChoice';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -135,7 +135,8 @@ export function SettingsModal({
     { value: 'choose', text: t('Choose a folder…') },
   ];
 
-  const listedModels = modelRows(models, resolveLocale(settings.uiLanguage), language, settings.defaultModel);
+  const uiLocale = resolveLocale(settings.uiLanguage);
+  const listedModels = modelRows(models, uiLocale, language, settings.defaultModel);
   const vadModel = models.find((m) => m.isVad);
   const speakerModel = models.find((m) => m.isSpeakers);
   const speakerDownload = speakerModel && downloads[speakerModel.id];
@@ -524,14 +525,14 @@ export function SettingsModal({
                       {t('Used for new live sessions and imported files')}
                     </div>
                     <div className="setting-hint">
-                      <ModelGuideLink locale={resolveLocale(settings.uiLanguage)} />
+                      <ModelGuideLink locale={uiLocale} />
                     </div>
                   </div>
                   <Dropdown
                     width={252}
                     value={settings.defaultModel}
                     valueText={getModelLabel(settings.defaultModel, listedModels)}
-                    choices={listedModels.map(modelChoice)}
+                    choices={listedModels.map((m) => modelChoice(m, uiLocale))}
                     onChange={(defaultModel) => onUpdateSettings({ defaultModel })}
                   />
                 </div>
@@ -548,10 +549,10 @@ export function SettingsModal({
                     const switching =
                       m.installed && !!m.installedQuant && picked !== m.installedQuant;
                     return (
-                      <div className="model-row" data-engine={m.engine} key={m.engine ?? m.id}>
+                      <div className="model-row" data-engine={modelTone(m, uiLocale)} key={m.engine ?? m.id}>
                         <div>
                           <div className="model-name">
-                            <EngineIcon engine={m.engine} />
+                            <ModelIcon model={m} locale={uiLocale} />
                             {m.name}
                             {m.recommended && (
                               <span className="model-badge">{t('Recommended')}</span>

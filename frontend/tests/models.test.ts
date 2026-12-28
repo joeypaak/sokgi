@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { MOCK_MODELS } from '../src/demo/sessions';
-import { modelRows, modelForDisplay, modelOptions, modelsGuideUrl, onboardingModels } from '../src/domain/models';
+import { modelRows, modelForDisplay, modelOptions, modelsGuideUrl, modelTone, onboardingModels } from '../src/domain/models';
 
 const nano = MOCK_MODELS[0]!;
 const tiny = { ...nano, id: 'tinyasr-ko', name: 'TinyASR · Korean', language: 'Korean', recommended: false };
@@ -64,4 +64,12 @@ test('a grouped row retains the chosen pack and counts only missing downloads', 
   expect(row.packs?.map((p) => p.language)).toEqual(['Korean', 'English']);
   expect(modelRows([tiny, english], 'en', 'Korean', '')[0]?.installedSizeBytes).toBe(2 * tiny.quants[0]!.sizeBytes);
   expect(modelRows([apple], 'en', 'English', '')).toEqual([]);
+});
+
+test('KoASR is highlighted only when the interface language is Korean', () => {
+  expect(modelTone(koasr, 'ko')).toBe('koasr');
+  expect(modelTone(koasr, 'en')).toBeUndefined();
+  expect(modelTone(koasr, 'ja')).toBeUndefined();
+  expect(modelTone(nano, 'ko')).toBeUndefined();
+  expect(modelTone({ ...tiny, engine: 'tinyasr' }, 'en')).toBe('tinyasr');
 });

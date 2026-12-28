@@ -9,7 +9,7 @@ import {
   type AudioSource,
   type TranscriptSegment,
 } from '../domain/session';
-import { EngineIcon, ModelGuideLink } from './ModelChoice';
+import { ModelGuideLink, ModelIcon, modelTone } from './ModelChoice';
 import type { ModelRow } from '../domain/models';
 import { useSoundCheck } from '../hooks/useSoundCheck';
 import { languageChoices, t } from '../i18n';
@@ -132,10 +132,12 @@ export function WelcomePage({ language, onChange }: { language: string; onChange
 export function ModelPage({
   models,
   modelId,
+  locale,
   onChange,
 }: {
   models: ModelRow[];
   modelId: string;
+  locale: string;
   onChange: (modelId: string) => void;
 }) {
   return (
@@ -150,8 +152,8 @@ export function ModelPage({
         onChange={onChange}
         choices={models.map((m) => ({
           value: m.id,
-          tone: m.engine,
-          icon: <EngineIcon engine={m.engine} />,
+          tone: modelTone(m, locale),
+          icon: <ModelIcon model={m} locale={locale} />,
           title: (
             <>
               {m.name}
@@ -164,7 +166,7 @@ export function ModelPage({
       />
       <p className="onboarding-note">
         {t('You can add others later in Settings → Models.')}{' '}
-        <ModelGuideLink />
+        <ModelGuideLink locale={locale} />
       </p>
     </>
   );
