@@ -37,14 +37,14 @@ const both = [tiny, english, apple, { ...apple, id: 'apple-speech-en', language:
 const qwen = ['0.6', '1.7'].map((size) => ({ ...nano, id: `qwen3-asr-${size}b` }));
 const catalog = [...qwen, ...MOCK_MODELS, ...both];
 
-test('either Korean preference promotes KoASR, keeps one recommendation and puts Qwen last', () => {
+test('either Korean preference promotes KoASR, keeps one recommendation and hides Qwen and supporting models', () => {
   for (const [locale, speech] of [['ko', 'English'], ['en', 'Korean']]) {
     const rows = modelRows(catalog, locale!, speech!, nano.id);
     expect(rows.filter((m) => m.recommended).map((m) => m.id)).toEqual([koasr.id]);
-    expect(rows.slice(0, 5).map((m) => m.engine ?? m.id)).toEqual([
+    expect(rows.map((m) => m.engine ?? m.id)).toEqual([
       koasr.id, nano.id, 'cohere-transcribe-2', 'tinyasr', 'apple-speech',
     ]);
-    expect(rows.slice(-2).map((m) => m.id)).toEqual(['qwen3-asr-0.6b', 'qwen3-asr-1.7b']);
+    expect(onboardingModels(catalog, locale!, qwen[0]!.id, null).offered.some((m) => m.id.startsWith('qwen'))).toBe(false);
   }
   expect(modelRows(catalog, 'en', 'English', '')[0]?.id).toBe(nano.id);
   expect(onboardingModels(catalog, 'ko', '', null).modelId).toBe(koasr.id);

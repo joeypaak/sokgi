@@ -85,9 +85,16 @@ export function useModels(device: string) {
         job.done++;
         if (job.cancelled) break;
       }
-      setModels(await backend.listModels());
+      const updated = await backend.listModels();
+      setModels(updated);
       show(job.ids, job.cancelled ? 'cancelled' : 'completed', 100);
       if (job.cancelled) return false;
+      // A speech model is usable immediately. Fetch the speaker model separately
+      // so its download cannot delay or fail the user's transcription.
+      if (updated.some((m) => m.id === id && transcribes(m) && m.installed) &&
+          updated.some((m) => m.isSpeakers && !m.installed)) {
+        void download(SPEAKER_MODEL_ID, { quiet: true });
+      }
       if (!quiet) toast.success(switching ? t('Model quality switched') : t('Model downloaded'));
       return true;
     } catch (err) {
@@ -126,7 +133,7 @@ export function useModels(device: string) {
 
   const canRecognizeSpeakers = models.some((m) => m.isSpeakers && m.installed);
 
-  /** Speakers need a model of their own. Fetches it the first time. */
+  /** Retry on demand for older installations or an interrupted download. */
   const downloadSpeakerModel = () => {
     const downloading = downloads[SPEAKER_MODEL_ID]?.status === 'downloading';
     if (!native || canRecognizeSpeakers || downloading) return;

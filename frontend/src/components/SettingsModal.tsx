@@ -22,7 +22,6 @@ import {
   formatBytes,
   MODEL_CAUTION,
   getModelLabel,
-  transcribes,
   QUANT_TIER_LABELS,
   type AppSettings,
   type AudioFormat,
@@ -137,8 +136,9 @@ export function SettingsModal({
   ];
 
   const listedModels = modelRows(models, resolveLocale(settings.uiLanguage), language, settings.defaultModel);
-  const asrModels = listedModels.filter(transcribes);
   const vadModel = models.find((m) => m.isVad);
+  const speakerModel = models.find((m) => m.isSpeakers);
+  const speakerDownload = speakerModel && downloads[speakerModel.id];
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -528,7 +528,7 @@ export function SettingsModal({
                     width={252}
                     value={settings.defaultModel}
                     valueText={getModelLabel(settings.defaultModel, listedModels)}
-                    choices={asrModels.map(modelChoice)}
+                    choices={listedModels.map(modelChoice)}
                     onChange={(defaultModel) => onUpdateSettings({ defaultModel })}
                   />
                 </div>
@@ -696,6 +696,20 @@ export function SettingsModal({
                         {vadModel.installed
                           ? t('Installed — powers pause detection during live recording')
                           : t('Auto-downloads (~1.2 MB) with your first ASR model')}
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {speakerModel && (
+                  <div className="setting-row">
+                    <div>
+                      <div className="setting-label">{speakerModel.name}</div>
+                      <div className="setting-hint">
+                        {speakerModel.installed
+                          ? t('Installed — identifies speakers in Conversation mode')
+                          : speakerDownload?.status === 'downloading'
+                            ? t('Downloading the speaker model… {percent}%', { percent: Math.round(speakerDownload.percent) })
+                            : t('Downloads automatically after your first speech model (104 MB)')}
                       </div>
                     </div>
                   </div>

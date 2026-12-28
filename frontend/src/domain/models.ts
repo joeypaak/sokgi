@@ -43,13 +43,13 @@ export function modelRows(models: ModelInfo[], locale: string, language: string,
   const order = korean ? [koasr, nano, 'cohere-transcribe-2'] : [nano, 'cohere-transcribe-2', koasr];
   order.push('tinyasr', 'apple-speech');
   const rank = (m: ModelRow) => {
-    if (m.id.startsWith('qwen3-asr-')) return order.length + 1;
     const index = order.indexOf(m.engine ?? m.id);
     return index < 0 ? order.length : index;
   };
   const rows: ModelRow[] = [];
   for (const m of models) {
-    if (m.isVad) continue;
+    // Older sessions can still reference Qwen, but it is no longer offered.
+    if (!transcribes(m) || m.id.startsWith('qwen3-asr-')) continue;
     const engine = engineOf(m.id);
     if (engine) {
       if (rows.some((r) => r.engine === engine)) continue;
@@ -67,7 +67,7 @@ export function onboardingModels(
   models: ModelInfo[], locale: string, defaultModel: string, picked: string | null, language = '',
 ) {
   const offered = modelRows(models, locale, language, defaultModel).filter((m) =>
-    transcribes(m) && (Object.hasOwn(starterDescriptions, m.id) || m.id === koasr || m.engine || m.id === defaultModel),
+    Object.hasOwn(starterDescriptions, m.id) || m.id === koasr || m.engine || m.id === defaultModel,
   );
   const current = offered.find((m) => m.id === defaultModel && m.installed);
   const first = offered[0];

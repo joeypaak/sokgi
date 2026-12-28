@@ -5,7 +5,7 @@ description: Sokgi의 음성 인식 모델을 비교하고 표준과 경량 중 
 
 # 음성 인식 모델 선택
 
-앱 언어나 받아쓰기 언어가 한국어이면 **KoASR Nano 450M**이 목록 맨 위에 표시됩니다. 그 외에는 **Cohere Transcribe 2 Nano**가 먼저 나옵니다. 이름이나 전문 용어가 자주 틀린다면 같은 녹음을 더 큰 **Cohere Transcribe 2**로 [다시 받아써서 비교하세요](/ko/guides/transcribe-audio-files/). 다른 언어로 된 녹음이라면 30개 언어를 지원하는 **Qwen3-ASR**을 사용하세요.
+앱 언어나 받아쓰기 언어가 한국어이면 **KoASR Nano 450M**이 목록 맨 위에 표시됩니다. 그 외에는 **Cohere Transcribe 2 Nano**가 먼저 나옵니다. 이름이나 전문 용어가 자주 틀린다면 같은 녹음을 더 큰 **Cohere Transcribe 2**로 [다시 받아써서 비교하세요](/ko/guides/transcribe-audio-files/).
 
 같은 이름이나 용어가 계속 틀린다면 [내 단어에 추가하세요](/ko/guides/my-words/). 모든 모델에서 쓸 수 있습니다.
 
@@ -29,16 +29,14 @@ Sokgi는 컴퓨터에서 지금 쓸 수 있는 메모리를 확인합니다. Win
 | Cohere Transcribe 2 Nano | 503MB | 319MB | 지원 | 한국어나 영어로 진행하는 회의의 실시간 기록 |
 | Cohere Transcribe 2 | 2.19GB | 1.31GB | 지원 | 긴 인터뷰에서 속도보다 정확도가 중요할 때 |
 | KoASR Nano 450M | 503MB | — | 지원 | 영어 용어가 섞인 한국어 강의나 회의 |
-| Qwen3-ASR 0.6B | 811MB | 658MB | 미지원 | 다른 언어로 된 녹음을 적은 용량으로 처리할 때 |
-| Qwen3-ASR 1.7B | 2.03GB | 1.23GB | 미지원 | 다른 언어로 된 녹음을 정확하게 받아쓸 때 |
 
 Hugging Face에서 처음 모델을 내려받을 때 말소리 구간을 감지하는 Silero VAD(약 1MB)도 함께 설치됩니다.
 
-[대화 모드](/ko/guides/conversation-mode/)에서는 화자를 구분하는 Nemotron 3 Diarization(104MB) 모델도 사용합니다. 이 모드를 처음 선택할 때 내려받습니다.
+첫 음성 인식 모델을 내려받으면 Sokgi가 이어서 Nemotron 3 Diarization(104MB)을 자동으로 내려받습니다. 이 모델은 [대화 모드](/ko/guides/conversation-mode/)에서 화자를 구분합니다. 내려받는 동안에도 받아쓰기를 시작할 수 있습니다.
 
 ## 표준과 경량 중 선택하기
 
-Cohere와 Qwen3-ASR은 두 가지 버전 중에서 고를 수 있습니다.
+Cohere는 두 가지 버전 중에서 고를 수 있습니다.
 
 - **표준**은 정확도를 최대한 살린 파일입니다.
 - **경량**은 같은 모델을 더 작게 줄인 파일입니다. 모델 배포처의 영어 테스트에서는 표준과 정확도가 거의 같았지만 다른 언어에서는 아직 충분히 검증되지 않았습니다.
@@ -62,7 +60,7 @@ Cohere와 Qwen3-ASR은 두 가지 버전 중에서 고를 수 있습니다.
 
 ## Windows에서 그래픽 카드 사용하기
 
-Cohere, KoASR, Qwen3-ASR은 그래픽 카드를 쓰면 더 빨라질 수 있습니다. Vulkan을 지원하는 NVIDIA, AMD, Intel 그래픽 카드와 최신 드라이버가 필요합니다. TinyASR은 항상 프로세서를 씁니다.
+Cohere와 KoASR은 그래픽 카드를 쓰면 더 빨라질 수 있습니다. Vulkan을 지원하는 NVIDIA, AMD, Intel 그래픽 카드와 최신 드라이버가 필요합니다. TinyASR은 항상 프로세서를 씁니다.
 
 **설정**(`Ctrl+,`) → **모델** → **모델을 실행할 장치**에서 선택하세요.
 
@@ -83,9 +81,7 @@ KoASR Nano의 GGUF 파일은 모델 개발자인 [minpeter](https://huggingface.
 | Cohere Transcribe 2 Nano | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | [handy-computer/cohere-transcribe-2.0-nano-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf) (`e964315`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Cohere Transcribe 2 | [CohereLabs/cohere-transcribe-2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | [handy-computer/cohere-transcribe-2.0-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf) (`c5ee570`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | KoASR Nano 450M | [minpeter/koasr-nano-450m](https://huggingface.co/minpeter/koasr-nano-450m) | [minpeter/koasr-nano-450m-gguf](https://huggingface.co/minpeter/koasr-nano-450m-gguf) (`f052263`) | `Q8_0` | — | Apache-2.0 |
-| Qwen3-ASR 0.6B | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [handy-computer/Qwen3-ASR-0.6B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf) (`7e7c69a`) | `Q8_0` | `Q6_K` | Apache-2.0 |
-| Qwen3-ASR 1.7B | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | [handy-computer/Qwen3-ASR-1.7B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) (`0e0a596`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Silero VAD v6.2 | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | [handy-computer/silero-vad-v6.2-gguf](https://huggingface.co/handy-computer/silero-vad-v6.2-gguf) (`a9b2d61`) | `F32` | — | MIT |
 | Nemotron 3 Diarization | [nvidia/Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) | [handy-computer/Nemotron-3-Diarization-gguf](https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf) (`dfb4385`) | `Q8_0` | — | OpenMDW-1.1 |
 
-파일 이름에는 모델 이름과 양자화 방식이 들어갑니다(예: `Qwen3-ASR-1.7B-Q4_K_M.gguf`). `Q8_0`은 가중치 하나를 약 8비트로, `Q6_K`와 `Q4_K_M`은 각각 약 6비트와 4비트로 저장합니다. **설정** → **모델**에서 **모델 카드**를 누르면 원본 모델 페이지가, **GGUF 파일**을 누르면 Sokgi가 파일을 받는 저장소가 열립니다.
+파일 이름에는 모델 이름과 양자화 방식이 들어갑니다(예: `cohere-transcribe-2.0-nano-Q4_K_M.gguf`). `Q8_0`은 가중치 하나를 약 8비트로, `Q4_K_M`은 약 4비트로 저장합니다. **설정** → **모델**에서 **모델 카드**를 누르면 원본 모델 페이지가, **GGUF 파일**을 누르면 Sokgi가 파일을 받는 저장소가 열립니다.

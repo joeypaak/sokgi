@@ -114,6 +114,8 @@ export const ko: Record<string, string> = {
   Increase: '늘리기',
   Input: '입력',
   Installed: '설치됨',
+  'Installed — identifies speakers in Conversation mode': '설치됨 — 대화 모드에서 화자를 구분해요',
+  'Downloads automatically after your first speech model (104 MB)': '첫 음성 인식 모델을 받은 뒤 자동으로 내려받아요 (104 MB)',
   'Installed — powers pause detection during live recording': '설치됨 — 실시간 녹음 중 말이 멈춘 지점을 찾아요',
   'Jump audio playback to this timestamp': '이 시점으로 재생 위치 이동',
   'Keyboard Shortcuts': '키보드 단축키',

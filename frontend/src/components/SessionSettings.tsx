@@ -17,7 +17,6 @@ import {
   MODEL_CAUTION,
   getModelLabel,
   supportsCleanMode,
-  transcribes,
   type AudioSource,
   type ModelInfo,
   type Session,
@@ -94,7 +93,7 @@ export function SessionSettings({
               label={t('Local model')}
               value={options.model}
               valueText={getModelLabel(options.model, rows)}
-              choices={rows.filter(transcribes).map(modelChoice)}
+              choices={rows.map(modelChoice)}
               onChange={(model) => {
                 const language = models.find((m) => m.id === model)?.language;
                 onChange(language ? { model, language } : { model });

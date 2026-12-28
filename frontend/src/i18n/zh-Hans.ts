@@ -111,6 +111,8 @@ export const zhHans: Record<string, string> = {
   Increase: '增大',
   Input: '输入',
   Installed: '已安装',
+  'Installed — identifies speakers in Conversation mode': '已安装 — 用于在对话模式下区分说话人',
+  'Downloads automatically after your first speech model (104 MB)': '下载第一个语音识别模型后自动下载（104 MB）',
   'Installed — powers pause detection during live recording': '已安装 — 用于在实时录音中检测停顿',
   'Jump audio playback to this timestamp': '从此时间点播放',
   'Keyboard Shortcuts': '键盘快捷键',

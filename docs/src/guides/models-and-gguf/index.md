@@ -5,7 +5,7 @@ description: Compare Sokgi's speech models and choose Standard or Compact qualit
 
 # Choose a speech model
 
-**KoASR Nano 450M** appears first when either the app language or the transcription language is Korean. Otherwise, **Cohere Transcribe 2 Nano** appears first. If names or technical terms often come out wrong, [try the same recording again](/guides/transcribe-audio-files/) with the larger **Cohere Transcribe 2**. For other languages, try **Qwen3-ASR**, which covers 30.
+**KoASR Nano 450M** appears first when either the app language or the transcription language is Korean. Otherwise, **Cohere Transcribe 2 Nano** appears first. If names or technical terms often come out wrong, [try the same recording again](/guides/transcribe-audio-files/) with the larger **Cohere Transcribe 2**.
 
 If the same few names or terms keep coming out wrong, [teach Sokgi your words](/guides/my-words/). That works with every model.
 
@@ -29,16 +29,14 @@ In **Settings → Models**, click **Download** once for either engine. Sokgi ins
 | Cohere Transcribe 2 Nano | 503 MB | 319 MB | Yes | Live notes in Korean or English |
 | Cohere Transcribe 2 | 2.19 GB | 1.31 GB | Yes | Interviews where accuracy matters more than speed |
 | KoASR Nano 450M | 503 MB | — | Yes | Korean lectures or meetings with English terms |
-| Qwen3-ASR 0.6B | 811 MB | 658 MB | No | Recordings in other languages on a smaller download |
-| Qwen3-ASR 1.7B | 2.03 GB | 1.23 GB | No | Accurate transcripts of recordings in other languages |
 
 Your first download from Hugging Face also installs Silero VAD (about 1 MB), which detects when you start and stop speaking.
 
-[Conversation mode](/guides/conversation-mode/) uses one more model, Nemotron 3 Diarization (104 MB), to tell speakers apart. Sokgi downloads it when you first choose that mode.
+After the first speech model finishes downloading, Sokgi automatically downloads Nemotron 3 Diarization (104 MB) for [Conversation mode](/guides/conversation-mode/). You can start transcribing while it downloads.
 
 ## Choose Standard or Compact
 
-For Cohere and Qwen3-ASR you can choose between two qualities:
+For Cohere you can choose between two qualities:
 
 - **Standard** is the full-accuracy file.
 - **Compact** is a smaller file of the same model. In the model publisher's English tests it is about as accurate as Standard, but it has not been tested as thoroughly in other languages.
@@ -62,7 +60,7 @@ If a compatible model is installed, recording starts with it and Sokgi tells you
 
 ## Use a graphics card on Windows
 
-A graphics card can speed up Cohere, KoASR and Qwen3-ASR. Sokgi works with NVIDIA, AMD and Intel cards that support Vulkan. Keep the driver up to date. TinyASR always runs on the processor.
+A graphics card can speed up Cohere and KoASR. Sokgi works with NVIDIA, AMD and Intel cards that support Vulkan. Keep the driver up to date. TinyASR always runs on the processor.
 
 Under **Settings** (`Ctrl+,`) → **Models** → **Run models on**, choose:
 
@@ -83,9 +81,7 @@ The developer of KoASR Nano, [minpeter](https://huggingface.co/minpeter), publis
 | Cohere Transcribe 2 Nano | [CohereLabs/cohere-transcribe-2.0-nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) | [handy-computer/cohere-transcribe-2.0-nano-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf) (`e964315`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Cohere Transcribe 2 | [CohereLabs/cohere-transcribe-2.0](https://huggingface.co/CohereLabs/cohere-transcribe-2.0) | [handy-computer/cohere-transcribe-2.0-gguf](https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf) (`c5ee570`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | KoASR Nano 450M | [minpeter/koasr-nano-450m](https://huggingface.co/minpeter/koasr-nano-450m) | [minpeter/koasr-nano-450m-gguf](https://huggingface.co/minpeter/koasr-nano-450m-gguf) (`f052263`) | `Q8_0` | — | Apache-2.0 |
-| Qwen3-ASR 0.6B | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) | [handy-computer/Qwen3-ASR-0.6B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-0.6B-gguf) (`7e7c69a`) | `Q8_0` | `Q6_K` | Apache-2.0 |
-| Qwen3-ASR 1.7B | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) | [handy-computer/Qwen3-ASR-1.7B-gguf](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) (`0e0a596`) | `Q8_0` | `Q4_K_M` | Apache-2.0 |
 | Silero VAD v6.2 | [snakers4/silero-vad](https://github.com/snakers4/silero-vad) | [handy-computer/silero-vad-v6.2-gguf](https://huggingface.co/handy-computer/silero-vad-v6.2-gguf) (`a9b2d61`) | `F32` | — | MIT |
 | Nemotron 3 Diarization | [nvidia/Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization) | [handy-computer/Nemotron-3-Diarization-gguf](https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf) (`dfb4385`) | `Q8_0` | — | OpenMDW-1.1 |
 
-File names include the model name and quant, for example `Qwen3-ASR-1.7B-Q4_K_M.gguf`. `Q8_0` keeps about 8 bits per weight, while `Q6_K` and `Q4_K_M` keep about 6 and 4. In **Settings** → **Models**, **Model card** opens the original model's page and **GGUF files** opens the repository Sokgi downloads from.
+File names include the model name and quant, for example `cohere-transcribe-2.0-nano-Q4_K_M.gguf`. `Q8_0` keeps about 8 bits per weight, while `Q4_K_M` keeps about 4. In **Settings** → **Models**, **Model card** opens the original model's page and **GGUF files** opens the repository Sokgi downloads from.

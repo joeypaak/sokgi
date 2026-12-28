@@ -112,6 +112,8 @@ export const ja: Record<string, string> = {
   Increase: '増やす',
   Input: '入力',
   Installed: 'インストール済み',
+  'Installed — identifies speakers in Conversation mode': 'インストール済み — 会話モードで話者を識別します',
+  'Downloads automatically after your first speech model (104 MB)': '最初の音声認識モデルのダウンロード後に自動でダウンロードします（104 MB）',
   'Installed — powers pause detection during live recording': 'インストール済み — ライブ録音中の間(ま)を検出します',
   'Jump audio playback to this timestamp': 'この位置から再生',
   'Keyboard Shortcuts': 'キーボードショートカット',
