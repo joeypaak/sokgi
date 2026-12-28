@@ -1,3 +1,4 @@
+import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from 'react';
 import { useLang } from '@rspress/core/runtime';
 import { ArrowRight, ArrowUpRight, AudioLines, Download, FileAudio, Layers3 } from 'lucide-react';
 import {
@@ -70,6 +71,132 @@ const guides = [
   },
 ];
 
+type BurstStar = {
+  id: number;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  size: number;
+  rot: number;
+  delay: number;
+  color: string;
+  shape: 'four' | 'five';
+};
+
+const STAR_COLORS = ['var(--star-coral)', 'var(--star-amber)', 'var(--star-sage)', 'var(--star-ink)'];
+
+function HeroWordmark({ text }: { text: string }) {
+  const [stars, setStars] = useState<BurstStar[]>([]);
+  const [bouncing, setBouncing] = useState(false);
+  const nextId = useRef(0);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      for (const timer of timers.current) window.clearTimeout(timer);
+    };
+  }, []);
+
+  const triggerBurst = (event: MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const hasPointer = event.clientX !== 0 || event.clientY !== 0;
+    const originX = hasPointer ? event.clientX - rect.left : rect.width / 2;
+    const originY = hasPointer ? event.clientY - rect.top : rect.height / 2;
+
+    setBouncing(false);
+    window.requestAnimationFrame(() => setBouncing(true));
+
+    const count = 10;
+    const batch: BurstStar[] = Array.from({ length: count }, (_, idx) => {
+      const baseAngle = (Math.PI * 2 * idx) / count;
+      const angle = baseAngle + (Math.random() - 0.5) * 0.45;
+      const distance = 58 + Math.random() * 58;
+      const spreadX = (Math.random() - 0.5) * Math.min(rect.width * 0.55, 110);
+      const spreadY = (Math.random() - 0.5) * rect.height * 0.35;
+      return {
+        id: ++nextId.current,
+        x: originX + spreadX * 0.55,
+        y: originY + spreadY * 0.55,
+        dx: Math.cos(angle) * distance,
+        dy: Math.sin(angle) * distance - 12,
+        size: 13 + Math.random() * 11,
+        rot: (Math.random() > 0.5 ? 1 : -1) * (95 + Math.random() * 150),
+        delay: Math.random() * 55,
+        color: STAR_COLORS[idx % STAR_COLORS.length],
+        shape: idx % 2 === 0 ? 'four' : 'five',
+      };
+    });
+
+    setStars(prev => [...prev.slice(-24), ...batch]);
+    const ids = new Set(batch.map(star => star.id));
+    const timer = window.setTimeout(() => {
+      setStars(prev => prev.filter(star => !ids.has(star.id)));
+      timers.current = timers.current.filter(item => item !== timer);
+    }, 860);
+    timers.current.push(timer);
+  };
+
+  return (
+    <h1 className="hero-title">
+      <button
+        type="button"
+        className="hero-wordmark"
+        aria-label={text}
+        onClick={triggerBurst}
+      >
+        <span
+          className={bouncing ? 'hero-wordmark-bounce is-bouncing' : 'hero-wordmark-bounce'}
+          aria-hidden="true"
+          onAnimationEnd={() => setBouncing(false)}
+        >
+          {Array.from(text).map((char, idx) => (
+            <span
+              key={`${text}-${idx}`}
+              className="hero-letter"
+              style={{ '--i': idx } as CSSProperties}
+            >
+              {char}
+            </span>
+          ))}
+        </span>
+        <span className="hero-stars" aria-hidden="true">
+          {stars.map(star => (
+            <svg
+              key={star.id}
+              className="hero-star"
+              viewBox="0 0 24 24"
+              style={{
+                left: `${star.x}px`,
+                top: `${star.y}px`,
+                width: `${star.size}px`,
+                height: `${star.size}px`,
+                color: star.color,
+                '--dx': `${star.dx.toFixed(1)}px`,
+                '--dy': `${star.dy.toFixed(1)}px`,
+                '--rot': `${star.rot.toFixed(0)}deg`,
+                '--delay': `${star.delay.toFixed(0)}ms`,
+              } as CSSProperties}
+            >
+              {star.shape === 'four' ? (
+                <path
+                  fill="currentColor"
+                  d="M12 2c1.1 6.1 3.9 8.9 10 10-6.1 1.1-8.9 3.9-10 10-1.1-6.1-3.9-8.9-10-10 6.1-1.1 8.9-3.9 10-10Z"
+                />
+              ) : (
+                <path
+                  fill="currentColor"
+                  d="M12 2.2c.6 0 1.2.4 1.5 1l2.1 4.4 4.8.7c.7.1 1.2.6 1.3 1.3.1.7-.1 1.3-.6 1.7l-3.5 3.4.8 4.8c.1.7-.2 1.3-.7 1.7-.6.4-1.3.4-1.9.1L12 19l-4.3 2.3c-.6.3-1.3.3-1.9-.1-.5-.4-.8-1-.7-1.7l.8-4.8-3.5-3.4c-.5-.4-.7-1-.6-1.7.1-.7.6-1.2 1.3-1.3l4.8-.7L10.5 3.2c.3-.6.9-1 1.5-1Z"
+                />
+              )}
+            </svg>
+          ))}
+        </span>
+      </button>
+    </h1>
+  );
+}
+
 export function HomeLayout() {
   const lang = useLang();
   const ko = lang === 'ko';
@@ -88,7 +215,7 @@ export function HomeLayout() {
           />
         </div>
         <div className="hero-copy">
-          <h1>{ko ? '속기' : 'SOKGI'}</h1>
+          <HeroWordmark text={ko ? '속기' : 'SOKGI'} />
           <p>{ko
             ? '회의, 음성 메모, 오디오 파일을 텍스트로 바꾸세요. 클라우드 없이 내 컴퓨터에서 바로 처리합니다.'
             : 'Transcribe meetings, voice notes, and audio files right on your computer. No cloud required.'}</p>

@@ -95,6 +95,10 @@
   --shelf-row-hover: #fbf9f5;
 
   --selection-bg: rgba(217, 75, 61, 0.18);
+  --star-coral: #d94b3d;
+  --star-amber: #e29622;
+  --star-sage: #26926c;
+  --star-ink: #231f1c;
   --shadow-key: 0 3px 0 var(--key-edge), 0 6px 14px rgba(34, 28, 20, 0.09);
   --shadow-key-hover: 0 3px 0 var(--key-edge), 0 8px 18px rgba(34, 28, 20, 0.13);
   --shadow-card: 0 3px 0 rgba(36, 30, 22, 0.05), 0 8px 20px rgba(36, 30, 22, 0.045);
@@ -182,6 +186,10 @@
   --shelf-row-hover: #2b2d35;
 
   --selection-bg: rgba(239, 124, 112, 0.28);
+  --star-coral: #ef7c70;
+  --star-amber: #f2b44c;
+  --star-sage: #49c195;
+  --star-ink: #f7f2e8;
   --shadow-key: 0 3px 0 var(--key-edge), 0 8px 18px rgba(0, 0, 0, 0.3);
   --shadow-key-hover: 0 3px 0 var(--key-edge), 0 10px 22px rgba(0, 0, 0, 0.38);
   --shadow-card: 0 3px 0 rgba(0, 0, 0, 0.24), 0 8px 20px rgba(0, 0, 0, 0.18);
@@ -283,7 +291,7 @@ body {
   align-items: flex-start;
 }
 
-/* Big, bold Bagel Fat One hero wordmark */
+/* Big, bold Bagel Fat One hero wordmark with gentle motion + click sparkle burst */
 .intro h1 {
   font-family: 'Bagel Fat One', cursive;
   font-size: clamp(58px, 6.2vw, 84px);
@@ -298,6 +306,116 @@ body {
 :lang(ko) .intro h1 {
   font-size: clamp(64px, 6.8vw, 92px);
   letter-spacing: -0.01em;
+}
+
+.hero-wordmark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 240ms var(--ease-spring);
+}
+
+.hero-wordmark:hover {
+  transform: scale(1.03);
+}
+
+.hero-wordmark:focus-visible {
+  outline: 3px solid var(--rp-c-brand);
+  outline-offset: 8px;
+  border-radius: 14px;
+}
+
+.hero-wordmark-bounce {
+  display: inline-flex;
+  transform-origin: center 65%;
+}
+
+.hero-wordmark-bounce.is-bouncing {
+  animation: wordmark-pop 420ms var(--ease-spring);
+}
+
+.hero-letter {
+  display: inline-block;
+  animation: letter-float 3.2s ease-in-out calc(var(--i) * 180ms) infinite;
+}
+
+.hero-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.hero-star {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0);
+  animation: star-burst 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--delay) forwards;
+  filter: drop-shadow(0 2px 4px rgba(34, 28, 20, 0.14));
+}
+
+@keyframes letter-float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+  70% {
+    transform: translateY(2px) rotate(1.5deg);
+  }
+}
+
+@keyframes wordmark-pop {
+  0% {
+    transform: scale(1, 1);
+  }
+  28% {
+    transform: scale(1.1, 0.88);
+  }
+  58% {
+    transform: scale(0.95, 1.07);
+  }
+  82% {
+    transform: scale(1.02, 0.99);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes star-burst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform:
+      translate(calc(-50% + var(--dx) * 0.42), calc(-50% + var(--dy) * 0.42))
+      scale(1.18)
+      rotate(calc(var(--rot) * 0.35));
+  }
+  72% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform:
+      translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+      scale(0.35)
+      rotate(var(--rot));
+  }
 }
 
 .intro p {
@@ -649,8 +767,14 @@ body {
   .intro h1,
   .intro p,
   .actions,
-  .hero-preview {
+  .hero-preview,
+  .hero-letter,
+  .hero-wordmark-bounce.is-bouncing {
     animation: none;
+  }
+
+  .hero-star {
+    animation-duration: 380ms;
   }
 
   .actions a,
