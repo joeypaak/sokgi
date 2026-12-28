@@ -24,8 +24,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("ready");
     io::stdout().flush()?;
     while let Ok(data) = frame(&mut input) {
-        let pcm: Vec<_> = data.chunks_exact(4)
-            .map(|s| f32::from_le_bytes(s.try_into().unwrap())).collect();
+        let pcm: Vec<_> = data
+            .chunks_exact(4)
+            .map(|s| f32::from_le_bytes(s.try_into().unwrap()))
+            .collect();
         let mut pass = Transcription::new(&models, &lang, 4)?;
         // The voice detector can miss a sentence starting at sample zero.
         pass.push(&[0.0; 4000]);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds transcribe.cpp (the C/C++ speech engine) once, into native/<os>-<arch>/.
+# Build transcribe.cpp and the speech helpers into native/<os>-<arch>/.
 # Go links against the result through cgo (see internal/asr/engine.go).
-# You only need to run this again when TRANSCRIBE_VERSION changes.
+# For helper-only changes, run bash scripts/build-speech.sh instead.
 #
 # For Windows, run it on a Mac: GOOS=windows GOARCH=amd64 ./scripts/build-native.sh
 # That needs: brew install mingw-w64 shaderc vulkan-headers spirv-headers
