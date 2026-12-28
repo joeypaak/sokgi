@@ -32,6 +32,9 @@ for (const GOOS of ['darwin', 'windows']) {
 }
 addFolder('Go', run(['go', 'env', 'GOROOT']));
 
+notices.set('TinyASR (separate program, GPL-3.0-or-later)',
+  'https://github.com/dkaraush/tinyasr\nThe source, build instructions and license are in tinyasr-source.tar.gz beside the program on Windows or in Contents/Resources on macOS.');
+
 // The frontend's packages, and the packages that those need.
 function addPackage(name: string, from: string) {
   let folder = join(from, 'node_modules', name);

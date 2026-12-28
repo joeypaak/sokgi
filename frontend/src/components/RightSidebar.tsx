@@ -86,7 +86,7 @@ export function RightSidebar({
           </div>
           <div className="inspector-meta-row">
             <span className="inspector-meta-label">{t('Language')}</span>
-            <span className="inspector-meta-value">{t(session.language)}</span>
+            <span className="inspector-meta-value">{t(models.find((m) => m.id === session.model)?.language || session.language)}</span>
           </div>
           <div className="inspector-meta-row">
             <span className="inspector-meta-label">{t('Input')}</span>

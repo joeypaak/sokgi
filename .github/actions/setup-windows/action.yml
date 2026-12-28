@@ -9,7 +9,7 @@ runs:
       id: native
       with:
         path: native/windows-amd64
-        key: native-windows-amd64-${{ hashFiles('scripts/build-native.sh', 'scripts/windows-toolchain.cmake') }}
+        key: native-windows-amd64-${{ hashFiles('scripts/build-speech.sh', 'scripts/speech/**', 'scripts/build-native.sh', 'scripts/windows-toolchain.cmake') }}
     - if: steps.native.outputs.cache-hit != 'true'
       shell: bash
-      run: GOOS=windows GOARCH=amd64 ./scripts/build-native.sh
+      run: rustup target add x86_64-pc-windows-gnu && GOOS=windows GOARCH=amd64 ./scripts/build-native.sh

@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { Check, Laptop, Layers2, Mic } from 'lucide-react';
 import {
+  MODEL_CAUTION,
   AUDIO_SOURCE_LABELS,
   AUDIO_SOURCES,
   formatBytes,
@@ -159,8 +160,8 @@ export function ModelPage({
               {m.recommended && <span className="model-badge">{t('Recommended')}</span>}
             </>
           ),
-          text: OFFERED[m.id] ? t(OFFERED[m.id]) : t(m.description),
-          side: m.installed ? t('Installed') : m.quants[0] && formatBytes(m.quants[0].sizeBytes),
+          text: m.caution ? t(MODEL_CAUTION) : t(OFFERED[m.id] ?? m.description),
+          side: m.installed ? t('Installed') : m.system ? 'macOS' : m.quants[0] && formatBytes(m.quants[0].sizeBytes),
         }))}
       />
       <p className="onboarding-note">{t('You can add others later in Settings → Models.')}</p>

@@ -12,6 +12,7 @@ import {
   AUDIO_SOURCE_LABELS,
   AUDIO_SOURCES,
   LANGUAGE_OPTIONS,
+  MODEL_CAUTION,
   getModelLabel,
   supportsCleanMode,
   transcribes,
@@ -53,6 +54,7 @@ export function SessionSettings({
     id: 'sessionSettings',
     onClose: () => setConfirming(false),
   });
+  const selected = models.find((m) => m.id === options.model);
   const label = session ? t('Session settings') : t('Import settings');
 
   const retranscribe = () => {
@@ -95,16 +97,23 @@ export function SessionSettings({
                   value: m.id,
                   text: m.installed ? m.name : t('{name} (not downloaded)', { name: m.name }),
                 }))}
-              onChange={(model) => onChange({ model })}
+              onChange={(model) => {
+                const language = models.find((m) => m.id === model)?.language;
+                onChange(language ? { model, language } : { model });
+              }}
             />
 
-            <DropdownField
+            {selected?.caution && (
+              <div className="popover-field" role="status" style={{ maxWidth: 248 }}>{t(MODEL_CAUTION)}</div>
+            )}
+
+            {!selected?.language && <DropdownField
               label={t('Language')}
               value={options.language}
               valueText={t(options.language)}
               choices={LANGUAGE_OPTIONS.map((lang) => ({ value: lang, text: t(lang) }))}
               onChange={(language) => onChange({ language })}
-            />
+            />}
 
             {supportsCleanMode(options.model, models) && (
               <div className="popover-field">

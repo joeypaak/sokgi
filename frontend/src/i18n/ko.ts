@@ -1,5 +1,11 @@
 // 한국어 UI 문자열. 키는 영어 원문입니다 (i18n/index.ts 참고).
 export const ko: Record<string, string> = {
+  'This model may slow down your computer. Try TinyASR or close other apps.':
+    '이 모델을 쓰면 컴퓨터가 느려질 수 있습니다. TinyASR을 쓰거나 다른 앱을 닫아 보세요.',
+  'Small download. Runs on the processor, even without a graphics card.':
+    '용량이 작고 그래픽 카드가 없어도 프로세서로 실행됩니다.',
+  'On-device speech recognition managed by macOS.':
+    'macOS가 관리하는 모델로 이 Mac에서 음성을 인식합니다.',
   General: '일반',
   Audio: '오디오',
   'Optimized for Korean speech with English terms. Supports Clean and Verbatim modes.':

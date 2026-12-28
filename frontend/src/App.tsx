@@ -56,7 +56,7 @@ export function App() {
     pickDownloadFolder,
   } = useSettings();
   const theme = useAppearance(settings, settingsLoaded);
-  const models = useModels();
+  const models = useModels(settings.device);
   const sessions = useSessions();
   const page = useNavigation(sessions.all);
   const { session } = page;

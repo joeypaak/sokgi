@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { transcribes, type ModelInfo, type Session } from '../domain/session';
+import { MODEL_CAUTION, transcribes, type ModelInfo, type Session } from '../domain/session';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
 import { saves } from '../lib/saves';
@@ -47,7 +47,8 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
   const installed = models.all.filter((m) => transcribes(m) && m.installed);
   const find = (id: string) => {
     const wanted = models.all.find((m) => m.id === id && transcribes(m));
-    const other = installed.find((m) => m.id === defaultModel) ?? installed[0] ?? null;
+    const suitable = installed.filter((m) => !wanted || !m.language || m.language === wanted.language);
+    const other = suitable.find((m) => m.id === defaultModel) ?? suitable[0] ?? null;
     return { wanted, other };
   };
 
@@ -60,6 +61,7 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
       setOpen(true);
     } else {
       // A model that Sokgi doesn't know any more can't be downloaded either.
+      if ((wanted ?? other)?.caution) toast.warning(t(MODEL_CAUTION));
       task.run(wanted ? id : (other?.id ?? id));
     }
   };
@@ -70,6 +72,7 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
    */
   const replaceIn = async (session: Session) => {
     const { wanted, other } = find(session.model);
+    if ((wanted?.installed ? wanted : other)?.caution) toast.warning(t(MODEL_CAUTION));
     if (!isNative() || !wanted || wanted.installed || !other) return;
     sessions.update(session.id, { model: other.id });
     await saves.run(() => backend.updateSessionMeta(session.id, { model: other.id }));

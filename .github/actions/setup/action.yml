@@ -13,7 +13,7 @@ runs:
       id: native
       with:
         path: native/darwin-arm64
-        key: native-${{ runner.os }}-${{ runner.arch }}-xcode27.3-${{ hashFiles('scripts/build-native.sh') }}
+        key: native-${{ runner.os }}-${{ runner.arch }}-xcode27.3-${{ hashFiles('scripts/build-speech.sh', 'scripts/speech/**', 'scripts/build-native.sh') }}
     - if: steps.native.outputs.cache-hit != 'true'
       shell: bash
       run: ./scripts/build-native.sh

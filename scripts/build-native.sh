@@ -80,4 +80,5 @@ if [ "$OS" = windows ]; then
     x86_64-w64-mingw32-strip -o "$PREFIX/bin/$dll.dll" "$file"
   done
 fi
+bash "$ROOT/scripts/build-speech.sh"
 echo "Installed to $PREFIX"

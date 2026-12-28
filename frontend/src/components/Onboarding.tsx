@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import clsx from 'clsx';
 import type { AudioSource, DownloadProgress, ModelInfo, Session } from '../domain/session';
-import { t } from '../i18n';
+import { resolveLocale, t } from '../i18n';
 import { ModelPage, OFFERED, SoundPage, TryPage, WelcomePage } from './OnboardingPages';
 import type { RecordingChange } from './RecordButton';
 
@@ -47,13 +47,18 @@ export function Onboarding({
   const [step, setStep] = useState<OnboardingStep>('welcome');
   // Someone who opens this again may use another model. Keep it.
   const isMine = (m: ModelInfo) => m.id === defaultModel && m.installed;
-  const [modelId, setModelId] = useState(
-    models.find(isMine)?.id ?? (defaultModel in OFFERED ? defaultModel : 'cohere-transcribe-2-nano'),
-  );
+  const [picked, setModelId] = useState<string | null>(null);
   const at = STEPS.indexOf(step);
   const go = (to: number) => setStep(STEPS[to]);
 
-  const offered = models.filter((m) => m.id in OFFERED || isMine(m));
+  const locale = resolveLocale(uiLanguage);
+  const offered = models.filter((m) =>
+    m.id in OFFERED || m.id === `tinyasr-${locale}` || m.id === `apple-speech-${locale}` || isMine(m));
+  const nano = 'cohere-transcribe-2-nano';
+  const light = offered.find((m) => m.id === `tinyasr-${locale}`);
+  const starter = light && models.find((m) => m.id === nano)?.caution ? light.id : nano;
+  const modelId = offered.find((m) => m.id === picked)?.id ?? models.find(isMine)?.id ??
+    (defaultModel in OFFERED ? defaultModel : starter);
   const chosen = models.find((m) => m.id === modelId);
   const download = downloads[modelId];
   const downloading = !chosen?.installed && download?.status === 'downloading';
@@ -94,11 +99,11 @@ export function Onboarding({
             {downloading && step !== 'model' && (
               <>
                 <span>
-                  {t('Downloading {model}', { model: chosen!.name })} · {Math.round(download.percent)}%
+                  {t('Downloading {model}', { model: chosen!.name })}{!chosen?.system && ` · ${Math.round(download.percent)}%`}
                 </span>
-                <div className="import-progress-bar">
+                {!chosen?.system && <div className="import-progress-bar">
                   <div className="import-progress-fill" style={{ width: `${download.percent}%` }} />
-                </div>
+                </div>}
               </>
             )}
           </div>

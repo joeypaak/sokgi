@@ -102,6 +102,7 @@ export interface Graphics {
 
 /** One downloadable precision level of a model (see GLOSSARY.md: Quant). */
 export interface QuantInfo {
+  caution?: boolean;
   /** GGUF quantization type, e.g. "Q8_0". */
   quant: string;
   tier: 'standard' | 'compact';
@@ -131,7 +132,12 @@ export interface ModelSource {
   license: string;
 }
 
+export const MODEL_CAUTION = 'This model may slow down your computer. Try TinyASR or close other apps.';
+
 export interface ModelInfo {
+  language?: string;
+  system?: boolean;
+  caution?: boolean;
   id: string;
   name: string;
   description: string;

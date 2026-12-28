@@ -1,5 +1,11 @@
 // 日本語 UI(機械翻訳)。Settings にそう表示されます。
 export const ja: Record<string, string> = {
+  'This model may slow down your computer. Try TinyASR or close other apps.':
+    'このモデルを使うとパソコンの動作が遅くなることがあります。TinyASR を使うか、ほかのアプリを閉じてください。',
+  'Small download. Runs on the processor, even without a graphics card.':
+    'ダウンロードが小さく、グラフィックカードがなくてもプロセッサで動作します。',
+  'On-device speech recognition managed by macOS.':
+    'macOS が管理するモデルで、この Mac 上で音声を認識します。',
   General: '一般',
   Audio: 'オーディオ',
   'Optimized for Korean speech with English terms. Supports Clean and Verbatim modes.':

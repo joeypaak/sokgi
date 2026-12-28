@@ -6,9 +6,11 @@ Local-first live transcription for Macs with Apple silicon and Windows PCs. Spea
 
 Sokgi 2 is written in **Go + Wails v3** with a React UI. Sokgi 1 (Rust + Tauri) also ran on Linux and Intel Macs; its last version is [v1.2.0](https://github.com/joeypaak/sokgi/releases/tag/v1.2.0), and its code is in this repository's history.
 
+TinyASR runs as a separate GPL-3.0-or-later program. Its source archive, license and build script ship in `tinyasr-source.tar.gz` in the Windows installation folder or `Sokgi.app/Contents/Resources` on Mac. The Swift helper uses Apple Speech on supported Macs running macOS 26 or newer. Rebuild both helpers with `bash scripts/build-speech.sh` after editing `scripts/speech/`.
+
 ## Build it
 
-You need a Mac with Apple silicon, Go 1.26+, Bun, CMake, Ninja, Xcode Command Line Tools, and the Wails CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`).
+You need a Mac with Apple silicon, Go 1.26+, Bun, CMake, Ninja, Xcode 26+ Command Line Tools, stable Rust (via rustup), and the Wails CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`).
 
 ```sh
 ./scripts/build-native.sh        # once: builds transcribe.cpp (Metal) into native/
@@ -29,6 +31,7 @@ The Windows installer is built on the Mac:
 
 ```sh
 brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
+rustup target add x86_64-pc-windows-gnu
 GOOS=windows GOARCH=amd64 ./scripts/build-native.sh   # once
 wails3 task windows:package                           # → bin/Sokgi-setup.exe
 wails3 task windows:test                              # → bin/tests, to run on a PC

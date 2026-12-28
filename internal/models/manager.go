@@ -25,7 +25,10 @@ var ErrNotInstalled = errors.New("model not installed")
 
 // Manager finds, downloads and deletes Model files in one folder.
 type Manager struct {
-	dir string
+	dir       string
+	appleMu   sync.Mutex
+	apple     []Info
+	refreshAt time.Time
 
 	// mu guards downloads. A sync.Mutex lets only one goroutine at a time
 	// run the code between Lock and Unlock, so two goroutines never change
@@ -74,6 +77,7 @@ func (m *Manager) List() ([]Info, error) {
 		}
 	}
 
+	catalog = append(catalog, m.appleModels()...)
 	entries, err := os.ReadDir(m.dir)
 	if err != nil {
 		return nil, err
@@ -122,6 +126,9 @@ func (m *Manager) Path(id string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if item.System && item.Installed {
+		return id, nil
+	}
 	if item.LocalPath == nil {
 		return "", fmt.Errorf("%s: %w", item.Name, ErrNotInstalled)
 	}
@@ -142,6 +149,9 @@ func (m *Manager) Delete(id string) error {
 	item, err := m.Find(id)
 	if err != nil {
 		return err
+	}
+	if item.System {
+		return errors.New("macOS manages Apple Speech")
 	}
 	files := []string{item.Filename}
 	for _, q := range item.Quants {
@@ -171,6 +181,16 @@ func (m *Manager) CancelDownload(id string) {
 // The first ASR download also fetches Silero VAD, which live transcription
 // uses to find pauses.
 func (m *Manager) Download(ctx context.Context, id, quant string, report func(Progress)) (Info, error) {
+	if strings.HasPrefix(id, "apple-speech-") {
+		item, err := m.Find(id)
+		if err != nil || !item.System {
+			return Info{}, errors.New("Apple Speech unavailable")
+		}
+		if err = m.downloadOne(ctx, id, Quant{}, report); err != nil {
+			return Info{}, err
+		}
+		return m.Find(id)
+	}
 	var model Info
 	for _, item := range Catalog() {
 		if item.ID == id {
@@ -225,5 +245,8 @@ func (m *Manager) downloadOne(ctx context.Context, id string, q Quant, report fu
 		m.mu.Unlock()
 	}()
 
+	if strings.HasPrefix(id, "apple-speech-") {
+		return m.installApple(ctx, id, report)
+	}
 	return download(ctx, m.dir, id, q, report)
 }

@@ -18,6 +18,7 @@ import {
   AUDIO_SOURCE_LABELS,
   AUDIO_SOURCES,
   formatBytes,
+  MODEL_CAUTION,
   getModelLabel,
   transcribes,
   QUANT_TIER_LABELS,
@@ -552,6 +553,9 @@ export function SettingsModal({
                             )}
                           </div>
                           <div className="model-description">{t(m.description)}</div>
+                          {(pickedInfo ? pickedInfo.caution : m.caution) && (
+                            <strong className="model-description" role="status">{t(MODEL_CAUTION)}</strong>
+                          )}
                         </div>
 
                         <div className="model-controls">
@@ -584,7 +588,7 @@ export function SettingsModal({
                             </div>
                           ) : (
                             <span className="model-status">
-                              {m.installedSizeBytes
+                              {m.system ? 'macOS' : m.installedSizeBytes
                                 ? formatBytes(m.installedSizeBytes)
                                 : pickedInfo
                                   ? formatBytes(pickedInfo.sizeBytes)
@@ -599,7 +603,7 @@ export function SettingsModal({
                                 className="dock-pill-btn"
                                 onClick={() => onCancelDownload(m.id)}
                               >
-                                {t('Cancel')} ({Math.round(dl.percent)}%)
+                                {t('Cancel')}{!m.system && ` (${Math.round(dl.percent)}%)`}
                               </button>
                             ) : switching && pickedInfo ? (
                               <button
@@ -618,7 +622,7 @@ export function SettingsModal({
                                   <Check size={13} strokeWidth={1.9} />
                                   {t('Installed')}
                                 </span>
-                                <button
+                                {!m.system && <button
                                   type="button"
                                   className="icon-btn popover-item--danger"
                                   title={t('Delete model')}
@@ -626,7 +630,7 @@ export function SettingsModal({
                                   onClick={() => onDeleteModel(m.id)}
                                 >
                                   <Trash2 size={15} strokeWidth={1.65} />
-                                </button>
+                                </button>}
                               </>
                             ) : (
                               <button
@@ -642,7 +646,7 @@ export function SettingsModal({
                           </div>
                         </div>
 
-                        {isDownloading && (
+                        {isDownloading && !m.system && (
                           <div className="import-progress-bar model-progress">
                             <div
                               className="import-progress-fill"
@@ -666,7 +670,7 @@ export function SettingsModal({
                                 {t('Model card')}
                                 <ExternalLink size={11} strokeWidth={1.8} />
                               </button>
-                              <button
+                              {m.source.ggufUrl && <button
                                 type="button"
                                 className="model-source-link"
                                 title={m.source.ggufUrl}
@@ -674,7 +678,7 @@ export function SettingsModal({
                               >
                                 {t('GGUF files')}
                                 <ExternalLink size={11} strokeWidth={1.8} />
-                              </button>
+                              </button>}
                             </span>
                           </div>
                         )}

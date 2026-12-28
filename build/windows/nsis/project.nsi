@@ -75,6 +75,8 @@ LangString NeedsWindows10 ${LANG_KOREAN} "Sokgi를 사용하려면 64비트 Wind
 
 !macro deleteProgram
     Delete "$INSTDIR\${PRODUCT_EXECUTABLE}"
+    Delete "$INSTDIR\tinyasr.exe"
+    Delete "$INSTDIR\tinyasr-source.tar.gz"
     Delete "$INSTDIR\libtranscribe.dll"
     Delete "$INSTDIR\libstdc++-6.dll"
     Delete "$INSTDIR\libgcc_s_seh-1.dll"
@@ -101,6 +103,8 @@ Section
     !insertmacro deleteProgram # An older engine may have had other DLLs.
     File "/oname=${PRODUCT_EXECUTABLE}" "${ARG_WAILS_AMD64_BINARY}"
     File "${ENGINE_DIR}\*.dll"
+    File "${ENGINE_DIR}\tinyasr.exe"
+    File "${ENGINE_DIR}\tinyasr-source.tar.gz"
     File "..\..\..\LICENSE"
     File "..\..\..\THIRD_PARTY_NOTICES.txt"
 

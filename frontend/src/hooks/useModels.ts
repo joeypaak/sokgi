@@ -1,18 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { MOCK_MODELS } from '../demo/sessions';
 import { transcribes, type DownloadProgress, type ModelInfo } from '../domain/session';
 import { SPEAKER_MODEL_ID } from '../domain/speakers';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
+import { saves } from '../lib/saves';
 import { showError } from '../lib/errors';
 import { useBackendEvent } from './useBackendEvent';
 
 /** The speech models: which there are, and downloading and deleting them. */
-export function useModels() {
+export function useModels(device: string) {
   const native = isNative();
   const [models, setModels] = useState<ModelInfo[]>(native ? [] : MOCK_MODELS);
   const [downloads, setDownloads] = useState<Record<string, DownloadProgress>>({});
+
+  // Other applications can release memory or install system languages.
+  useEffect(() => {
+    if (!native) return;
+    let active = true;
+    const refresh = () => void saves.readCurrent(backend.listModels)
+      .then((list) => { if (active) setModels(list); }).catch(() => {});
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refresh);
+    };
+  }, [native, device]);
 
   useBackendEvent(backend.onModelDownloadProgress, (progress) => {
     setDownloads((prev) => ({ ...prev, [progress.modelId]: progress }));
@@ -37,6 +52,9 @@ export function useModels() {
       if (!quiet) toast.success(switching ? t('Model quality switched') : t('Model downloaded'));
       return true;
     } catch (err) {
+      if (models.find((m) => m.id === id)?.system) {
+        void backend.listModels().then(setModels).catch(() => {});
+      }
       const cancelled = String(err).includes('context canceled'); // Go's words for it.
       show(cancelled ? 'cancelled' : 'failed');
       if (!cancelled) showError(err);
@@ -75,7 +93,9 @@ export function useModels() {
   };
 
   return {
-    all: models,
+    all: models.map((m) => m.language
+      ? { ...m, name: `${m.name.split(' · ')[0]} · ${t(m.language)}` }
+      : m.caution && m.recommended ? { ...m, recommended: false } : m),
     setModels,
     downloads,
     hasInstalledModel: models.some((m) => transcribes(m) && m.installed),

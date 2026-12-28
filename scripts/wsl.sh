@@ -25,7 +25,9 @@ setup() {
     exit 1
   fi
   sudo apt-get update
-  sudo apt-get install -y golang-go g++ cmake ninja-build g++-mingw-w64-x86-64 glslc libvulkan-dev spirv-headers curl unzip
+  sudo apt-get install -y golang-go g++ cmake ninja-build g++-mingw-w64-x86-64 glslc libvulkan-dev spirv-headers curl unzip rustup libdigest-sha-perl
+  rustup default stable
+  rustup target add x86_64-pc-windows-gnu
   if ! command -v bun >/dev/null; then # APT doesn't have it.
     curl -fsSL https://bun.sh/install | bash -s "bun-v1.4.5"
   fi
@@ -62,7 +64,7 @@ run() {
   folder="$(windows_folder)"
   stop_app
   mkdir -p "$folder"
-  cp -u native/windows-amd64/bin/*.dll "$folder/"
+  cp -u native/windows-amd64/bin/tinyasr.exe native/windows-amd64/bin/*.dll "$folder/"
   for _ in 1 2 3 4 5; do # Windows needs a moment to let go of a file it just ran.
     if cp bin/Sokgi.exe "$folder/Sokgi-dev.exe" 2>/dev/null; then break; fi
     sleep 1

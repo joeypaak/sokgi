@@ -51,6 +51,7 @@ type Transcriber interface {
 // sessions are single-threaded, so the mutex lets one Transcribe run at a
 // time; others wait their turn.
 type Engine struct {
+	helper        *helper
 	mu            sync.Mutex
 	id, path      string
 	model         *C.struct_transcribe_model
@@ -135,11 +136,19 @@ func (e *Engine) Load(modelID, path string) error {
 
 func (e *Engine) loadLocked(modelID, path string) error {
 	choice, gaveUp := e.device()
-	if e.model != nil && e.id == modelID && e.path == path && e.placed == choice {
+	if (e.model != nil || e.helper != nil) && e.id == modelID && e.path == path && e.placed == choice {
 		return nil
 	}
 	e.freeLocked()
 	e.placed = choice
+	if strings.HasPrefix(modelID, "tinyasr-") || strings.HasPrefix(modelID, "apple-speech-") {
+		h, err := startHelper(modelID, path)
+		if err != nil {
+			return err
+		}
+		e.id, e.path, e.helper = modelID, path, h
+		return nil
+	}
 
 	var device *GraphicsDevice
 	if info, err := os.Stat(path); err == nil && !gaveUp {
@@ -205,6 +214,10 @@ func (e *Engine) Unload(modelID string) {
 }
 
 func (e *Engine) freeLocked() {
+	if e.helper != nil {
+		e.helper.close()
+		e.helper = nil
+	}
 	if e.session != nil {
 		C.transcribe_session_free(e.session)
 		C.free(unsafe.Pointer(e.abort))
@@ -228,6 +241,17 @@ func (e *Engine) Transcribe(ctx context.Context, pcm []float32, req Request) ([]
 
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	if e.helper != nil {
+		chunks, err := e.helper.recognize(ctx, pcm)
+		if err != nil || ctx.Err() != nil {
+			e.freeLocked()
+			if ctx.Err() != nil {
+				return nil, ErrCancelled
+			}
+			return nil, fmt.Errorf("speech recognition: %w", err)
+		}
+		return chunks, nil
+	}
 	if e.session == nil {
 		return nil, errors.New("no model loaded")
 	}

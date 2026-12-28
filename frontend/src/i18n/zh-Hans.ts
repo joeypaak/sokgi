@@ -1,5 +1,11 @@
 // 简体中文 UI(机器翻译),设置中会标明。
 export const zhHans: Record<string, string> = {
+  'This model may slow down your computer. Try TinyASR or close other apps.':
+    '此模型可能会拖慢电脑。可以试用 TinyASR，或关闭其他应用。',
+  'Small download. Runs on the processor, even without a graphics card.':
+    '下载量小，无需显卡，使用处理器即可运行。',
+  'On-device speech recognition managed by macOS.':
+    '使用 macOS 管理的模型在本机识别语音。',
   General: '通用',
   Audio: '音频',
   'Optimized for Korean speech with English terms. Supports Clean and Verbatim modes.':

@@ -9,6 +9,7 @@ import (
 
 	"github.com/joeypaak/sokgi/internal/asr"
 	"github.com/joeypaak/sokgi/internal/audio"
+	"github.com/joeypaak/sokgi/internal/models"
 	"github.com/joeypaak/sokgi/internal/recorder"
 	"github.com/joeypaak/sokgi/internal/speakers"
 	"github.com/joeypaak/sokgi/internal/store"
@@ -258,6 +259,7 @@ func (s *Service) TranscribeAudioFile(filePath string, opts ImportOptions) (stor
 	if err != nil {
 		return store.Session{}, err
 	}
+	lang = models.Language(model, lang)
 	total, _ := audio.Duration(filePath) // 0 when unknown; progress then stays coarse.
 	format := audio.ParseFormat(set.AudioFormat)
 	stream := audio.NewStream(s.dirs.Audio(), format)

@@ -26,7 +26,7 @@ export function useOnboarding({
     /** When the app starts. Those who have sessions or a model know Sokgi. */
     start: (saved: { sessions: Session[]; settings: AppSettings; models: ModelInfo[] }) => {
       const isNew =
-        saved.sessions.length === 0 && !saved.models.some((m) => transcribes(m) && m.installed);
+        saved.sessions.length === 0 && !saved.models.some((m) => transcribes(m) && !m.system && m.installed);
       if (isNew && !saved.settings.onboarded) setOpen(true);
     },
     /** Shows it once more, and the tips too. */

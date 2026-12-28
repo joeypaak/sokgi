@@ -9,6 +9,7 @@ import (
 
 // Quant is one downloadable precision level of a Model (see GLOSSARY.md).
 type Quant struct {
+	Caution     bool   `json:"caution"`
 	Quant       string `json:"quant"` // GGUF quantization type, e.g. "Q8_0"
 	Tier        string `json:"tier"`  // "standard" or "compact"
 	Filename    string `json:"filename"`
@@ -30,6 +31,9 @@ type Source struct {
 
 // Info describes one Model for the UI.
 type Info struct {
+	Language           string  `json:"language"`
+	System             bool    `json:"system"`
+	Caution            bool    `json:"caution"`
 	ID                 string  `json:"id"`
 	Name               string  `json:"name"`
 	Description        string  `json:"description"`
@@ -189,7 +193,7 @@ func Catalog() []Info {
 		info.pointAt(quants[0])
 		out = append(out, info)
 	}
-	return out
+	return append(out, tinyModels()...)
 }
 
 // Transcribes reports whether the Model turns speech into text. The others

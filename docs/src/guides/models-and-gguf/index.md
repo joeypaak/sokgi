@@ -9,6 +9,17 @@ Start with **Cohere Transcribe 2 Nano** for Korean or English meetings. If names
 
 If the same few names or terms keep coming out wrong, [teach Sokgi your words](/guides/my-words/). That works with every model.
 
+## On a slower computer
+
+If Sokgi warns that a model may slow down your computer, try **TinyASR** for the language you speak. You can also close other apps or choose **Compact** where available. The warning is an estimate. You can still use the model.
+
+Sokgi checks available memory locally. On Windows it also considers the processor and the graphics card selected for the model. A warning can change when you switch quality or return to Sokgi after closing other apps.
+
+- **[TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)** runs on the processor on Mac and Windows. Download one language at a time (about 32–37 MB). The graphics setting has no effect on TinyASR.
+- **Apple Speech** appears on supported Macs running macOS 26 or later. Choose **Download** if the language is missing. macOS manages these files and shares them with other apps, so Sokgi has no Delete button for them.
+
+In **Settings → Models**, choose Korean, English or Japanese as part of the model name. Only languages supported on your device appear. Both options work offline once installed and use a fixed language. Choose another model for automatic language detection.
+
 ## Compare models
 
 | Model | Standard download | Compact download | Clean / Verbatim | Best for |
@@ -19,13 +30,13 @@ If the same few names or terms keep coming out wrong, [teach Sokgi your words](/
 | Qwen3-ASR 0.6B | 811 MB | 658 MB | No | Recordings in other languages on a smaller download |
 | Qwen3-ASR 1.7B | 2.03 GB | 1.23 GB | No | Accurate transcripts of recordings in other languages |
 
-Your first download also installs Silero VAD (about 1 MB), which detects when you start and stop speaking.
+Your first download from Hugging Face also installs Silero VAD (about 1 MB), which detects when you start and stop speaking.
 
 [Conversation mode](/guides/conversation-mode/) uses one more model, Nemotron 3 Diarization (104 MB), to tell speakers apart. Sokgi downloads it when you first choose that mode.
 
 ## Choose Standard or Compact
 
-KoASR Nano 450M comes in Standard only. For other speech models, choose between two qualities:
+For Cohere and Qwen3-ASR you can choose between two qualities:
 
 - **Standard** is the full-accuracy file.
 - **Compact** is a smaller file of the same model. In the model publisher's English tests it is about as accurate as Standard, but it has not been tested as thoroughly in other languages.

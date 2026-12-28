@@ -1,6 +1,6 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { Download } from 'lucide-react';
-import { formatBytes, type ModelInfo } from '../domain/session';
+import { MODEL_CAUTION, formatBytes, type ModelInfo } from '../domain/session';
 import { t } from '../i18n';
 import { platform } from '../platform';
 
@@ -44,13 +44,14 @@ export function MissingModelDialog({
           <Dialog.Description className="question-text">
             {downloading
               ? t('Sokgi goes on by itself when the download is done. You can also close this and do something else.')
-              : t('This model isn’t on your {device} yet. Download size: {size}.', {
+              : model.system ? t(model.description) : t('This model isn’t on your {device} yet. Download size: {size}.', {
                   device: platform.device,
                   size: model.quants[0] ? formatBytes(model.quants[0].sizeBytes) : `${model.approxSizeMb} MB`,
                 })}
+            {!downloading && model.caution && <strong> {t(MODEL_CAUTION)}</strong>}
           </Dialog.Description>
 
-          {downloading && (
+          {downloading && !model.system && (
             <div className="question-progress">
               <div className="import-progress-bar">
                 <div className="import-progress-fill" style={{ width: `${percent}%` }} />

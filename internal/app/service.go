@@ -177,11 +177,12 @@ func (s *Service) CreateSession(in CreateSessionInput) (store.Session, error) {
 	if err != nil {
 		return store.Session{}, err
 	}
+	id := or(in.Model, set.DefaultModel)
 	return s.store.CreateSession(store.NewSession{
 		Title:          or(strings.TrimSpace(in.Title), "Untitled"),
 		Kind:           or(in.Kind, "live"),
-		Language:       or(in.Language, set.DefaultLanguage),
-		Model:          or(in.Model, set.DefaultModel),
+		Language:       models.Language(id, or(in.Language, set.DefaultLanguage)),
+		Model:          id,
 		TranscriptMode: or(in.TranscriptMode, set.DefaultTranscriptMode),
 		AudioSource:    or(in.AudioSource, set.DefaultAudioSource),
 
@@ -220,6 +221,11 @@ func (s *Service) isRecording(sessionID string) bool {
 }
 
 func (s *Service) UpdateSessionMeta(id string, patch store.MetaPatch) error {
+	if patch.Model != nil {
+		if lang := models.Language(*patch.Model, ""); lang != "" {
+			patch.Language = &lang
+		}
+	}
 	return s.store.UpdateMeta(id, patch)
 }
 
@@ -361,7 +367,13 @@ func (s *Service) GetAppInfo() AppInfo {
 
 // ------------------------------------------------------------------ Models
 
-func (s *Service) ListModels() ([]models.Info, error) { return s.models.List() }
+func (s *Service) ListModels() ([]models.Info, error) {
+	list, err := s.models.List()
+	if err == nil {
+		models.MarkCautions(list, s.engine.ModelCaution())
+	}
+	return list, err
+}
 
 func (s *Service) DownloadModel(modelID string, quant string) (models.Info, error) {
 	info, err := s.models.Download(context.Background(), modelID, quant, func(p models.Progress) {
@@ -483,7 +495,8 @@ func (s *Service) resolveModel(want string) string {
 	installed := func(id string) bool {
 		for _, m := range list {
 			if m.ID == id && m.Installed && m.Transcribes() {
-				return true
+				// Never silently replace a missing model with a pack for another language.
+				return id == want || want == "" || m.Language == "" || m.Language == models.Language(want, "")
 			}
 		}
 		return false
