@@ -1,5 +1,11 @@
 # Sokgi
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/readme-banner-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/brand/readme-banner-light.png" />
+  <img alt="Sokgi — Local-first live transcription for Mac and Windows" src="assets/brand/readme-banner-light.png" />
+</picture>
+
 Local-first live transcription for Macs with Apple silicon and Windows PCs. Speak, play a video, or drop an audio file, and Sokgi writes it down on your own computer. Nothing is uploaded.
 
 **[Download](https://github.com/joeypaak/sokgi/releases/latest)** · **[Guides](https://sokgi.paak.sh)** · `brew install --cask joeypaak/tap/sokgi`

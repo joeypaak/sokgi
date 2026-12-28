@@ -256,6 +256,14 @@ body {
   height: 30px;
 }
 
+:root.rp-dark .rp-nav__title__logo-image--light {
+  display: none;
+}
+
+:root.rp-dark .rp-nav__title__logo-image--dark {
+  display: block;
+}
+
 .landing {
   color: var(--rp-c-text-1);
   font-family: var(--rp-font-family-base);
