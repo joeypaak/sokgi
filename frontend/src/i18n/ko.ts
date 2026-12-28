@@ -356,7 +356,10 @@ export const ko: Record<string, string> = {
   'Cancel download': '내려받기 취소',
   'Use {model}': '{model} 사용',
   '{model} is ready': '{model} 모델이 준비됐어요',
-  '{model} isn’t downloaded. Using {other}.': '{model} 모델을 내려받지 않아서 {other} 모델을 사용해요.',
+  'Record when ready': '준비되면 녹음 시작',
+  'Recording won’t start until you choose a model.': '모델을 선택하기 전에는 녹음을 시작하지 않아요.',
+  'Recording starts when the download finishes. Close this window to keep downloading without recording.':
+    '내려받기가 끝나면 녹음을 시작해요. 이 창을 닫으면 녹음하지 않고 내려받기만 계속해요.',
   'Deleted “{word}”': '‘{word}’ 단어를 삭제했어요',
   'Wrong': '틀린 표기',
   'Correct': '맞는 표기',

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, mock, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import { act } from 'react';
 import type { Session } from '../src/domain/session';
-import { INITIAL_SESSIONS } from '../src/demo/sessions';
+import { INITIAL_SESSIONS, MOCK_MODELS } from '../src/demo/sessions';
 import { saves } from '../src/lib/saves';
 
 // Run the real hooks with an isolated document and controlled replies from Go.
@@ -13,7 +13,11 @@ const { createRoot } = await import('react-dom/client');
 const errors = mock(() => {});
 const subscribe = async () => () => {};
 let report: (issue: { sessionId: string; kind: string; path?: string }) => void;
+const tiny = { ...MOCK_MODELS[0], id: 'tinyasr-ko', language: 'Korean', installed: false };
 const backend = {
+  onModelDownloadProgress: subscribe,
+  listModels: mock(async () => [...MOCK_MODELS, tiny]),
+  downloadModel: mock(async () => {}),
   onSpeakersCorrected: subscribe,
   onRecordingLevel: subscribe,
   onRecordingStopped: subscribe,
@@ -43,6 +47,8 @@ mock.module('sonner', () => ({ toast: { error: errors, success: () => {} } }));
 const { useSessions } = await import('../src/hooks/useSessions');
 const { useSettings } = await import('../src/hooks/useSettings');
 const { usePlayback } = await import('../src/hooks/usePlayback');
+const { useModels } = await import('../src/hooks/useModels');
+const { useMissingModel } = await import('../src/hooks/useMissingModel');
 const { useRecording } = await import('../src/hooks/useRecording');
 const { useImport } = await import('../src/hooks/useImport');
 
@@ -50,18 +56,21 @@ let root: ReturnType<typeof createRoot>;
 let sessions: ReturnType<typeof useSessions>;
 let preferences: ReturnType<typeof useSettings>;
 let playback: ReturnType<typeof usePlayback>;
+let missing: ReturnType<typeof useMissingModel>;
 let recording: ReturnType<typeof useRecording>;
 let importing: ReturnType<typeof useImport>;
 function Page({ current }: { current?: Session }) {
   sessions = useSessions();
   preferences = useSettings();
   playback = usePlayback(current ?? null);
+  const models = useModels('');
+  missing = useMissingModel({ models, defaultModel: MOCK_MODELS[0].id, sessions });
   recording = useRecording({
     session: sessions.all[0] ?? null,
     sessions,
     createSession: async () => null,
     showSession: () => {},
-    prepare: async () => {},
+    prepare: missing.prepareRecording,
     onSaved: () => {},
   });
   importing = useImport({
@@ -169,6 +178,39 @@ test('recording waits for session options and ignores a double start', async () 
   expect(backend.startRecording.mock.calls).toEqual([['a']]);
   expect(recording.sessionId).toBe('a');
 });
+
+test('recording needs consent before replacing a missing model', async () => {
+  await act(async () => sessions.update('a', { model: 'tinyasr-ko' }));
+  await act(async () => recording.toggle());
+  expect(missing.dialog.open).toBe(true);
+  expect(backend.startRecording).not.toHaveBeenCalled();
+  await act(async () => missing.dialog.onOpenChange(false));
+  expect(sessions.all[0].model).toBe('tinyasr-ko');
+  expect(backend.updateSessionMeta).not.toHaveBeenCalled();
+  expect(recording.change).toBeNull();
+
+  await act(async () => recording.toggle());
+  await act(async () => missing.dialog.onUseOther());
+  expect(backend.updateSessionMeta.mock.calls).toEqual([['a', { model: MOCK_MODELS[0].id }]]);
+  expect(backend.startRecording.mock.calls).toEqual([['a']]);
+});
+
+for (const close of [false, true]) {
+  test(`recording after download with the dialog ${close ? 'closed' : 'open'}`, async () => {
+    const pending = Promise.withResolvers<void>();
+    backend.downloadModel.mockImplementationOnce(() => pending.promise);
+    await act(async () => sessions.update('a', { model: 'tinyasr-ko' }));
+    await act(async () => recording.toggle());
+    await act(async () => missing.dialog.onDownload());
+    expect(backend.startRecording).not.toHaveBeenCalled();
+    if (close) await act(async () => missing.dialog.onOpenChange(false));
+    backend.listModels.mockResolvedValueOnce([...MOCK_MODELS, { ...tiny, installed: true }]);
+    await act(async () => pending.resolve());
+    expect(backend.startRecording).toHaveBeenCalledTimes(close ? 0 : 1);
+    expect(recording.change).toBeNull();
+    expect(sessions.all[0].model).toBe('tinyasr-ko');
+  });
+}
 
 test('a recording saved outside the database shows its recovery path', () => {
   report({ sessionId: 'a', kind: 'link', path: 'recovery.wav' });

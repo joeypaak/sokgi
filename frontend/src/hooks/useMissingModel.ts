@@ -20,7 +20,7 @@ interface Question {
   model: ModelInfo;
   /** An installed model that could do it instead. */
   other: ModelInfo | null;
-  task: ModelTask;
+  task: ModelTask | null; // Recording waits for the choice in prepareRecording.
 }
 
 interface MissingModelOptions {
@@ -36,12 +36,16 @@ interface MissingModelOptions {
 export function useMissingModel({ models, defaultModel, sessions }: MissingModelOptions) {
   // It stays set after closing: the window still shows it while it fades out.
   const [question, setQuestion] = useState<Question | null>(null);
+  const recording = useRef<((id: string | null) => void) | null>(null);
+  const [waiting, setWaiting] = useState<Question | null>(null);
   const asking = useRef(false);
   const done = useRef<Question | null>(null);
   const [open, setOpen] = usePopup({
     id: 'missingModel',
     onClose: () => {
       asking.current = false;
+      recording.current?.(null);
+      recording.current = null;
     },
   });
 
@@ -61,31 +65,49 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
     }
   };
 
-  /**
-   * For a recording, which can't wait for an answer: what is said in the
-   * meantime would be lost. Takes another model, and says so.
-   */
-  const replaceIn = async (session: Session) => {
+  // All recording entry points wait here, including the global shortcut.
+  // Dismissing the dialog releases the pending start, even during a download.
+  const prepareRecording = async (session: Session): Promise<boolean> => {
     const { wanted, other } = find(session.model);
-    if ((wanted?.installed ? wanted : other)?.caution) toast.warning(t(MODEL_CAUTION));
-    if (!isNative() || !wanted || wanted.installed || !other) return;
-    sessions.update(session.id, { model: other.id });
-    await saves.run(() => backend.updateSessionMeta(session.id, { model: other.id }));
-    const downloading = models.downloads[wanted.id]?.status === 'downloading';
-    toast(t('{model} isn’t downloaded. Using {other}.', { model: wanted.name, other: other.name }), {
-      duration: 8000,
-      action: downloading
-        ? undefined
-        : { label: t('Download'), onClick: () => void models.download(wanted.id) },
+    if (!wanted || wanted.installed) {
+      if (wanted?.caution) toast.warning(t(MODEL_CAUTION));
+      return true;
+    }
+    const chosen = await new Promise<string | null>((resolve) => {
+      recording.current = resolve;
+      asking.current = true;
+      setQuestion({ model: bundle(members(models.all, wanted.id), wanted), other, task: null });
+      setOpen(true);
     });
+    if (!chosen) return false;
+    if (chosen === wanted.id) return true;
+    if (other?.caution) toast.warning(t(MODEL_CAUTION));
+    const patch = { model: chosen };
+    if (isNative()) await saves.run(() => backend.updateSessionMeta(session.id, patch));
+    sessions.update(session.id, patch);
+    return true;
+  };
+
+  const accept = (choice: Question, id: string) => {
+    if (!asking.current || done.current === choice) return;
+    done.current = choice;
+    recording.current?.(id);
+    recording.current = null;
+    setOpen(false);
+    choice.task?.run(id);
   };
 
   const download = async () => {
     if (!question) return;
     const { model, task } = question;
+    if (!task) {
+      if (arrived) return accept(question, model.id);
+      setWaiting(question);
+      if (progress?.status === 'downloading') return;
+    }
     const ok = await models.download(model.id, { quiet: true });
     // If the window is still open, the effect below goes on.
-    if (!ok || asking.current || done.current === question) return;
+    if (!task || !ok || asking.current || done.current === question) return;
     // Closed: it may be much later, so don't start anything unasked.
     toast.success(t('{model} is ready', { model: model.name }), {
       duration: Infinity,
@@ -96,30 +118,36 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
   // The model is there now, and the user has waited for it.
   const required = question ? members(models.all, question.model.id) : [];
   const arrived = open && required.length > 0 && required.every((m) => m.installed);
+  const forRecording = question?.task === null;
+  // A background install must never turn the microphone on by itself.
+  const needsConsent = forRecording && waiting !== question;
   useEffect(() => {
-    if (!question || !arrived || done.current === question) return;
-    done.current = question;
-    setOpen(false);
-    question.task.run(question.model.id);
-  }, [arrived, question, setOpen]);
+    if (!question || needsConsent || !arrived || done.current === question) return;
+    accept(question, question.model.id);
+  }, [arrived, question, needsConsent, setOpen]);
 
   const progress = question && models.downloads[question.model.id];
 
   return {
     withModel,
-    replaceIn,
+    prepareRecording,
     dialog: {
       open,
+      forRecording,
+      needsConsent,
+      arrived,
       onOpenChange: setOpen,
       model: question?.model ?? null,
       other: question?.other ?? null,
       /** null while nothing is downloading. */
       percent: progress?.status === 'downloading' ? progress.percent : null,
       onDownload: () => void download(),
-      onCancelDownload: () => question && models.cancelDownload(question.model.id),
+      onCancelDownload: () => {
+        if (forRecording) setOpen(false);
+        if (question) models.cancelDownload(question.model.id);
+      },
       onUseOther: () => {
-        setOpen(false);
-        if (question?.other) question.task.run(question.other.id);
+        if (question?.other) accept(question, question.other.id);
       },
     },
   };

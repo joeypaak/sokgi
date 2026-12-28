@@ -436,10 +436,8 @@ func (s *Service) PickAudioFiles() ([]string, error) {
 	return s.platform.PickFiles("Choose audio to transcribe", "Audio", patterns)
 }
 
-// loadModel loads a Model into the engine. It returns the Model that is used,
-// and the VAD. When want is empty or not installed, that is the default Model,
-// and failing that the first installed catalog Model, so a fresh install "just
-// works" once any Model is downloaded.
+// loadModel only picks an installed model when the session has no choice.
+// An explicit model must still be available when we open it.
 func (s *Service) loadModel(want string) (id string, vad *asr.VAD, err error) {
 	id = s.resolveModel(want)
 	if id == "" {
@@ -488,31 +486,27 @@ func (s *Service) loadModelOf(sess store.Session) (*asr.VAD, error) {
 }
 
 func (s *Service) resolveModel(want string) string {
+	if want != "" {
+		return want
+	}
 	list, err := s.models.List()
 	if err != nil {
-		return want
+		return ""
 	}
-	installed := func(id string) bool {
-		for _, m := range list {
-			if m.ID == id && m.Installed && m.Transcribes() {
-				// Never silently replace a missing model with a pack for another language.
-				return id == want || want == "" || m.Language == "" || m.Language == models.Language(want, "")
-			}
-		}
-		return false
-	}
-	if installed(want) {
-		return want
-	}
-	if set, err := s.store.Settings(); err == nil && installed(set.DefaultModel) {
-		return set.DefaultModel
-	}
+	set, _ := s.store.Settings()
+	var first string
 	for _, m := range list {
-		if installed(m.ID) {
+		if !m.Installed || !m.Transcribes() {
+			continue
+		}
+		if m.ID == set.DefaultModel {
 			return m.ID
 		}
+		if first == "" {
+			first = m.ID
+		}
 	}
-	return want // Path() will explain that it is not installed.
+	return first
 }
 
 func (s *Service) closeVAD() {

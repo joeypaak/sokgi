@@ -326,6 +326,41 @@ func TestNoOtherModelQuietly(t *testing.T) {
 	}
 }
 
+func TestRecordingRequiresSelectedModel(t *testing.T) {
+	svc, sess, _ := exportService(t, Platform{})
+	// A file of the expected size is enough for the catalog to see an
+	// alternative. No real model, microphone or user session is needed.
+	nano, err := svc.models.Find(models.NanoID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := nano.Quants[0]
+	path := filepath.Join(svc.dirs.Models, q.Filename)
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Truncate(path, q.SizeBytes); err != nil {
+		t.Fatal(err)
+	}
+	if svc.resolveModel("") != models.NanoID {
+		t.Fatal("expected an available model for an unset choice")
+	}
+	missing := "tinyasr-ko"
+	if err := svc.UpdateSessionMeta(sess.ID, store.MetaPatch{Model: &missing}); err != nil {
+		t.Fatal(err)
+	}
+	if got := svc.resolveModel(missing); got != missing {
+		t.Fatalf("silently substituted %q", got)
+	}
+	if _, err := svc.StartRecording(sess.ID); !errors.Is(err, models.ErrNotInstalled) {
+		t.Fatalf("start: %v", err)
+	}
+	after, err := svc.store.GetSession(sess.ID)
+	if err != nil || after.Model != missing || after.Language != "Korean" {
+		t.Fatalf("session changed: %q %q, %v", after.Model, after.Language, err)
+	}
+}
+
 func TestEngineReservedForWholeJob(t *testing.T) {
 	svc, sess, _ := exportService(t, Platform{})
 	if !svc.reserveEngine() {

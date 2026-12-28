@@ -18,8 +18,8 @@ interface RecordingOptions {
   session: Session | null;
   createSession: () => Promise<Session | null>;
   showSession: (id: string) => void;
-  /** Runs before a recording starts in this session. */
-  prepare: (session: Session) => Promise<void>;
+  /** Waits for model confirmation. False means the user cancelled. */
+  prepare: (session: Session) => Promise<boolean>;
   sessions: Sessions;
   /** The audio of the recording is saved now. */
   onSaved: () => void;
@@ -61,8 +61,8 @@ export function useRecording({
     const target = makeSession ? await makeSession() : (session ?? (await createSession()));
     if (!target) return;
     try {
+      if (!(await prepare(target))) return;
       if (native) {
-        await prepare(target);
         await saves.idle();
         resume(await backend.startRecording(target.id));
         setDraft(null);

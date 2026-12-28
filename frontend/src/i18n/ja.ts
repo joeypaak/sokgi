@@ -353,7 +353,10 @@ export const ja: Record<string, string> = {
   'Cancel download': 'ダウンロードをキャンセル',
   'Use {model}': '{model} を使う',
   '{model} is ready': '{model} の準備ができました',
-  '{model} isn’t downloaded. Using {other}.': '{model} は未ダウンロードのため、{other} を使用します。',
+  'Record when ready': '準備ができたら録音',
+  'Recording won’t start until you choose a model.': 'モデルを選択するまで録音は始まりません。',
+  'Recording starts when the download finishes. Close this window to keep downloading without recording.':
+    'ダウンロードが完了すると録音が始まります。このウインドウを閉じると、録音せずにダウンロードだけを続けます。',
   'Deleted “{word}”': '「{word}」を削除しました',
   'Wrong': '誤った表記',
   'Correct': '正しい表記',

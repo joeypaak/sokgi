@@ -41,7 +41,7 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 | `GetRecordingStatus()` | `Status` | 녹음 중인지, 어떤 세션인지, 얼마나 지났는지 반환합니다. |
 | `StartSoundCheck(audioSource)` | `void` | 녹음하지 않고 듣기만 하면서 `sessionId`가 빈 `recording-level`을 보냅니다. 녹음을 시작하면 끝납니다. |
 | `StopSoundCheck()` | `void` | 소리 확인을 끝냅니다. |
-| `StartRecording(sessionId)` | `Status` | 모델을 불러오고 세션에 녹음을 시작합니다. 내려받지 않은 모델이면 다른 모델을 쓰고 세션에 저장합니다. |
+| `StartRecording(sessionId)` | `Status` | 모델을 불러오고 세션에 녹음을 시작합니다. 선택한 모델이 설치되어 있지 않으면 오디오 입력을 열기 전에 오류를 반환합니다. |
 | `StopRecording()` | `string` | 녹음을 멈추고 오디오를 저장한 뒤 세션 ID를 반환합니다. |
 | `TranscribeAudioFile(path, options)` | `Session` | 파일을 새 세션으로 가져옵니다. 선택한 모델을 내려받지 않았으면 오류를 반환합니다. |
 | `CancelImportTranscription()` | `void` | 진행 중인 가져오기나 다시 받아쓰기를 멈춥니다. |

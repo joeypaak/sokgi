@@ -119,6 +119,7 @@ export function BottomDock({
   onJumpToRecordingSession,
   onToggleRecord,
 }: BottomDockProps) {
+  const modelReady = model ? models.some((m) => m.id === model && m.installed) : hasInstalledModel;
   const recordingOtherSession = !isRecordingThisSession && Boolean(recordingSessionTitle);
   const maxDur = Math.max(1, audioDuration);
 
@@ -242,7 +243,7 @@ export function BottomDock({
               <span
                 className={clsx(
                   'dock-divider',
-                  !isRecordingThisSession && hasInstalledModel && 'dock-ready-divider',
+                  !isRecordingThisSession && modelReady && 'dock-ready-divider',
                 )}
                 aria-hidden="true"
               />
@@ -254,7 +255,7 @@ export function BottomDock({
                     {formatTimestamp(recordingElapsedSec)}
                   </span>
                 </div>
-              ) : hasInstalledModel ? (
+              ) : modelReady ? (
                 <span className="dock-status dock-status--ready">{t('On-device ready')}</span>
               ) : (
                 <button

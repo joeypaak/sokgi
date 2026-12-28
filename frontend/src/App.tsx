@@ -75,7 +75,7 @@ export function App() {
     session: page.liveSession,
     createSession,
     showSession: (id) => page.show({ mode: 'live', sessionId: id }),
-    prepare: missingModel.replaceIn,
+    prepare: missingModel.prepareRecording,
     sessions,
     onSaved: playback.reload,
   });

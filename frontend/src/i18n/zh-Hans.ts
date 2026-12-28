@@ -351,7 +351,10 @@ export const zhHans: Record<string, string> = {
   'Cancel download': '取消下载',
   'Use {model}': '使用 {model}',
   '{model} is ready': '{model} 已就绪',
-  '{model} isn’t downloaded. Using {other}.': '{model} 尚未下载，将使用 {other}。',
+  'Record when ready': '就绪后开始录音',
+  'Recording won’t start until you choose a model.': '选择模型后才会开始录音。',
+  'Recording starts when the download finishes. Close this window to keep downloading without recording.':
+    '下载完成后将开始录音。关闭此窗口可继续下载，但不会开始录音。',
   'Deleted “{word}”': '已删除“{word}”',
   'Wrong': '错误写法',
   'Correct': '正确写法',

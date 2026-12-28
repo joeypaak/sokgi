@@ -6,6 +6,9 @@ import { platform } from '../platform';
 
 interface MissingModelDialogProps {
   open: boolean;
+  forRecording: boolean;
+  needsConsent: boolean;
+  arrived: boolean;
   onOpenChange: (open: boolean) => void;
   model: ModelInfo | null;
   /** An installed model that could be used instead. */
@@ -20,6 +23,9 @@ interface MissingModelDialogProps {
 /** Asks whether to download the chosen model. Shows the download after that. */
 export function MissingModelDialog({
   open,
+  forRecording,
+  needsConsent,
+  arrived,
   onOpenChange,
   model,
   other,
@@ -30,6 +36,25 @@ export function MissingModelDialog({
 }: MissingModelDialogProps) {
   if (!model) return null;
   const downloading = percent !== null;
+  const ready = arrived && needsConsent;
+  const waiting = downloading && !needsConsent;
+
+  const description = () => {
+    if (ready || (downloading && needsConsent)) {
+      return t('Recording won’t start until you choose a model.');
+    }
+    if (downloading) {
+      return forRecording
+        ? t('Recording starts when the download finishes. Close this window to keep downloading without recording.')
+        : t('Sokgi goes on by itself when the download is done. You can also close this and do something else.');
+    }
+    if (model.system) return t(model.description);
+    const quant = model.quants[0];
+    return t('This model isn’t on your {device} yet. Download size: {size}.', {
+      device: platform.device,
+      size: quant ? formatBytes(quant.sizeBytes) : `${model.approxSizeMb} MB`,
+    });
+  };
 
   return (
     <Dialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
@@ -37,17 +62,13 @@ export function MissingModelDialog({
         <Dialog.Backdrop className="modal-scrim" />
         <Dialog.Popup className="modal-panel question-dialog-popup">
           <Dialog.Title className="question-title">
-            {downloading
+            {ready ? t('{model} is ready', { model: model.name }) : downloading
               ? t('Downloading {model}', { model: model.name })
               : t('Download {model}?', { model: model.name })}
           </Dialog.Title>
           <Dialog.Description className="question-text">
-            {downloading
-              ? t('Sokgi goes on by itself when the download is done. You can also close this and do something else.')
-              : model.system ? t(model.description) : t('This model isn’t on your {device} yet. Download size: {size}.', {
-                  device: platform.device,
-                  size: model.quants[0] ? formatBytes(model.quants[0].sizeBytes) : `${model.approxSizeMb} MB`,
-                })}
+            {description()}
+            {!ready && !downloading && forRecording && <> {t('Recording won’t start until you choose a model.')}</>}
             {!downloading && model.caution && <strong> {t(MODEL_CAUTION)}</strong>}
           </Dialog.Description>
 
@@ -61,7 +82,7 @@ export function MissingModelDialog({
           )}
 
           <div className="question-buttons">
-            {downloading ? (
+            {waiting ? (
               <>
                 <button type="button" className="dock-pill-btn" onClick={onCancelDownload}>
                   {t('Cancel download')}
@@ -77,8 +98,8 @@ export function MissingModelDialog({
                   </button>
                 )}
                 <button type="button" className="primary-btn" onClick={onDownload}>
-                  <Download size={13} strokeWidth={1.7} />
-                  <span>{t('Download')}</span>
+                  {!ready && !downloading && <Download size={13} strokeWidth={1.7} />}
+                  <span>{ready ? t('Record') : downloading ? t('Record when ready') : t('Download')}</span>
                 </button>
               </>
             )}

@@ -56,7 +56,11 @@ Only one quality of each model is installed at a time.
 
 When you transcribe a file or re-transcribe a session with a model that isn't on your computer, Sokgi asks whether to download it or to use one you have. If you leave that window open during the download, Sokgi goes on by itself afterwards.
 
-If a compatible model is installed, recording starts with it and Sokgi tells you which one. For example, Apple Speech for Korean can take the place of a missing Korean TinyASR pack.
+If you press **Record** with a missing model, the microphone stays off until you choose:
+
+- **Download** starts recording when the download finishes if you leave the dialog open. If the download is already in progress, choose **Record when ready**.
+- **Use** followed by an installed model’s name switches this session to that model and starts recording.
+- **Cancel** keeps your selection and leaves the microphone off. **Close** during a download lets the download finish without recording.
 
 ## Use a graphics card on Windows
 
