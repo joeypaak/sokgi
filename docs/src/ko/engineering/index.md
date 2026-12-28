@@ -9,7 +9,7 @@ description: Mac이나 WSL에서 Go, Wails, Bun으로 Sokgi 2를 빌드하고, �
 
 ## Mac에서 앱 실행하기
 
-[Go](https://go.dev) 1.26 이상, [Bun](https://bun.sh), CMake, Ninja, Xcode 명령어 라인 도구를 설치한 뒤 다음 명령을 실행하세요.
+[Go](https://go.dev) 1.26 이상, [Bun](https://bun.sh), CMake, Ninja, Xcode 26 이상과 명령어 라인 도구, [Rust](https://rustup.rs/)를 설치하세요. Rust는 TinyASR 보조 프로그램을 빌드할 때 필요합니다. 배포용 앱에는 이 프로그램이 들어 있습니다.
 
 ```bash
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
@@ -42,6 +42,7 @@ cd ~/sokgi
 
 ```bash
 brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
+rustup target add x86_64-pc-windows-gnu
 GOOS=windows GOARCH=amd64 ./scripts/build-native.sh   # 처음 한 번
 wails3 task windows:package   # bin/Sokgi-setup.exe 생성
 wails3 task windows:test      # PC에서 실행할 테스트를 bin/tests에 생성
@@ -65,7 +66,7 @@ wails3 task windows:test      # PC에서 실행할 테스트를 bin/tests에 생
 ```bash
 go vet ./...
 go test ./...
-cd frontend && bun run build
+cd frontend && bun test && bun run build
 ```
 
 WSL에서는 `go test ./...` 대신 `./scripts/wsl.sh test`를 실행하고, `go vet ./...` 앞에는 `GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++`를 붙이세요.

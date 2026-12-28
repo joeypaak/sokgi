@@ -24,9 +24,9 @@ description: 이름과 전문 용어를 추가해 올바르게 받아쓰고, 자
 | 모델 | 단어를 힌트로 참고 | 틀린 표기 바꾸기 |
 | --- | --- | --- |
 | Qwen3-ASR 0.6B, 1.7B | 예 | 예 |
-| Cohere Transcribe 2 Nano, Cohere Transcribe 2, KoASR Nano 450M | 아니요 | 예 |
+| Cohere Transcribe 2 Nano, Cohere Transcribe 2, KoASR Nano 450M, TinyASR, Apple Speech | 아니요 | 예 |
 
-Cohere와 KoASR 모델에서는 틀린 표기를 추가해야 효과가 있습니다.
+힌트를 지원하지 않는 모델에서는 받아쓰기 결과에 나온 틀린 표기도 함께 추가하세요.
 
 ## 이미 받아쓴 텍스트 고치기
 

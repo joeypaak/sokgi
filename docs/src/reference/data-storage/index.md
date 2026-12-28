@@ -21,6 +21,8 @@ To open the data folder, go to **Settings** (`⌘,`, or `Ctrl+,` on Windows) →
 
 On Windows, everything is in `%APPDATA%\sh.paak.sokgi`, except for the models: those are in `%LOCALAPPDATA%\sh.paak.sokgi\models`.
 
+`models/` holds GGUF files and compressed TinyASR packs (`.tzf.gz`). macOS stores and manages Apple Speech packs separately.
+
 Sokgi 1 used `~/Library/Application Support/com.sokgi.app/` (`%APPDATA%\com.sokgi.app` on Windows). Sokgi 2 doesn't change that folder.
 
 ## Tables

@@ -6,16 +6,18 @@ Local-first live transcription for Macs with Apple silicon and Windows PCs. Spea
 
 Sokgi 2 is written in **Go + Wails v3** with a React UI. Sokgi 1 (Rust + Tauri) also ran on Linux and Intel Macs; its last version is [v1.2.0](https://github.com/joeypaak/sokgi/releases/tag/v1.2.0), and its code is in this repository's history.
 
-TinyASR runs as a separate GPL-3.0-or-later program. Its source archive, license and build script ship in `tinyasr-source.tar.gz` in the Windows installation folder or `Sokgi.app/Contents/Resources` on Mac. The Swift helper uses Apple Speech on supported Macs running macOS 26 or newer. Rebuild both helpers with `bash scripts/build-speech.sh` after editing `scripts/speech/`.
+[Choose a speech model](https://sokgi.paak.sh/guides/models-and-gguf/) for your computer. TinyASR runs on the processor on Mac and Windows. Apple Speech uses system language packs on supported Macs with macOS 26 or later.
 
 ## Build it
 
-You need a Mac with Apple silicon, Go 1.26+, Bun, CMake, Ninja, Xcode 26+ Command Line Tools, stable Rust (via rustup), and the Wails CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`).
+You need a Mac with Apple silicon, Go 1.26+, Bun, CMake, Ninja, Xcode 26+ Command Line Tools, [stable Rust](https://rustup.rs/), and the Wails CLI (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0`).
+
+Rust builds the separate TinyASR program. Swift builds the Apple Speech helper. Both come with the installed app. After editing `scripts/speech/`, rebuild just the helpers with `bash scripts/build-speech.sh` and restart the development app.
 
 ```sh
-./scripts/build-native.sh        # once: builds transcribe.cpp (Metal) into native/
+./scripts/build-native.sh        # once: transcribe.cpp and the speech helpers
 wails3 dev                       # run with hot reload
-wails3 build                     # → bin/sokgi
+wails3 build                     # → bin/Sokgi
 wails3 package                   # → bin/Sokgi.app
 ```
 
@@ -48,7 +50,15 @@ go test -race ./internal/recorder/ ./internal/segmenter/
 ./scripts/wsl.sh test
 ```
 
-Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. The test for Conversation mode also needs `Nemotron-3-Diarization-Q8_0.gguf` there, and the one for My words `Qwen3-ASR-0.6B-Q8_0.gguf`. On macOS they synthesize speech with `say`; on Windows the graphics test can use a pre-recorded file via `$SOKGI_TEST_SPEECH`.
+The regular tests that need a speech model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS_DIR`, or in Sokgi 2's or Sokgi 1's models folder (read only), and are skipped if none is found. The test for Conversation mode also needs `Nemotron-3-Diarization-Q8_0.gguf` there, and the one for My words `Qwen3-ASR-0.6B-Q8_0.gguf`. On macOS they synthesize speech with `say`; on Windows the graphics test can use a pre-recorded file via `$SOKGI_TEST_SPEECH`.
+
+To test live drafts, import and re-transcription on a Mac, build the test beside the helpers. Set `TINYASR_EN` to the absolute path of the English pack. The test uses synthetic speech and a temporary database. Apple Speech needs the English (US) pack already installed.
+
+```sh
+go test -c -tags integration -o native/darwin-arm64/bin/helpers.test ./internal/app
+TINYASR_EN="$HOME/Library/Application Support/sh.paak.sokgi/models/tinyasr-en-ru-uk.tzf.gz" \
+  native/darwin-arm64/bin/helpers.test -test.run TestSpeechHelpers -test.v
+```
 
 ## Release it
 
@@ -65,8 +75,10 @@ Tests that need a real Model look for Cohere Transcribe 2 Nano in `$SOKGI_MODELS
 | `internal/app` | The `Service` the UI calls (one Go method → one TS function) |
 | `internal/store` | SQLite: Sessions, Segments, settings, migrations |
 | `internal/search` | The search window: finds Sessions and commands with fzf's matching |
-| `internal/models` | Model catalog, downloads with SHA-256 checks |
-| `internal/asr` | cgo bridge to transcribe.cpp, Silero VAD, speaker model |
+| `internal/models` | File downloads with SHA-256 checks, macOS language packs and model warnings |
+| `internal/asr` | Runs the selected model via transcribe.cpp or a local helper, plus speech detection and speaker recognition |
+| `internal/speechcmd` | Maps language pack IDs to programs bundled with Sokgi |
+| `scripts/speech` | Rust and Swift helpers and TinyASR rebuild instructions |
 | `internal/audio` | Decode/encode (AudioToolbox on macOS, Media Foundation on Windows, pure-Go WAV/Ogg), mic (miniaudio), system audio (ScreenCaptureKit on macOS, WASAPI loopback on Windows) |
 | `internal/paths` | OS-specific data, model, and cache folders |
 | `internal/words` | My words: hints for the model and spelling replacements |
@@ -89,4 +101,6 @@ Words used in code and UI are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## License
 
-Sokgi is under the [MIT License](LICENSE). The work by others that is inside the app, and its licenses, are listed in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt); `bun scripts/release/notices.ts > THIRD_PARTY_NOTICES.txt` updates that list.
+Sokgi's main application uses the [MIT License](LICENSE). The separate [TinyASR](https://github.com/dkaraush/tinyasr) program uses GPL-3.0-or-later. Its source, license and build instructions ship in `tinyasr-source.tar.gz` in the Windows installation folder or `Sokgi.app/Contents/Resources` on Mac.
+
+See [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) for dependency licenses. Regenerate it with `bun scripts/release/notices.ts > THIRD_PARTY_NOTICES.txt`.

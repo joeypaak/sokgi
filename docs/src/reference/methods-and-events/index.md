@@ -55,10 +55,10 @@ To generate the functions again after changing a method, run `wails3 generate bi
 
 | Method | Returns | What it does |
 | --- | --- | --- |
-| `ListModels()` | `Info[]` | The catalog, and what is installed. |
-| `DownloadModel(modelId, quant)` | `Info` | Downloads one quality (`""` for Standard), checks it, then deletes the other one. |
+| `ListModels()` | `Info[]` | Catalog and installation state, including fixed `language`, system management (`system`) and performance advice (`caution`). |
+| `DownloadModel(modelId, quant)` | `Info` | Downloads and verifies a model file (`""` for Standard), or requests a system pack from macOS. |
 | `CancelModelDownload(modelId)` | `void` | Stops a download. |
-| `DeleteModel(modelId)` | `void` | Unloads the model and deletes its file. |
+| `DeleteModel(modelId)` | `void` | Unloads the model and deletes its file. System packs cannot be deleted here. |
 | `GetGraphics()` | `Graphics` | The graphics chips that models can run on, and whether one had a problem. |
 | `OpenModelPage(modelId, page)` | `void` | Opens the page of the `original` model or of the `gguf` files in the browser. |
 

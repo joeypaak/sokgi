@@ -24,6 +24,8 @@ In **Settings → Models**, choose Korean, English or Japanese as part of the mo
 
 | Model | Standard download | Compact download | Clean / Verbatim | Best for |
 | --- | --- | --- | --- | --- |
+| TinyASR | 32–37 MB per language | — | No | Computers without a dedicated graphics card |
+| Apple Speech | Managed by macOS | — | No | Using system speech packs on macOS 26 or later |
 | Cohere Transcribe 2 Nano | 503 MB | 319 MB | Yes | Live notes in Korean or English |
 | Cohere Transcribe 2 | 2.19 GB | 1.31 GB | Yes | Interviews where accuracy matters more than speed |
 | KoASR Nano 450M | 503 MB | — | Yes | Korean lectures or meetings with English terms |
@@ -50,17 +52,17 @@ Only one quality of each model is installed at a time.
 1. Open **Settings** (`⌘,`, or `Ctrl+,` on Windows) → **Models**.
 2. Under the model you want, choose **Standard** or **Compact** if available, then click **Download**. You can cancel a download at any time.
 3. To change the quality of an installed model, choose the other option and click **Switch to Compact** (or **Switch to Standard**). Sokgi removes the old file only after the new one has downloaded and been verified, so a cancelled switch keeps your current model working. Your sessions and default model are unaffected.
-4. To reclaim disk space, click **Delete** next to an installed model.
+4. Click **Delete** to remove a file downloaded by Sokgi. macOS manages Apple Speech packs separately.
 
 ### If the chosen model isn't downloaded
 
 When you transcribe a file or re-transcribe a session with a model that isn't on your computer, Sokgi asks whether to download it or to use one you have. If you leave that window open during the download, Sokgi goes on by itself afterwards.
 
-A recording starts right away with a model you have, so that nothing is lost, and Sokgi tells you which one.
+If a compatible model is installed, recording starts with it and Sokgi tells you which one. For example, Apple Speech for Korean can take the place of a missing Korean TinyASR pack.
 
 ## Use a graphics card on Windows
 
-A graphics card runs the models much faster than the processor, above all the larger ones. Sokgi works with cards from NVIDIA, AMD, and Intel that support Vulkan; an up-to-date driver is all you need.
+A graphics card can speed up Cohere, KoASR and Qwen3-ASR. Sokgi works with NVIDIA, AMD and Intel cards that support Vulkan. Keep the driver up to date. TinyASR always runs on the processor.
 
 Under **Settings** (`Ctrl+,`) → **Models** → **Run models on**, choose:
 
@@ -68,11 +70,13 @@ Under **Settings** (`Ctrl+,`) → **Models** → **Run models on**, choose:
 - **The name of a graphics chip**: also one inside the processor. Newer ones can be faster than the processor, older ones are often slower.
 - **Processor**: if the text looks wrong or Sokgi has problems with your card.
 
-If the card fails, Sokgi continues on the processor by itself. The setting doesn't appear if Sokgi finds no graphics chip it can use, or on a Mac, where Sokgi always uses the graphics chip.
+If the card fails, Sokgi continues on the processor by itself. The setting doesn't appear if Sokgi finds no graphics chip it can use, or on a Mac.
 
 ## Where the models come from
 
-The developer of KoASR Nano, [minpeter](https://huggingface.co/minpeter), publishes its GGUF file. The other GGUF files come from [handy-computer](https://huggingface.co/handy-computer), the developers of `transcribe.cpp`. Every download is pinned to the commit shown, so the file can't change after release, and Sokgi checks each file's size and SHA-256 before using it.
+TinyASR uses [Telegram’s language packs](https://huggingface.co/TelegramMessenger/TinyASR/tree/7a22af6ecb5b28aab96afb92be6b528b079a4d7d/models) (`.tzf.gz`, GPL-3.0). Apple supplies the Apple Speech packs through macOS.
+
+The developer of KoASR Nano, [minpeter](https://huggingface.co/minpeter), publishes its GGUF file. The other GGUF files come from [handy-computer](https://huggingface.co/handy-computer), the developers of `transcribe.cpp`. Sokgi downloads files from a specific revision on Hugging Face and checks each file’s size and SHA-256 before installing it.
 
 | Model | Original model | GGUF files (pinned commit) | Standard | Compact | License |
 | --- | --- | --- | --- | --- | --- |

@@ -21,6 +21,8 @@ Sokgi는 모든 데이터를 사용자 컴퓨터에 저장합니다. 받아쓴 �
 
 Windows에서는 모두 `%APPDATA%\sh.paak.sokgi`에 있고, 모델만 `%LOCALAPPDATA%\sh.paak.sokgi\models`에 있습니다.
 
+`models/`에는 GGUF 파일과 TinyASR 언어 파일(`.tzf.gz`)이 있습니다. Apple Speech 언어 파일은 macOS가 별도로 관리합니다.
+
 Sokgi 1은 `~/Library/Application Support/com.sokgi.app/`(Windows에서는 `%APPDATA%\com.sokgi.app`)을 사용했습니다. Sokgi 2는 이 폴더를 바꾸지 않습니다.
 
 ## 테이블

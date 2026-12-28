@@ -32,7 +32,7 @@ _Avoid_: Upload
 ## Models
 
 **Model**:
-A speech recognition system the user can install and transcribe with, such as Cohere Transcribe 2 Nano or Qwen3-ASR 1.7B. Each **Model** is installed as exactly one **Quant** at a time. Sokgi offers no Whisper Models (see ADR 0007).
+A speech recognition system the user can install and transcribe with, such as Cohere Transcribe 2 Nano or Qwen3-ASR 1.7B. Sokgi keeps one **Quant** per downloadable **Model**. Each TinyASR or Apple Speech language pack appears as its own **Model**. macOS manages Apple Speech without a **Quant** choice. Sokgi offers no Whisper Models (see ADR 0007).
 _Avoid_: Engine, ASR, GGUF (when meaning the model itself)
 
 **Quant**:
@@ -47,7 +47,7 @@ A smaller **Quant** of a **Model**, offered only when its accuracy is close enou
 _Avoid_: Lite, small, Q4
 
 **Default model**:
-The **Model** a new session transcribes with unless the user picks another. There is none until the first **Model** is downloaded, which then becomes the **Default model**.
+The **Model** a new session transcribes with unless the user picks another. The user can choose it during **Onboarding** or in Settings. If it is still unset, the first speech **Model** downloaded through Sokgi becomes the default.
 
 **Onboarding**:
 The four steps a new user sees at the first start: welcome, choosing a **Model**, a **Sound check** and a first recording. Someone without a **Model** who skipped it is offered one in an empty **Session**.

@@ -9,7 +9,7 @@ To try the released app, see [Install Sokgi](/guides/install/). To work on it, y
 
 ## Start the app on a Mac
 
-Install [Go](https://go.dev) 1.26 or later, [Bun](https://bun.sh), CMake, Ninja, and the Xcode Command Line Tools. Then:
+Install [Go](https://go.dev) 1.26 or later, [Bun](https://bun.sh), CMake, Ninja, Xcode 26 or later with its command line tools, and [Rust](https://rustup.rs/). Rust builds the TinyASR helper. The installed app includes it. Then:
 
 ```bash
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
@@ -42,6 +42,7 @@ The installer is built on a Mac:
 
 ```bash
 brew install mingw-w64 makensis shaderc vulkan-headers spirv-headers
+rustup target add x86_64-pc-windows-gnu
 GOOS=windows GOARCH=amd64 ./scripts/build-native.sh   # once
 wails3 task windows:package   # writes bin/Sokgi-setup.exe
 wails3 task windows:test      # writes bin/tests, to run on a PC
@@ -65,7 +66,7 @@ If text appears but is gone after reopening the session, look at the commit step
 ```bash
 go vet ./...
 go test ./...
-cd frontend && bun run build
+cd frontend && bun test && bun run build
 ```
 
 In WSL, run `./scripts/wsl.sh test` instead of `go test ./...`, and pass `GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++` before `go vet ./...`.

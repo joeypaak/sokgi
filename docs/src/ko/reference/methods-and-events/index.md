@@ -55,10 +55,10 @@ description: Sokgi의 화면이 호출하는 Go 메서드와 Go가 화면으로 
 
 | 메서드 | 반환값 | 설명 |
 | --- | --- | --- |
-| `ListModels()` | `Info[]` | 모델 목록과 설치 상태를 반환합니다. |
-| `DownloadModel(modelId, quant)` | `Info` | 한 버전을 내려받아(`""`이면 표준) 확인한 뒤 다른 버전을 삭제합니다. |
+| `ListModels()` | `Info[]` | 설치 상태, 고정 언어(`language`), 시스템 관리 여부(`system`), 성능 주의 표시(`caution`)를 포함한 모델 목록입니다. |
+| `DownloadModel(modelId, quant)` | `Info` | 모델 파일을 내려받아 확인합니다(`""`이면 표준). Apple Speech는 macOS에 설치를 요청합니다. |
 | `CancelModelDownload(modelId)` | `void` | 다운로드를 취소합니다. |
-| `DeleteModel(modelId)` | `void` | 모델을 메모리에서 내리고 파일을 삭제합니다. |
+| `DeleteModel(modelId)` | `void` | 모델을 메모리에서 내리고 파일을 삭제합니다. 시스템 모델은 삭제할 수 없습니다. |
 | `GetGraphics()` | `Graphics` | 모델을 실행할 수 있는 그래픽 장치 목록과, 그래픽 카드에 문제가 있었는지 알려 줍니다. |
 | `OpenModelPage(modelId, page)` | `void` | 원본 모델(`original`)이나 GGUF 파일(`gguf`) 페이지를 브라우저로 엽니다. |
 
