@@ -1,21 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <title>Sokgi App Icon</title>
   <defs>
-    <clipPath id="sokgi-tile-clip">
-      <rect x="0" y="0" width="256" height="256" rx="56"/>
-    </clipPath>
-    <pattern id="sokgi-drafting-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 16 0 V 32 M 0 16 H 32" fill="none" stroke="#252F3D" stroke-opacity="0.06" stroke-width="1"/>
-      <path d="M 0 0 V 32 M 0 0 H 32" fill="none" stroke="#252F3D" stroke-opacity="0.12" stroke-width="1"/>
-      <path d="M 0 0 H 4.5 M 27.5 0 H 32 M 0 0 V 4.5 M 0 27.5 V 32" fill="none" stroke="#252F3D" stroke-opacity="0.24" stroke-width="1.2"/>
-    </pattern>
+    <linearGradient id="sokgi-paper-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#231F1C" stop-opacity="0.06"/>
+    </linearGradient>
   </defs>
-  <g clip-path="url(#sokgi-tile-clip)">
-    <rect x="0" y="0" width="256" height="256" fill="#EBE7E4"/>
-    <rect x="0" y="0" width="256" height="256" fill="url(#sokgi-drafting-grid)"/>
+  <rect x="0" y="0" width="256" height="256" rx="58" fill="#F7F2E8"/>
+  <rect x="0" y="0" width="256" height="256" rx="58" fill="url(#sokgi-paper-sheen)"/>
+  <rect x="0.75" y="0.75" width="254.5" height="254.5" rx="57.25" fill="none" stroke="#231F1C" stroke-opacity="0.1" stroke-width="1.5"/>
+  <g transform="translate(34 36) scale(0.735)">
+    <path fill="#231F1C" d="M 70 30 C 106 25, 149 23, 186 26 C 219 29, 236 49, 237 83 C 238 105, 236 122, 232 136 C 228 150, 215 157, 199 156 C 180 155, 169 144, 168 126 C 168 118, 168 112, 167 108 C 165 94, 152 87, 127 88 C 102 89, 88 97, 88 113 C 88 120, 88 126, 87 131 C 86 149, 75 161, 57 160 C 40 159, 27 152, 23 137 C 19 123, 19 106, 20 86 C 21 53, 37 35, 70 30 Z"/>
+    <path fill="#D94B3D" d="M 57 182 C 86 151, 146 146, 196 174 C 209 182, 212 199, 203 212 C 194 224, 177 227, 164 218 C 142 203, 112 204, 95 220 C 84 230, 66 230, 56 218 C 46 207, 46 193, 57 182 Z"/>
   </g>
-  <rect x="0.75" y="0.75" width="254.5" height="254.5" rx="55.25" fill="none" stroke="#252F3D" stroke-opacity="0.12" stroke-width="1.5"/>
-  <path d="M 60 68 H 164 V 100 H 92 V 140 H 60 Z" fill="#8F3B2E"/>
-  <path d="M 164 68 H 196 V 140 H 164 Z" fill="#C98A42"/>
-  <path d="M 82.75 166.75 A 64 64 0 0 1 173.25 166.75 L 150.63 189.37 A 32 32 0 0 0 105.37 189.37 Z" fill="#5B4B5E"/>
 </svg>
