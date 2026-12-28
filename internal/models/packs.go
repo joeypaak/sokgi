@@ -1,10 +1,7 @@
 package models
 
 import (
-	"context"
-	"fmt"
 	"strings"
-	"time"
 
 	"github.com/joeypaak/sokgi/internal/speechcmd"
 )
@@ -26,26 +23,20 @@ func tinyModels() []Info {
 	var out []Info
 	for _, p := range packs {
 		filename := p.file + ".tzf.gz"
-		q := Quant{Tier: Standard, Quant: "INT4", Filename: "tinyasr-" + filename, DownloadURL: base + "/resolve/" + rev + "/models/" + filename, SizeBytes: p.size, SHA256: p.sha}
-		item := Info{ID: "tinyasr-" + p.code, Name: "TinyASR · " + p.language, Language: p.language,
+		q := Quant{
+			Tier: Standard, Quant: "INT4", Filename: "tinyasr-" + filename,
+			DownloadURL: base + "/resolve/" + rev + "/models/" + filename,
+			SizeBytes:   p.size, SHA256: p.sha,
+		}
+		item := Info{ID: speechcmd.Tiny + "-" + p.code, Name: "TinyASR · " + p.language, Language: p.language,
 			Description: "Small download. Runs on the processor, even without a graphics card.",
-			Quants:      []Quant{q}, Source: &Source{OriginalModel: repo, OriginalURL: base, Revision: rev, License: "GPL-3.0"}}
+			Quants:      []Quant{q},
+			Source:      &Source{OriginalModel: repo, OriginalURL: base, Revision: rev, License: "GPL-3.0"},
+		}
 		item.pointAt(q)
 		out = append(out, item)
 	}
 	return out
-}
-
-// A system language pack can be installed by a different app. Refresh the
-// snapshot periodically, without launching Swift on every model path lookup.
-func (m *Manager) appleModels() []Info {
-	m.appleMu.Lock()
-	defer m.appleMu.Unlock()
-	if time.Now().After(m.refreshAt) {
-		m.apple = systemModels()
-		m.refreshAt = time.Now().Add(time.Minute)
-	}
-	return m.apple
 }
 
 func appleCatalog(status string) []Info {
@@ -55,7 +46,7 @@ func appleCatalog(status string) []Info {
 			if line != p.code+" available" && line != p.code+" installed" {
 				continue
 			}
-			out = append(out, Info{ID: "apple-speech-" + p.code, Name: "Apple Speech · " + p.language,
+			out = append(out, Info{ID: speechcmd.Apple + "-" + p.code, Name: "Apple Speech · " + p.language,
 				Language: p.language, System: true, Installed: line == p.code+" installed", Quants: []Quant{},
 				Description: "On-device speech recognition managed by macOS."})
 		}
@@ -63,35 +54,11 @@ func appleCatalog(status string) []Info {
 	return out
 }
 
-func (m *Manager) installApple(ctx context.Context, id string, report func(Progress)) error {
-	cmd, err := speechcmd.Command(ctx, "apple-speech", "install", strings.TrimPrefix(id, "apple-speech-"))
-	if err != nil {
-		return err
-	}
-	err = cmd.Run()
-	m.appleMu.Lock()
-	m.refreshAt = time.Time{}
-	m.appleMu.Unlock()
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	if err != nil {
-		return fmt.Errorf("Apple Speech installation failed: %w", err)
-	}
-	item, err := m.Find(id)
-	if err != nil || !item.Installed {
-		return fmt.Errorf("Apple Speech language unavailable")
-	}
-	if report != nil {
-		report(Progress{ModelID: id, Status: "completed", Percent: 100})
-	}
-	return nil
-}
-
 // Language keeps session metadata in sync with single-language packs.
 func Language(id, fallback string) string {
+	_, code := speechcmd.Pack(id)
 	for _, p := range packs {
-		if id == "tinyasr-"+p.code || id == "apple-speech-"+p.code {
+		if p.code == code {
 			return p.language
 		}
 	}

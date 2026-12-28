@@ -24,10 +24,10 @@ type helper struct {
 	out *bufio.Reader
 }
 
-func startHelper(id, path string) (*helper, error) {
-	name, args := "apple-speech", []string{"serve", strings.TrimPrefix(id, "apple-speech-")}
-	if lang, ok := strings.CutPrefix(id, "tinyasr-"); ok {
-		name, args = "tinyasr", []string{lang}
+func startHelper(name, lang, path string) (*helper, error) {
+	args := []string{lang}
+	if name == speechcmd.Apple {
+		args = []string{"serve", lang}
 	}
 	cmd, err := speechcmd.Command(context.Background(), name, args...)
 	if err != nil {
@@ -48,7 +48,7 @@ func startHelper(id, path string) (*helper, error) {
 	h := &helper{cmd, in, bufio.NewReader(out)}
 	timer := time.AfterFunc(30*time.Second, h.kill)
 	defer timer.Stop()
-	if name == "tinyasr" {
+	if name == speechcmd.Tiny {
 		if err = h.sendModel(path); err != nil {
 			h.close()
 			return nil, err

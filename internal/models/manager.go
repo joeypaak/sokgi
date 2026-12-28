@@ -23,12 +23,10 @@ type Progress struct {
 // ErrNotInstalled is returned when a Model is needed but not downloaded yet.
 var ErrNotInstalled = errors.New("model not installed")
 
-// Manager finds, downloads and deletes Model files in one folder.
+// Manager combines local model files with the system speech catalog.
 type Manager struct {
-	dir       string
-	appleMu   sync.Mutex
-	apple     []Info
-	refreshAt time.Time
+	dir    string
+	system systemCatalog
 
 	// mu guards downloads. A sync.Mutex lets only one goroutine at a time
 	// run the code between Lock and Unlock, so two goroutines never change
@@ -77,7 +75,7 @@ func (m *Manager) List() ([]Info, error) {
 		}
 	}
 
-	catalog = append(catalog, m.appleModels()...)
+	catalog = append(catalog, m.system.list()...)
 	entries, err := os.ReadDir(m.dir)
 	if err != nil {
 		return nil, err
@@ -120,7 +118,7 @@ func (m *Manager) Find(id string) (Info, error) {
 	return Info{}, fmt.Errorf("unknown model %q", id)
 }
 
-// Path returns the file of an installed Model.
+// Path returns the file of an installed Model, or the ID for a system pack.
 func (m *Manager) Path(id string) (string, error) {
 	item, err := m.Find(id)
 	if err != nil {
@@ -178,27 +176,21 @@ func (m *Manager) CancelDownload(id string) {
 // once it is verified, deletes the Model's other Quants. A failed or
 // cancelled switch therefore leaves the previous Quant in place.
 //
-// The first ASR download also fetches Silero VAD, which live transcription
+// The first file download for ASR also fetches Silero VAD, which live transcription
 // uses to find pauses.
 func (m *Manager) Download(ctx context.Context, id, quant string, report func(Progress)) (Info, error) {
-	if strings.HasPrefix(id, "apple-speech-") {
-		item, err := m.Find(id)
-		if err != nil || !item.System {
-			return Info{}, errors.New("Apple Speech unavailable")
-		}
-		if err = m.downloadOne(ctx, id, Quant{}, report); err != nil {
+	model, err := m.Find(id)
+	if err != nil {
+		return Info{}, err
+	}
+	if model.System {
+		err = m.withDownload(ctx, id, func(ctx context.Context) error {
+			return m.installApple(ctx, id, report)
+		})
+		if err != nil {
 			return Info{}, err
 		}
 		return m.Find(id)
-	}
-	var model Info
-	for _, item := range Catalog() {
-		if item.ID == id {
-			model = item
-		}
-	}
-	if model.ID == "" {
-		return Info{}, fmt.Errorf("unknown model %q", id)
 	}
 	q, ok := model.QuantByName(quant)
 	if !ok {
@@ -226,6 +218,14 @@ func (m *Manager) Download(ctx context.Context, id, quant string, report func(Pr
 }
 
 func (m *Manager) downloadOne(ctx context.Context, id string, q Quant, report func(Progress)) error {
+	return m.withDownload(ctx, id, func(ctx context.Context) error {
+		return download(ctx, m.dir, id, q, report)
+	})
+}
+
+// withDownload owns cancellation and prevents two installs of the same
+// model. System installs have no file, quant or byte count.
+func (m *Manager) withDownload(ctx context.Context, id string, run func(context.Context) error) error {
 	// context.WithCancel gives us a ctx that we can stop by calling cancel.
 	// Storing cancel in the map is how CancelDownload reaches this download.
 	ctx, cancel := context.WithCancel(ctx)
@@ -245,8 +245,5 @@ func (m *Manager) downloadOne(ctx context.Context, id string, q Quant, report fu
 		m.mu.Unlock()
 	}()
 
-	if strings.HasPrefix(id, "apple-speech-") {
-		return m.installApple(ctx, id, report)
-	}
-	return download(ctx, m.dir, id, q, report)
+	return run(ctx)
 }

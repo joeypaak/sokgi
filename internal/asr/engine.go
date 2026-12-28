@@ -15,6 +15,8 @@ import (
 	"strings"
 	"sync"
 	"unsafe"
+
+	"github.com/joeypaak/sokgi/internal/speechcmd"
 )
 
 // SampleRate is the audio rate every model here expects: 16,000 samples
@@ -141,8 +143,8 @@ func (e *Engine) loadLocked(modelID, path string) error {
 	}
 	e.freeLocked()
 	e.placed = choice
-	if strings.HasPrefix(modelID, "tinyasr-") || strings.HasPrefix(modelID, "apple-speech-") {
-		h, err := startHelper(modelID, path)
+	if name, lang := speechcmd.Pack(modelID); name != "" {
+		h, err := startHelper(name, lang, path)
 		if err != nil {
 			return err
 		}

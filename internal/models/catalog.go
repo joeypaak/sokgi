@@ -10,7 +10,7 @@ import (
 // Quant is one downloadable precision level of a Model (see GLOSSARY.md).
 type Quant struct {
 	Caution     bool   `json:"caution"`
-	Quant       string `json:"quant"` // GGUF quantization type, e.g. "Q8_0"
+	Quant       string `json:"quant"` // Precision, e.g. "Q8_0" or "INT4"
 	Tier        string `json:"tier"`  // "standard" or "compact"
 	Filename    string `json:"filename"`
 	DownloadURL string `json:"downloadUrl"`
@@ -49,9 +49,9 @@ type Info struct {
 	IsSpeakers         bool    `json:"isSpeakers"` // Tells voices apart; writes no text.
 	IsCustom           bool    `json:"isCustom"`
 	Recommended        bool    `json:"recommended"`
-	Quants             []Quant `json:"quants"` // Standard first; empty for imported models.
+	Quants             []Quant `json:"quants"` // Standard first; empty for system and imported models.
 	InstalledQuant     *string `json:"installedQuant"`
-	Source             *Source `json:"source"` // nil for imported models.
+	Source             *Source `json:"source"` // nil for system and imported models.
 }
 
 // Model ids. They are stored in Sessions, so never rename one.
