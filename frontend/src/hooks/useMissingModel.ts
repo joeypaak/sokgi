@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { modelOptions } from '../domain/models';
 import { MODEL_CAUTION, transcribes, type ModelInfo, type Session } from '../domain/session';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
@@ -45,12 +46,7 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
   });
 
   const installed = models.all.filter((m) => transcribes(m) && m.installed);
-  const find = (id: string) => {
-    const wanted = models.all.find((m) => m.id === id && transcribes(m));
-    const suitable = installed.filter((m) => !wanted || !m.language || m.language === wanted.language);
-    const other = suitable.find((m) => m.id === defaultModel) ?? suitable[0] ?? null;
-    return { wanted, other };
-  };
+  const find = (id: string) => modelOptions(models.all, id, defaultModel);
 
   /** Runs the task with this model, and asks first if it isn't there. */
   const withModel = (id: string, task: ModelTask) => {

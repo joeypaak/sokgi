@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { MOCK_MODELS } from '../demo/sessions';
+import { modelForDisplay } from '../domain/models';
 import { transcribes, type DownloadProgress, type ModelInfo } from '../domain/session';
 import { SPEAKER_MODEL_ID } from '../domain/speakers';
 import { t } from '../i18n';
@@ -93,9 +94,7 @@ export function useModels(device: string) {
   };
 
   return {
-    all: models.map((m) => m.language
-      ? { ...m, name: `${m.name.split(' · ')[0]} · ${t(m.language)}` }
-      : m.caution && m.recommended ? { ...m, recommended: false } : m),
+    all: models.map((m) => modelForDisplay(m, t)),
     setModels,
     downloads,
     hasInstalledModel: models.some((m) => transcribes(m) && m.installed),

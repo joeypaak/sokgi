@@ -10,6 +10,7 @@ import {
   type ModelInfo,
   type TranscriptSegment,
 } from '../domain/session';
+import { starterDescriptions } from '../domain/models';
 import { useSoundCheck } from '../hooks/useSoundCheck';
 import { languageChoices, t } from '../i18n';
 import { hasKorean } from '../lib/korean';
@@ -19,12 +20,6 @@ import { LiveWaveform } from './LiveWaveform';
 import { LiveCursor, LiveWords } from './LiveWords';
 import { RecordButton, type RecordingChange } from './RecordButton';
 import { Dropdown } from './ui/Dropdown';
-
-/** The models to choose from here, in plain words. Settings has all of them. */
-export const OFFERED: Record<string, string> = {
-  'cohere-transcribe-2-nano': 'Quick on every computer. Korean and English.',
-  'cohere-transcribe-2': 'More accurate and for more languages, but slower.',
-};
 
 const SOURCE_ICONS = { mic: Mic, system: Laptop, both: Layers2 };
 
@@ -160,7 +155,7 @@ export function ModelPage({
               {m.recommended && <span className="model-badge">{t('Recommended')}</span>}
             </>
           ),
-          text: m.caution ? t(MODEL_CAUTION) : t(OFFERED[m.id] ?? m.description),
+          text: m.caution ? t(MODEL_CAUTION) : t(starterDescriptions[m.id] ?? m.description),
           side: m.installed ? t('Installed') : m.system ? 'macOS' : m.quants[0] && formatBytes(m.quants[0].sizeBytes),
         }))}
       />
