@@ -1,12 +1,12 @@
 {
 	"fixed": {
-		"file_version": "2.2.3",
-		"product_version": "2.2.3"
+		"file_version": "2.2.4",
+		"product_version": "2.2.4"
 	},
 	"info": {
 		"0409": {
-			"FileVersion": "2.2.3",
-			"ProductVersion": "2.2.3",
+			"FileVersion": "2.2.4",
+			"ProductVersion": "2.2.4",
 			"CompanyName": "Sokgi",
 			"FileDescription": "Sokgi",
 			"LegalCopyright": "(c) 2026, Sokgi",
