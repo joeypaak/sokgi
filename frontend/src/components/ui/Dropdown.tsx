@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Select } from '@base-ui/react/select';
 import { Check, ChevronDown } from 'lucide-react';
 import { usePopup } from '../../lib/popups';
@@ -6,7 +7,7 @@ export interface DropdownProps<T extends string> {
   value: T;
   /** What the button says, if the value may be missing from the choices. */
   valueText?: string;
-  choices: { value: T; text: string }[];
+  choices: { value: T; text: string; icon?: ReactNode; tone?: string }[];
   onChange: (value: T) => void;
   /** In px. Without it, the button is as wide as what it is in. */
   width?: number;
@@ -46,7 +47,8 @@ export function Dropdown<T extends string>({ value, valueText, choices, onChange
         <Select.Positioner alignItemWithTrigger={false} sideOffset={4} className="ui-positioner">
           <Select.Popup className="ui-popup ui-select-popup">
             {choices.map((choice) => (
-              <Select.Item key={choice.value} value={choice.value} className="ui-menu-item">
+              <Select.Item key={choice.value} value={choice.value} className="ui-menu-item" data-engine={choice.tone}>
+                {choice.icon}
                 <Select.ItemText>{choice.text}</Select.ItemText>
                 <Select.ItemIndicator className="ui-check">
                   <Check size={13} strokeWidth={1.9} />

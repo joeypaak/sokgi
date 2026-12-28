@@ -78,7 +78,7 @@ export const ko: Record<string, string> = {
   Download: '내려받기',
   'Download {tier}, then remove the installed file': '{tier} 버전을 내려받은 뒤 설치된 파일을 지워요',
   'Download a local model to begin': '시작하려면 로컬 모델을 내려받으세요',
-  'Download Cohere Transcribe 2 Nano': 'Cohere Transcribe 2 Nano 내려받기',
+  'Download {model}': '{model} 내려받기',
   'Download model': '모델 내려받기',
   'Downloading Sokgi {version} · {percent}%': 'Sokgi {version} 내려받는 중 · {percent}%',
   'Downloading the speaker model (104 MB)…': '화자 구분 모델을 내려받는 중… (104 MB)',
@@ -235,8 +235,8 @@ export const ko: Record<string, string> = {
   "Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.":
     '최소화하면 움직임과 마우스 빛이 꺼져요. 시스템에서 동작 줄이기를 켜면 항상 최소화돼요',
   'Software update': '소프트웨어 업데이트',
-  'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
-    'Sokgi는 이 {device} 안에서 바로 음성을 인식해요. Cohere Transcribe 2 Nano(약 500 MB)를 내려받으면 한국어와 영어를 실시간으로 받아쓸 수 있어요.',
+  'Download a model to transcribe speech directly on your {device}.':
+    '이 {device}에서 음성을 바로 받아쓰려면 모델을 내려받으세요.',
   'Start / Stop recording': '녹음 시작 / 정지',
   'Start recording': '녹음 시작',
   'Start Recording': '녹음 시작',

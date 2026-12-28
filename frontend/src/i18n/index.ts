@@ -31,6 +31,7 @@ export function resolveLocale(pref: string | undefined): Locale {
 }
 
 let current: Locale = resolveLocale('system');
+export const currentLocale = () => current;
 const listeners = new Set<() => void>();
 
 export function setLocale(locale: Locale) {

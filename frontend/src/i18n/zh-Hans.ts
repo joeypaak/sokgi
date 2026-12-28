@@ -75,7 +75,7 @@ export const zhHans: Record<string, string> = {
   Download: '下载',
   'Download {tier}, then remove the installed file': '下载 {tier} 版本,然后删除已安装的文件',
   'Download a local model to begin': '下载本地模型即可开始',
-  'Download Cohere Transcribe 2 Nano': '下载 Cohere Transcribe 2 Nano',
+  'Download {model}': '下载 {model}',
   'Download model': '下载模型',
   'Downloading Sokgi {version} · {percent}%': '正在下载 Sokgi {version} · {percent}%',
   'Downloading the speaker model (104 MB)…': '正在下载说话人识别模型… (104 MB)',
@@ -231,8 +231,8 @@ export const zhHans: Record<string, string> = {
   "Reduced turns off movement and the mouse light. Your system's Reduce Motion setting always applies.":
     '“减弱”会关闭移动效果和跟随鼠标的光。始终遵循系统的“减弱动态效果”设置',
   'Software update': '软件更新',
-  'Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.':
-    'Sokgi 直接在这台 {device} 上识别语音。下载 Cohere Transcribe 2 Nano(约 500 MB)即可开始实时转写韩语和英语。',
+  'Download a model to transcribe speech directly on your {device}.':
+    '下载模型后，即可直接在这台 {device} 上转写语音。',
   'Start / Stop recording': '开始 / 停止录音',
   'Start recording': '开始录音',
   'Start Recording': '开始录音',

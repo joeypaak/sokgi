@@ -5,26 +5,26 @@ description: Compare Sokgi's speech models and choose Standard or Compact qualit
 
 # Choose a speech model
 
-Start with **Cohere Transcribe 2 Nano** for Korean or English meetings. If names or technical terms often come out wrong, [try the same recording again](/guides/transcribe-audio-files/) with the larger **Cohere Transcribe 2**. For other languages, try **Qwen3-ASR**, which covers 30.
+**KoASR Nano 450M** appears first when either the app language or the transcription language is Korean. Otherwise, **Cohere Transcribe 2 Nano** appears first. If names or technical terms often come out wrong, [try the same recording again](/guides/transcribe-audio-files/) with the larger **Cohere Transcribe 2**. For other languages, try **Qwen3-ASR**, which covers 30.
 
 If the same few names or terms keep coming out wrong, [teach Sokgi your words](/guides/my-words/). That works with every model.
 
 ## On a slower computer
 
-If Sokgi warns that a model may slow down your computer, try **TinyASR** for the language you speak. You can also close other apps or choose **Compact** where available. The warning is an estimate. You can still use the model.
+If Sokgi warns that a model may slow down your computer, try **TinyASR**. You can also close other apps or choose **Compact** where available. The warning is an estimate. You can still use the model.
 
 Sokgi checks available memory locally. On Windows it also considers the processor and the graphics card selected for the model. A warning can change when you switch quality or return to Sokgi after closing other apps.
 
-- **[TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)** runs on the processor on Mac and Windows. Download one language at a time (about 32–37 MB). The graphics setting has no effect on TinyASR.
+- **[TinyASR](https://huggingface.co/TelegramMessenger/TinyASR)** runs on the processor on Mac and Windows. One download installs Korean and English (about 68 MB total). The graphics setting has no effect on TinyASR.
 - **Apple Speech** appears on supported Macs running macOS 26 or later. Choose **Download** if the language is missing. macOS manages these files and shares them with other apps, so Sokgi has no Delete button for them.
 
-In **Settings → Models**, choose Korean, English or Japanese as part of the model name. Only languages supported on your device appear. Both options work offline once installed and use a fixed language. Choose another model for automatic language detection.
+In **Settings → Models**, click **Download** once for either engine. Sokgi installs the missing Korean and English packs, subject to availability on your Mac for Apple Speech. In session or import settings, choose **Korean** or **English** under **Language**. Both engines work offline in the selected language. Choose another model for automatic language detection.
 
 ## Compare models
 
 | Model | Standard download | Compact download | Clean / Verbatim | Best for |
 | --- | --- | --- | --- | --- |
-| TinyASR | 32–37 MB per language | — | No | Computers without a dedicated graphics card |
+| TinyASR | About 68 MB | — | No | Computers without a dedicated graphics card |
 | Apple Speech | Managed by macOS | — | No | Using system speech packs on macOS 26 or later |
 | Cohere Transcribe 2 Nano | 503 MB | 319 MB | Yes | Live notes in Korean or English |
 | Cohere Transcribe 2 | 2.19 GB | 1.31 GB | Yes | Interviews where accuracy matters more than speed |

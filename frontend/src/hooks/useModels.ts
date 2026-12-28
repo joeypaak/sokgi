@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { MOCK_MODELS } from '../demo/sessions';
-import { modelForDisplay } from '../domain/models';
+import { engineOf, members, modelForDisplay } from '../domain/models';
 import { transcribes, type DownloadProgress, type ModelInfo } from '../domain/session';
 import { SPEAKER_MODEL_ID } from '../domain/speakers';
 import { t } from '../i18n';
@@ -30,7 +30,31 @@ export function useModels(device: string) {
     };
   }, [native, device]);
 
+  // A single install action can span two native downloads. Keep the progress
+  // and cancellation target stable even if the selected language changes.
+  const jobs = useRef(new Map<string, {
+    ids: string[]; active: string; done: number; total: number; cancelled: boolean;
+  }>());
+
+  function show(ids: string[], status: string, percent = 0) {
+    setDownloads((prev) => {
+      const next = { ...prev };
+      for (const modelId of ids) {
+        next[modelId] = { modelId, downloadedBytes: 0, totalBytes: null, percent, status };
+      }
+      return next;
+    });
+  }
+
   useBackendEvent(backend.onModelDownloadProgress, (progress) => {
+    const engine = engineOf(progress.modelId);
+    if (engine) {
+      const job = jobs.current.get(engine);
+      if (job?.active === progress.modelId && progress.status === 'downloading') {
+        show(job.ids, 'downloading', (job.done * 100 + progress.percent) / job.total);
+      }
+      return;
+    }
     setDownloads((prev) => ({ ...prev, [progress.modelId]: progress }));
     if (progress.status === 'completed' || progress.status === 'cancelled') {
       backend.listModels().then(setModels).catch(() => {});
@@ -39,37 +63,54 @@ export function useModels(device: string) {
 
   /** quiet: without a message when it is done. Returns whether it worked. */
   const download = async (id: string, { quant, quiet }: { quant?: string; quiet?: boolean } = {}) => {
-    if (!native) return false;
-    const switching = models.some((m) => m.id === id && m.installed);
-    const show = (status: string) =>
-      setDownloads((prev) => ({
-        ...prev,
-        [id]: { modelId: id, downloadedBytes: 0, totalBytes: null, percent: 0, status },
-      }));
-    show('downloading'); // Until Go reports, which takes a moment.
+    const engine = engineOf(id);
+    const key = engine ?? id;
+    if (!native || jobs.current.has(key)) return false;
+    const group = members(models, id);
+    // The first completed download may become the default on a fresh install.
+    const pending = engine
+      ? group.filter((p) => !p.installed).map((p) => p.id).sort((a, b) => Number(b === id) - Number(a === id))
+      : [id];
+    const switching = !engine && group.some((p) => p.installed);
+    const job = {
+      ids: engine ? group.map((p) => p.id) : [id],
+      active: id, done: 0, total: pending.length, cancelled: false,
+    };
+    jobs.current.set(key, job);
+    show(job.ids, 'downloading');
     try {
-      await backend.downloadModel(id, quant);
+      for (const pack of pending) {
+        job.active = pack;
+        await backend.downloadModel(pack, engine ? undefined : quant);
+        job.done++;
+        if (job.cancelled) break;
+      }
       setModels(await backend.listModels());
+      show(job.ids, job.cancelled ? 'cancelled' : 'completed', 100);
+      if (job.cancelled) return false;
       if (!quiet) toast.success(switching ? t('Model quality switched') : t('Model downloaded'));
       return true;
     } catch (err) {
-      if (models.find((m) => m.id === id)?.system) {
-        void backend.listModels().then(setModels).catch(() => {});
-      }
-      const cancelled = String(err).includes('context canceled'); // Go's words for it.
-      show(cancelled ? 'cancelled' : 'failed');
+      if (engine) await backend.listModels().then(setModels).catch(() => {});
+      const cancelled = job.cancelled || String(err).includes('context canceled');
+      show(job.ids, cancelled ? 'cancelled' : 'failed');
       if (!cancelled) showError(err);
       return false;
+    } finally {
+      jobs.current.delete(key);
     }
   };
 
   const remove = async (id: string) => {
     if (!native) return;
     try {
-      await backend.deleteModel(id);
-      setModels(await backend.listModels());
+      for (const pack of members(models, id)) {
+        if (pack.installed && !pack.system) await backend.deleteModel(pack.id);
+      }
     } catch (err) {
       showError(err);
+    } finally {
+      await backend.listModels().then(setModels).catch(showError);
     }
   };
 
@@ -102,7 +143,9 @@ export function useModels(device: string) {
     download,
     downloadSpeakerModel,
     cancelDownload: (id: string) => {
-      if (native) void backend.cancelModelDownload(id);
+      const job = jobs.current.get(engineOf(id) ?? id);
+      if (job) job.cancelled = true;
+      if (native) void backend.cancelModelDownload(job?.active ?? id);
     },
     remove,
     openPage,

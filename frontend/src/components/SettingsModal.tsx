@@ -1,4 +1,6 @@
 import { languageChoices, LOCALES, resolveLocale, t } from '../i18n';
+import { modelRows } from '../domain/models';
+import { EngineIcon, modelChoice, packLanguages } from './ModelChoice';
 import { platform } from '../platform';
 import { useEffect, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -67,6 +69,7 @@ interface SettingsModalProps {
   onOpenChange: (open: boolean) => void;
   initialTab?: SettingsTab;
   settings: AppSettings;
+  language: string;
   models: ModelInfo[];
   downloads: Record<string, DownloadProgress>;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
@@ -89,6 +92,7 @@ export function SettingsModal({
   onOpenChange,
   initialTab = 'general',
   settings,
+  language,
   models,
   downloads,
   onUpdateSettings,
@@ -132,8 +136,8 @@ export function SettingsModal({
     { value: 'choose', text: t('Choose a folder…') },
   ];
 
-  const asrModels = models.filter(transcribes);
-  const listedModels = models.filter((m) => !m.isVad);
+  const listedModels = modelRows(models, resolveLocale(settings.uiLanguage), language, settings.defaultModel);
+  const asrModels = listedModels.filter(transcribes);
   const vadModel = models.find((m) => m.isVad);
 
   return (
@@ -523,11 +527,8 @@ export function SettingsModal({
                   <Dropdown
                     width={252}
                     value={settings.defaultModel}
-                    valueText={getModelLabel(settings.defaultModel, models)}
-                    choices={asrModels.map((m) => ({
-                      value: m.id,
-                      text: m.installed ? m.name : t('{name} (not downloaded)', { name: m.name }),
-                    }))}
+                    valueText={getModelLabel(settings.defaultModel, listedModels)}
+                    choices={asrModels.map(modelChoice)}
                     onChange={(defaultModel) => onUpdateSettings({ defaultModel })}
                   />
                 </div>
@@ -544,10 +545,12 @@ export function SettingsModal({
                     const switching =
                       m.installed && !!m.installedQuant && picked !== m.installedQuant;
                     return (
-                      <div className="model-row" key={m.id}>
+                      <div className="model-row" data-engine={m.engine} key={m.engine ?? m.id}>
                         <div>
                           <div className="model-name">
+                            <EngineIcon engine={m.engine} />
                             {m.name}
+                            {m.engine && <span className="pack-languages">{packLanguages(m)}</span>}
                             {m.recommended && (
                               <span className="model-badge">{t('Recommended')}</span>
                             )}
@@ -617,21 +620,10 @@ export function SettingsModal({
                                 <span>{t('Switch to {tier}', { tier: t(QUANT_TIER_LABELS[pickedInfo.tier]) })}</span>
                               </button>
                             ) : m.installed ? (
-                              <>
-                                <span className="model-status">
-                                  <Check size={13} strokeWidth={1.9} />
-                                  {t('Installed')}
-                                </span>
-                                {!m.system && <button
-                                  type="button"
-                                  className="icon-btn popover-item--danger"
-                                  title={t('Delete model')}
-                                  aria-label={t('Delete model')}
-                                  onClick={() => onDeleteModel(m.id)}
-                                >
-                                  <Trash2 size={15} strokeWidth={1.65} />
-                                </button>}
-                              </>
+                              <span className="model-status">
+                                <Check size={13} strokeWidth={1.9} />
+                                {t('Installed')}
+                              </span>
                             ) : (
                               <button
                                 type="button"
@@ -643,6 +635,15 @@ export function SettingsModal({
                                 <span>{t('Download')}</span>
                               </button>
                             )}
+                            {!isDownloading && !switching && !m.system && (m.installed || m.packs?.some((p) => p.installed)) && <button
+                              type="button"
+                              className="icon-btn popover-item--danger"
+                              title={t('Delete model')}
+                              aria-label={t('Delete model')}
+                              onClick={() => onDeleteModel(m.id)}
+                            >
+                              <Trash2 size={15} strokeWidth={1.65} />
+                            </button>}
                           </div>
                         </div>
 

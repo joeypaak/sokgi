@@ -2366,3 +2366,32 @@ body.is-resizing-sidebar {
   }
 }
 
+
+
+/* Only the two models with bundled language packs get a tinted surface. */
+[data-engine='tinyasr'] { --engine-color: #087b70; }
+[data-engine='apple-speech'] { --engine-color: #286bc1; }
+[data-theme='dark'] [data-engine='tinyasr'] { --engine-color: #64d7c5; }
+[data-theme='dark'] [data-engine='apple-speech'] { --engine-color: #87baff; }
+
+.engine-icon {
+  flex: none;
+  color: var(--engine-color);
+}
+
+.model-row[data-engine],
+.onboarding-choice[data-engine]:not(:hover, [aria-checked='true']) {
+  background-color: color-mix(in srgb, var(--engine-color) 6%, var(--bg-canvas));
+  border-color: color-mix(in srgb, var(--engine-color) 23%, var(--border-subtle));
+}
+
+.ui-menu-item[data-engine]:not(:hover, [data-highlighted]) {
+  background-color: color-mix(in srgb, var(--engine-color) 7%, transparent);
+}
+
+.pack-languages {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}

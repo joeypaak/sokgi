@@ -14,6 +14,7 @@ interface OnboardingProps {
   onChangeUiLanguage: (language: string) => void;
   models: ModelInfo[];
   defaultModel: string;
+  language: string;
   downloads: Record<string, DownloadProgress>;
   /** Makes it the model for new sessions, and downloads it if needed. */
   onChooseModel: (modelId: string) => void;
@@ -34,6 +35,7 @@ export function Onboarding({
   onChangeUiLanguage,
   models,
   defaultModel,
+  language,
   downloads,
   onChooseModel,
   audioSource,
@@ -50,8 +52,8 @@ export function Onboarding({
   const at = STEPS.indexOf(step);
   const go = (to: number) => setStep(STEPS[to]);
 
-  const { offered, modelId } = onboardingModels(models, resolveLocale(uiLanguage), defaultModel, picked);
-  const chosen = models.find((m) => m.id === modelId);
+  const { offered, modelId } = onboardingModels(models, resolveLocale(uiLanguage), defaultModel, picked, language);
+  const chosen = offered.find((m) => m.id === modelId);
   const download = downloads[modelId];
   const downloading = !chosen?.installed && download?.status === 'downloading';
   const lines = session?.segments ?? [];

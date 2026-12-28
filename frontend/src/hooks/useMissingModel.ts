@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { modelOptions } from '../domain/models';
-import { MODEL_CAUTION, transcribes, type ModelInfo, type Session } from '../domain/session';
+import { bundle, members, modelOptions } from '../domain/models';
+import { MODEL_CAUTION, type ModelInfo, type Session } from '../domain/session';
 import { t } from '../i18n';
 import { backend, isNative } from '../lib/backend';
 import { saves } from '../lib/saves';
@@ -45,7 +45,6 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
     },
   });
 
-  const installed = models.all.filter((m) => transcribes(m) && m.installed);
   const find = (id: string) => modelOptions(models.all, id, defaultModel);
 
   /** Runs the task with this model, and asks first if it isn't there. */
@@ -53,7 +52,7 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
     const { wanted, other } = find(id);
     if (wanted && !wanted.installed) {
       asking.current = true;
-      setQuestion({ model: wanted, other, task });
+      setQuestion({ model: bundle(members(models.all, id), wanted), other, task });
       setOpen(true);
     } else {
       // A model that Sokgi doesn't know any more can't be downloaded either.
@@ -95,9 +94,10 @@ export function useMissingModel({ models, defaultModel, sessions }: MissingModel
   };
 
   // The model is there now, and the user has waited for it.
-  const arrived = open && question !== null && installed.some((m) => m.id === question.model.id);
+  const required = question ? members(models.all, question.model.id) : [];
+  const arrived = open && required.length > 0 && required.every((m) => m.installed);
   useEffect(() => {
-    if (!arrived || done.current === question) return;
+    if (!question || !arrived || done.current === question) return;
     done.current = question;
     setOpen(false);
     question.task.run(question.model.id);

@@ -7,10 +7,10 @@ import {
   AUDIO_SOURCES,
   formatBytes,
   type AudioSource,
-  type ModelInfo,
   type TranscriptSegment,
 } from '../domain/session';
-import { starterDescriptions } from '../domain/models';
+import { EngineIcon, packLanguages } from './ModelChoice';
+import { starterDescriptions, type ModelRow } from '../domain/models';
 import { useSoundCheck } from '../hooks/useSoundCheck';
 import { languageChoices, t } from '../i18n';
 import { hasKorean } from '../lib/korean';
@@ -73,7 +73,7 @@ function Choices<T extends string>({
   label: string;
   value: T;
   onChange: (value: T) => void;
-  choices: { value: T; title: ReactNode; text: string; icon?: ReactNode; side?: ReactNode }[];
+  choices: { value: T; title: ReactNode; text: string; tone?: string; icon?: ReactNode; side?: ReactNode }[];
 }) {
   return (
     <div className="onboarding-choices" role="radiogroup" aria-label={label}>
@@ -84,6 +84,7 @@ function Choices<T extends string>({
           role="radio"
           aria-checked={value === c.value}
           className="onboarding-choice"
+          data-engine={c.tone}
           onClick={() => onChange(c.value)}
         >
           {c.icon}
@@ -133,7 +134,7 @@ export function ModelPage({
   modelId,
   onChange,
 }: {
-  models: ModelInfo[];
+  models: ModelRow[];
   modelId: string;
   onChange: (modelId: string) => void;
 }) {
@@ -149,13 +150,15 @@ export function ModelPage({
         onChange={onChange}
         choices={models.map((m) => ({
           value: m.id,
+          tone: m.engine,
+          icon: <EngineIcon engine={m.engine} />,
           title: (
             <>
               {m.name}
               {m.recommended && <span className="model-badge">{t('Recommended')}</span>}
             </>
           ),
-          text: m.caution ? t(MODEL_CAUTION) : t(starterDescriptions[m.id] ?? m.description),
+          text: m.caution ? t(MODEL_CAUTION) : [packLanguages(m), t(starterDescriptions[m.id] ?? m.description)].filter(Boolean).join(' — '),
           side: m.installed ? t('Installed') : m.system ? 'macOS' : m.quants[0] && formatBytes(m.quants[0].sizeBytes),
         }))}
       />

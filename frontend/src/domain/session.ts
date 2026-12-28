@@ -199,6 +199,10 @@ export interface SearchResults {
 }
 
 const MODEL_LABELS: Record<string, string> = {
+  'tinyasr-ko': 'TinyASR',
+  'tinyasr-en': 'TinyASR',
+  'apple-speech-ko': 'Apple Speech',
+  'apple-speech-en': 'Apple Speech',
   'cohere-transcribe-2-nano': 'Cohere Transcribe 2 Nano',
   'cohere-transcribe-2': 'Cohere Transcribe 2',
   'koasr-nano-450m': 'KoASR Nano 450M',
@@ -231,6 +235,7 @@ export const LANGUAGE_OPTIONS = [
 export const transcribes = (m: ModelInfo) => !m.isVad && !m.isSpeakers;
 
 export function getModelLabel(modelId: string, models?: ModelInfo[]): string {
+  if (modelId === 'apple-speech-ja' || modelId === 'tinyasr-ja') return '—';
   const fromCatalog = models?.find((m) => m.id === modelId);
   if (fromCatalog) return fromCatalog.name;
   return MODEL_LABELS[modelId] ?? modelId.replace(/^custom:/, '');

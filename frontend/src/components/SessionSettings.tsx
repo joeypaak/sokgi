@@ -1,4 +1,6 @@
-import { t } from '../i18n';
+import { currentLocale, t } from '../i18n';
+import { modelRows } from '../domain/models';
+import { modelChoice } from './ModelChoice';
 import { useState } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import clsx from 'clsx';
@@ -54,7 +56,8 @@ export function SessionSettings({
     id: 'sessionSettings',
     onClose: () => setConfirming(false),
   });
-  const selected = models.find((m) => m.id === options.model);
+  const rows = modelRows(models, currentLocale(), options.language, options.model);
+  const selected = rows.find((m) => m.id === options.model);
   const label = session ? t('Session settings') : t('Import settings');
 
   const retranscribe = () => {
@@ -90,13 +93,8 @@ export function SessionSettings({
             <DropdownField
               label={t('Local model')}
               value={options.model}
-              valueText={getModelLabel(options.model, models)}
-              choices={models
-                .filter(transcribes)
-                .map((m) => ({
-                  value: m.id,
-                  text: m.installed ? m.name : t('{name} (not downloaded)', { name: m.name }),
-                }))}
+              valueText={getModelLabel(options.model, rows)}
+              choices={rows.filter(transcribes).map(modelChoice)}
               onChange={(model) => {
                 const language = models.find((m) => m.id === model)?.language;
                 onChange(language ? { model, language } : { model });
@@ -107,7 +105,15 @@ export function SessionSettings({
               <div className="popover-field" role="status" style={{ maxWidth: 248 }}>{t(MODEL_CAUTION)}</div>
             )}
 
-            {!selected?.language && <DropdownField
+            {selected?.packs ? <DropdownField
+              label={t('Language')}
+              value={selected.id}
+              choices={selected.packs.map((p) => ({ value: p.id, text: t(p.language!) }))}
+              onChange={(model) => {
+                const pack = selected.packs?.find((p) => p.id === model);
+                if (pack) onChange({ model, language: pack.language });
+              }}
+            /> : <DropdownField
               label={t('Language')}
               value={options.language}
               valueText={t(options.language)}

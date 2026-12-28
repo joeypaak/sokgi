@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { MOCK_MODELS } from '../src/demo/sessions';
-import { modelForDisplay, modelOptions, onboardingModels } from '../src/domain/models';
+import { modelRows, modelForDisplay, modelOptions, onboardingModels } from '../src/domain/models';
 
 const nano = MOCK_MODELS[0]!;
 const tiny = { ...nano, id: 'tinyasr-ko', name: 'TinyASR · Korean', language: 'Korean', recommended: false };
@@ -12,7 +12,7 @@ test('onboarding offers local packs and suggests TinyASR if Nano has a warning',
   const { offered, modelId } = onboardingModels(models, 'ko', '', null);
   expect(offered.map((m) => m.id)).toEqual([nano.id, tiny.id, apple.id]);
   expect(modelId).toBe(tiny.id);
-  expect(onboardingModels(models, 'zh-Hans', '', null).modelId).toBe(nano.id);
+  expect(onboardingModels(models, 'zh-Hans', '', null).modelId).toBe(english.id);
   expect(onboardingModels(models, 'ko', english.id, null).modelId).toBe(english.id);
   expect(onboardingModels(models, 'ko', english.id, apple.id).modelId).toBe(apple.id);
 });
@@ -30,4 +30,35 @@ test('translated labels and warnings leave the stored catalog unchanged', () => 
   expect(tiny.name).toBe('TinyASR · Korean');
   expect(modelForDisplay({ ...nano, caution: true }, (s) => s).recommended).toBe(false);
   expect(nano.recommended).toBe(true);
+});
+
+const koasr = MOCK_MODELS.find((m) => m.id === 'koasr-nano-450m')!;
+const both = [tiny, english, apple, { ...apple, id: 'apple-speech-en', language: 'English' }];
+const qwen = ['0.6', '1.7'].map((size) => ({ ...nano, id: `qwen3-asr-${size}b` }));
+const catalog = [...qwen, ...MOCK_MODELS, ...both];
+
+test('either Korean preference promotes KoASR, keeps one recommendation and puts Qwen last', () => {
+  for (const [locale, speech] of [['ko', 'English'], ['en', 'Korean']]) {
+    const rows = modelRows(catalog, locale!, speech!, nano.id);
+    expect(rows.filter((m) => m.recommended).map((m) => m.id)).toEqual([koasr.id]);
+    expect(rows.slice(0, 5).map((m) => m.engine ?? m.id)).toEqual([
+      koasr.id, nano.id, 'cohere-transcribe-2', 'tinyasr', 'apple-speech',
+    ]);
+    expect(rows.slice(-2).map((m) => m.id)).toEqual(['qwen3-asr-0.6b', 'qwen3-asr-1.7b']);
+  }
+  expect(modelRows(catalog, 'en', 'English', '')[0]?.id).toBe(nano.id);
+  expect(onboardingModels(catalog, 'ko', '', null).modelId).toBe(koasr.id);
+  expect(onboardingModels(catalog, 'ko', nano.id, null).modelId).toBe(nano.id);
+});
+
+test('a grouped row retains the chosen pack and counts only missing downloads', () => {
+  const packs = [tiny, { ...english, installed: false }];
+  const row = modelRows(packs, 'ko', 'Korean', english.id)[0]!;
+  expect(row.name).toBe('TinyASR');
+  expect(row.id).toBe(english.id);
+  expect(row.installed).toBe(false);
+  expect(row.quants[0]?.sizeBytes).toBe(english.quants[0]!.sizeBytes);
+  expect(row.packs?.map((p) => p.language)).toEqual(['Korean', 'English']);
+  expect(modelRows([tiny, english], 'en', 'Korean', '')[0]?.installedSizeBytes).toBe(2 * tiny.quants[0]!.sizeBytes);
+  expect(modelRows([apple], 'en', 'English', '')[0]?.packs).toEqual([apple]);
 });

@@ -10,7 +10,7 @@ import (
 
 func TestPackLanguages(t *testing.T) {
 	for _, tt := range []struct{ id, want string }{
-		{"tinyasr-en", "English"}, {"tinyasr-ko", "Korean"}, {"apple-speech-ja", "Japanese"},
+		{"tinyasr-en", "English"}, {"tinyasr-ko", "Korean"}, {"apple-speech-en", "English"}, {"apple-speech-ja", "Auto-detect"},
 		{NanoID, "Auto-detect"}, {"custom:tinyasr-ko", "Auto-detect"}, {"apple-speech-unknown", "Auto-detect"},
 	} {
 		t.Run(tt.id, func(t *testing.T) {
@@ -69,7 +69,7 @@ func TestUnknownSystemPack(t *testing.T) {
 }
 
 func TestAppleCatalog(t *testing.T) {
-	list := appleCatalog("ko installed\nen available\nfr installed\n")
+	list := appleCatalog("ko installed\nen available\nja installed\nfr installed\n")
 	if len(list) != 2 || !list[0].Installed || !list[0].System || list[1].Installed {
 		t.Fatalf("unexpected packs: %+v", list)
 	}

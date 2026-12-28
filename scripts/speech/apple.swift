@@ -21,7 +21,7 @@ struct AppleSpeech {
     static func main() async throws {
         guard SpeechTranscriber.isAvailable else { exit(1) }
         let args = CommandLine.arguments
-        let languages = ["ko": "ko-KR", "en": "en-US", "ja": "ja-JP"]
+        let languages = ["ko": "ko-KR", "en": "en-US"]
         let installed = await SpeechTranscriber.installedLocales
         for (code, identifier) in languages {
             guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: identifier))

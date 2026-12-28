@@ -18,7 +18,7 @@ Download Sokgi and open it. See [Install Sokgi](/guides/install/) for the file t
 The first time, Sokgi leads you through four short steps. You can skip each of them.
 
 1. **Welcome:** choose the language of the app.
-2. **Choose a speech model:** try **Cohere Transcribe 2 Nano** for English or Korean. If you see a slowdown warning, choose **TinyASR** for the language you speak. Click **Download and continue**, or **Continue** if the model is installed.
+2. **Choose a speech model:** try **KoASR Nano 450M** for Korean or **Cohere Transcribe 2 Nano** for English. If you see a slowdown warning, choose **TinyASR**. Click **Download and continue**, or **Continue** if the model is installed.
 3. **What should Sokgi listen to?** Keep **Microphone** and click **Check the sound**. If macOS asks for microphone access, click **Allow**. Say something: Sokgi shows whether it hears you. Nothing is recorded yet.
 4. **Try it:** when the model is there, click **Record**, say a sentence, and click **Stop**. **Open the recording** shows it in the app.
 

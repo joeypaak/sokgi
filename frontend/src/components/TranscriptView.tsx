@@ -10,7 +10,7 @@ import { LiveCursor, LiveWords, NOTHING, type Shown } from './LiveWords';
 import { PlayingMark } from './PlayingMark';
 import { SpeakerAvatar } from './SpeakerMenu';
 import { TranscriptLines, type LineActions } from './TranscriptLines';
-import { formatTimestamp, type Session } from '../domain/session';
+import { formatTimestamp, getModelLabel, type Session } from '../domain/session';
 import { person, speakerName } from '../domain/speakers';
 
 interface TranscriptViewProps {
@@ -31,6 +31,7 @@ interface TranscriptViewProps {
   currentPlaybackSec: number;
   isPlaying: boolean;
   onStartRecording: () => void;
+  starterModel: string;
   onDownloadStarterModel: () => void;
   onOpenModelsSettings: () => void;
   onSeekAudio: (sec: number) => void;
@@ -57,6 +58,7 @@ export function TranscriptView({
   currentPlaybackSec,
   isPlaying,
   onStartRecording,
+  starterModel,
   onDownloadStarterModel,
   onOpenModelsSettings,
   onSeekAudio,
@@ -189,7 +191,7 @@ export function TranscriptView({
               <>
                 <h2 className="empty-session-title">{t('Download a local model to begin')}</h2>
                 <p className="empty-session-desc">
-                  {t('Sokgi recognizes speech right on your {device}. Download Cohere Transcribe 2 Nano (about 500 MB) to start transcribing Korean and English live.', { device: platform.device })}
+                  {t('Download a model to transcribe speech directly on your {device}.', { device: platform.device })}
                 </p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <button
@@ -198,7 +200,7 @@ export function TranscriptView({
                     onClick={onDownloadStarterModel}
                   >
                     <Download size={14} strokeWidth={1.7} />
-                    <span>{t('Download Cohere Transcribe 2 Nano')}</span>
+                    <span>{t('Download {model}', { model: getModelLabel(starterModel) })}</span>
                   </button>
                   <button
                     type="button"

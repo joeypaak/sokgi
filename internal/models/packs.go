@@ -13,7 +13,6 @@ var packs = []struct {
 }{
 	{"ko", "Korean", "ko", 37771646, "90628502ceb88b0d06f7d47a0d01f2a2c5be7ff5df940050c8a58837396a24f0"},
 	{"en", "English", "en-ru-uk", 33400935, "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53"},
-	{"ja", "Japanese", "ja", 38764152, "a45ae9ceefd835f445129186d305162ee40a2c7603b2c8bd762e4a51cbb303d7"},
 }
 
 func tinyModels() []Info {

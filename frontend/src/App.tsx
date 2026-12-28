@@ -22,6 +22,7 @@ import { useAppearance } from './hooks/useAppearance';
 import { useImport } from './hooks/useImport';
 import { useMissingModel } from './hooks/useMissingModel';
 import { useOnboarding } from './hooks/useOnboarding';
+import { members, onboardingModels } from './domain/models';
 import { useModels } from './hooks/useModels';
 import { useNavigation } from './hooks/useNavigation';
 import { usePlayback } from './hooks/usePlayback';
@@ -34,7 +35,7 @@ import { useSidebars } from './hooks/useSidebars';
 import { useSpeakers } from './hooks/useSpeakers';
 import { useWords } from './hooks/useWords';
 import { useUpdater } from './hooks/useUpdater';
-import { t, useT } from './i18n';
+import { resolveLocale, t, useT } from './i18n';
 import { backend, isNative } from './lib/backend';
 import { showError } from './lib/errors';
 import { showPopup, usePopup } from './lib/popups';
@@ -147,7 +148,7 @@ export function App() {
   /** For the onboarding: uses this model for new sessions, and fetches it. */
   const chooseModel = (id: string) => {
     if (settings.defaultModel !== id) updateSettings({ defaultModel: id });
-    const installed = models.all.some((m) => m.id === id && m.installed);
+    const installed = members(models.all, id).every((m) => m.installed);
     if (!installed && models.downloads[id]?.status !== 'downloading') {
       void models.download(id, { quiet: true }); // The page shows it already.
     }
@@ -177,6 +178,9 @@ export function App() {
     if (patch.conversation === false) speakers.retry(id);
   };
 
+  const speechLanguage = session?.language ?? (page.mode === 'import' ? importing.options.language : settings.defaultLanguage);
+  const starter = onboardingModels(models.all, resolveLocale(settings.uiLanguage), '', null, speechLanguage);
+
   useShortcuts({
     off: onboarding.open,
     createNew: () => (page.mode === 'import' ? page.openNewImport() : void createSession()),
@@ -204,6 +208,7 @@ export function App() {
             uiLanguage={settings.uiLanguage || 'system'}
             onChangeUiLanguage={(uiLanguage) => updateSettings({ uiLanguage })}
             models={models.all}
+            language={speechLanguage}
             defaultModel={settings.defaultModel}
             downloads={models.downloads}
             onChooseModel={chooseModel}
@@ -294,9 +299,10 @@ export function App() {
                       isPlaying={playback.isPlaying}
                       isStarting={recording.change === 'starting'}
                       onStartRecording={recording.toggle}
+                      starterModel={starter.modelId}
                       onDownloadStarterModel={() => {
                         openSettings('models');
-                        void models.download('cohere-transcribe-2-nano');
+                        void models.download(starter.modelId);
                       }}
                       onOpenModelsSettings={() => openSettings('models')}
                       onSeekAudio={playback.seek}
@@ -418,6 +424,7 @@ export function App() {
           open={settingsOpen}
           onOpenChange={setSettingsOpen}
           initialTab={settingsTab}
+          language={speechLanguage}
           settings={settings}
           models={models.all}
           downloads={models.downloads}

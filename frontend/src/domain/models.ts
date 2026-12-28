@@ -7,23 +7,74 @@ export const starterDescriptions: Record<string, string> = {
   'cohere-transcribe-2': 'More accurate and for more languages, but slower.',
 };
 
-/** Offer packs in the app language and keep an existing choice on repeat visits. */
+const koasr = 'koasr-nano-450m';
+export type Engine = 'tinyasr' | 'apple-speech';
+export type ModelRow = ModelInfo & { engine?: Engine; packs?: ModelInfo[] };
+
+export function engineOf(id: string): Engine | undefined {
+  if (id === 'tinyasr-ko' || id === 'tinyasr-en') return 'tinyasr';
+  if (id === 'apple-speech-ko' || id === 'apple-speech-en') return 'apple-speech';
+}
+
+export function members(models: ModelInfo[], id: string) {
+  const engine = engineOf(id);
+  return models.filter((m) => engine ? engineOf(m.id) === engine : m.id === id);
+}
+
+// Keep the actual pack ID in saved sessions. Group only for browsing and installation.
+export function bundle(packs: ModelInfo[], selected: ModelInfo): ModelRow {
+  const engine = engineOf(selected.id);
+  if (!engine) return selected;
+  const installed = packs.every((p) => p.installed);
+  const pending = packs.filter((p) => !p.installed);
+  const size = (installed ? packs : pending).reduce((sum, p) => sum + (p.quants[0]?.sizeBytes ?? 0), 0);
+  return {
+    ...selected, engine, packs, installed,
+    name: engine === 'tinyasr' ? 'TinyASR' : 'Apple Speech',
+    installedSizeBytes: installed && size ? size : null,
+    quants: selected.quants.map((q) => ({ ...q, sizeBytes: size })),
+  };
+}
+
+export function modelRows(models: ModelInfo[], locale: string, language: string, selected: string) {
+  const spoken = models.find((m) => m.id === selected)?.language || language;
+  const korean = language === 'Korean' || locale === 'ko' || spoken === 'Korean';
+  const preferred = spoken === 'English' || spoken === 'Korean' ? spoken : korean ? 'Korean' : 'English';
+  const order = korean ? [koasr, nano, 'cohere-transcribe-2'] : [nano, 'cohere-transcribe-2', koasr];
+  order.push('tinyasr', 'apple-speech');
+  const rank = (m: ModelRow) => {
+    if (m.id.startsWith('qwen3-asr-')) return order.length + 1;
+    const index = order.indexOf(m.engine ?? m.id);
+    return index < 0 ? order.length : index;
+  };
+  const rows: ModelRow[] = [];
+  for (const m of models) {
+    if (m.isVad) continue;
+    const engine = engineOf(m.id);
+    if (engine) {
+      if (rows.some((r) => r.engine === engine)) continue;
+      const packs = members(models, m.id);
+      const pack = packs.find((p) => p.id === selected) ?? packs.find((p) => p.language === preferred) ?? m;
+      rows.push(bundle(packs, pack));
+    } else {
+      rows.push({ ...m, recommended: m.id === order[0] && !m.caution });
+    }
+  }
+  return rows.sort((a, b) => rank(a) - rank(b));
+}
+
 export function onboardingModels(
-  models: ModelInfo[],
-  locale: string,
-  defaultModel: string,
-  picked: string | null,
+  models: ModelInfo[], locale: string, defaultModel: string, picked: string | null, language = '',
 ) {
-  const current = models.find((m) => m.id === defaultModel && m.installed);
-  const tiny = `tinyasr-${locale}`;
-  const apple = `apple-speech-${locale}`;
-  const offered = models.filter((m) =>
-    Object.hasOwn(starterDescriptions, m.id) || m.id === tiny || m.id === apple || m === current,
+  const offered = modelRows(models, locale, language, defaultModel).filter((m) =>
+    transcribes(m) && (Object.hasOwn(starterDescriptions, m.id) || m.id === koasr || m.engine || m.id === defaultModel),
   );
-  const chosen = offered.find((m) => m.id === picked) ?? current ??
-    offered.find((m) => m.id === defaultModel && Object.hasOwn(starterDescriptions, m.id));
-  const lighter = offered.some((m) => m.id === nano && m.caution) && offered.some((m) => m.id === tiny);
-  return { offered, modelId: chosen?.id ?? (lighter ? tiny : nano) };
+  const current = offered.find((m) => m.id === defaultModel && m.installed);
+  const first = offered[0];
+  const lighter = first?.caution ? offered.find((m) => m.engine === 'tinyasr') : undefined;
+  const chosen = offered.find((m) => m.id === picked || (m.engine && m.engine === engineOf(picked ?? '')))
+    ?? current ?? lighter ?? first;
+  return { offered, modelId: chosen?.id ?? nano };
 }
 
 /** The default comes first among compatible replacements. A single-language
