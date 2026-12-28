@@ -96,7 +96,7 @@
 
   --selection-bg: rgba(217, 75, 61, 0.18);
   --shadow-key: 0 3px 0 var(--key-edge), 0 6px 14px rgba(34, 28, 20, 0.09);
-  --shadow-key-hover: 0 4px 0 var(--key-edge), 0 10px 20px rgba(34, 28, 20, 0.13);
+  --shadow-key-hover: 0 3px 0 var(--key-edge), 0 8px 18px rgba(34, 28, 20, 0.13);
   --shadow-card: 0 3px 0 rgba(36, 30, 22, 0.05), 0 8px 20px rgba(36, 30, 22, 0.045);
   --shadow-card-hover: 0 6px 0 rgba(36, 30, 22, 0.08), 0 14px 28px rgba(36, 30, 22, 0.09);
 
@@ -183,7 +183,7 @@
 
   --selection-bg: rgba(239, 124, 112, 0.28);
   --shadow-key: 0 3px 0 var(--key-edge), 0 8px 18px rgba(0, 0, 0, 0.3);
-  --shadow-key-hover: 0 4px 0 var(--key-edge), 0 12px 24px rgba(0, 0, 0, 0.38);
+  --shadow-key-hover: 0 3px 0 var(--key-edge), 0 10px 22px rgba(0, 0, 0, 0.38);
   --shadow-card: 0 3px 0 rgba(0, 0, 0, 0.24), 0 8px 20px rgba(0, 0, 0, 0.18);
   --shadow-card-hover: 0 6px 0 rgba(0, 0, 0, 0.32), 0 16px 30px rgba(0, 0, 0, 0.28);
 }
@@ -381,7 +381,6 @@ body {
 .actions a:hover {
   background: var(--cta-secondary-hover);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), var(--shadow-key-hover);
-  transform: translateY(-2px);
 }
 
 :root.rp-dark .actions a:hover {
